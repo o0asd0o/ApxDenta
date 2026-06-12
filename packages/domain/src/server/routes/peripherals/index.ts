@@ -12,6 +12,7 @@ import * as getAvailablePeripheralSets from './handlers/get-available-peripheral
 import * as getManagedPeripheralSet from './handlers/get-managed-peripheral-set';
 import * as getManagedPeripheralSets from './handlers/get-managed-peripheral-sets';
 import * as getPeripheralProduct from './handlers/get-peripheral-product';
+import * as getPeripheralProductView from './handlers/get-peripheral-product-view';
 import * as getPeripheralProducts from './handlers/get-peripheral-products';
 import * as getPeripheralSets from './handlers/get-peripheral-sets';
 import * as unassignPeripheralUnit from './handlers/unassign-peripheral-unit';
@@ -26,6 +27,9 @@ const peripherals = router({
   getPeripheralProduct: protectedProcedure
     .input(getPeripheralProduct.inputSchema)
     .query(getPeripheralProduct.handler),
+  getPeripheralProductView: protectedProcedure
+    .input(getPeripheralProductView.inputSchema)
+    .query(getPeripheralProductView.handler),
   getPeripheralSets: protectedProcedure
     .input(getPeripheralSets.inputSchema)
     .query(getPeripheralSets.handler),
