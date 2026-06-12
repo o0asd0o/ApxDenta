@@ -1,15 +1,21 @@
 import { protectedProcedure, router } from '@/server/trpc';
 import * as archivePeripheralProduct from './handlers/archive-peripheral-product';
 import * as archivePeripheralProducts from './handlers/archive-peripheral-products';
+import * as archivePeripheralSet from './handlers/archive-peripheral-set';
+import * as archivePeripheralSets from './handlers/archive-peripheral-sets';
 import * as archivePeripheralUnit from './handlers/archive-peripheral-unit';
 import * as archivePeripheralUnits from './handlers/archive-peripheral-units';
 import * as assignPeripheralUnitToSet from './handlers/assign-peripheral-unit-to-set';
 import * as createPeripheralProduct from './handlers/create-peripheral-product';
+import * as createPeripheralSet from './handlers/create-peripheral-set';
 import * as getAvailablePeripheralSets from './handlers/get-available-peripheral-sets';
+import * as getManagedPeripheralSet from './handlers/get-managed-peripheral-set';
+import * as getManagedPeripheralSets from './handlers/get-managed-peripheral-sets';
 import * as getPeripheralProduct from './handlers/get-peripheral-product';
 import * as getPeripheralProducts from './handlers/get-peripheral-products';
 import * as getPeripheralSets from './handlers/get-peripheral-sets';
 import * as unassignPeripheralUnit from './handlers/unassign-peripheral-unit';
+import * as updatePeripheralSet from './handlers/update-peripheral-set';
 import * as updatePeripheralProduct from './handlers/update-peripheral-product';
 
 const peripherals = router({
@@ -26,6 +32,12 @@ const peripherals = router({
   getAvailablePeripheralSets: protectedProcedure
     .input(getAvailablePeripheralSets.inputSchema)
     .query(getAvailablePeripheralSets.handler),
+  getManagedPeripheralSets: protectedProcedure
+    .input(getManagedPeripheralSets.inputSchema)
+    .query(getManagedPeripheralSets.handler),
+  getManagedPeripheralSet: protectedProcedure
+    .input(getManagedPeripheralSet.inputSchema)
+    .query(getManagedPeripheralSet.handler),
 
   // ---- Inventory product mutations ------------------------------------
   createPeripheralProduct: protectedProcedure
@@ -40,6 +52,18 @@ const peripherals = router({
   archivePeripheralProducts: protectedProcedure
     .input(archivePeripheralProducts.inputSchema)
     .mutation(archivePeripheralProducts.handler),
+  createPeripheralSet: protectedProcedure
+    .input(createPeripheralSet.inputSchema)
+    .mutation(createPeripheralSet.handler),
+  updatePeripheralSet: protectedProcedure
+    .input(updatePeripheralSet.inputSchema)
+    .mutation(updatePeripheralSet.handler),
+  archivePeripheralSet: protectedProcedure
+    .input(archivePeripheralSet.inputSchema)
+    .mutation(archivePeripheralSet.handler),
+  archivePeripheralSets: protectedProcedure
+    .input(archivePeripheralSets.inputSchema)
+    .mutation(archivePeripheralSets.handler),
 
   // ---- Inventory unit mutations ---------------------------------------
   archivePeripheralUnit: protectedProcedure

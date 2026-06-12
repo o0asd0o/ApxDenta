@@ -46,20 +46,25 @@ seeder creates the link for dev environments.
 ### PeripheralSet Domain Surface
 
 The `peripherals` tRPC router (`packages/domain/src/server/routes/peripherals/`)
-exposes two procedures:
+now exposes two API surfaces with different visibility rules:
 
-- `getPeripheralSets({ treatmentId? })` — list active sets in the
-  organization, optionally filtered by treatment compatibility. Use this
-  for the reservation add flow's peripheral-set selector.
-- `getAvailablePeripheralSets({ treatmentId, startTime, endTime,
-  excludeReservationId? })` — same as above, but additionally filters
-  out sets that are occupied in the requested window. Use this when the
-  slot is known and the UI needs to show only bookable sets.
+- Reservation selectors: `getPeripheralSets({ treatmentId? })` and
+  `getAvailablePeripheralSets({ treatmentId, startTime, endTime,
+  excludeReservationId? })` return only active sets in the current
+  organization. Use these for new reservation flows and any active-only
+  selectors.
+- Admin management: `getManagedPeripheralSets`, `getManagedPeripheralSet`,
+  `createPeripheralSet`, `updatePeripheralSet`, `archivePeripheralSet`,
+  and `archivePeripheralSets` manage organization-scoped sets without
+  changing reservation rows.
 
-Both procedures are organization-scoped through `ctx.organizationId`.
-No peripheral-set management (create/archive/rename) endpoints exist
-yet; sets are expected to be seeded or created by an admin path that
-is out of scope for the reservation flow.
+The invariant is split deliberately:
+
+- Active-only selector/list queries must hide `isActive=false` sets.
+- Detail reads for an existing reservation or admin view may still load an
+  inactive set so historical reservations remain readable.
+- Archiving a set is a soft deactivate (`isActive=false`), not a delete,
+  and it does not rewrite `Reservation.peripheralSetId`.
 
 ## Initial candidates to validate before documenting deeply
 

@@ -42,7 +42,18 @@ organization, optionally filtered to sets compatible with a given
 treatment. `peripherals.getAvailablePeripheralSets({ treatmentId,
 startTime, endTime, excludeReservationId? })` adds the half-open range
 overlap check and returns only sets that are free in the requested
-window. Both procedures are organization-scoped.
+window.
+
+Admin management now lives in the same router:
+
+- `getManagedPeripheralSets` and `getManagedPeripheralSet` for active-list
+  and detail reads
+- `createPeripheralSet` and `updatePeripheralSet` for metadata plus unit
+  assignment synchronization
+- `archivePeripheralSet` and `archivePeripheralSets` for soft deactivate
+
+Selector queries stay active-only; detail reads can still load inactive
+sets so reservation history remains readable.
 
 ## Load When
 
