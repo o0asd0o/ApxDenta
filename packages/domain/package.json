@@ -9,7 +9,9 @@
     "prisma:migrate": "dotenv -e .env.local -- prisma migrate dev",
     "prisma:introspect": "dotenv -e .env.local -- prisma introspect",
     "prisma:studio": "dotenv -e .env.local -- prisma studio",
-    "prisma:seed": "dotenv -e .env.local -- prisma db seed"
+    "prisma:seed": "dotenv -e .env.local -- prisma db seed",
+    "test": "dotenv -e .env.local -- vitest run",
+    "test:watch": "dotenv -e .env.local -- vitest"
   },
   "prisma": {
     "schema": "src/db/prisma/schema.prisma",
@@ -74,6 +76,7 @@
     "prisma": "^6.3.0",
     "tsup": "^8.4.0",
     "tsx": "^4.19.1",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "2.0.5"
   }
 }
