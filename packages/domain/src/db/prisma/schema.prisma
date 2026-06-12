@@ -107,6 +107,7 @@ model organization {
   patients         Patient[]
   peripherals      Peripheral[]
   peripheralSets   PeripheralSet[]
+  peripheralUnits  PeripheralUnit[]
   reservations     Reservation[]
   staffs           Staff[]
   stocks           Stock[]
@@ -522,15 +523,15 @@ model Peripheral {
   roomId         String
   staffId        String
   organizationId String?
-  peripheralSetId String?
+  isActive       Boolean       @default(true)
   image          File?         @relation(fields: [fileId], references: [id])
   organization   organization? @relation(fields: [organizationId], references: [id])
   assignedRoom   Room          @relation(fields: [roomId], references: [id])
   createdBy      Staff         @relation(fields: [staffId], references: [id])
   vendor         Vendor        @relation(fields: [vendorId], references: [id])
-  peripheralSet  PeripheralSet? @relation(fields: [peripheralSetId], references: [id], onDelete: SetNull)
+  units          PeripheralUnit[]
 
-  @@index([peripheralSetId], map: "idx_peripheral_peripheral_set")
+  @@index([organizationId, isActive], map: "idx_peripheral_org_active")
 }
 
 model Room {
@@ -549,11 +550,31 @@ model PeripheralSet {
   isActive       Boolean       @default(true)
   organizationId String?
   organization   organization? @relation(fields: [organizationId], references: [id])
-  peripherals    Peripheral[]
+  units          PeripheralUnit[]
   reservations   Reservation[]
   treatments     Treatment[]   @relation("TreatmentPeripheralSets")
 
   @@index([organizationId, isActive], map: "idx_peripheral_set_org_active")
+}
+
+model PeripheralUnit {
+  id             String                       @id @default(dbgenerated("gen_random_uuid()"))
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @default(now())
+  organizationId String?
+  peripheralId   String
+  peripheralSetId String?
+  identifier     String
+  serialNumber   String?
+  barcode        String?
+  isActive       Boolean                      @default(true)
+  lifecycleStatus PeripheralUnitLifecycleStatus @default(DRAFT)
+  organization   organization? @relation(fields: [organizationId], references: [id])
+  peripheral     Peripheral     @relation(fields: [peripheralId], references: [id], onDelete: Cascade)
+  peripheralSet  PeripheralSet? @relation(fields: [peripheralSetId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, peripheralId, identifier], map: "uniq_peripheral_unit_org_peripheral_identifier")
+  @@index([peripheralSetId], map: "idx_peripheral_unit_peripheral_set")
 }
 
 model BillHistory {
@@ -626,6 +647,12 @@ enum PeripheralCategory {
   MAIN_EQUIPMENT
   SUPPORT_EQUIPMENT
   DIAGNOSTIC_EQUIPMENT
+}
+
+enum PeripheralUnitLifecycleStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
 }
 
 enum StockCategory {

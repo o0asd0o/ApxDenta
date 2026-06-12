@@ -98,6 +98,7 @@ const handler = async ({ ctx }: Params) => {
 
     for (const peripheral of fixture.peripherals) {
       const purchaseDate = faker.date.past({ years: 2 });
+      const sku = `SKU-${faker.string.alphanumeric(10).toUpperCase()}`;
       const createdPeripheral = await ctx.db
         .insertInto('Peripheral')
         .values({
@@ -114,16 +115,34 @@ const handler = async ({ ctx }: Params) => {
           }),
           quantity: 1,
           vendorId: vendor.id,
-          sku: `SKU-${faker.string.alphanumeric(10).toUpperCase()}`,
+          sku,
           roomId: room.id,
           staffId: staff.id,
           organizationId: ctx.organizationId,
-          peripheralSetId: peripheralSet.id,
+          isActive: true,
           createdAt: purchaseDate,
           updatedAt: new Date(),
         })
         .returning('id')
         .executeTakeFirstOrThrow();
+
+      // Aggregate Peripheral.peripheralSetId was removed; assignment is
+      // owned by PeripheralUnit. Seed a single active unit assigned to
+      // the matching set so the dev environment still has a complete
+      // peripheral-set -> unit graph for the reservation add flow.
+      await ctx.db
+        .insertInto('PeripheralUnit')
+        .values({
+          organizationId: ctx.organizationId,
+          peripheralId: createdPeripheral.id,
+          peripheralSetId: peripheralSet.id,
+          identifier: `${sku}-1`,
+          isActive: true,
+          lifecycleStatus: 'ACTIVE',
+          createdAt: purchaseDate,
+          updatedAt: new Date(),
+        })
+        .execute();
 
       createdPeripheralIds.push(createdPeripheral.id);
     }
