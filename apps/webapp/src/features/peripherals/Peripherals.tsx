@@ -6,6 +6,7 @@ import {
 } from '@/components/tabs/NavigationTabs';
 import { parseAsStringEnum, useQueryState } from 'nuqs';
 import type React from 'react';
+import Inventory from './components/Inventory';
 import { PeripheralsTabShell } from './components/PeripheralsTabShell';
 
 const peripheralTabs: Array<'inventory' | 'peripheral-sets'> = [
@@ -32,18 +33,7 @@ const Peripherals: React.FC = () => {
         </List>
 
         <TabContent value="inventory" className="flex flex-1 flex-col gap-5 py-5">
-          <PeripheralsTabShell
-            eyebrow="Inventory"
-            title="Track every Peripheral product before wiring the full grid"
-            description="This route now owns the inventory list surface, routed create flow, and edit entrypoint. Table data, filters, and row actions land in the next implementation tasks."
-            actionLabel="New Peripheral"
-            actionTo="/peripherals/inventory/new"
-            highlights={[
-              'Dedicated routed create page for product + unit setup',
-              'Dedicated routed edit page per Peripheral product',
-              'Tab URL stays synced with /peripherals via ?tab=inventory',
-            ]}
-          />
+          <Inventory />
         </TabContent>
 
         <TabContent
