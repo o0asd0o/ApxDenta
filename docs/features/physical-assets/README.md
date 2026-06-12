@@ -14,9 +14,9 @@ single bookable facility and is the conflict boundary for reservations.
 - `packages/domain/src/server/routes/stocks/**`
 - `packages/domain/src/server/routes/peripherals/**`
 - `packages/domain/src/db/prisma/schema.prisma` — `PeripheralSet` model
-  with `_TreatmentPeripheralSets` join table to `Treatment` and a
-  nullable `Peripheral.peripheralSetId` FK (`onDelete: SetNull`) that
-  bundles peripherals into a set
+  with `_TreatmentPeripheralSets` join table to `Treatment`; inventory
+  assignment is owned by `PeripheralUnit.peripheralSetId`, not a
+  product-level `Peripheral` foreign key
 - `packages/domain/src/db/seeder-fixtures/peripheral-sets.ts` — sample
   chair/suite records, each carrying a bundle of `Peripherals` to seed
 - `apps/webapp/src/features/reservations/**` — peripheral set is selected
@@ -25,13 +25,15 @@ single bookable facility and is the conflict boundary for reservations.
 
 ## PeripheralSet vs Peripheral
 
-`Peripheral` (existing) is a per-asset inventory row with SKU, vendor, and
-purchase metadata. `PeripheralSet` (new) is a configured facility that
-groups one or more peripherals and is what reservations book against.
-The two are intentionally separate concerns: inventory tracks what the
-clinic owns; peripheral sets track what the clinic can schedule. They
-are now linked via a nullable `Peripheral.peripheralSetId` FK so a
-peripheral can be assigned to (at most) one set. See
+`Peripheral` is the inventory product row with SKU, vendor, and purchase
+metadata. `PeripheralUnit` is the identifiable physical unit that can be
+assigned or unassigned. `PeripheralSet` is the configured facility that
+reservations book against and remains the reservation conflict boundary.
+The three are intentionally separate concerns: inventory tracks what the
+clinic owns, units model assignable instances, and peripheral sets track
+what the clinic can schedule. Assignment is owned by
+`PeripheralUnit.peripheralSetId`, so a unit can belong to zero or one
+set while the product itself stays non-bookable. See
 `docs/features/physical-assets/seams.md` for the invariant and admin-path
 scope.
 
