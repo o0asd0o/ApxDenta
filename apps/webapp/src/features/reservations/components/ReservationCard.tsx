@@ -64,6 +64,7 @@ const ReservationCard: React.FC<Props> = ({
       ref={setNodeRef}
       {...listeners}
       {...attributes}
+      data-reservation-card
       className={cn(
         'absolute left-1 right-1 z-10 rounded-xl border p-2 overflow-hidden cursor-grab touch-none transition-shadow hover:shadow-md active:cursor-grabbing',
         isDragging && 'z-30 opacity-80 shadow-lg',
