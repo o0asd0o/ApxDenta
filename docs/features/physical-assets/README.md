@@ -61,6 +61,15 @@ Admin management now lives in the same router:
 Selector queries stay active-only; detail reads can still load inactive
 sets so reservation history remains readable.
 
+## Web Route Surface
+
+`/peripherals` is now a nested admin route shell rather than an
+UnderDevelopment stub. The index route owns the URL-synced
+`inventory` / `peripheral-sets` tabs, while create and edit stay as
+dedicated child pages under `/peripherals/inventory/**` and
+`/peripherals/peripheral-sets/**`. Edit routes validate the UUID param
+and prefetch the matching detail query before the real form mounts.
+
 ## Load When
 
 Load this context for stock, peripheral, peripheral-set, physical-asset
