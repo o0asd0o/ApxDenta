@@ -505,9 +505,9 @@ model Stock {
 }
 
 model Peripheral {
-  id             String             @id @default(dbgenerated("gen_random_uuid()"))
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @default(now())
+  id             String        @id @default(dbgenerated("gen_random_uuid()"))
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @default(now())
   fileId         String?
   weight         Float
   category       PeripheralCategory
@@ -517,16 +517,20 @@ model Peripheral {
   price          Float
   quantity       Int
   vendorId       String
-  sku            String             @unique
+  sku            String        @unique
   name           String
   roomId         String
   staffId        String
   organizationId String?
-  image          File?              @relation(fields: [fileId], references: [id])
-  organization   organization?      @relation(fields: [organizationId], references: [id])
-  assignedRoom   Room               @relation(fields: [roomId], references: [id])
-  createdBy      Staff              @relation(fields: [staffId], references: [id])
-  vendor         Vendor             @relation(fields: [vendorId], references: [id])
+  peripheralSetId String?
+  image          File?         @relation(fields: [fileId], references: [id])
+  organization   organization? @relation(fields: [organizationId], references: [id])
+  assignedRoom   Room          @relation(fields: [roomId], references: [id])
+  createdBy      Staff         @relation(fields: [staffId], references: [id])
+  vendor         Vendor        @relation(fields: [vendorId], references: [id])
+  peripheralSet  PeripheralSet? @relation(fields: [peripheralSetId], references: [id], onDelete: SetNull)
+
+  @@index([peripheralSetId], map: "idx_peripheral_peripheral_set")
 }
 
 model Room {
@@ -545,6 +549,7 @@ model PeripheralSet {
   isActive       Boolean       @default(true)
   organizationId String?
   organization   organization? @relation(fields: [organizationId], references: [id])
+  peripherals    Peripheral[]
   reservations   Reservation[]
   treatments     Treatment[]   @relation("TreatmentPeripheralSets")
 

@@ -34,10 +34,14 @@ if the client sends the wrong id.
 
 `Peripheral` is per-asset inventory with SKU, vendor, and purchase
 metadata. `PeripheralSet` is a configured facility that one or more
-reservations book against. They are separate concerns and must not be
-collapsed: inventory tracks what the clinic owns; peripheral sets
-track what the clinic can schedule. The two are not currently linked
-by a foreign key.
+reservations book against. They remain separate concerns and must not
+be collapsed: inventory tracks what the clinic owns; peripheral sets
+track what the clinic can schedule. The two are now linked via a
+nullable `Peripheral.peripheralSetId` FK (`onDelete: SetNull`) — a
+peripheral belongs to zero or one set, and a set bundles one or more
+peripherals. An admin path for assigning/unassigning peripherals to
+sets is intentionally out of scope for the reservation flow; the
+seeder creates the link for dev environments.
 
 ### PeripheralSet Domain Surface
 

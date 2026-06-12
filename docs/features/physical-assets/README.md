@@ -14,9 +14,11 @@ single bookable facility and is the conflict boundary for reservations.
 - `packages/domain/src/server/routes/stocks/**`
 - `packages/domain/src/server/routes/peripherals/**`
 - `packages/domain/src/db/prisma/schema.prisma` — `PeripheralSet` model
-  with `_TreatmentPeripheralSets` join table to `Treatment`
+  with `_TreatmentPeripheralSets` join table to `Treatment` and a
+  nullable `Peripheral.peripheralSetId` FK (`onDelete: SetNull`) that
+  bundles peripherals into a set
 - `packages/domain/src/db/seeder-fixtures/peripheral-sets.ts` — sample
-  chair/suite records
+  chair/suite records, each carrying a bundle of `Peripherals` to seed
 - `apps/webapp/src/features/reservations/**` — peripheral set is selected
   inside the Treatment & Dentist step of the reservation add flow and is
   used as the conflict boundary there
@@ -27,7 +29,11 @@ single bookable facility and is the conflict boundary for reservations.
 purchase metadata. `PeripheralSet` (new) is a configured facility that
 groups one or more peripherals and is what reservations book against.
 The two are intentionally separate concerns: inventory tracks what the
-clinic owns; peripheral sets track what the clinic can schedule.
+clinic owns; peripheral sets track what the clinic can schedule. They
+are now linked via a nullable `Peripheral.peripheralSetId` FK so a
+peripheral can be assigned to (at most) one set. See
+`docs/features/physical-assets/seams.md` for the invariant and admin-path
+scope.
 
 ## Domain Routes
 

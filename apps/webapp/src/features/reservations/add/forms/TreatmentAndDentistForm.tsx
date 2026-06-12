@@ -23,6 +23,7 @@ import PopularTreatmentList from '../components/PopularTreatmentList';
 import ReservationDateTimeFields from '../components/ReservationDateTimeFields';
 import ReservationDoctorCard from '../components/ReservationDoctorCard';
 import TreatmentInput from '../components/TreatmentInput';
+import PeripheralSetSeeder from '@/components/@seeders/PeripheralSetSeeder';
 
 type Props = {
   form: UseFormReturn<TreatmentAndDentistFormValues>;
@@ -127,7 +128,10 @@ export const TreatmentAndDentistForm: React.FC<Props> = ({
           name="peripheralSetId"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>Peripheral Set</FormLabel>
+              <div className="flex items-center gap-2">
+                <FormLabel>Peripheral Set</FormLabel>
+                <PeripheralSetSeeder />
+              </div>
               <FormControl>
                 <PeripheralSetInput
                   value={field.value}
