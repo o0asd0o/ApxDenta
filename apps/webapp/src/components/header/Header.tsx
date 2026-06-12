@@ -28,6 +28,10 @@ const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
   '/treatments': 'Treatments',
   '/accounts': 'Accounts',
   '/dashboard': 'Dashboard',
+  '/peripherals/inventory/new': 'Create Peripheral',
+  '/peripherals/peripheral-sets/new': 'Create Peripheral Set',
+  '/peripherals/inventory/$peripheralId/edit': 'Edit Peripheral',
+  '/peripherals/peripheral-sets/$peripheralSetId/edit': 'Edit Peripheral Set',
   '/staff-list/$staffId': 'Details',
   '/treatments/$treatmentId': 'Details',
 };

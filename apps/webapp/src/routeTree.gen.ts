@@ -28,10 +28,15 @@ import { Route as ProtectedfinancePaymentMethodsImport } from './routes/_protect
 import { Route as ProtectedfinanceAccountsImport } from './routes/_protected/(finance)/accounts'
 import { Route as ProtectedclinicReservationsImport } from './routes/_protected/(clinic)/reservations'
 import { Route as ProtectedclinicPatientsImport } from './routes/_protected/(clinic)/patients'
+import { Route as ProtectedphysicalAssetPeripheralsIndexImport } from './routes/_protected/(physical-asset)/peripherals/index'
 import { Route as ProtectedclinicTreatmentsIndexImport } from './routes/_protected/(clinic)/treatments/index'
 import { Route as ProtectedclinicStaffListIndexImport } from './routes/_protected/(clinic)/staff-list/index'
 import { Route as ProtectedclinicTreatmentsTreatmentIdImport } from './routes/_protected/(clinic)/treatments/$treatmentId'
 import { Route as ProtectedclinicStaffListStaffIdImport } from './routes/_protected/(clinic)/staff-list/$staffId'
+import { Route as ProtectedphysicalAssetPeripheralsPeripheralSetsNewImport } from './routes/_protected/(physical-asset)/peripherals/peripheral-sets/new'
+import { Route as ProtectedphysicalAssetPeripheralsInventoryNewImport } from './routes/_protected/(physical-asset)/peripherals/inventory/new'
+import { Route as ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditImport } from './routes/_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit'
+import { Route as ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditImport } from './routes/_protected/(physical-asset)/peripherals/inventory/$peripheralId/edit'
 
 // Create/Update Routes
 
@@ -140,6 +145,13 @@ const ProtectedclinicPatientsRoute = ProtectedclinicPatientsImport.update({
   getParentRoute: () => ProtectedLayoutRoute,
 } as any)
 
+const ProtectedphysicalAssetPeripheralsIndexRoute =
+  ProtectedphysicalAssetPeripheralsIndexImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => ProtectedphysicalAssetPeripheralsRoute,
+  } as any)
+
 const ProtectedclinicTreatmentsIndexRoute =
   ProtectedclinicTreatmentsIndexImport.update({
     id: '/(clinic)/treatments/',
@@ -166,6 +178,36 @@ const ProtectedclinicStaffListStaffIdRoute =
     id: '/(clinic)/staff-list/$staffId',
     path: '/staff-list/$staffId',
     getParentRoute: () => ProtectedLayoutRoute,
+  } as any)
+
+const ProtectedphysicalAssetPeripheralsPeripheralSetsNewRoute =
+  ProtectedphysicalAssetPeripheralsPeripheralSetsNewImport.update({
+    id: '/peripheral-sets/new',
+    path: '/peripheral-sets/new',
+    getParentRoute: () => ProtectedphysicalAssetPeripheralsRoute,
+  } as any)
+
+const ProtectedphysicalAssetPeripheralsInventoryNewRoute =
+  ProtectedphysicalAssetPeripheralsInventoryNewImport.update({
+    id: '/inventory/new',
+    path: '/inventory/new',
+    getParentRoute: () => ProtectedphysicalAssetPeripheralsRoute,
+  } as any)
+
+const ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditRoute =
+  ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditImport.update(
+    {
+      id: '/peripheral-sets/$peripheralSetId/edit',
+      path: '/peripheral-sets/$peripheralSetId/edit',
+      getParentRoute: () => ProtectedphysicalAssetPeripheralsRoute,
+    } as any,
+  )
+
+const ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditRoute =
+  ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditImport.update({
+    id: '/inventory/$peripheralId/edit',
+    path: '/inventory/$peripheralId/edit',
+    getParentRoute: () => ProtectedphysicalAssetPeripheralsRoute,
   } as any)
 
 // Populate the FileRoutesByPath interface
@@ -319,10 +361,72 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedclinicTreatmentsIndexImport
       parentRoute: typeof ProtectedLayoutImport
     }
+    '/_protected/(physical-asset)/peripherals/': {
+      id: '/_protected/(physical-asset)/peripherals/'
+      path: '/'
+      fullPath: '/peripherals/'
+      preLoaderRoute: typeof ProtectedphysicalAssetPeripheralsIndexImport
+      parentRoute: typeof ProtectedphysicalAssetPeripheralsImport
+    }
+    '/_protected/(physical-asset)/peripherals/inventory/new': {
+      id: '/_protected/(physical-asset)/peripherals/inventory/new'
+      path: '/inventory/new'
+      fullPath: '/peripherals/inventory/new'
+      preLoaderRoute: typeof ProtectedphysicalAssetPeripheralsInventoryNewImport
+      parentRoute: typeof ProtectedphysicalAssetPeripheralsImport
+    }
+    '/_protected/(physical-asset)/peripherals/peripheral-sets/new': {
+      id: '/_protected/(physical-asset)/peripherals/peripheral-sets/new'
+      path: '/peripheral-sets/new'
+      fullPath: '/peripherals/peripheral-sets/new'
+      preLoaderRoute: typeof ProtectedphysicalAssetPeripheralsPeripheralSetsNewImport
+      parentRoute: typeof ProtectedphysicalAssetPeripheralsImport
+    }
+    '/_protected/(physical-asset)/peripherals/inventory/$peripheralId/edit': {
+      id: '/_protected/(physical-asset)/peripherals/inventory/$peripheralId/edit'
+      path: '/inventory/$peripheralId/edit'
+      fullPath: '/peripherals/inventory/$peripheralId/edit'
+      preLoaderRoute: typeof ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditImport
+      parentRoute: typeof ProtectedphysicalAssetPeripheralsImport
+    }
+    '/_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit': {
+      id: '/_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit'
+      path: '/peripheral-sets/$peripheralSetId/edit'
+      fullPath: '/peripherals/peripheral-sets/$peripheralSetId/edit'
+      preLoaderRoute: typeof ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditImport
+      parentRoute: typeof ProtectedphysicalAssetPeripheralsImport
+    }
   }
 }
 
 // Create and export the route tree
+
+interface ProtectedphysicalAssetPeripheralsRouteChildren {
+  ProtectedphysicalAssetPeripheralsIndexRoute: typeof ProtectedphysicalAssetPeripheralsIndexRoute
+  ProtectedphysicalAssetPeripheralsInventoryNewRoute: typeof ProtectedphysicalAssetPeripheralsInventoryNewRoute
+  ProtectedphysicalAssetPeripheralsPeripheralSetsNewRoute: typeof ProtectedphysicalAssetPeripheralsPeripheralSetsNewRoute
+  ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditRoute: typeof ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditRoute
+  ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditRoute: typeof ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditRoute
+}
+
+const ProtectedphysicalAssetPeripheralsRouteChildren: ProtectedphysicalAssetPeripheralsRouteChildren =
+  {
+    ProtectedphysicalAssetPeripheralsIndexRoute:
+      ProtectedphysicalAssetPeripheralsIndexRoute,
+    ProtectedphysicalAssetPeripheralsInventoryNewRoute:
+      ProtectedphysicalAssetPeripheralsInventoryNewRoute,
+    ProtectedphysicalAssetPeripheralsPeripheralSetsNewRoute:
+      ProtectedphysicalAssetPeripheralsPeripheralSetsNewRoute,
+    ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditRoute:
+      ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditRoute,
+    ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditRoute:
+      ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditRoute,
+  }
+
+const ProtectedphysicalAssetPeripheralsRouteWithChildren =
+  ProtectedphysicalAssetPeripheralsRoute._addFileChildren(
+    ProtectedphysicalAssetPeripheralsRouteChildren,
+  )
 
 interface ProtectedLayoutRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
@@ -332,7 +436,7 @@ interface ProtectedLayoutRouteChildren {
   ProtectedfinancePaymentMethodsRoute: typeof ProtectedfinancePaymentMethodsRoute
   ProtectedfinancePurchasesRoute: typeof ProtectedfinancePurchasesRoute
   ProtectedfinanceSalesRoute: typeof ProtectedfinanceSalesRoute
-  ProtectedphysicalAssetPeripheralsRoute: typeof ProtectedphysicalAssetPeripheralsRoute
+  ProtectedphysicalAssetPeripheralsRoute: typeof ProtectedphysicalAssetPeripheralsRouteWithChildren
   ProtectedphysicalAssetStocksRoute: typeof ProtectedphysicalAssetStocksRoute
   ProtectedclinicStaffListStaffIdRoute: typeof ProtectedclinicStaffListStaffIdRoute
   ProtectedclinicTreatmentsTreatmentIdRoute: typeof ProtectedclinicTreatmentsTreatmentIdRoute
@@ -349,7 +453,7 @@ const ProtectedLayoutRouteChildren: ProtectedLayoutRouteChildren = {
   ProtectedfinancePurchasesRoute: ProtectedfinancePurchasesRoute,
   ProtectedfinanceSalesRoute: ProtectedfinanceSalesRoute,
   ProtectedphysicalAssetPeripheralsRoute:
-    ProtectedphysicalAssetPeripheralsRoute,
+    ProtectedphysicalAssetPeripheralsRouteWithChildren,
   ProtectedphysicalAssetStocksRoute: ProtectedphysicalAssetStocksRoute,
   ProtectedclinicStaffListStaffIdRoute: ProtectedclinicStaffListStaffIdRoute,
   ProtectedclinicTreatmentsTreatmentIdRoute:
@@ -378,12 +482,17 @@ export interface FileRoutesByFullPath {
   '/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
   '/purchases': typeof ProtectedfinancePurchasesRoute
   '/sales': typeof ProtectedfinanceSalesRoute
-  '/peripherals': typeof ProtectedphysicalAssetPeripheralsRoute
+  '/peripherals': typeof ProtectedphysicalAssetPeripheralsRouteWithChildren
   '/stocks': typeof ProtectedphysicalAssetStocksRoute
   '/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
   '/staff-list': typeof ProtectedclinicStaffListIndexRoute
   '/treatments': typeof ProtectedclinicTreatmentsIndexRoute
+  '/peripherals/': typeof ProtectedphysicalAssetPeripheralsIndexRoute
+  '/peripherals/inventory/new': typeof ProtectedphysicalAssetPeripheralsInventoryNewRoute
+  '/peripherals/peripheral-sets/new': typeof ProtectedphysicalAssetPeripheralsPeripheralSetsNewRoute
+  '/peripherals/inventory/$peripheralId/edit': typeof ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditRoute
+  '/peripherals/peripheral-sets/$peripheralSetId/edit': typeof ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditRoute
 }
 
 export interface FileRoutesByTo {
@@ -402,12 +511,16 @@ export interface FileRoutesByTo {
   '/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
   '/purchases': typeof ProtectedfinancePurchasesRoute
   '/sales': typeof ProtectedfinanceSalesRoute
-  '/peripherals': typeof ProtectedphysicalAssetPeripheralsRoute
   '/stocks': typeof ProtectedphysicalAssetStocksRoute
   '/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
   '/staff-list': typeof ProtectedclinicStaffListIndexRoute
   '/treatments': typeof ProtectedclinicTreatmentsIndexRoute
+  '/peripherals': typeof ProtectedphysicalAssetPeripheralsIndexRoute
+  '/peripherals/inventory/new': typeof ProtectedphysicalAssetPeripheralsInventoryNewRoute
+  '/peripherals/peripheral-sets/new': typeof ProtectedphysicalAssetPeripheralsPeripheralSetsNewRoute
+  '/peripherals/inventory/$peripheralId/edit': typeof ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditRoute
+  '/peripherals/peripheral-sets/$peripheralSetId/edit': typeof ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditRoute
 }
 
 export interface FileRoutesById {
@@ -427,12 +540,17 @@ export interface FileRoutesById {
   '/_protected/(finance)/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
   '/_protected/(finance)/purchases': typeof ProtectedfinancePurchasesRoute
   '/_protected/(finance)/sales': typeof ProtectedfinanceSalesRoute
-  '/_protected/(physical-asset)/peripherals': typeof ProtectedphysicalAssetPeripheralsRoute
+  '/_protected/(physical-asset)/peripherals': typeof ProtectedphysicalAssetPeripheralsRouteWithChildren
   '/_protected/(physical-asset)/stocks': typeof ProtectedphysicalAssetStocksRoute
   '/_protected/(clinic)/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/_protected/(clinic)/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
   '/_protected/(clinic)/staff-list/': typeof ProtectedclinicStaffListIndexRoute
   '/_protected/(clinic)/treatments/': typeof ProtectedclinicTreatmentsIndexRoute
+  '/_protected/(physical-asset)/peripherals/': typeof ProtectedphysicalAssetPeripheralsIndexRoute
+  '/_protected/(physical-asset)/peripherals/inventory/new': typeof ProtectedphysicalAssetPeripheralsInventoryNewRoute
+  '/_protected/(physical-asset)/peripherals/peripheral-sets/new': typeof ProtectedphysicalAssetPeripheralsPeripheralSetsNewRoute
+  '/_protected/(physical-asset)/peripherals/inventory/$peripheralId/edit': typeof ProtectedphysicalAssetPeripheralsInventoryPeripheralIdEditRoute
+  '/_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit': typeof ProtectedphysicalAssetPeripheralsPeripheralSetsPeripheralSetIdEditRoute
 }
 
 export interface FileRouteTypes {
@@ -459,6 +577,11 @@ export interface FileRouteTypes {
     | '/treatments/$treatmentId'
     | '/staff-list'
     | '/treatments'
+    | '/peripherals/'
+    | '/peripherals/inventory/new'
+    | '/peripherals/peripheral-sets/new'
+    | '/peripherals/inventory/$peripheralId/edit'
+    | '/peripherals/peripheral-sets/$peripheralSetId/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -476,12 +599,16 @@ export interface FileRouteTypes {
     | '/payment-methods'
     | '/purchases'
     | '/sales'
-    | '/peripherals'
     | '/stocks'
     | '/staff-list/$staffId'
     | '/treatments/$treatmentId'
     | '/staff-list'
     | '/treatments'
+    | '/peripherals'
+    | '/peripherals/inventory/new'
+    | '/peripherals/peripheral-sets/new'
+    | '/peripherals/inventory/$peripheralId/edit'
+    | '/peripherals/peripheral-sets/$peripheralSetId/edit'
   id:
     | '__root__'
     | '/'
@@ -505,6 +632,11 @@ export interface FileRouteTypes {
     | '/_protected/(clinic)/treatments/$treatmentId'
     | '/_protected/(clinic)/staff-list/'
     | '/_protected/(clinic)/treatments/'
+    | '/_protected/(physical-asset)/peripherals/'
+    | '/_protected/(physical-asset)/peripherals/inventory/new'
+    | '/_protected/(physical-asset)/peripherals/peripheral-sets/new'
+    | '/_protected/(physical-asset)/peripherals/inventory/$peripheralId/edit'
+    | '/_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit'
   fileRoutesById: FileRoutesById
 }
 
@@ -619,7 +751,14 @@ export const routeTree = rootRoute
     },
     "/_protected/(physical-asset)/peripherals": {
       "filePath": "_protected/(physical-asset)/peripherals.tsx",
-      "parent": "/_protected"
+      "parent": "/_protected",
+      "children": [
+        "/_protected/(physical-asset)/peripherals/",
+        "/_protected/(physical-asset)/peripherals/inventory/new",
+        "/_protected/(physical-asset)/peripherals/peripheral-sets/new",
+        "/_protected/(physical-asset)/peripherals/inventory/$peripheralId/edit",
+        "/_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit"
+      ]
     },
     "/_protected/(physical-asset)/stocks": {
       "filePath": "_protected/(physical-asset)/stocks.tsx",
@@ -640,6 +779,26 @@ export const routeTree = rootRoute
     "/_protected/(clinic)/treatments/": {
       "filePath": "_protected/(clinic)/treatments/index.tsx",
       "parent": "/_protected"
+    },
+    "/_protected/(physical-asset)/peripherals/": {
+      "filePath": "_protected/(physical-asset)/peripherals/index.tsx",
+      "parent": "/_protected/(physical-asset)/peripherals"
+    },
+    "/_protected/(physical-asset)/peripherals/inventory/new": {
+      "filePath": "_protected/(physical-asset)/peripherals/inventory/new.tsx",
+      "parent": "/_protected/(physical-asset)/peripherals"
+    },
+    "/_protected/(physical-asset)/peripherals/peripheral-sets/new": {
+      "filePath": "_protected/(physical-asset)/peripherals/peripheral-sets/new.tsx",
+      "parent": "/_protected/(physical-asset)/peripherals"
+    },
+    "/_protected/(physical-asset)/peripherals/inventory/$peripheralId/edit": {
+      "filePath": "_protected/(physical-asset)/peripherals/inventory/$peripheralId/edit.tsx",
+      "parent": "/_protected/(physical-asset)/peripherals"
+    },
+    "/_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit": {
+      "filePath": "_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit.tsx",
+      "parent": "/_protected/(physical-asset)/peripherals"
     }
   }
 }
