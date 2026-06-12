@@ -52,7 +52,7 @@ const ReservationDateTimeFields: React.FC<Props> = ({ form, date }) => {
   return (
     <div className="flex flex-col gap-2">
       <p className="text-xs leading-none text-gray-900">Date & Time</p>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 justify-between">
         <div className="flex min-h-10 shrink-0 items-center gap-3">
           <span className="h-8 w-1 rounded-full bg-primary" />
           <span className="text-sm font-semibold text-gray-900">

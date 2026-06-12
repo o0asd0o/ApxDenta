@@ -7,6 +7,7 @@ import * as getTotalTreatments from './handlers/get-total-treatments';
 import * as getTreatment from './handlers/get-treatment';
 import * as getTreatmentRatings from './handlers/get-treatment-ratings';
 import * as getTreatmentReviews from './handlers/get-treatment-reviews';
+import * as getReservationTreatmentOptions from './handlers/get-reservation-treatment-options';
 import * as updateTreatment from './handlers/update-treatment';
 
 const treatments = router({
@@ -37,6 +38,9 @@ const treatments = router({
   getTreatmentReviews: protectedProcedure
     .input(getTreatmentReviews.inputSchema)
     .query(getTreatmentReviews.handler),
+  getReservationTreatmentOptions: protectedProcedure
+    .input(getReservationTreatmentOptions.inputSchema)
+    .query(getReservationTreatmentOptions.handler),
 });
 
 export default treatments;

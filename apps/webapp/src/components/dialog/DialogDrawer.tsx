@@ -83,7 +83,7 @@ export const DialogDrawer: React.FC<Props> = ({
         >
           <div
             className={cn(
-              'grid gap-4 py-4 h-[calc(100%_-_70px)] overflow-y-scroll',
+              'grid gap-4 py-4 h-[calc(100%_-_70px)] overflow-y-auto',
               !!footer && 'px-6',
             )}
           >

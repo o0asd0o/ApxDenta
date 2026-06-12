@@ -1,4 +1,5 @@
 import type { ReservationStatus } from '@repo/domain/db';
+import type { ReservationOralHygieneHabitsFormType } from '@repo/schemas';
 
 export type ViewMode = 'Day' | 'Week';
 
@@ -10,12 +11,18 @@ export interface Doctor {
   position: string;
   todayAppointments: number;
   isAvailable: boolean;
+  assignedTreatmentIds: string[];
 }
 
 export interface Patient {
   id: string;
   name: string;
   avatar?: string;
+  email?: string;
+  phoneNumber?: string;
+  age?: number;
+  gender?: 'MALE' | 'FEMALE';
+  oralHygieneHabits?: ReservationOralHygieneHabitsFormType;
 }
 
 export interface Treatment {

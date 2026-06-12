@@ -19,9 +19,16 @@ Clinic reservation calendar UI, reservation route entrypoint, reservation visual
 - Day view reservation cards can be dragged to a different valid 30-minute
   slot; the actual time/doctor mutation happens only after the reschedule
   confirmation dialog is accepted.
-- The current waitlist create flow is local/mock-only. It appends a pending
-  reservation in UI state and keeps the shape compatible with Prisma
-  `Reservation`, `Patient`, `Staff`, and `Treatment` relationships.
+- The waitlist create flow is API-backed. The webapp lists reservations from
+  `trpc.reservations.getAllReservations`, creates `PENDING` waitlist
+  reservations through `trpc.reservations.createReservation`, and persists
+  reschedules through `trpc.reservations.rescheduleReservation`.
+- Waitlist reservation creation requires selecting an existing patient. The
+  reservation form may collect typed patient details for UI continuity, but it
+  must not silently create incomplete `Patient` records.
+- When an existing patient is selected in the waitlist form, the patient's
+  saved oral-hygiene habits should prefill the oral-hygiene step and advance
+  the user to that final submit step.
 
 ## Load When
 

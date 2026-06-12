@@ -14,6 +14,7 @@ type Props = {
   setOpen: (open: boolean) => void;
   request: ReservationRescheduleRequest | null;
   onConfirm: () => void;
+  isSaving?: boolean;
 };
 
 const formatTime = (date: Date) => {
@@ -29,6 +30,7 @@ const RescheduleReservationDialog: React.FC<Props> = ({
   setOpen,
   request,
   onConfirm,
+  isSaving = false,
 }) => {
   const patientName = request?.reservation.patient.name;
   const doctorName = request
@@ -65,10 +67,14 @@ const RescheduleReservationDialog: React.FC<Props> = ({
           </p>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)}>
+          <Button
+            variant="outline"
+            onClick={() => setOpen(false)}
+            disabled={isSaving}
+          >
             Cancel
           </Button>
-          <Button variant="primary" onClick={onConfirm}>
+          <Button variant="primary" onClick={onConfirm} disabled={isSaving}>
             Reschedule
           </Button>
         </DialogFooter>

@@ -19,10 +19,34 @@ import PatientNameInput from '../components/PatientNameInput';
 type Props = {
   form: UseFormReturn<BasicInformationFormValues>;
   patients: Patient[];
+  onPatientPrefill?: (patient: Patient) => void;
 };
 
-export const BasicInformationForm: React.FC<Props> = ({ form, patients }) => {
+export const BasicInformationForm: React.FC<Props> = ({
+  form,
+  patients,
+  onPatientPrefill,
+}) => {
   const selectedPatientId = form.watch('patientId');
+
+  const clearPatientDetails = () => {
+    form.setValue('email', '', {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    form.setValue('phoneNumber', '', {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    form.setValue('age', undefined, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    form.setValue('gender', undefined, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -42,6 +66,7 @@ export const BasicInformationForm: React.FC<Props> = ({ form, patients }) => {
                     shouldDirty: true,
                     shouldValidate: true,
                   });
+                  clearPatientDetails();
                   field.onChange(name);
                 }}
                 onPatientSelect={(patient) => {
@@ -53,6 +78,23 @@ export const BasicInformationForm: React.FC<Props> = ({ form, patients }) => {
                     shouldDirty: true,
                     shouldValidate: true,
                   });
+                  form.setValue('email', patient.email ?? '', {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  form.setValue('phoneNumber', patient.phoneNumber ?? '', {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  form.setValue('age', patient.age, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  form.setValue('gender', patient.gender, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  onPatientPrefill?.(patient);
                 }}
                 onPatientClear={() => {
                   form.setValue('patientId', '', {
@@ -63,6 +105,7 @@ export const BasicInformationForm: React.FC<Props> = ({ form, patients }) => {
                     shouldDirty: true,
                     shouldValidate: true,
                   });
+                  clearPatientDetails();
                 }}
                 placeholder="Search or enter patient name"
               />
@@ -114,7 +157,7 @@ export const BasicInformationForm: React.FC<Props> = ({ form, patients }) => {
                 <RadioCardGroup
                   className="grid-cols-2 text-sm"
                   onValueChange={field.onChange}
-                  defaultValue={field.value}
+                  value={field.value}
                 >
                   <RadioCardItem value="MALE">
                     <div className="flex items-center gap-3">

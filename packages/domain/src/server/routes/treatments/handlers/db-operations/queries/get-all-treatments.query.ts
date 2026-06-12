@@ -39,6 +39,18 @@ export const getAllTreatments = async ({
     query = query.where('Treatment.id', 'in', input.treatmentIdIn);
   }
 
+  if (input.staffId) {
+    const staffId = input.staffId;
+    query = query.where(({ exists, selectFrom }) =>
+      exists(
+        selectFrom('_StaffAssignedTreatment')
+          .select('id')
+          .whereRef('_StaffAssignedTreatment.B', '=', 'Treatment.id')
+          .where('_StaffAssignedTreatment.A', '=', staffId),
+      ),
+    );
+  }
+
   if (input.search) {
     query = query.where((eb) => {
       const search = input.search?.toLowerCase();

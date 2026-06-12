@@ -1,5 +1,6 @@
 import { Combobox } from '@/components/Combobox';
 import React from 'react';
+import { formatTreatmentDuration } from '../../components/__helpers';
 import type { TreatmentOption } from '../../components/__types';
 
 type Props = {
@@ -7,12 +8,6 @@ type Props = {
   onChange?: (value: string) => void;
   treatments: TreatmentOption[];
   placeholder?: string;
-};
-
-const formatDuration = (duration: number) => {
-  return duration % 60 === 0
-    ? `${duration / 60} hour(s)`
-    : `${duration / 60} hour(s)`;
 };
 
 const TreatmentInput: React.FC<Props> = ({
@@ -33,7 +28,7 @@ const TreatmentInput: React.FC<Props> = ({
           <div className="inline-flex w-full items-center justify-between gap-3">
             <span>{treatment.name}</span>
             <span className="text-xs text-gray-400">
-              {formatDuration(treatment.duration)}
+              {formatTreatmentDuration(treatment.duration)}
             </span>
           </div>
         ),

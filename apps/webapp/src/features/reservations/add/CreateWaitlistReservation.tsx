@@ -9,7 +9,7 @@ import { type Resolver, type UseFormReturn, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { ZodType } from 'zod';
 import {
-  createLocalReservationId,
+  addMinutes,
   formatTimeValue,
   getDateAtTime,
   getDateKey,
@@ -51,7 +51,8 @@ type Props = {
   patients: Patient[];
   treatments: TreatmentOption[];
   reservations: Reservation[];
-  onCreateReservation: (input: WaitlistReservationInput) => void;
+  onCreateReservation: (input: WaitlistReservationInput) => Promise<void> | void;
+  isSaving?: boolean;
 };
 
 const getDefaultFormValues = (slot: ReservationAddSlot): FormFieldValues => ({
@@ -83,6 +84,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
   treatments,
   reservations,
   onCreateReservation,
+  isSaving = false,
 }) => {
   const stepper = useFormStepper();
   const utils = useStepperUtils();
@@ -153,26 +155,31 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
 
     if (!treatmentAndDentist || !basicInformation) return null;
 
-    const startTime = getDateAtTime(slot.date, treatmentAndDentist.startTime);
-    const endTime = getDateAtTime(slot.date, treatmentAndDentist.endTime);
     const treatment = treatments.find(
       (item) => item.id === treatmentAndDentist.treatmentId,
     );
 
     if (!treatment) return null;
 
+    const startTime = getDateAtTime(slot.date, treatmentAndDentist.startTime);
+    const parsedEndTime = treatmentAndDentist.endTime
+      ? getDateAtTime(slot.date, treatmentAndDentist.endTime)
+      : null;
+    const endTime =
+      parsedEndTime && parsedEndTime > startTime
+        ? parsedEndTime
+        : addMinutes(startTime, treatment.duration);
+
     const existingPatient = patients.find(
       (patient) => patient.id === basicInformation.patientId,
     );
-    const patient = existingPatient ?? {
-      id: `local-patient-${createLocalReservationId()}`,
-      name: basicInformation.patientName,
-    };
+
+    if (!existingPatient) return null;
 
     return {
       slot,
       treatment,
-      patient,
+      patient: existingPatient,
       startTime,
       endTime,
       duration: getDurationInMinutes(startTime, endTime),
@@ -181,7 +188,73 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
     };
   };
 
-  const onSubmit = (values: FormFieldValues) => {
+  const prefillOralHygieneHabits = (patient: Patient) => {
+    if (!patient.oralHygieneHabits) return;
+
+    const basicInformation: BasicInformationFormValues = {
+      patientId: patient.id,
+      patientName: patient.name,
+      email: patient.email ?? '',
+      phoneNumber: patient.phoneNumber ?? '',
+      age: patient.age,
+      gender: patient.gender,
+    };
+
+    form.setValue('lastDentalVisit', patient.oralHygieneHabits.lastDentalVisit, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    form.setValue('dentalCareStart', patient.oralHygieneHabits.dentalCareStart, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    form.setValue(
+      'washTeethFrequency',
+      patient.oralHygieneHabits.washTeethFrequency,
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
+    );
+    form.setValue(
+      'oralHygieneDuration',
+      patient.oralHygieneHabits.oralHygieneDuration,
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
+    );
+    form.setValue(
+      'changeToothBrushFrequency',
+      patient.oralHygieneHabits.changeToothBrushFrequency,
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
+    );
+    form.setValue('usingMouthWash', patient.oralHygieneHabits.usingMouthWash, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+    form.setValue(
+      'usingDentalFloss',
+      patient.oralHygieneHabits.usingDentalFloss,
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
+    );
+
+    setFormValues?.((currentValues) => ({
+      ...currentValues,
+      basicInformation,
+      oralHygieneHabits: patient.oralHygieneHabits,
+    }));
+    form.clearErrors();
+    stepper.goTo('oralHygieneHabits');
+  };
+
+  const onSubmit = async (values: FormFieldValues) => {
     const stepId = stepper.current.id as keyof WaitlistFormValues;
     const nextValues = {
       ...formValues,
@@ -204,7 +277,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
     const input = createReservationInput(nextValues);
 
     if (!input) {
-      toast.error('Please complete the waitlist form before saving.');
+      toast.error('Please select an existing patient before saving.');
       return;
     }
 
@@ -221,12 +294,20 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
       return;
     }
 
-    onCreateReservation(input);
-    form.reset(getDefaultFormValues(slot));
-    setOpen(false);
-    toast.success(`${input.patient.name} - successfully registered`, {
-      description: '#RSVA001 is waiting for payment',
-    });
+    try {
+      await onCreateReservation(input);
+      form.reset(getDefaultFormValues(slot));
+      setOpen(false);
+      toast.success(`${input.patient.name} - successfully registered`, {
+        description: '#RSVA001 is waiting for payment',
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to create reservation. Please try again.',
+      );
+    }
   };
 
   return (
@@ -258,7 +339,12 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
                 Back
               </Button>
             )}
-            <Button type="submit" variant="primary" className="w-[120px]">
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-[120px]"
+              disabled={isSaving}
+            >
               {stepper.isLast ? 'Save' : 'Next'}
             </Button>
           </>
@@ -297,6 +383,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
                       form as unknown as UseFormReturn<BasicInformationFormValues>
                     }
                     patients={patients}
+                    onPatientPrefill={prefillOralHygieneHabits}
                   />
                 ),
                 oralHygieneHabits: () => (
