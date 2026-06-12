@@ -16,6 +16,7 @@ export const getAllReservations = async ({
       'Reservation.duration',
       'Reservation.status',
       'Reservation.note',
+      'Reservation.peripheralSetId',
     ])
     .select((eb) =>
       jsonObjectFrom(
@@ -68,6 +69,19 @@ export const getAllReservations = async ({
           .select(['Treatment.id', 'Treatment.name'])
           .whereRef('Treatment.id', '=', 'Reservation.initialTreatmentId'),
       ).as('treatment'),
+    )
+    .select((eb) =>
+      jsonObjectFrom(
+        eb
+          .selectFrom('PeripheralSet')
+          .select([
+            'PeripheralSet.id',
+            'PeripheralSet.name',
+            'PeripheralSet.description',
+            'PeripheralSet.isActive',
+          ])
+          .whereRef('PeripheralSet.id', '=', 'Reservation.peripheralSetId'),
+      ).as('peripheralSet'),
     )
     .where('Reservation.organizationId', '=', organizationId)
     .where('Reservation.isArchived', '=', false);

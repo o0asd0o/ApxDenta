@@ -18,6 +18,7 @@ export const createReservation = async ({
       duration: input.duration,
       startTime: input.startTime,
       endTime: input.endTime,
+      peripheralSetId: input.peripheralSetId,
     })
     .returning('id')
     .executeTakeFirstOrThrow();

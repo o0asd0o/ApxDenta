@@ -18,10 +18,14 @@ import RescheduleReservationDialog from './components/RescheduleReservationDialo
 import ReservationFilterDialog from './components/ReservationFilterDialog';
 import WeekView from './components/WeekView';
 import {
+  formatTimeValue,
+  getDateAtTime,
   mapApiDoctorToReservationDoctor,
   mapApiPatientToReservationPatient,
+  mapApiPeripheralSetToPeripheralSet,
   mapApiReservationToReservation,
   mapApiTreatmentToTreatmentOption,
+  markPeripheralSetAvailability,
 } from './components/__helpers';
 import type {
   ReservationAddSlot,
@@ -90,6 +94,10 @@ const Reservations: React.FC = () => {
     }),
     enabled: Boolean(waitlist.value),
   });
+  const { data: peripheralSetList } = useQuery({
+    ...trpc.peripherals.getPeripheralSets.queryOptions({}),
+    enabled: Boolean(waitlist.value),
+  });
 
   const reservations = useMemo<Reservation[]>(() => {
     return (reservationList?.data ?? [])
@@ -119,6 +127,30 @@ const Reservations: React.FC = () => {
       slotDoctorTreatmentIds.includes(treatment.id),
     );
   }, [treatmentList?.data, waitlist.value?.doctor.assignedTreatmentIds]);
+
+  const peripheralSetOptions = useMemo(() => {
+    if (!waitlist.value) return [];
+
+    const slotStart = getDateAtTime(
+      waitlist.value.date,
+      formatTimeValue(waitlist.value.startTime),
+    );
+    const slotEnd = getDateAtTime(
+      waitlist.value.date,
+      formatTimeValue(waitlist.value.endTime),
+    );
+
+    const sets = (peripheralSetList?.data ?? []).map(
+      mapApiPeripheralSetToPeripheralSet,
+    );
+
+    return markPeripheralSetAvailability(
+      sets,
+      slotStart,
+      slotEnd,
+      reservations,
+    );
+  }, [peripheralSetList?.data, reservations, waitlist.value]);
 
   const invalidateReservations = async () => {
     await queryClient.invalidateQueries({
@@ -194,6 +226,7 @@ const Reservations: React.FC = () => {
       startTime: input.startTime,
       endTime: input.endTime,
       duration: input.duration,
+      peripheralSetId: input.peripheralSetId,
       note: input.note ?? null,
     });
   };
@@ -208,6 +241,8 @@ const Reservations: React.FC = () => {
         startTime: rescheduleRequest.startTime,
         endTime: rescheduleRequest.endTime,
         duration: rescheduleRequest.duration,
+        peripheralSetId: rescheduleRequest.peripheralSetId,
+        initialTreatmentId: rescheduleRequest.reservation.treatment.id,
       });
       setRescheduleRequest(null);
       toast.success('Reservation rescheduled successfully');
@@ -295,6 +330,7 @@ const Reservations: React.FC = () => {
                 doctors={doctors}
                 patients={patientOptions}
                 treatments={treatmentOptions}
+                peripheralSets={peripheralSetOptions}
                 reservations={reservations}
                 onCreateReservation={handleCreateReservation}
                 isSaving={isCreatingReservation || treatmentsLoading}

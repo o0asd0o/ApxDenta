@@ -2,7 +2,9 @@
 
 ## Scope
 
-Stock and peripheral management UI plus matching domain routes.
+Stock and peripheral management UI plus matching domain routes. Also
+covers the `PeripheralSet` model that aggregates chair + equipment into a
+single bookable facility and is the conflict boundary for reservations.
 
 ## Current Baseline
 
@@ -11,11 +13,40 @@ Stock and peripheral management UI plus matching domain routes.
 - `apps/webapp/src/routes/_protected/(physical-asset)/**`
 - `packages/domain/src/server/routes/stocks/**`
 - `packages/domain/src/server/routes/peripherals/**`
+- `packages/domain/src/db/prisma/schema.prisma` — `PeripheralSet` model
+  with `_TreatmentPeripheralSets` join table to `Treatment`
+- `packages/domain/src/db/seeder-fixtures/peripheral-sets.ts` — sample
+  chair/suite records
+- `apps/webapp/src/features/reservations/**` — peripheral set is selected
+  inside the Treatment & Dentist step of the reservation add flow and is
+  used as the conflict boundary there
+
+## PeripheralSet vs Peripheral
+
+`Peripheral` (existing) is a per-asset inventory row with SKU, vendor, and
+purchase metadata. `PeripheralSet` (new) is a configured facility that
+groups one or more peripherals and is what reservations book against.
+The two are intentionally separate concerns: inventory tracks what the
+clinic owns; peripheral sets track what the clinic can schedule.
+
+## Domain Routes
+
+`peripherals.getPeripheralSets({ treatmentId? })` lists active sets in the
+organization, optionally filtered to sets compatible with a given
+treatment. `peripherals.getAvailablePeripheralSets({ treatmentId,
+startTime, endTime, excludeReservationId? })` adds the half-open range
+overlap check and returns only sets that are free in the requested
+window. Both procedures are organization-scoped.
 
 ## Load When
 
-Load this context for stock, peripheral, physical-asset route, inventory table, or physical-asset domain changes.
+Load this context for stock, peripheral, peripheral-set, physical-asset
+route, inventory table, or physical-asset domain changes. Also load when
+changing reservation conflict semantics, because the peripheral set is
+the conflict boundary.
 
 ## Update Triggers
 
-Update this file when stock/peripheral lifecycle, inventory rules, physical-asset ownership, or domain route contracts change.
+Update this file when stock/peripheral/peripheral-set lifecycle,
+inventory rules, physical-asset ownership, or domain route contracts
+change.

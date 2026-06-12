@@ -1,11 +1,56 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatTreatmentDuration,
+  getReservationConflict,
+  isReservationRangeAvailable,
   mapApiDoctorToReservationDoctor,
   mapApiPatientToReservationPatient,
+  mapApiPeripheralSetToPeripheralSet,
   mapApiReservationToReservation,
   mapApiTreatmentToTreatmentOption,
+  markPeripheralSetAvailability,
+  treatmentHoursToMinutes,
 } from './__helpers';
+import type { Reservation } from './types';
+
+const baseDoctor = {
+  id: 'doctor-1',
+  firstName: 'Soap',
+  lastName: 'Mactavish',
+  position: 'Dentist',
+};
+
+const basePatient = {
+  id: 'patient-1',
+  name: 'Rafli Jainudin',
+  avatar: 'https://example.com/patient.png',
+};
+
+const baseTreatment = {
+  id: 'treatment-1',
+  name: 'General Checkup',
+};
+
+const makeReservation = (overrides: Partial<Reservation>): Reservation => ({
+  id: 'reservation-base',
+  startTime: new Date('2026-06-12T01:00:00.000Z'),
+  endTime: new Date('2026-06-12T02:00:00.000Z'),
+  duration: 60,
+  status: 'PENDING',
+  doctor: {
+    id: 'doctor-1',
+    firstName: 'Soap',
+    lastName: 'Mactavish',
+    position: 'Dentist',
+    todayAppointments: 0,
+    isAvailable: true,
+    assignedTreatmentIds: [],
+  },
+  patient: { id: 'patient-1', name: 'Rafli Jainudin' },
+  treatment: { id: 'treatment-1', name: 'General Checkup' },
+  peripheralSet: null,
+  ...overrides,
+});
 
 describe('reservation API mapping helpers', () => {
   it('maps a calendar API reservation into the existing calendar DTO', () => {
@@ -19,22 +64,9 @@ describe('reservation API mapping helpers', () => {
       duration: 60,
       status: 'PENDING',
       note: 'WAITING PAYMENT',
-      doctor: {
-        id: 'doctor-1',
-        firstName: 'Soap',
-        lastName: 'Mactavish',
-        position: 'Dentist',
-        avatar: 'https://example.com/doctor.png',
-      },
-      patient: {
-        id: 'patient-1',
-        name: 'Rafli Jainudin',
-        avatar: 'https://example.com/patient.png',
-      },
-      treatment: {
-        id: 'treatment-1',
-        name: 'General Checkup',
-      },
+      doctor: { ...baseDoctor, avatar: 'https://example.com/doctor.png' },
+      patient: basePatient,
+      treatment: baseTreatment,
     });
 
     expect(reservation).toEqual({
@@ -63,6 +95,7 @@ describe('reservation API mapping helpers', () => {
         id: 'treatment-1',
         name: 'General Checkup',
       },
+      peripheralSet: null,
     });
   });
 
@@ -140,5 +173,134 @@ describe('reservation API mapping helpers', () => {
     expect(formatTreatmentDuration(30)).toBe('30m');
     expect(formatTreatmentDuration(60)).toBe('1hr');
     expect(formatTreatmentDuration(90)).toBe('1.5hr');
+  });
+});
+
+describe('treatment duration boundary', () => {
+  it('converts hour-stored treatment durations to whole minutes', () => {
+    expect(treatmentHoursToMinutes(0.5)).toBe(30);
+    expect(treatmentHoursToMinutes(1)).toBe(60);
+    expect(treatmentHoursToMinutes(1.5)).toBe(90);
+    expect(treatmentHoursToMinutes(2)).toBe(120);
+    expect(treatmentHoursToMinutes(3)).toBe(180);
+  });
+
+  it('floors sub-30-minute treatments up to the 30-minute tile minimum', () => {
+    expect(treatmentHoursToMinutes(0.1)).toBe(30);
+  });
+});
+
+describe('peripheral set conflict boundary', () => {
+  const startTime = new Date('2026-06-12T01:00:00.000Z');
+  const endTime = new Date('2026-06-12T02:00:00.000Z');
+
+  it('does not flag a conflict on a different peripheral set', () => {
+    const reservations: Reservation[] = [
+      makeReservation({
+        id: 'existing',
+        startTime: new Date('2026-06-12T01:00:00.000Z'),
+        endTime: new Date('2026-06-12T02:00:00.000Z'),
+        peripheralSet: {
+          id: 'set-A',
+          name: 'Chair A',
+          isActive: true,
+        },
+      }),
+    ];
+
+    expect(
+      getReservationConflict({
+        doctorId: 'doctor-1',
+        startTime,
+        endTime,
+        reservations,
+        peripheralSetId: 'set-B',
+      }),
+    ).toBeUndefined();
+
+    expect(
+      isReservationRangeAvailable({
+        doctorId: 'doctor-1',
+        startTime,
+        endTime,
+        reservations,
+        peripheralSetId: 'set-B',
+      }),
+    ).toBe(true);
+  });
+
+  it('flags a conflict on the same peripheral set even for a different doctor', () => {
+    const reservations: Reservation[] = [
+      makeReservation({
+        id: 'existing',
+        startTime: new Date('2026-06-12T01:00:00.000Z'),
+        endTime: new Date('2026-06-12T02:00:00.000Z'),
+        doctor: {
+          id: 'doctor-2',
+          firstName: 'Other',
+          lastName: 'Doctor',
+          position: 'Dentist',
+          todayAppointments: 0,
+          isAvailable: true,
+          assignedTreatmentIds: [],
+        },
+        peripheralSet: {
+          id: 'set-A',
+          name: 'Chair A',
+          isActive: true,
+        },
+      }),
+    ];
+
+    expect(
+      getReservationConflict({
+        doctorId: 'doctor-1',
+        startTime,
+        endTime,
+        reservations,
+        peripheralSetId: 'set-A',
+      }),
+    ).toBeDefined();
+  });
+});
+
+describe('peripheral set availability marking', () => {
+  it('marks only sets with overlapping reservations as occupied', () => {
+    const startTime = new Date('2026-06-12T01:00:00.000Z');
+    const endTime = new Date('2026-06-12T02:00:00.000Z');
+
+    const sets = [
+      mapApiPeripheralSetToPeripheralSet({
+        id: 'set-A',
+        name: 'Chair A',
+      }),
+      mapApiPeripheralSetToPeripheralSet({
+        id: 'set-B',
+        name: 'Chair B',
+      }),
+    ];
+
+    const reservations: Reservation[] = [
+      makeReservation({
+        id: 'existing',
+        startTime: new Date('2026-06-12T01:30:00.000Z'),
+        endTime: new Date('2026-06-12T02:30:00.000Z'),
+        peripheralSet: {
+          id: 'set-A',
+          name: 'Chair A',
+          isActive: true,
+        },
+      }),
+    ];
+
+    const marked = markPeripheralSetAvailability(
+      sets,
+      startTime,
+      endTime,
+      reservations,
+    );
+
+    expect(marked.find((s) => s.id === 'set-A')?.isAvailable).toBe(false);
+    expect(marked.find((s) => s.id === 'set-B')?.isAvailable).toBe(true);
   });
 });

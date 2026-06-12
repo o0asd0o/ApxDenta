@@ -1,11 +1,18 @@
 import type { ReservationStatus } from '@repo/domain/db';
 import type {
   OralHygieneHabitsFormValues,
+  PeripheralSetOption,
   ReservationRangeValidationContext,
   TreatmentOption,
 } from './__types';
 import { BREAK_TIME } from './mockData';
-import type { Doctor, Patient, Reservation, TimeSlot } from './types';
+import type {
+  Doctor,
+  Patient,
+  PeripheralSet,
+  Reservation,
+  TimeSlot,
+} from './types';
 
 const HALF_HOUR_MINUTES = 30;
 const ONE_HOUR_MINUTES = 60;
@@ -31,6 +38,13 @@ type ApiReservationTreatment = {
   name: string;
 } | null;
 
+type ApiReservationPeripheralSet = {
+  id: string;
+  name: string;
+  description?: string | null;
+  isActive?: boolean | null;
+} | null;
+
 type ApiReservation = {
   id: string;
   startTime: Date | string;
@@ -41,6 +55,7 @@ type ApiReservation = {
   doctor: ApiReservationDoctor;
   patient: ApiReservationPatient;
   treatment: ApiReservationTreatment;
+  peripheralSet?: ApiReservationPeripheralSet;
 };
 
 type ApiDoctor = {
@@ -80,6 +95,13 @@ type ApiTreatment = {
   startingPrice?: number | null;
 };
 
+type ApiPeripheralSet = {
+  id: string;
+  name: string;
+  description?: string | null;
+  isActive?: boolean | null;
+};
+
 const getAvatarUrl = (avatar: ApiAvatar) => {
   if (!avatar) return undefined;
   if (typeof avatar === 'string') return avatar;
@@ -114,9 +136,7 @@ const mapPatientOralHygieneHabits = (
   };
 };
 
-export const mapApiDoctorToReservationDoctor = (
-  doctor: ApiDoctor,
-): Doctor => ({
+export const mapApiDoctorToReservationDoctor = (doctor: ApiDoctor): Doctor => ({
   id: doctor.id,
   firstName: doctor.firstName,
   lastName: doctor.lastName,
@@ -148,13 +168,16 @@ export const mapApiTreatmentToTreatmentOption = (
   name: treatment.name,
   duration: Math.max(
     Math.round(
-      (treatment.averageDuration ?? treatment.duration ?? 1) *
-        ONE_HOUR_MINUTES,
+      (treatment.averageDuration ?? treatment.duration ?? 1) * ONE_HOUR_MINUTES,
     ),
     HALF_HOUR_MINUTES,
   ),
   pricePerDuration: treatment.startingPrice ?? treatment.pricePerDuration ?? 0,
 });
+
+export const treatmentHoursToMinutes = (hours: number) => {
+  return Math.max(Math.round(hours * ONE_HOUR_MINUTES), HALF_HOUR_MINUTES);
+};
 
 export const formatTreatmentDuration = (durationMinutes: number) => {
   if (durationMinutes === HALF_HOUR_MINUTES) return '30m';
@@ -165,6 +188,37 @@ export const formatTreatmentDuration = (durationMinutes: number) => {
     : hours.toFixed(1);
 
   return `${formattedHours}hr`;
+};
+
+export const mapApiPeripheralSetToPeripheralSet = (
+  peripheralSet: ApiPeripheralSet,
+): PeripheralSet => ({
+  id: peripheralSet.id,
+  name: peripheralSet.name,
+  description: peripheralSet.description ?? undefined,
+  isActive: peripheralSet.isActive ?? true,
+});
+
+export const markPeripheralSetAvailability = (
+  peripheralSets: PeripheralSet[],
+  startTime: Date,
+  endTime: Date,
+  reservations: Reservation[],
+): PeripheralSetOption[] => {
+  return peripheralSets.map((set) => {
+    const occupied = reservations.some(
+      (reservation) =>
+        reservation.peripheralSet?.id === set.id &&
+        rangesOverlap(
+          startTime,
+          endTime,
+          reservation.startTime,
+          reservation.endTime,
+        ),
+    );
+
+    return { ...set, isAvailable: !occupied };
+  });
 };
 
 export const mapApiReservationToReservation = (
@@ -188,6 +242,9 @@ export const mapApiReservationToReservation = (
       avatar: getAvatarUrl(reservation.patient.avatar),
     },
     treatment: reservation.treatment,
+    peripheralSet: reservation.peripheralSet
+      ? mapApiPeripheralSetToPeripheralSet(reservation.peripheralSet)
+      : null,
   };
 };
 
@@ -257,23 +314,33 @@ export const crossesBreakTime = (
 };
 
 export const getReservationConflict = ({
-  doctorId,
   startTime,
   endTime,
   reservations,
+  peripheralSetId,
   ignoredReservationId,
 }: ReservationRangeValidationContext) => {
   return reservations.find((reservation) => {
-    return (
-      reservation.id !== ignoredReservationId &&
-      reservation.doctor.id === doctorId &&
-      isSameCalendarDay(reservation.startTime, startTime) &&
-      rangesOverlap(
-        startTime,
-        endTime,
-        reservation.startTime,
-        reservation.endTime,
-      )
+    if (reservation.id === ignoredReservationId) return false;
+    if (!isSameCalendarDay(reservation.startTime, startTime)) return false;
+
+    if (peripheralSetId) {
+      return (
+        reservation.peripheralSet?.id === peripheralSetId &&
+        rangesOverlap(
+          startTime,
+          endTime,
+          reservation.startTime,
+          reservation.endTime,
+        )
+      );
+    }
+
+    return rangesOverlap(
+      startTime,
+      endTime,
+      reservation.startTime,
+      reservation.endTime,
     );
   });
 };

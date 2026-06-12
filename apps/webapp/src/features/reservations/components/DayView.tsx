@@ -187,6 +187,7 @@ const DayView: React.FC<Props> = ({
       startTime,
       endTime,
       duration: getDurationInMinutes(startTime, endTime),
+      peripheralSetId: reservation.peripheralSet?.id ?? '',
     });
   };
 

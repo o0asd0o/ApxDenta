@@ -4,7 +4,13 @@ import type {
   ReservationOralHygieneHabitsFormType,
   ReservationTreatmentAndDentistFormType,
 } from '@repo/schemas';
-import type { Doctor, Patient, Reservation, Treatment } from './types';
+import type {
+  Doctor,
+  Patient,
+  PeripheralSet,
+  Reservation,
+  Treatment,
+} from './types';
 
 export type ReservationAddSlotSource = 'day' | 'week';
 
@@ -19,6 +25,10 @@ export type ReservationAddSlot = {
 export type TreatmentOption = Treatment & {
   duration: number;
   pricePerDuration: number;
+};
+
+export type PeripheralSetOption = PeripheralSet & {
+  isAvailable: boolean;
 };
 
 export type AttachedReservationFile = AttachedReservationFileType;
@@ -40,6 +50,7 @@ export type WaitlistReservationInput = {
   startTime: Date;
   endTime: Date;
   duration: number;
+  peripheralSetId: string;
   note?: string;
   oralHygieneHabits?: OralHygieneHabitsFormValues;
 };
@@ -49,6 +60,7 @@ export type ReservationRangeValidationContext = {
   startTime: Date;
   endTime: Date;
   reservations: Reservation[];
+  peripheralSetId?: string;
   ignoredReservationId?: string;
 };
 
@@ -58,4 +70,5 @@ export type ReservationRescheduleRequest = {
   startTime: Date;
   endTime: Date;
   duration: number;
+  peripheralSetId: string;
 };

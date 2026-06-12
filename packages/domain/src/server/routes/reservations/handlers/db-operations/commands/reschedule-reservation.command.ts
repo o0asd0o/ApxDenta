@@ -13,6 +13,8 @@ export const rescheduleReservation = async ({
       startTime: input.startTime,
       endTime: input.endTime,
       duration: input.duration,
+      peripheralSetId: input.peripheralSetId,
+      initialTreatmentId: input.initialTreatmentId,
     })
     .where('Reservation.id', '=', input.id)
     .where('Reservation.organizationId', '=', ctx.organizationId)

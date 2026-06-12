@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { rescheduleReservation } from './db-operations/commands/reschedule-reservation.command';
 import { getReservationById } from './db-operations/queries/get-reservation.query';
 import {
+  getCompatiblePeripheralSet,
   getSchedulableStaff,
   hasReservationOverlap,
 } from './db-operations/queries/validate-reservation-resources.query';
@@ -15,6 +16,8 @@ const inputSchema = z
     startTime: z.date(),
     duration: z.number().int().positive(),
     endTime: z.date(),
+    peripheralSetId: z.string(),
+    initialTreatmentId: z.string(),
   })
   .refine((input) => input.endTime > input.startTime, {
     message: 'endTime must be after startTime',
@@ -50,10 +53,24 @@ const handler = async ({ input, ctx }: RescheduleReservationParams) => {
     throw errors.badRequest('invalidStaff', 'Staff must be an active doctor');
   }
 
+  const peripheralSet = await getCompatiblePeripheralSet({
+    db: ctx.db,
+    organizationId: ctx.organizationId,
+    peripheralSetId: input.peripheralSetId,
+    treatmentId: input.initialTreatmentId,
+  });
+
+  if (!peripheralSet) {
+    throw errors.badRequest(
+      'invalidPeripheralSet',
+      'Peripheral set does not belong to this organization, is inactive, or is not compatible with the treatment',
+    );
+  }
+
   const hasOverlap = await hasReservationOverlap({
     db: ctx.db,
     organizationId: ctx.organizationId,
-    staffId: input.staffId,
+    peripheralSetId: input.peripheralSetId,
     startTime: input.startTime,
     endTime: input.endTime,
     reservationIdToIgnore: input.id,
@@ -62,7 +79,7 @@ const handler = async ({ input, ctx }: RescheduleReservationParams) => {
   if (hasOverlap) {
     throw errors.badRequest(
       'reservationOverlap',
-      'Reservation overlaps existing staff reservation',
+      'Reservation overlaps an existing reservation on the same peripheral set',
     );
   }
 

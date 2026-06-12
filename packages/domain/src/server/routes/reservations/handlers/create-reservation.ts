@@ -17,6 +17,7 @@ const inputSchema = z
     endTime: z.date(),
     initialTreatmentId: z.string(),
     patientId: z.string(),
+    peripheralSetId: z.string(),
   })
   .refine((input) => input.endTime > input.startTime, {
     message: 'endTime must be after startTime',
@@ -36,6 +37,7 @@ const handler = async ({ input, ctx }: CreateReservationParams) => {
     staffId: input.staffId,
     patientId: input.patientId,
     treatmentId: input.initialTreatmentId,
+    peripheralSetId: input.peripheralSetId,
   });
 
   if (!resources.staff) {
@@ -56,10 +58,17 @@ const handler = async ({ input, ctx }: CreateReservationParams) => {
     );
   }
 
+  if (!resources.peripheralSet) {
+    throw errors.badRequest(
+      'invalidPeripheralSet',
+      'Peripheral set does not belong to this organization or is inactive',
+    );
+  }
+
   const hasOverlap = await hasReservationOverlap({
     db: ctx.db,
     organizationId: ctx.organizationId,
-    staffId: input.staffId,
+    peripheralSetId: input.peripheralSetId,
     startTime: input.startTime,
     endTime: input.endTime,
   });
@@ -67,7 +76,7 @@ const handler = async ({ input, ctx }: CreateReservationParams) => {
   if (hasOverlap) {
     throw errors.badRequest(
       'reservationOverlap',
-      'Reservation overlaps existing staff reservation',
+      'Reservation overlaps an existing reservation on the same peripheral set',
     );
   }
 

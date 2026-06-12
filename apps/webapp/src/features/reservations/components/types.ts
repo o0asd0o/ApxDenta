@@ -30,6 +30,13 @@ export interface Treatment {
   name: string;
 }
 
+export interface PeripheralSet {
+  id: string;
+  name: string;
+  description?: string;
+  isActive: boolean;
+}
+
 export interface Reservation {
   id: string;
   startTime: Date;
@@ -40,6 +47,7 @@ export interface Reservation {
   doctor: Doctor;
   patient: Patient;
   treatment: Treatment;
+  peripheralSet?: PeripheralSet | null;
 }
 
 export interface TimeSlot {

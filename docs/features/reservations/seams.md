@@ -33,16 +33,19 @@ The reservation domain router is mounted as `reservations` and exposes protected
 procedures for `getAllReservations`, `getReservation`, `createReservation`, and
 `rescheduleReservation`.
 
-- List responses return calendar-ready nested `doctor`, `patient`, and
-  `treatment` objects and are scoped by `organizationId` plus
-  `isArchived = false`.
+- List responses return calendar-ready nested `doctor`, `patient`,
+  `treatment`, and `peripheralSet` objects and are scoped by `organizationId`
+  plus `isArchived = false`.
 - Create derives `organizationId` from auth context and forces workflow
-  `status: PENDING`; the client must send existing `staffId`, `patientId`, and
-  `initialTreatmentId`.
-- Reschedule updates only `staffId`, `startTime`, `endTime`, and `duration` for
-  an existing organization-scoped reservation.
-- The backend re-checks same-staff time overlaps for create and reschedule;
-  frontend validation is UX only, not the authority.
+  `status: PENDING`; the client must send existing `staffId`, `patientId`,
+  `initialTreatmentId`, and `peripheralSetId`.
+- Reschedule updates `staffId`, `startTime`, `endTime`, `duration`,
+  `peripheralSetId`, and `initialTreatmentId` for an existing
+  organization-scoped reservation.
+- The backend re-checks time overlap on the **peripheral set** for create and
+  reschedule; frontend validation is UX only, not the authority. Two
+  reservations may share the same staff (or use different staff) as long as
+  they target different peripheral sets.
 
 ### Add Form Schema Boundary
 
@@ -68,6 +71,35 @@ Treatment records store duration in hours, but reservation scheduling and tile
 validation use minutes. Keep the conversion at the reservation option mapping
 boundary so `0.5` treatment hours becomes a 30-minute reservation duration and
 display text becomes `30m` instead of `0.5hr`.
+
+When the user picks a treatment, the form must recompute `endTime` from
+`startTime + treatment.duration` (in minutes) as the source of truth for the
+saved reservation. Do not read the duration back from the form's `endTime`
+field at submit time, because the form's `endTime` can drift from the
+treatment's duration when the user adjusts the start or end time selector.
+
+### Peripheral Set Boundary
+
+Reservations are scheduled against a `peripheralSet` (a configured facility
+such as a chair + equipment), not against a doctor. The peripheral set
+determines whether a time slot is bookable; the doctor is a separate axis.
+
+- `PeripheralSet` is an organization-scoped, activatable entity. Each set is
+  compatible with zero or more `Treatment` rows through the implicit
+  `_TreatmentPeripheralSets` join table.
+- The `Reservation` row stores `peripheralSetId` and uses it as the conflict
+  boundary. Two reservations on different peripheral sets in the same window
+  are allowed, even if they share a doctor. Two reservations on the same
+  peripheral set in the same window are rejected.
+- The reservation add flow exposes the peripheral-set selector inside the
+  Treatment & Dentist step, after the treatment is selected. Only sets that are
+  active, compatible with the chosen treatment, and free in the requested
+  window are listed as available; occupied sets remain visible with an
+  "Occupied" tag for context.
+- The backend revalidates that the chosen peripheral set belongs to the
+  organization, is active, and is compatible with the chosen treatment. The
+  overlap check uses the half-open range `[startTime, endTime)` so back-to-back
+  reservations are allowed.
 
 ## Seam Entry Template
 

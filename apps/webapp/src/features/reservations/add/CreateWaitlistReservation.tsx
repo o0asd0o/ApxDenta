@@ -20,6 +20,7 @@ import {
 import type {
   BasicInformationFormValues,
   OralHygieneHabitsFormValues,
+  PeripheralSetOption,
   ReservationAddSlot,
   TreatmentAndDentistFormValues,
   TreatmentOption,
@@ -50,8 +51,11 @@ type Props = {
   doctors: Doctor[];
   patients: Patient[];
   treatments: TreatmentOption[];
+  peripheralSets: PeripheralSetOption[];
   reservations: Reservation[];
-  onCreateReservation: (input: WaitlistReservationInput) => Promise<void> | void;
+  onCreateReservation: (
+    input: WaitlistReservationInput,
+  ) => Promise<void> | void;
   isSaving?: boolean;
 };
 
@@ -60,6 +64,8 @@ const getDefaultFormValues = (slot: ReservationAddSlot): FormFieldValues => ({
   date: getDateKey(slot.date),
   startTime: formatTimeValue(slot.startTime),
   endTime: formatTimeValue(slot.endTime),
+  treatmentId: '',
+  peripheralSetId: '',
   note: '',
   attachedFiles: [],
   patientId: '',
@@ -82,6 +88,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
   doctors,
   patients,
   treatments,
+  peripheralSets,
   reservations,
   onCreateReservation,
   isSaving = false,
@@ -105,6 +112,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
 
   const startTimeValue = form.watch('startTime');
   const endTimeValue = form.watch('endTime');
+  const peripheralSetIdValue = form.watch('peripheralSetId');
 
   const rangeError = React.useMemo(() => {
     if (!startTimeValue || !endTimeValue) return undefined;
@@ -119,6 +127,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
       startTime,
       endTime,
       reservations,
+      peripheralSetId: peripheralSetIdValue || undefined,
     });
 
     if (conflict) {
@@ -131,13 +140,21 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
         startTime,
         endTime,
         reservations,
+        peripheralSetId: peripheralSetIdValue || undefined,
       })
     ) {
       return 'This time is not available for appointments.';
     }
 
     return undefined;
-  }, [endTimeValue, reservations, slot.date, slot.doctor.id, startTimeValue]);
+  }, [
+    endTimeValue,
+    peripheralSetIdValue,
+    reservations,
+    slot.date,
+    slot.doctor.id,
+    startTimeValue,
+  ]);
 
   const currentIndex =
     utils?.getIndex(
@@ -161,14 +178,10 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
 
     if (!treatment) return null;
 
+    if (!treatmentAndDentist.peripheralSetId) return null;
+
     const startTime = getDateAtTime(slot.date, treatmentAndDentist.startTime);
-    const parsedEndTime = treatmentAndDentist.endTime
-      ? getDateAtTime(slot.date, treatmentAndDentist.endTime)
-      : null;
-    const endTime =
-      parsedEndTime && parsedEndTime > startTime
-        ? parsedEndTime
-        : addMinutes(startTime, treatment.duration);
+    const endTime = addMinutes(startTime, treatment.duration);
 
     const existingPatient = patients.find(
       (patient) => patient.id === basicInformation.patientId,
@@ -183,6 +196,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
       startTime,
       endTime,
       duration: getDurationInMinutes(startTime, endTime),
+      peripheralSetId: treatmentAndDentist.peripheralSetId,
       note: treatmentAndDentist.note,
       oralHygieneHabits: values.oralHygieneHabits,
     };
@@ -200,14 +214,22 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
       gender: patient.gender,
     };
 
-    form.setValue('lastDentalVisit', patient.oralHygieneHabits.lastDentalVisit, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-    form.setValue('dentalCareStart', patient.oralHygieneHabits.dentalCareStart, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
+    form.setValue(
+      'lastDentalVisit',
+      patient.oralHygieneHabits.lastDentalVisit,
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
+    );
+    form.setValue(
+      'dentalCareStart',
+      patient.oralHygieneHabits.dentalCareStart,
+      {
+        shouldDirty: true,
+        shouldValidate: true,
+      },
+    );
     form.setValue(
       'washTeethFrequency',
       patient.oralHygieneHabits.washTeethFrequency,
@@ -277,7 +299,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
     const input = createReservationInput(nextValues);
 
     if (!input) {
-      toast.error('Please select an existing patient before saving.');
+      toast.error('Please select an existing patient and peripheral set.');
       return;
     }
 
@@ -288,6 +310,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
         startTime: input.startTime,
         endTime: input.endTime,
         reservations,
+        peripheralSetId: input.peripheralSetId,
       })
     ) {
       toast.error('This time is no longer available.');
@@ -374,6 +397,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
                     slot={slot}
                     doctors={doctors}
                     treatments={treatments}
+                    peripheralSets={peripheralSets}
                     rangeError={rangeError}
                   />
                 ),
