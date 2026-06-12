@@ -1,0 +1,136 @@
+import type { PeripheralCategory } from '@repo/domain/db';
+import type { PeripheralUnitLifecycleStatus } from '@repo/schemas';
+import {
+  getPeripheralDisplayStatus,
+  getPeripheralUnitDisplayStatus,
+  type PeripheralDisplayStatus,
+  type PeripheralUnitDisplayStatus,
+} from '@repo/schemas';
+
+export const PERIPHERAL_CATEGORY_LABELS: Record<PeripheralCategory, string> = {
+  MAIN_EQUIPMENT: 'Main Equipment',
+  SUPPORT_EQUIPMENT: 'Support Equipment',
+  DIAGNOSTIC_EQUIPMENT: 'Diagnostic Equipment',
+};
+
+export const PERIPHERAL_CATEGORY_OPTIONS: Array<{
+  value: PeripheralCategory;
+  label: string;
+}> = (Object.keys(PERIPHERAL_CATEGORY_LABELS) as PeripheralCategory[]).map(
+  (key) => ({ value: key, label: PERIPHERAL_CATEGORY_LABELS[key] }),
+);
+
+export const PERIPHERAL_UNIT_LIFECYCLE_LABELS: Record<
+  PeripheralUnitLifecycleStatus,
+  string
+> = {
+  DRAFT: 'Draft',
+  ACTIVE: 'Active',
+  ARCHIVED: 'Archived',
+};
+
+export const PERIPHERAL_UNIT_LIFECYCLE_OPTIONS: Array<{
+  value: PeripheralUnitLifecycleStatus;
+  label: string;
+}> = (
+  Object.keys(PERIPHERAL_UNIT_LIFECYCLE_LABELS) as PeripheralUnitLifecycleStatus[]
+).map((key) => ({
+  value: key,
+  label: PERIPHERAL_UNIT_LIFECYCLE_LABELS[key],
+}));
+
+const PERIPHERAL_DISPLAY_STATUS_LABELS: Record<PeripheralDisplayStatus, string> =
+  {
+    DRAFT: 'Draft',
+    USED: 'In Use',
+    NOT_USED: 'Available',
+  };
+
+const PERIPHERAL_DISPLAY_STATUS_TONES: Record<
+  PeripheralDisplayStatus,
+  'green' | 'blue' | 'outline'
+> = {
+  DRAFT: 'outline',
+  USED: 'green',
+  NOT_USED: 'blue',
+};
+
+const PERIPHERAL_UNIT_DISPLAY_STATUS_LABELS: Record<
+  PeripheralUnitDisplayStatus,
+  string
+> = {
+  DRAFT: 'Draft',
+  USED: 'In Use',
+  NOT_USED: 'Available',
+  ARCHIVED: 'Archived',
+};
+
+const PERIPHERAL_UNIT_DISPLAY_STATUS_TONES: Record<
+  PeripheralUnitDisplayStatus,
+  'green' | 'blue' | 'outline' | 'gray'
+> = {
+  DRAFT: 'outline',
+  USED: 'green',
+  NOT_USED: 'blue',
+  ARCHIVED: 'gray',
+};
+
+export const peripheralDisplayStatusLabel = (
+  status: PeripheralDisplayStatus,
+) => PERIPHERAL_DISPLAY_STATUS_LABELS[status];
+
+export const peripheralDisplayStatusTone = (
+  status: PeripheralDisplayStatus,
+): 'green' | 'blue' | 'outline' =>
+  PERIPHERAL_DISPLAY_STATUS_TONES[status];
+
+export const peripheralUnitDisplayStatusLabel = (
+  status: PeripheralUnitDisplayStatus,
+) => PERIPHERAL_UNIT_DISPLAY_STATUS_LABELS[status];
+
+export const peripheralUnitDisplayStatusTone = (
+  status: PeripheralUnitDisplayStatus,
+): 'green' | 'blue' | 'outline' | 'gray' =>
+  PERIPHERAL_UNIT_DISPLAY_STATUS_TONES[status];
+
+export { getPeripheralDisplayStatus, getPeripheralUnitDisplayStatus };
+
+const CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const COMPACT_CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  notation: 'compact',
+  maximumFractionDigits: 1,
+});
+
+export const formatAssetValue = (value: number) => {
+  if (!Number.isFinite(value)) {
+    return CURRENCY_FORMATTER.format(0);
+  }
+  return CURRENCY_FORMATTER.format(value);
+};
+
+export const formatCompactAssetValue = (value: number) => {
+  if (!Number.isFinite(value)) {
+    return COMPACT_CURRENCY_FORMATTER.format(0);
+  }
+  return COMPACT_CURRENCY_FORMATTER.format(value);
+};
+
+export const formatUnitCounts = ({
+  totalUnits,
+  assignedUnits,
+  unassignedUnits,
+}: {
+  totalUnits: number;
+  assignedUnits: number;
+  unassignedUnits: number;
+}) => {
+  return `${assignedUnits}/${totalUnits} assigned · ${unassignedUnits} free`;
+};
