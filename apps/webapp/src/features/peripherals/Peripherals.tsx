@@ -7,7 +7,7 @@ import {
 import { parseAsStringEnum, useQueryState } from 'nuqs';
 import type React from 'react';
 import Inventory from './components/Inventory';
-import { PeripheralsTabShell } from './components/PeripheralsTabShell';
+import PeripheralSets from './components/PeripheralSets';
 
 const peripheralTabs: Array<'inventory' | 'peripheral-sets'> = [
   'inventory',
@@ -40,18 +40,7 @@ const Peripherals: React.FC = () => {
           value="peripheral-sets"
           className="flex flex-1 flex-col gap-5 py-5"
         >
-          <PeripheralsTabShell
-            eyebrow="Peripheral Sets"
-            title="Keep the schedulable PeripheralSet surface separate from inventory"
-            description="This tab is the routed management home for bookable PeripheralSet records. The list, assignment visibility, and archive actions stay for the next focused UI tasks."
-            actionLabel="New Peripheral Set"
-            actionTo="/peripherals/peripheral-sets/new"
-            highlights={[
-              'Dedicated routed create page for PeripheralSet setup',
-              'Dedicated routed edit page per managed PeripheralSet',
-              'PeripheralSet remains the reservation conflict boundary',
-            ]}
-          />
+          <PeripheralSets />
         </TabContent>
       </Root>
     </div>

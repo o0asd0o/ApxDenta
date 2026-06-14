@@ -1,14 +1,27 @@
-import { PeripheralsFormPageShell } from '@/features/peripherals/components/PeripheralsFormPageShell';
-import { createFileRoute } from '@tanstack/react-router';
+import LoadingCard from '@/components/LoaderCard';
+import { PeripheralSetForm } from '@/features/peripherals/components/PeripheralSetForm';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
+import React from 'react';
 
 const PeripheralSetCreatePage = () => {
+  const router = useRouter();
   return (
-    <PeripheralsFormPageShell
-      sectionLabel="Peripheral Sets"
-      title="Create Peripheral Set"
-      description="This dedicated route is ready for the PeripheralSet create form. The assignment selectors and submit workflow intentionally follow in Task 10."
-      mode="create"
-    />
+    <div className="flex flex-1 flex-col gap-6 px-5 py-5 md:px-6 md:py-6">
+      <React.Suspense
+        fallback={
+          <div className="flex h-[500px] w-full items-center justify-center">
+            <LoadingCard />
+          </div>
+        }
+      >
+        <PeripheralSetForm
+          mode="create"
+          onAfterSave={() => {
+            void router.navigate({ to: '/peripherals', search: { tab: 'peripheral-sets' } });
+          }}
+        />
+      </React.Suspense>
+    </div>
   );
 };
 
