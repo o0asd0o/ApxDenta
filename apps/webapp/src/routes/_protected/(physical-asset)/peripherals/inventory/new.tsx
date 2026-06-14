@@ -1,14 +1,27 @@
-import { PeripheralsFormPageShell } from '@/features/peripherals/components/PeripheralsFormPageShell';
-import { createFileRoute } from '@tanstack/react-router';
+import LoadingCard from '@/components/LoaderCard';
+import { InventoryProductForm } from '@/features/peripherals/add/InventoryProductForm';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
+import React from 'react';
 
 const InventoryCreatePage = () => {
+  const router = useRouter();
   return (
-    <PeripheralsFormPageShell
-      sectionLabel="Inventory"
-      title="Create Peripheral"
-      description="Set up the routed create page for a new Peripheral product and its assignable units. The actual form fields and submit flow are intentionally deferred to the next task."
-      mode="create"
-    />
+    <div className="flex flex-1 flex-col gap-6 px-5 py-5 md:px-6 md:py-6">
+      <React.Suspense
+        fallback={
+          <div className="flex h-[500px] w-full items-center justify-center">
+            <LoadingCard />
+          </div>
+        }
+      >
+        <InventoryProductForm
+          mode="create"
+          onAfterSave={() => {
+            void router.navigate({ to: '/peripherals' });
+          }}
+        />
+      </React.Suspense>
+    </div>
   );
 };
 

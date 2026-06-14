@@ -1,6 +1,13 @@
 import { useTRPC } from '@/lib/trpc';
-import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@repo/ui/components';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@repo/ui/components';
+import { useQuery } from '@tanstack/react-query';
 import {
   Boxes,
   CalendarRange,
@@ -26,13 +33,6 @@ import {
   peripheralUnitDisplayStatusTone,
 } from '../__helpers';
 import type { PeripheralViewPayload } from '../__types';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@repo/ui/components';
 
 const STATUS_BADGE_CLASS: Record<
   ReturnType<typeof peripheralDisplayStatusTone>,
@@ -181,8 +181,8 @@ const ViewInventoryPeripheralSheet: React.FC<Props> = () => {
             {view ? view.name : 'Peripheral details'}
           </SheetTitle>
           <SheetDescription>
-            Read-only summary of this peripheral product, its units,
-            references, and recent reservations.
+            Read-only summary of this peripheral product, its units, references,
+            and recent reservations.
           </SheetDescription>
         </SheetHeader>
 
@@ -255,8 +255,8 @@ const ViewBody: React.FC<{ view: PeripheralViewPayload }> = ({ view }) => {
                 {formatAssetValue(view.assetValue)}
               </span>
               <span className="text-[11px] text-muted-foreground">
-                {formatCompactAssetValue(view.assetValue)} ·{' '}
-                {view.quantity} in stock
+                {formatCompactAssetValue(view.assetValue)} · {view.quantity} in
+                stock
               </span>
             </div>
           }
@@ -281,9 +281,7 @@ const ViewBody: React.FC<{ view: PeripheralViewPayload }> = ({ view }) => {
           label="Vendor"
           icon={<Truck className="size-3.5" />}
           value={
-            view.vendor
-              ? view.vendor.shortName ?? view.vendor.name
-              : '—'
+            view.vendor ? (view.vendor.shortName ?? view.vendor.name) : '—'
           }
         />
         <Row
@@ -295,9 +293,7 @@ const ViewBody: React.FC<{ view: PeripheralViewPayload }> = ({ view }) => {
           label="Staff"
           icon={<User className="size-3.5" />}
           value={
-            view.staff
-              ? `${view.staff.firstName} ${view.staff.lastName}`
-              : '—'
+            view.staff ? `${view.staff.firstName} ${view.staff.lastName}` : '—'
           }
         />
         <Row
@@ -326,7 +322,9 @@ const ViewBody: React.FC<{ view: PeripheralViewPayload }> = ({ view }) => {
             <table className="w-full text-sm">
               <thead className="bg-muted/40 text-[11px] uppercase tracking-wide text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-2 text-left font-medium">Identifier</th>
+                  <th className="px-3 py-2 text-left font-medium">
+                    Identifier
+                  </th>
                   <th className="px-3 py-2 text-left font-medium">Status</th>
                   <th className="px-3 py-2 text-left font-medium">
                     PeripheralSet
@@ -469,8 +467,8 @@ const ViewBody: React.FC<{ view: PeripheralViewPayload }> = ({ view }) => {
                     {formatDuration(reservation.duration)}
                   </div>
                   <div className="text-[12px] text-muted-foreground">
-                    {reservation.treatment?.name ?? 'No treatment'} ·{' '}
-                    Dr. {doctorName}
+                    {reservation.treatment?.name ?? 'No treatment'} · Dr.{' '}
+                    {doctorName}
                   </div>
                 </li>
               );
