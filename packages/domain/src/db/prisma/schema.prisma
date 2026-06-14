@@ -111,6 +111,7 @@ model organization {
   reservations     Reservation[]
   staffs           Staff[]
   stocks           Stock[]
+  stockOrders      StockOrder[]
   treatments       Treatment[]
   vendors          Vendor[]
   invitation       invitation[]
@@ -485,6 +486,7 @@ model Vendor {
   Peripheral     Peripheral[]
   organization   organization? @relation(fields: [organizationId], references: [id])
   stock          Stock[]       @relation("VendorStock")
+  stockOrders    StockOrder[]
 }
 
 model Stock {
@@ -502,7 +504,48 @@ model Stock {
   organizationId String?
   image          File?         @relation(fields: [fileId], references: [id])
   organization   organization? @relation(fields: [organizationId], references: [id])
+  orderItems     StockOrderItem[]
   vendors        Vendor[]      @relation("VendorStock")
+}
+
+model StockOrder {
+  id             String           @id @default(dbgenerated("gen_random_uuid()"))
+  orderNumber    String
+  vendorId       String
+  organizationId String?
+  status         StockOrderStatus @default(REVIEWED)
+  note           String?
+  reviewedAt     DateTime?
+  sentAt         DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @default(now()) @updatedAt
+  vendor         Vendor           @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  organization   organization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  items          StockOrderItem[]
+
+  @@unique([organizationId, orderNumber], map: "uniq_stock_order_org_order_number")
+  @@index([organizationId, status], map: "idx_stock_order_org_status")
+  @@index([vendorId], map: "idx_stock_order_vendor")
+}
+
+model StockOrderItem {
+  id        String     @id @default(dbgenerated("gen_random_uuid()"))
+  orderId   String
+  stockId   String?
+  stockName String
+  sku       String
+  category  StockCategory
+  unit      String?
+  quantity  Int
+  unitCost  Float
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  order     StockOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stock     Stock?     @relation(fields: [stockId], references: [id], onDelete: SetNull)
+
+  @@index([orderId], map: "idx_stock_order_item_order")
+  @@index([stockId], map: "idx_stock_order_item_stock")
 }
 
 model Peripheral {
@@ -699,6 +742,13 @@ enum StockCategory {
   SLEEPING_DRUG
   TRANQUILIZER
   VITAMIN
+}
+
+enum StockOrderStatus {
+  DRAFT
+  REVIEWED
+  SENT
+  CANCELLED
 }
 
 enum StockStatus {

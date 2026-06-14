@@ -12,6 +12,7 @@ import patients from './routes/patient';
 import peripherals from './routes/peripherals';
 import reservations from './routes/reservations';
 import staffs from './routes/staff';
+import stocks from './routes/stocks';
 import treatments from './routes/treatments';
 import { createTRPCContext as createTRPCContextInternal, router } from './trpc';
 
@@ -26,6 +27,7 @@ const routes = {
   peripherals,
   reservations,
   staffs,
+  stocks,
   treatments,
 
   // auxilalries
