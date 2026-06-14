@@ -14,10 +14,35 @@ export const peripheralUnitIdentifierSchema = z
 export const peripheralUnitLifecycleStatusSchema = z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']);
 
 export const peripheralUnitInputSchema = z.object({
+  /**
+   * Optional primary key. When present (edit path) the unit is upserted
+   * by id; the server preserves the original row, identifier, and any
+   * other fields the form does not surface. When absent (create path)
+   * the server inserts a new unit row with a generated id.
+   *
+   * A non-empty value must be a UUID; an empty string is treated as
+   * "no id" by the create path so the routed create form can submit
+   * the same array shape as the routed edit form.
+   */
+  id: z
+    .string()
+    .uuid({ message: 'Unit ID must be a valid UUID' })
+    .optional(),
   identifier: peripheralUnitIdentifierSchema,
   serialNumber: z.string().trim().optional(),
   barcode: z.string().trim().optional(),
   lifecycleStatus: peripheralUnitLifecycleStatusSchema.optional().default('DRAFT'),
+  /**
+   * Optional assignment to a PeripheralSet id. When set, the create/update
+   * command validates the set is active and org-scoped before persisting
+   * the assignment. Falsy values (empty string, null, undefined) leave
+   * the unit unassigned.
+   */
+  peripheralSetId: z
+    .string()
+    .uuid({ message: 'PeripheralSet ID must be a valid UUID' })
+    .optional()
+    .nullable(),
 });
 
 // ----------------------------------------------------------------

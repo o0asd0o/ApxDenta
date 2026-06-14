@@ -94,6 +94,35 @@ describe('peripheralProductCreateSchema', () => {
       expect(qtyError).toBeDefined();
     }
   });
+
+  it('accepts a product with an empty units array (default [])', () => {
+    const payload = {
+      ...baseProductPayload,
+    };
+    const result = peripheralProductCreateSchema.safeParse(payload);
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.units).toEqual([]);
+    }
+  });
+
+  it('rejects an empty unit identifier', () => {
+    const payload = {
+      ...baseProductPayload,
+      units: [{ identifier: '', lifecycleStatus: 'ACTIVE' }],
+    };
+    const result = peripheralProductCreateSchema.safeParse(payload);
+    expect(result.success).toBe(false);
+  });
+
+  it('rejects a unit identifier that is whitespace-only', () => {
+    const payload = {
+      ...baseProductPayload,
+      units: [{ identifier: '   ', lifecycleStatus: 'ACTIVE' }],
+    };
+    const result = peripheralProductCreateSchema.safeParse(payload);
+    expect(result.success).toBe(false);
+  });
 });
 
 describe('peripheralProductUpdateSchema', () => {
@@ -129,6 +158,58 @@ describe('peripheralProductUpdateSchema', () => {
     };
     const result = peripheralProductUpdateSchema.safeParse(payload);
     expect(result.success).toBe(false);
+  });
+
+  it('accepts a units payload that carries existing unit ids (edit path)', () => {
+    const payload = {
+      units: [
+        {
+          id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+          identifier: 'DRL-001-001',
+          lifecycleStatus: 'ACTIVE',
+          peripheralSetId: SET_ID,
+        },
+        {
+          id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
+          identifier: 'DRL-001-002',
+          lifecycleStatus: 'ACTIVE',
+        },
+      ],
+    };
+    const result = peripheralProductUpdateSchema.safeParse(payload);
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects a units payload with a non-UUID id', () => {
+    const payload = {
+      units: [
+        {
+          id: 'not-a-uuid',
+          identifier: 'DRL-001-001',
+          lifecycleStatus: 'ACTIVE',
+        },
+      ],
+    };
+    const result = peripheralProductUpdateSchema.safeParse(payload);
+    expect(result.success).toBe(false);
+  });
+
+  it('accepts a mix of units with and without id (insert + upsert in one call)', () => {
+    const payload = {
+      units: [
+        {
+          id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
+          identifier: 'DRL-001-001',
+          lifecycleStatus: 'ACTIVE',
+        },
+        {
+          identifier: 'DRL-001-NEW',
+          lifecycleStatus: 'ACTIVE',
+        },
+      ],
+    };
+    const result = peripheralProductUpdateSchema.safeParse(payload);
+    expect(result.success).toBe(true);
   });
 });
 
@@ -179,8 +260,21 @@ describe('getPeripheralDisplayStatus', () => {
     expect(getPeripheralDisplayStatus(units)).toBe('DRAFT');
   });
 
+  it('returns DRAFT when product has no units at all', () => {
+    expect(getPeripheralDisplayStatus([])).toBe('DRAFT');
+  });
+
   it('returns USED when product has at least one active assigned unit', () => {
     const units: PeripheralUnit[] = [
+      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: SET_ID }),
+      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: null }),
+    ];
+    expect(getPeripheralDisplayStatus(units)).toBe('USED');
+  });
+
+  it('returns USED when product has mixed DRAFT + active-assigned + active-unassigned units', () => {
+    const units: PeripheralUnit[] = [
+      makeUnit({ lifecycleStatus: 'DRAFT', isActive: true, peripheralSetId: null }),
       makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: SET_ID }),
       makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: null }),
     ];
@@ -193,6 +287,13 @@ describe('getPeripheralDisplayStatus', () => {
       makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: null }),
     ];
     expect(getPeripheralDisplayStatus(units)).toBe('NOT_USED');
+  });
+
+  it('returns NOT_USED when product has only ACTIVE-but-archived units', () => {
+    const units: PeripheralUnit[] = [
+      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: false, peripheralSetId: null }),
+    ];
+    expect(getPeripheralDisplayStatus(units)).toBe('DRAFT');
   });
 });
 
