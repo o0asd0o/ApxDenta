@@ -271,4 +271,23 @@ describe('getPeripheralProductView', () => {
     expect(new Set(previewIds).size).toBe(2);
     expect(previewIds).toEqual([reservationB.id, reservationA.id]);
   });
+
+  it('product with assigned unit on a set that has no reservations returns empty preview and count 0', async () => {
+    const { product, units } = await createProductForTest('no-resv', 1);
+    await createSetForTest('no-resv', [units[0]!.id]);
+
+    const row = await getPeripheralProductView(db, {
+      id: product.id,
+      organizationId: ORG_ID,
+    });
+
+    expect(row).toBeDefined();
+
+    const decorated = decoratePeripheralProductView(row!);
+    expect(decorated.assignedUnits).toBe(1);
+    expect(decorated.unassignedUnits).toBe(0);
+    expect(decorated.displayStatus).toBe('USED');
+    expect(decorated.reservationCount).toBe(0);
+    expect(decorated.reservationPreview).toEqual([]);
+  });
 });

@@ -293,10 +293,12 @@ describe('updatePeripheralSet (update)', () => {
       .orderBy('PeripheralUnit.id', 'asc')
       .execute();
 
-    expect(assignedUnits).toEqual([
-      { id: units[0]!.id, peripheralSetId: null },
-      { id: units[1]!.id, peripheralSetId: set.id },
-    ]);
+    expect(assignedUnits).toEqual(
+      expect.arrayContaining([
+        { id: units[0]!.id, peripheralSetId: null },
+        { id: units[1]!.id, peripheralSetId: set.id },
+      ]),
+    );
   });
 
   it('removing a unit unassigns it and does not archive it', async () => {

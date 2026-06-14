@@ -273,6 +273,87 @@ describe('insertPeripheralProduct (create)', () => {
     expect(units.every((u) => u.lifecycleStatus === 'ACTIVE')).toBe(true);
     expect(units.every((u) => u.peripheralSetId === null)).toBe(true);
   });
+
+  it('persists per-unit peripheralSetId when one is supplied (create-with-assignment)', async () => {
+    const set = await makeActiveSet();
+    const base = buildProductPayload('create-assign', 3);
+    const result = await db.transaction().execute(async (trx) => {
+      return insertPeripheralProduct(trx, {
+        ...base,
+        organizationId: ORG_ID,
+        units: base.units.map((u, i) => ({
+          ...u,
+          peripheralSetId: i === 0 ? set.id : null,
+        })),
+      });
+    });
+    createdProductIds.push(result.id);
+
+    const units = await db
+      .selectFrom('PeripheralUnit')
+      .selectAll()
+      .where('PeripheralUnit.peripheralId', '=', result.id)
+      .orderBy('PeripheralUnit.createdAt', 'asc')
+      .execute();
+    for (const u of units) createdUnitIds.push(u.id);
+
+    expect(units).toHaveLength(3);
+    expect(units[0]?.peripheralSetId).toBe(set.id);
+    expect(units[1]?.peripheralSetId).toBeNull();
+    expect(units[2]?.peripheralSetId).toBeNull();
+  });
+
+  it('rejects create-with-assignment when the referenced PeripheralSet is inactive', async () => {
+    const set = await makeInactiveSet();
+    const base = buildProductPayload('create-inactive', 2);
+    await expect(
+      db.transaction().execute(async (trx) => {
+        return insertPeripheralProduct(trx, {
+          ...base,
+          organizationId: ORG_ID,
+          units: base.units.map((u) => ({
+            ...u,
+            peripheralSetId: set.id,
+          })),
+        });
+      }),
+    ).rejects.toMatchObject({
+      causeData: { code: 'PERIPHERAL_SET_INACTIVE' },
+    });
+
+    // No product should have been created (transactional rollback).
+    const stray = await db
+      .selectFrom('Peripheral')
+      .selectAll()
+      .where('Peripheral.sku', '=', base.sku)
+      .execute();
+    expect(stray).toHaveLength(0);
+  });
+
+  it('rejects create-with-assignment when the referenced PeripheralSet does not exist', async () => {
+    const base = buildProductPayload('create-missing', 1);
+    await expect(
+      db.transaction().execute(async (trx) => {
+        return insertPeripheralProduct(trx, {
+          ...base,
+          organizationId: ORG_ID,
+          units: base.units.map((u) => ({
+            ...u,
+            peripheralSetId: '00000000-0000-0000-0000-000000000000',
+          })),
+        });
+      }),
+    ).rejects.toMatchObject({
+      causeData: { code: 'resourceNotFound', resourceType: 'PeripheralSet' },
+    });
+
+    const stray = await db
+      .selectFrom('Peripheral')
+      .selectAll()
+      .where('Peripheral.sku', '=', base.sku)
+      .execute();
+    expect(stray).toHaveLength(0);
+  });
 });
 
 describe('updatePeripheralProduct (update)', () => {
@@ -314,16 +395,21 @@ describe('updatePeripheralProduct (update)', () => {
     expect(after.map((u) => u.id).sort()).toEqual(beforeIds);
   });
 
-  it('replaces all units when `units` is provided (delete-then-insert)', async () => {
-    const { product } = await createProductForTest('upd-replace', 2);
+  it('updates identifiers and assignments in place when `units` carries existing ids', async () => {
+    const { product, units } = await createProductForTest('upd-rename', 2);
+    const originalIds = units.map((u) => u.id).sort();
+
     await db.transaction().execute(async (trx) => {
       return updatePeripheralProduct(trx, {
         id: product.id,
-        units: [
-          { identifier: `${TEST_UNIT_PREFIX}${RUN_ID}-replaced-A`, lifecycleStatus: 'ACTIVE' },
-          { identifier: `${TEST_UNIT_PREFIX}${RUN_ID}-replaced-B`, lifecycleStatus: 'ACTIVE' },
-          { identifier: `${TEST_UNIT_PREFIX}${RUN_ID}-replaced-C`, lifecycleStatus: 'ACTIVE' },
-        ],
+        units: units.map((u, i) => ({
+          id: u.id,
+          identifier:
+            i === 0
+              ? `${TEST_UNIT_PREFIX}${RUN_ID}-upd-rename-A`
+              : `${TEST_UNIT_PREFIX}${RUN_ID}-upd-rename-B`,
+          lifecycleStatus: 'ACTIVE' as const,
+        })),
         organizationId: ORG_ID,
       });
     });
@@ -335,12 +421,102 @@ describe('updatePeripheralProduct (update)', () => {
       .execute();
     for (const u of after) createdUnitIds.push(u.id);
 
-    expect(after).toHaveLength(3);
+    // No destructive replace: ids are preserved.
+    expect(after.map((u) => u.id).sort()).toEqual(originalIds);
     expect(after.map((u) => u.identifier).sort()).toEqual([
-      `${TEST_UNIT_PREFIX}${RUN_ID}-replaced-A`,
-      `${TEST_UNIT_PREFIX}${RUN_ID}-replaced-B`,
-      `${TEST_UNIT_PREFIX}${RUN_ID}-replaced-C`,
+      `${TEST_UNIT_PREFIX}${RUN_ID}-upd-rename-A`,
+      `${TEST_UNIT_PREFIX}${RUN_ID}-upd-rename-B`,
     ]);
+  });
+
+  it('inserts new units and archives units that were removed from the payload', async () => {
+    const { product, units } = await createProductForTest('upd-diff', 3);
+    const keepId = units[0]!.id;
+    const removedIds = [units[1]!.id, units[2]!.id];
+
+    await db.transaction().execute(async (trx) => {
+      return updatePeripheralProduct(trx, {
+        id: product.id,
+        units: [
+          {
+            id: keepId,
+            identifier: `${TEST_UNIT_PREFIX}${RUN_ID}-upd-diff-kept`,
+            lifecycleStatus: 'ACTIVE' as const,
+          },
+          {
+            identifier: `${TEST_UNIT_PREFIX}${RUN_ID}-upd-diff-new-A`,
+            lifecycleStatus: 'ACTIVE' as const,
+          },
+          {
+            identifier: `${TEST_UNIT_PREFIX}${RUN_ID}-upd-diff-new-B`,
+            lifecycleStatus: 'ACTIVE' as const,
+          },
+        ],
+        organizationId: ORG_ID,
+      });
+    });
+
+    const after = await db
+      .selectFrom('PeripheralUnit')
+      .selectAll()
+      .where('PeripheralUnit.peripheralId', '=', product.id)
+      .orderBy('PeripheralUnit.createdAt', 'asc')
+      .execute();
+    for (const u of after) createdUnitIds.push(u.id);
+
+    const kept = after.find((u) => u.id === keepId);
+    expect(kept?.identifier).toBe(`${TEST_UNIT_PREFIX}${RUN_ID}-upd-diff-kept`);
+    expect(kept?.isActive).toBe(true);
+    expect(kept?.lifecycleStatus).toBe('ACTIVE');
+
+    // Removed units are soft-archived, never hard-deleted.
+    for (const removedId of removedIds) {
+      const row = after.find((u) => u.id === removedId);
+      expect(row).toBeDefined();
+      expect(row?.isActive).toBe(false);
+      expect(row?.lifecycleStatus).toBe('ARCHIVED');
+    }
+
+    const newRows = after.filter((u) =>
+      u.identifier.startsWith(`${TEST_UNIT_PREFIX}${RUN_ID}-upd-diff-new-`),
+    );
+    expect(newRows).toHaveLength(2);
+    for (const row of newRows) {
+      expect(row.isActive).toBe(true);
+      expect(row.lifecycleStatus).toBe('ACTIVE');
+    }
+  });
+
+  it('rejects an inactive peripheralSetId in the units payload with PERIPHERAL_SET_INACTIVE', async () => {
+    const { product, units } = await createProductForTest('upd-inactive-set', 1);
+    const inactiveSet = await makeInactiveSet();
+
+    await expect(
+      db.transaction().execute(async (trx) => {
+        return updatePeripheralProduct(trx, {
+          id: product.id,
+          units: [
+            {
+              id: units[0]!.id,
+              identifier: units[0]!.identifier,
+              lifecycleStatus: 'ACTIVE' as const,
+              peripheralSetId: inactiveSet.id,
+            },
+          ],
+          organizationId: ORG_ID,
+        });
+      }),
+    ).rejects.toMatchObject({
+      causeData: { code: 'PERIPHERAL_SET_INACTIVE' },
+    });
+
+    const after = await db
+      .selectFrom('PeripheralUnit')
+      .selectAll()
+      .where('PeripheralUnit.id', '=', units[0]!.id)
+      .executeTakeFirstOrThrow();
+    expect(after.peripheralSetId).toBeNull();
+    expect(after.identifier).toBe(units[0]!.identifier);
   });
 });
 
@@ -545,5 +721,213 @@ describe('unassignPeripheralUnit (unassign)', () => {
       .executeTakeFirstOrThrow();
     expect(after.peripheralSetId).toBeNull();
     expect(after.isActive).toBe(true);
+  });
+});
+
+describe('mixed assigned/unassigned units (aggregate)', () => {
+  it('decorates a product with a mix of assigned and unassigned units as USED with correct counts', async () => {
+    const { product, units } = await createProductForTest('mixed', 4);
+    const set = await makeActiveSet();
+
+    for (const u of [units[0]!, units[1]!]) {
+      await db.transaction().execute(async (trx) =>
+        assignPeripheralUnitToSet(trx, {
+          unitId: u.id,
+          peripheralSetId: set.id,
+          organizationId: ORG_ID,
+        }),
+      );
+    }
+
+    const result = await getPeripheralProducts({
+      ctx: { db, session: null, organizationId: ORG_ID },
+      input: { page: 1, perPage: 50, excludeTotalCount: true },
+    });
+
+    const row = decoratePeripheralProductList(result.items).find(
+      (r) => r.id === product.id,
+    );
+    expect(row).toBeDefined();
+    expect(row!.totalUnits).toBe(4);
+    expect(row!.assignedUnits).toBe(2);
+    expect(row!.unassignedUnits).toBe(2);
+    expect(row!.displayStatus).toBe('USED');
+  });
+
+  it('product whose only assigned unit is archived drops to NOT_USED', async () => {
+    const { product, units } = await createProductForTest('mixed-archive', 2);
+    const set = await makeActiveSet();
+
+    await db.transaction().execute(async (trx) =>
+      assignPeripheralUnitToSet(trx, {
+        unitId: units[0]!.id,
+        peripheralSetId: set.id,
+        organizationId: ORG_ID,
+      }),
+    );
+
+    await archivePeripheralUnits(db, {
+      ids: [units[0]!.id],
+      organizationId: ORG_ID,
+    });
+
+    const result = await getPeripheralProducts({
+      ctx: { db, session: null, organizationId: ORG_ID },
+      input: { page: 1, perPage: 50, excludeTotalCount: true },
+    });
+
+    const row = decoratePeripheralProductList(result.items).find(
+      (r) => r.id === product.id,
+    );
+    expect(row).toBeDefined();
+    expect(row!.totalUnits).toBe(2);
+    expect(row!.assignedUnits).toBe(0);
+    expect(row!.unassignedUnits).toBe(1);
+    expect(row!.displayStatus).toBe('NOT_USED');
+  });
+});
+
+describe('product with only DRAFT / archived units (zero active units)', () => {
+  it('product whose all units are DRAFT returns displayStatus DRAFT', async () => {
+    const { product, units } = await createProductForTest('all-draft', 2);
+
+    await db
+      .updateTable('PeripheralUnit')
+      .set({ lifecycleStatus: 'DRAFT' })
+      .where('PeripheralUnit.id', 'in', units.map((u) => u.id))
+      .execute();
+
+    const row = await getPeripheralProduct(db, {
+      id: product.id,
+      organizationId: ORG_ID,
+    });
+    expect(row).toBeDefined();
+    const decorated = decoratePeripheralProductList([row!])[0]!;
+    expect(decorated.totalUnits).toBe(2);
+    expect(decorated.assignedUnits).toBe(0);
+    expect(decorated.unassignedUnits).toBe(0);
+    expect(decorated.displayStatus).toBe('DRAFT');
+  });
+
+  it('product whose all units are archived (isActive=false) returns displayStatus DRAFT', async () => {
+    const { product, units } = await createProductForTest('all-archived', 2);
+
+    await archivePeripheralUnits(db, {
+      ids: units.map((u) => u.id),
+      organizationId: ORG_ID,
+    });
+
+    const row = await getPeripheralProduct(db, {
+      id: product.id,
+      organizationId: ORG_ID,
+    });
+    expect(row).toBeDefined();
+    const decorated = decoratePeripheralProductList([row!])[0]!;
+    expect(decorated.totalUnits).toBe(2);
+    expect(decorated.assignedUnits).toBe(0);
+    expect(decorated.unassignedUnits).toBe(0);
+    expect(decorated.displayStatus).toBe('DRAFT');
+  });
+});
+
+describe('PeripheralUnit unique constraint (DB-level duplicate identifier)', () => {
+  it('rejects inserting two units with the same (org, peripheral, identifier) triple', async () => {
+    const { product, units } = await createProductForTest('uniq-fail', 1);
+    const dupIdentifier = units[0]!.identifier;
+
+    await expect(
+      db
+        .insertInto('PeripheralUnit')
+        .values({
+          organizationId: ORG_ID,
+          peripheralId: product.id,
+          peripheralSetId: null,
+          identifier: dupIdentifier,
+          serialNumber: null,
+          barcode: null,
+          isActive: true,
+          lifecycleStatus: 'ACTIVE',
+        })
+        .execute(),
+    ).rejects.toThrow();
+
+    const survivors = await db
+      .selectFrom('PeripheralUnit')
+      .selectAll()
+      .where('PeripheralUnit.identifier', '=', dupIdentifier)
+      .where('PeripheralUnit.peripheralId', '=', product.id)
+      .execute();
+    expect(survivors).toHaveLength(1);
+  });
+
+  it('allows the same identifier across different peripherals in the same organization', async () => {
+    const a = await createProductForTest('uniq-cross-a', 1);
+    const b = await createProductForTest('uniq-cross-b', 1);
+    const sharedIdentifier = `${TEST_UNIT_PREFIX}${RUN_ID}-cross-peripheral`;
+
+    await db
+      .insertInto('PeripheralUnit')
+      .values({
+        organizationId: ORG_ID,
+        peripheralId: a.product.id,
+        peripheralSetId: null,
+        identifier: sharedIdentifier,
+        serialNumber: null,
+        barcode: null,
+        isActive: true,
+        lifecycleStatus: 'ACTIVE',
+      })
+      .execute();
+    await db
+      .insertInto('PeripheralUnit')
+      .values({
+        organizationId: ORG_ID,
+        peripheralId: b.product.id,
+        peripheralSetId: null,
+        identifier: sharedIdentifier,
+        serialNumber: null,
+        barcode: null,
+        isActive: true,
+        lifecycleStatus: 'ACTIVE',
+      })
+      .execute();
+
+    const all = await db
+      .selectFrom('PeripheralUnit')
+      .selectAll()
+      .where('PeripheralUnit.identifier', '=', sharedIdentifier)
+      .execute();
+    expect(all).toHaveLength(2);
+
+    for (const u of all) createdUnitIds.push(u.id);
+  });
+});
+
+describe('archive leaves assignments intact (deactivate-only semantics)', () => {
+  it('archiving a product does not change the peripheralSetId of its units', async () => {
+    const { product, units } = await createProductForTest('arc-keep-assign', 2);
+    const set = await makeActiveSet();
+
+    for (const u of units) {
+      await db.transaction().execute(async (trx) =>
+        assignPeripheralUnitToSet(trx, {
+          unitId: u.id,
+          peripheralSetId: set.id,
+          organizationId: ORG_ID,
+        }),
+      );
+    }
+
+    await archivePeripheralProducts(db, {
+      ids: [product.id],
+      organizationId: ORG_ID,
+    });
+
+    const after = await db
+      .selectFrom('PeripheralUnit')
+      .selectAll()
+      .where('PeripheralUnit.peripheralId', '=', product.id)
+      .execute();
+    expect(after.every((u) => u.peripheralSetId === set.id)).toBe(true);
   });
 });
