@@ -53,7 +53,10 @@ Admin management now lives in the same router:
 - `getPeripheralProductView` for the Inventory View Sheet read model: one
   organization-scoped product with modeled references, unit assignment
   detail, aggregate counts/status/value, and a bounded reservation preview
-  derived through distinct assigned `PeripheralSet` ids
+  pulled through the product's assigned `PeripheralSet` ids (one unit may
+  be assigned to zero or one set; multiple units of the same product can
+  share a set, but the reservation view deduplicates by set so the same
+  reservation does not appear twice)
 - `createPeripheralSet` and `updatePeripheralSet` for metadata plus unit
   assignment synchronization
 - `archivePeripheralSet` and `archivePeripheralSets` for soft deactivate

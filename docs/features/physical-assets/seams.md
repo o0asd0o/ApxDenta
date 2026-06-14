@@ -33,15 +33,19 @@ if the client sends the wrong id.
 ### PeripheralSet vs Peripheral (Inventory)
 
 `Peripheral` is per-asset inventory with SKU, vendor, and purchase
-metadata. `PeripheralSet` is a configured facility that one or more
-reservations book against. They remain separate concerns and must not
-be collapsed: inventory tracks what the clinic owns; peripheral sets
-track what the clinic can schedule. The two are now linked via a
-nullable `Peripheral.peripheralSetId` FK (`onDelete: SetNull`) — a
-peripheral belongs to zero or one set, and a set bundles one or more
-peripherals. An admin path for assigning/unassigning peripherals to
-sets is intentionally out of scope for the reservation flow; the
-seeder creates the link for dev environments.
+metadata. `PeripheralUnit` is the individually identifiable physical
+instance with a per-product unique identifier. `PeripheralSet` is a
+configured facility that reservations book against. The three are
+separate: inventory tracks what the clinic owns, units model assignable
+instances, and peripheral sets track what the clinic can schedule.
+
+Assignment is owned by `PeripheralUnit.peripheralSetId` (nullable, FK on
+the unit). A unit belongs to zero or one active set; the product itself
+is never the assignment target. This means the reservation conflict
+boundary (`PeripheralSet`) and the inventory tracking surface
+(`Peripheral` / `PeripheralUnit`) stay decoupled: a reservation can only
+conflict with another reservation on the same set, not with a product
+or a unit directly.
 
 ### PeripheralSet Domain Surface
 
@@ -63,8 +67,11 @@ The invariant is split deliberately:
 - Active-only selector/list queries must hide `isActive=false` sets.
 - Detail reads for an existing reservation or admin view may still load an
   inactive set so historical reservations remain readable.
-- Archiving a set is a soft deactivate (`isActive=false`), not a delete,
-  and it does not rewrite `Reservation.peripheralSetId`.
+- Archive is soft deactivate (`isActive=false`), not hard delete. For
+  products, units, and sets, bulk archive removes rows from active
+  selectors without rewriting reservation links or assignment foreign
+  keys. This is the replacement for hard delete in all UI bulk-action
+  flows.
 
 ## Initial candidates to validate before documenting deeply
 
