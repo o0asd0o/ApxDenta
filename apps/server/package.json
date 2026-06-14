@@ -10,7 +10,7 @@
     "prisma:migrate": "dotenv -e .env.local -- prisma migrate dev",
     "prisma:introspect": "dotenv -e .env.local -- prisma introspect",
     "prisma:studio": "dotenv -e .env.local -- prisma studio",
-    "ts-compile": "tsx --build --verbose"
+    "ts-compile": "tsc -b"
   },
   "dependencies": {
     "@hono/trpc-server": "^0.3.4",
