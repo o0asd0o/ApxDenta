@@ -8,8 +8,12 @@ Dental clinic management platform. Tracks patients, staff, treatments, and reser
 A configured facility (chair + equipment) that reservations book against. Two reservations on the same set in the same window conflict; two on different sets do not.
 _Avoid_: Chair, room, station, suite
 
+**PeripheralUnit**:
+An individually identifiable physical instance of a `Peripheral` product (e.g. "Scaler SN-4042"), tracked via a per-product unique identifier. A unit may be assigned to zero or one `PeripheralSet` at a time, or to no set. Archive sets `isActive=false`; it does not break existing reservations.
+_Avoid_: Unit, item, instance
+
 **Peripheral**:
-A single physical asset tracked in clinic inventory (drill, scaler, X-ray unit), with SKU, vendor, and purchase metadata. Not directly bookable.
+A single physical asset tracked in clinic inventory (drill, scaler, X-ray unit), with SKU, vendor, and purchase metadata. Not directly bookable. The product record; individual physical instances are `PeripheralUnit` rows.
 _Avoid_: Equipment, device, asset, instrument
 
 **Treatment**:
