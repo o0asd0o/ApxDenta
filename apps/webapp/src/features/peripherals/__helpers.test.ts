@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import type { PeripheralUnit } from '@repo/schemas';
+import { describe, expect, it } from 'vitest';
 import {
   formatAssetValue,
   formatCompactAssetValue,
@@ -19,20 +19,20 @@ const makeUnit = (overrides: Partial<PeripheralUnit>): PeripheralUnit => ({
 });
 
 describe('peripheral helper formatters', () => {
-  it('formats asset value as USD with two decimal places', () => {
-    expect(formatAssetValue(1234.5)).toBe('$1,234.50');
-    expect(formatAssetValue(0)).toBe('$0.00');
-    expect(formatAssetValue(0.1 + 0.2)).toBe('$0.30');
+  it('formats asset value as PHP with two decimal places', () => {
+    expect(formatAssetValue(1234.5)).toBe('₱1,234.50');
+    expect(formatAssetValue(0)).toBe('₱0.00');
+    expect(formatAssetValue(0.1 + 0.2)).toBe('₱0.30');
   });
 
   it('falls back to zero when the value is non-finite', () => {
-    expect(formatAssetValue(Number.NaN)).toBe('$0.00');
-    expect(formatCompactAssetValue(Number.POSITIVE_INFINITY)).toBe('$0');
+    expect(formatAssetValue(Number.NaN)).toBe('₱0.00');
+    expect(formatCompactAssetValue(Number.POSITIVE_INFINITY)).toBe('₱0');
   });
 
   it('formats compact asset values with one decimal max', () => {
-    expect(formatCompactAssetValue(1500)).toMatch(/\$1\.5K/);
-    expect(formatCompactAssetValue(1_500_000)).toMatch(/\$1\.5M/);
+    expect(formatCompactAssetValue(1500)).toMatch(/₱1\.5K/);
+    expect(formatCompactAssetValue(1_500_000)).toMatch(/₱1\.5M/);
   });
 
   it('composes unit count summary strings', () => {
@@ -87,16 +87,14 @@ describe('peripheral status derivation', () => {
 describe('peripheral unit status derivation', () => {
   it('returns DRAFT for DRAFT lifecycle units', () => {
     expect(
-      getPeripheralUnitDisplayStatus(
-        makeUnit({ lifecycleStatus: 'DRAFT' }),
-      ),
+      getPeripheralUnitDisplayStatus(makeUnit({ lifecycleStatus: 'DRAFT' })),
     ).toBe('DRAFT');
   });
 
   it('returns ARCHIVED when isActive is false', () => {
-    expect(
-      getPeripheralUnitDisplayStatus(makeUnit({ isActive: false })),
-    ).toBe('ARCHIVED');
+    expect(getPeripheralUnitDisplayStatus(makeUnit({ isActive: false }))).toBe(
+      'ARCHIVED',
+    );
   });
 
   it('returns USED when active and assigned', () => {

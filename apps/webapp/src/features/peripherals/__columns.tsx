@@ -2,9 +2,17 @@
 
 import { cn } from '@/lib/utils';
 import { Button, Checkbox, V2 } from '@repo/ui/components';
-import type { ColumnDef } from '@tanstack/react-table';
-import { Archive, Edit3, Eye, MoreVertical } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
+import type { ColumnDef } from '@tanstack/react-table';
+import {
+  Archive,
+  Armchair,
+  Drill,
+  Edit3,
+  Eye,
+  MoreVertical,
+} from 'lucide-react';
+import type React from 'react';
 import {
   PERIPHERAL_CATEGORY_LABELS,
   formatCompactAssetValue,
@@ -13,13 +21,31 @@ import {
 } from './__helpers';
 import type { PeripheralProductColumnType } from './__types';
 
-const PERIPHERAL_DISPLAY_STATUS_BADGE_CLASS: Record<
+const PERIPHERAL_DISPLAY_STATUS_DOT_CLASS: Record<
   ReturnType<typeof peripheralDisplayStatusTone>,
   string
 > = {
-  green: 'bg-green-100 text-green-600',
-  blue: 'bg-blue-100 text-blue-600',
-  outline: 'border border-gray-200 text-gray-600 bg-white',
+  green: 'bg-cyan-400',
+  blue: 'bg-rose-400',
+  outline: 'bg-slate-400',
+};
+
+const PERIPHERAL_DISPLAY_STATUS_TEXT_CLASS: Record<
+  ReturnType<typeof peripheralDisplayStatusTone>,
+  string
+> = {
+  green: 'text-cyan-600',
+  blue: 'text-rose-500',
+  outline: 'text-slate-500',
+};
+
+const INVENTORY_STATUS_LABELS: Record<
+  PeripheralProductColumnType['displayStatus'],
+  string
+> = {
+  DRAFT: 'Draft',
+  USED: 'Used',
+  NOT_USED: 'Not used',
 };
 
 const PeripheralStatusBadge: React.FC<{
@@ -29,30 +55,47 @@ const PeripheralStatusBadge: React.FC<{
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
-        PERIPHERAL_DISPLAY_STATUS_BADGE_CLASS[status],
+        'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide',
+        PERIPHERAL_DISPLAY_STATUS_TEXT_CLASS[status],
       )}
     >
+      <span
+        className={cn(
+          'size-1.5 rounded-[2px]',
+          PERIPHERAL_DISPLAY_STATUS_DOT_CLASS[status],
+        )}
+      />
       {label}
     </span>
   );
 };
 
+const SortableHeader: React.FC<{ label: string; onClick?: () => void }> = ({
+  label,
+  onClick,
+}) => (
+  <Button
+    className="h-auto gap-1 p-0 text-[10px] font-semibold uppercase tracking-[0.05em] text-slate-500 hover:bg-transparent hover:text-slate-700"
+    variant="ghost"
+    onClick={onClick}
+  >
+    {label}
+  </Button>
+);
+
 const RenderInventoryRowActions: React.FC<{
   productId: string;
-  productName: string;
-  row: PeripheralProductColumnType;
   onShowView: (params: { productId: string }) => void;
-  onShowArchive: (
-    params: { productId: string },
-    callback?: () => void,
-  ) => void;
-}> = ({ productId, productName, row, onShowView, onShowArchive }) => {
+  onShowArchive: (params: { productId: string }, callback?: () => void) => void;
+}> = ({ productId, onShowView, onShowArchive }) => {
   return (
     <div className="flex justify-end">
       <V2.DropdownMenu modal={false}>
         <V2.DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
+          <Button
+            variant="ghost"
+            className="h-8 w-8 rounded-full p-0 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
+          >
             <span className="sr-only">Open menu</span>
             <MoreVertical className="h-4 w-4" />
           </Button>
@@ -77,17 +120,7 @@ const RenderInventoryRowActions: React.FC<{
                 <span>Edit product</span>
               </Link>
             </V2.DropdownMenuItem>
-            <V2.DropdownMenuItem
-              onClick={() =>
-                onShowArchive(
-                  { productId },
-                  () => {
-                    void productName;
-                    void row;
-                  },
-                )
-              }
-            >
+            <V2.DropdownMenuItem onClick={() => onShowArchive({ productId })}>
               <span className="flex items-center gap-x-2 text-red-500">
                 <Archive className="size-4 text-inherit" />
                 <span>Archive</span>
@@ -103,10 +136,7 @@ const RenderInventoryRowActions: React.FC<{
 
 export const getPeripheralInventoryColumns = (handlers: {
   onShowView: (params: { productId: string }) => void;
-  onShowArchive: (
-    params: { productId: string },
-    callback?: () => void,
-  ) => void;
+  onShowArchive: (params: { productId: string }, callback?: () => void) => void;
 }): ColumnDef<PeripheralProductColumnType>[] => [
   {
     id: 'select',
@@ -116,7 +146,7 @@ export const getPeripheralInventoryColumns = (handlers: {
           table.getIsAllPageRowsSelected() ||
           (table.getIsSomePageRowsSelected() && 'indeterminate')
         }
-        className="shadow-none size-4.5 rounded-sm"
+        className="shadow-none size-4 rounded-[4px] border-slate-200"
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
         aria-label="Select all"
       />
@@ -125,7 +155,7 @@ export const getPeripheralInventoryColumns = (handlers: {
       <Checkbox
         checked={row.getIsSelected()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        className="shadow-none size-4.5 rounded-sm"
+        className="shadow-none size-4 rounded-[4px] border-slate-200"
         aria-label="Select row"
       />
     ),
@@ -136,23 +166,25 @@ export const getPeripheralInventoryColumns = (handlers: {
     accessorKey: 'name',
     enableSorting: true,
     header: ({ column }) => (
-      <Button
-        className="text-grayish-blue uppercase text-xs p-1"
-        variant="ghost"
+      <SortableHeader
+        label="Product"
         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-      >
-        Product / SKU
-      </Button>
+      />
     ),
     cell: ({ row }) => {
       const product = row.original;
       return (
-        <div className="flex flex-col">
-          <span className="text-sm font-medium text-foreground">
-            {product.name}
+        <div className="flex min-w-64 items-center gap-3">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-slate-100 bg-slate-50 text-slate-500 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.75)]">
+            <Drill className="size-4" />
           </span>
-          <span className="text-[11px] text-muted-foreground">
-            SKU {product.sku}
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-semibold text-slate-900">
+              {product.name}
+            </span>
+            <span className="truncate text-[11px] text-slate-400">
+              SKU: {product.sku}
+            </span>
           </span>
         </div>
       );
@@ -162,17 +194,14 @@ export const getPeripheralInventoryColumns = (handlers: {
     accessorKey: 'category',
     enableSorting: true,
     header: ({ column }) => (
-      <Button
-        className="text-grayish-blue uppercase text-xs p-1"
-        variant="ghost"
+      <SortableHeader
+        label="Category"
         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-      >
-        Category
-      </Button>
+      />
     ),
     cell: ({ row }) => {
       return (
-        <span className="text-sm text-foreground">
+        <span className="text-xs font-medium text-slate-700">
           {PERIPHERAL_CATEGORY_LABELS[row.original.category]}
         </span>
       );
@@ -181,7 +210,9 @@ export const getPeripheralInventoryColumns = (handlers: {
   {
     id: 'assignTo',
     header: () => (
-      <span className="text-grayish-blue uppercase text-xs">Assign To</span>
+      <span className="text-[10px] font-semibold uppercase tracking-[0.05em] text-slate-500">
+        Assign To
+      </span>
     ),
     cell: ({ row }) => {
       const product = row.original;
@@ -194,18 +225,15 @@ export const getPeripheralInventoryColumns = (handlers: {
       );
       if (assignedSets.length === 0) {
         return (
-          <span className="text-xs text-muted-foreground">Unassigned</span>
+          <span className="text-xs font-medium text-slate-400">Unassigned</span>
         );
       }
       return (
-        <div className="flex flex-col gap-0.5">
-          <span className="text-sm text-foreground">
-            {assignedSets.length} set
+        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">
+          <Armchair className="size-3.5 text-slate-400" />
+          <span>
+            {assignedSets.length} Peripheral Set
             {assignedSets.length > 1 ? 's' : ''}
-          </span>
-          <span className="text-[11px] text-muted-foreground">
-            {product.assignedUnits} unit
-            {product.assignedUnits !== 1 ? 's' : ''} assigned
           </span>
         </div>
       );
@@ -214,14 +242,19 @@ export const getPeripheralInventoryColumns = (handlers: {
   {
     accessorKey: 'status',
     header: () => (
-      <span className="text-grayish-blue uppercase text-xs">Status</span>
+      <span className="text-[10px] font-semibold uppercase tracking-[0.05em] text-slate-500">
+        Status
+      </span>
     ),
     cell: ({ row }) => {
       const status = row.original.displayStatus;
       return (
         <PeripheralStatusBadge
           status={peripheralDisplayStatusTone(status)}
-          label={peripheralDisplayStatusLabel(status)}
+          label={
+            INVENTORY_STATUS_LABELS[status] ??
+            peripheralDisplayStatusLabel(status)
+          }
         />
       );
     },
@@ -229,15 +262,17 @@ export const getPeripheralInventoryColumns = (handlers: {
   {
     accessorKey: 'assetValue',
     header: () => (
-      <span className="text-grayish-blue uppercase text-xs">Asset Value</span>
+      <span className="text-[10px] font-semibold uppercase tracking-[0.05em] text-slate-500">
+        Asset Value
+      </span>
     ),
     cell: ({ row }) => {
       return (
         <div className="flex flex-col">
-          <span className="text-sm font-medium text-foreground">
+          <span className="text-xs font-semibold text-slate-900">
             {formatCompactAssetValue(row.original.assetValue)}
           </span>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-[11px] text-slate-400">
             {row.original.totalUnits} unit
             {row.original.totalUnits !== 1 ? 's' : ''} · {row.original.quantity}{' '}
             in stock
@@ -252,8 +287,6 @@ export const getPeripheralInventoryColumns = (handlers: {
     cell: ({ row }) => (
       <RenderInventoryRowActions
         productId={row.original.id}
-        productName={row.original.name}
-        row={row.original}
         onShowView={handlers.onShowView}
         onShowArchive={handlers.onShowArchive}
       />

@@ -1,18 +1,18 @@
 import FilterButton from '@/components/FilterButton';
 import type { PaginationState } from '@/components/__types';
-import { Input, Separator } from '@repo/ui/components';
+import { Input } from '@repo/ui/components';
 import type { SortingState } from '@tanstack/react-table';
 import { debounce } from 'lodash';
-import { Boxes, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
 import { PeripheralActionsProvider } from '../__common/context/PeripheralActionsProvider';
+import type { PeripheralInventoryFilterType } from '../__types';
 import ArchiveInventoryPeripheral from '../archive/ArchiveInventoryPeripheral';
 import ArchiveMultipleInventoryPeripherals from '../archive/ArchiveMultipleInventoryPeripherals';
 import FilterInventoryDialog from '../components/FilterInventoryDialog';
 import InventoryListLayout from '../components/InventoryListLayout';
 import InventorySummaryMetrics from '../components/InventorySummaryMetrics';
 import ViewInventoryPeripheralSheet from '../view/ViewInventoryPeripheralSheet';
-import type { PeripheralInventoryFilterType } from '../__types';
 
 const Inventory: React.FC = () => {
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
@@ -39,45 +39,29 @@ const Inventory: React.FC = () => {
       <ArchiveMultipleInventoryPeripherals />
 
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex size-8 items-center justify-center rounded-sm bg-accent text-accent-foreground">
-              <Boxes className="size-4" />
-            </span>
-            <div className="flex flex-col">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Peripheral Inventory
-              </span>
-              <span className="text-sm text-foreground">
-                Track peripheral products, their units, and assigned sets.
-              </span>
-            </div>
+        <InventorySummaryMetrics filters={filters} />
+
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full lg:w-[300px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-400" />
+            <Input
+              value={searchInput}
+              placeholder="Search peripherals by name, SKU, category, or invoice"
+              className="h-9 rounded-full border-slate-200 bg-slate-50/80 pl-9 text-xs shadow-none placeholder:text-slate-400 focus-visible:ring-blue-100"
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                setSearchInput(e.target.value);
+                handleSearchChange(e.target.value);
+              }}
+              type="search"
+            />
           </div>
-          <div className="lg:ml-auto flex items-center gap-2">
-            <div className="relative w-full lg:w-[400px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={searchInput}
-                placeholder="Search peripherals by name, SKU, category, or invoice"
-                className="pl-9"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  setSearchInput(e.target.value);
-                  handleSearchChange(e.target.value);
-                }}
-                type="search"
-              />
-            </div>
+          <div className="flex items-center gap-3 lg:ml-auto">
             <FilterButton
               onClick={() => setFilterOpen(true)}
               hasFilters={Object.entries(filters).some(
                 ([key, value]) =>
                   key !== 'search' && value !== undefined && value !== '',
               )}
-            />
-            <Separator
-              orientation="vertical"
-              className="mx-1 hidden lg:block"
-              style={{ height: '30px', width: '1px' }}
             />
             <a
               href="/peripherals/inventory/new"
@@ -86,14 +70,13 @@ const Inventory: React.FC = () => {
                 setSearchInput('');
                 setPagination({ ...pagination, current: 1 });
               }}
-              className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
+              className="inline-flex h-9 items-center gap-2 rounded-md bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700"
             >
-              New Peripheral
+              <Plus className="size-3.5" />
+              Add Peripherals
             </a>
           </div>
         </div>
-
-        <InventorySummaryMetrics filters={filters} pagination={pagination} />
 
         <InventoryListLayout
           filters={filters}

@@ -1,17 +1,18 @@
+import { type DatabaseInstance, createDb } from '@/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDb, type DatabaseInstance } from '@/db';
-import { assignPeripheralUnitToSet } from '../handlers/db-operations/commands/assign-peripheral-unit-to-set.command';
 import { archivePeripheralProducts } from '../handlers/db-operations/commands/archive-peripheral-product.command';
 import { archivePeripheralUnits } from '../handlers/db-operations/commands/archive-peripheral-unit.command';
+import { assignPeripheralUnitToSet } from '../handlers/db-operations/commands/assign-peripheral-unit-to-set.command';
 import { insertPeripheralProduct } from '../handlers/db-operations/commands/insert-peripheral-product.command';
 import { unassignPeripheralUnit } from '../handlers/db-operations/commands/unassign-peripheral-unit.command';
 import { updatePeripheralProduct } from '../handlers/db-operations/commands/update-peripheral-product.command';
-import { inputSchema as updatePeripheralProductInputSchema } from '../handlers/update-peripheral-product';
+import { getPeripheralProductSummary } from '../handlers/db-operations/queries/get-peripheral-product-summary.query';
+import { getPeripheralProduct } from '../handlers/db-operations/queries/get-peripheral-product.query';
 import {
   decoratePeripheralProductList,
   getPeripheralProducts,
 } from '../handlers/db-operations/queries/get-peripheral-products.query';
-import { getPeripheralProduct } from '../handlers/db-operations/queries/get-peripheral-product.query';
+import { inputSchema as updatePeripheralProductInputSchema } from '../handlers/update-peripheral-product';
 
 // ----------------------------------------------------------------
 // Test fixtures
@@ -44,16 +45,24 @@ if (!dbUrl) {
   );
 }
 
-const buildProductPayload = (skuSuffix: string, unitCount: number) => ({
+const buildProductPayload = (
+  skuSuffix: string,
+  unitCount: number,
+  overrides: Partial<{
+    category: 'MAIN_EQUIPMENT' | 'SUPPORT_EQUIPMENT' | 'DIAGNOSTIC_EQUIPMENT';
+    price: number;
+    quantity: number;
+  }> = {},
+) => ({
   name: `Test Peripheral ${skuSuffix}`,
-  category: 'SUPPORT_EQUIPMENT',
+  category: overrides.category ?? 'SUPPORT_EQUIPMENT',
   sku: `${TEST_SKU_PREFIX}${RUN_ID}-${skuSuffix}`,
   barcode: `BC-${RUN_ID}-${skuSuffix}`,
   weight: 1.5,
   purchaseDate: '2024-01-15',
   invoiceNumber: `INV-${RUN_ID}-${skuSuffix}`,
-  price: 250,
-  quantity: unitCount,
+  price: overrides.price ?? 250,
+  quantity: overrides.quantity ?? unitCount,
   vendorId: VENDOR_ID,
   roomId: ROOM_ID,
   staffId: STAFF_ID,
@@ -91,10 +100,14 @@ const makeActiveSet = async () => {
   return created;
 };
 
-const createProductForTest = async (skuSuffix: string, unitCount: number) => {
+const createProductForTest = async (
+  skuSuffix: string,
+  unitCount: number,
+  overrides?: Parameters<typeof buildProductPayload>[2],
+) => {
   const created = await db.transaction().execute(async (trx) => {
     return insertPeripheralProduct(trx, {
-      ...buildProductPayload(skuSuffix, unitCount),
+      ...buildProductPayload(skuSuffix, unitCount, overrides),
       organizationId: ORG_ID,
     });
   });
@@ -227,6 +240,132 @@ describe('getPeripheralProducts (list)', () => {
       },
     });
     expect(draftOnly.items.map((r) => r.id)).toContain(product.id);
+  });
+});
+
+describe('getPeripheralProductSummary', () => {
+  it('aggregates matching products globally without pagination', async () => {
+    await createProductForTest('summary-global-a', 1, { price: 100 });
+    await createProductForTest('summary-global-b', 2, { price: 200 });
+    await createProductForTest('summary-global-c', 3, { price: 300 });
+
+    const summary = await getPeripheralProductSummary({
+      ctx: { db, session: null, organizationId: ORG_ID },
+      input: { search: `${RUN_ID}-summary-global` },
+    });
+
+    expect(summary.productCount).toBe(3);
+    expect(summary.totalAssetValue).toBe(100 * 1 + 200 * 2 + 300 * 3);
+  });
+
+  it('counts used, not-used, and draft display statuses', async () => {
+    const activeSet = await makeActiveSet();
+    const used = await createProductForTest('summary-status-used', 1);
+    await createProductForTest('summary-status-not-used', 1);
+    const draft = await createProductForTest('summary-status-draft', 1);
+    const usedUnit = used.units[0];
+    const draftUnit = draft.units[0];
+
+    expect(usedUnit).toBeDefined();
+    expect(draftUnit).toBeDefined();
+    if (!usedUnit || !draftUnit) {
+      throw new Error('Expected summary status products to create units');
+    }
+
+    await assignPeripheralUnitToSet(db, {
+      unitId: usedUnit.id,
+      peripheralSetId: activeSet.id,
+      organizationId: ORG_ID,
+    });
+    await db
+      .updateTable('PeripheralUnit')
+      .set({ lifecycleStatus: 'DRAFT' })
+      .where('PeripheralUnit.id', '=', draftUnit.id)
+      .execute();
+
+    const summary = await getPeripheralProductSummary({
+      ctx: { db, session: null, organizationId: ORG_ID },
+      input: { search: `${RUN_ID}-summary-status` },
+    });
+
+    expect(summary.productCount).toBe(3);
+    expect(summary.usedProducts).toBe(1);
+    expect(summary.notUsedProducts).toBe(1);
+    expect(summary.draftProducts).toBe(1);
+  });
+
+  it('applies search, category, and lifecycle status filters', async () => {
+    await createProductForTest('summary-filter-main-active', 1, {
+      category: 'MAIN_EQUIPMENT',
+      price: 100,
+    });
+    const draft = await createProductForTest(
+      'summary-filter-support-draft',
+      1,
+      {
+        category: 'SUPPORT_EQUIPMENT',
+        price: 500,
+      },
+    );
+    const draftUnit = draft.units[0];
+
+    expect(draftUnit).toBeDefined();
+    if (!draftUnit) {
+      throw new Error('Expected summary filter product to create a unit');
+    }
+
+    await db
+      .updateTable('PeripheralUnit')
+      .set({ lifecycleStatus: 'DRAFT' })
+      .where('PeripheralUnit.id', '=', draftUnit.id)
+      .execute();
+
+    const categorySummary = await getPeripheralProductSummary({
+      ctx: { db, session: null, organizationId: ORG_ID },
+      input: {
+        search: `${RUN_ID}-summary-filter`,
+        category: 'MAIN_EQUIPMENT',
+      },
+    });
+    const draftSummary = await getPeripheralProductSummary({
+      ctx: { db, session: null, organizationId: ORG_ID },
+      input: {
+        search: `${RUN_ID}-summary-filter`,
+        statusIn: ['DRAFT'],
+      },
+    });
+
+    expect(categorySummary.productCount).toBe(1);
+    expect(categorySummary.totalAssetValue).toBe(100);
+    expect(draftSummary.productCount).toBe(1);
+    expect(draftSummary.draftProducts).toBe(1);
+  });
+
+  it('excludes inactive products and returns zeros for no matches', async () => {
+    const { product } = await createProductForTest('summary-inactive', 1);
+    await db
+      .updateTable('Peripheral')
+      .set({ isActive: false })
+      .where('Peripheral.id', '=', product.id)
+      .execute();
+
+    const inactiveSummary = await getPeripheralProductSummary({
+      ctx: { db, session: null, organizationId: ORG_ID },
+      input: { search: `${RUN_ID}-summary-inactive` },
+    });
+    const emptySummary = await getPeripheralProductSummary({
+      ctx: { db, session: null, organizationId: ORG_ID },
+      input: { search: `missing-${RUN_ID}` },
+    });
+
+    expect(inactiveSummary).toEqual({
+      productCount: 0,
+      totalAssetValue: 0,
+      usedProducts: 0,
+      notUsedProducts: 0,
+      draftProducts: 0,
+    });
+    expect(emptySummary).toEqual(inactiveSummary);
   });
 });
 
@@ -365,9 +504,7 @@ describe('updatePeripheralProduct (update)', () => {
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ path: ['id'] }),
-        ]),
+        expect.arrayContaining([expect.objectContaining({ path: ['id'] })]),
       );
     }
   });
@@ -488,7 +625,10 @@ describe('updatePeripheralProduct (update)', () => {
   });
 
   it('rejects an inactive peripheralSetId in the units payload with PERIPHERAL_SET_INACTIVE', async () => {
-    const { product, units } = await createProductForTest('upd-inactive-set', 1);
+    const { product, units } = await createProductForTest(
+      'upd-inactive-set',
+      1,
+    );
     const inactiveSet = await makeInactiveSet();
 
     await expect(
@@ -794,7 +934,11 @@ describe('product with only DRAFT / archived units (zero active units)', () => {
     await db
       .updateTable('PeripheralUnit')
       .set({ lifecycleStatus: 'DRAFT' })
-      .where('PeripheralUnit.id', 'in', units.map((u) => u.id))
+      .where(
+        'PeripheralUnit.id',
+        'in',
+        units.map((u) => u.id),
+      )
       .execute();
 
     const row = await getPeripheralProduct(db, {

@@ -1,7 +1,9 @@
 import type { useTRPC } from '@/lib/trpc';
 import type { QueryClient } from '@tanstack/react-query';
 
-export const peripheralInventoryListQueryKey = ['peripheralInventoryList'] as const;
+export const peripheralInventoryListQueryKey = [
+  'peripheralInventoryList',
+] as const;
 export const managedPeripheralSetListQueryKey = [
   'managedPeripheralSetList',
 ] as const;
@@ -27,6 +29,7 @@ export const invalidatePeripheralInventoryList = async (
 ) => {
   await invalidateQueryKeys(queryClient, [
     trpc.peripherals.getPeripheralProducts.queryKey(),
+    trpc.peripherals.getPeripheralProductSummary.queryKey(),
     peripheralInventoryListQueryKey,
   ]);
 };

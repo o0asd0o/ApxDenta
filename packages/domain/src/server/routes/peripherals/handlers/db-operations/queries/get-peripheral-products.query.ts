@@ -1,10 +1,69 @@
+import type { DB, PeripheralCategory } from '@/db';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
 import {
-  getPeripheralDisplayStatus,
   type PeripheralUnit as DisplayPeripheralUnit,
+  type PeripheralUnitLifecycleStatus,
+  getPeripheralDisplayStatus,
 } from '@repo/schemas';
+import { type SelectQueryBuilder, sql } from 'kysely';
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
 import type { GetPeripheralProductsParams } from '../../get-peripheral-products';
+
+export type PeripheralProductFilterInput = {
+  search?: string;
+  category?: PeripheralCategory;
+  statusIn?: PeripheralUnitLifecycleStatus[];
+};
+
+export const applyPeripheralProductFilters = <O>(
+  query: SelectQueryBuilder<DB, 'Peripheral', O>,
+  input: PeripheralProductFilterInput,
+  organizationId: string,
+): SelectQueryBuilder<DB, 'Peripheral', O> => {
+  let filteredQuery = query
+    .where('Peripheral.organizationId', '=', organizationId)
+    .where('Peripheral.isActive', '=', true);
+
+  if (input.search) {
+    const search = input.search.toLowerCase();
+    filteredQuery = filteredQuery.where((eb) =>
+      eb.or([
+        eb(eb.fn('lower', ['Peripheral.name']), 'like', `%${search}%`),
+        eb(eb.fn('lower', ['Peripheral.sku']), 'like', `%${search}%`),
+        eb(
+          eb.fn('lower', [sql<string>`"Peripheral"."category"::text`]),
+          'like',
+          `%${search}%`,
+        ),
+        eb(eb.fn('lower', ['Peripheral.invoiceNumber']), 'like', `%${search}%`),
+      ]),
+    );
+  }
+
+  if (input.category) {
+    filteredQuery = filteredQuery.where(
+      'Peripheral.category',
+      '=',
+      input.category,
+    );
+  }
+
+  // statusIn filter: keep products that have at least one unit whose
+  // lifecycleStatus is in the supplied list.
+  if (input.statusIn && input.statusIn.length > 0) {
+    const statuses = input.statusIn;
+    filteredQuery = filteredQuery.where(({ exists, selectFrom }) =>
+      exists(
+        selectFrom('PeripheralUnit')
+          .select('PeripheralUnit.id')
+          .whereRef('PeripheralUnit.peripheralId', '=', 'Peripheral.id')
+          .where('PeripheralUnit.lifecycleStatus', 'in', statuses),
+      ),
+    );
+  }
+
+  return filteredQuery;
+};
 
 /**
  * Lists peripheral products scoped to the current organization with aggregate
@@ -21,46 +80,22 @@ export const getPeripheralProducts = async ({
 }: GetPeripheralProductsParams) => {
   const { db, organizationId } = ctx;
 
-  let query = db
-    .selectFrom('Peripheral')
-    .selectAll()
-    .where('Peripheral.organizationId', '=', organizationId)
-    .where('Peripheral.isActive', '=', true)
-    .select((eb) => {
-      return jsonArrayFrom(
-        eb
-          .selectFrom('PeripheralUnit')
-          .selectAll()
-          .whereRef('PeripheralUnit.peripheralId', '=', 'Peripheral.id')
-          .orderBy('PeripheralUnit.createdAt', 'asc'),
-      ).as('units');
-    });
-
-  if (input.search) {
-    const search = input.search.toLowerCase();
-    query = query.where((eb) =>
-      eb.or([
-        eb(db.fn('lower', ['Peripheral.name']), 'like', `%${search}%`),
-        eb(db.fn('lower', ['Peripheral.sku']), 'like', `%${search}%`),
-        eb(db.fn('lower', ['Peripheral.category']), 'like', `%${search}%`),
-        eb(db.fn('lower', ['Peripheral.invoiceNumber']), 'like', `%${search}%`),
-      ]),
-    );
-  }
-
-  // statusIn filter: keep products that have at least one unit whose
-  // lifecycleStatus is in the supplied list.
-  if (input.statusIn && input.statusIn.length > 0) {
-    const statuses = input.statusIn;
-    query = query.where(({ exists, selectFrom }) =>
-      exists(
-        selectFrom('PeripheralUnit')
-          .select('PeripheralUnit.id')
-          .whereRef('PeripheralUnit.peripheralId', '=', 'Peripheral.id')
-          .where('PeripheralUnit.lifecycleStatus', 'in', statuses),
-      ),
-    );
-  }
+  let query = applyPeripheralProductFilters(
+    db
+      .selectFrom('Peripheral')
+      .selectAll()
+      .select((eb) => {
+        return jsonArrayFrom(
+          eb
+            .selectFrom('PeripheralUnit')
+            .selectAll()
+            .whereRef('PeripheralUnit.peripheralId', '=', 'Peripheral.id')
+            .orderBy('PeripheralUnit.createdAt', 'asc'),
+        ).as('units');
+      }),
+    input as PeripheralProductFilterInput,
+    organizationId as string,
+  );
 
   if (input.orderBy) {
     query = query.orderBy(input.orderBy.field, input.orderBy.direction);

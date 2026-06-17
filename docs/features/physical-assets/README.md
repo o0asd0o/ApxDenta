@@ -50,6 +50,10 @@ Admin management now lives in the same router:
 
 - `getManagedPeripheralSets` and `getManagedPeripheralSet` for active-list
   and detail reads
+- `getPeripheralProductSummary` for the inventory list summary band: an
+  organization-scoped, active-product-only aggregate over the filtered
+  inventory (`search`, `category`, `statusIn`) that returns product count,
+  total asset value, and display-status buckets without paginating rows
 - `getPeripheralProductView` for the Inventory View Sheet read model: one
   organization-scoped product with modeled references, unit assignment
   detail, aggregate counts/status/value, and a bounded reservation preview
