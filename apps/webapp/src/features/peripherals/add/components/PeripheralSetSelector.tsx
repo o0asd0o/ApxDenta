@@ -98,9 +98,7 @@ export const PeripheralSetSelector: React.FC<Props> = ({
         placeholder={placeholder}
         searchPlaceholder="Search active Peripheral Sets..."
         emptyText={
-          sets.length === 0
-            ? emptyMessage
-            : 'No matching Peripheral Set found.'
+          sets.length === 0 ? emptyMessage : 'No matching Peripheral Set found.'
         }
       />
     </div>

@@ -8,8 +8,8 @@ import {
   generateIdentifierSuggestions,
 } from './form-helpers';
 import {
-  peripheralProductFormSchema,
   peripheralProductEditFormSchema,
+  peripheralProductFormSchema,
 } from './form-schema';
 
 const validCreateFormValues = {
@@ -50,7 +50,10 @@ describe('generateIdentifierSuggestions', () => {
   });
 
   it('falls back to UNIT when SKU is empty or sanitizes to empty', () => {
-    expect(generateIdentifierSuggestions('', 2)).toEqual(['UNIT-001', 'UNIT-002']);
+    expect(generateIdentifierSuggestions('', 2)).toEqual([
+      'UNIT-001',
+      'UNIT-002',
+    ]);
     expect(generateIdentifierSuggestions('   ', 1)).toEqual(['UNIT-001']);
   });
 
@@ -119,8 +122,18 @@ describe('computeQuantityFloor', () => {
   it('returns 1 when no active units are assigned', () => {
     expect(
       computeQuantityFloor([
-        { id: 'u1', peripheralSetId: null, isActive: true, lifecycleStatus: 'ACTIVE' },
-        { id: 'u2', peripheralSetId: null, isActive: true, lifecycleStatus: 'ACTIVE' },
+        {
+          id: 'u1',
+          peripheralSetId: null,
+          isActive: true,
+          lifecycleStatus: 'ACTIVE',
+        },
+        {
+          id: 'u2',
+          peripheralSetId: null,
+          isActive: true,
+          lifecycleStatus: 'ACTIVE',
+        },
       ]),
     ).toEqual({ minQuantity: 1, assignedActiveUnits: 0 });
   });
@@ -128,9 +141,24 @@ describe('computeQuantityFloor', () => {
   it('returns the count of active assigned units as the floor', () => {
     expect(
       computeQuantityFloor([
-        { id: 'u1', peripheralSetId: 'set-A', isActive: true, lifecycleStatus: 'ACTIVE' },
-        { id: 'u2', peripheralSetId: 'set-A', isActive: true, lifecycleStatus: 'ACTIVE' },
-        { id: 'u3', peripheralSetId: null, isActive: true, lifecycleStatus: 'ACTIVE' },
+        {
+          id: 'u1',
+          peripheralSetId: 'set-A',
+          isActive: true,
+          lifecycleStatus: 'ACTIVE',
+        },
+        {
+          id: 'u2',
+          peripheralSetId: 'set-A',
+          isActive: true,
+          lifecycleStatus: 'ACTIVE',
+        },
+        {
+          id: 'u3',
+          peripheralSetId: null,
+          isActive: true,
+          lifecycleStatus: 'ACTIVE',
+        },
       ]),
     ).toEqual({ minQuantity: 2, assignedActiveUnits: 2 });
   });
@@ -138,9 +166,24 @@ describe('computeQuantityFloor', () => {
   it('ignores archived and unassigned units in the count', () => {
     expect(
       computeQuantityFloor([
-        { id: 'u1', peripheralSetId: 'set-A', isActive: true, lifecycleStatus: 'ACTIVE' },
-        { id: 'u2', peripheralSetId: 'set-A', isActive: false, lifecycleStatus: 'ARCHIVED' },
-        { id: 'u3', peripheralSetId: 'set-A', isActive: true, lifecycleStatus: 'DRAFT' },
+        {
+          id: 'u1',
+          peripheralSetId: 'set-A',
+          isActive: true,
+          lifecycleStatus: 'ACTIVE',
+        },
+        {
+          id: 'u2',
+          peripheralSetId: 'set-A',
+          isActive: false,
+          lifecycleStatus: 'ARCHIVED',
+        },
+        {
+          id: 'u3',
+          peripheralSetId: 'set-A',
+          isActive: true,
+          lifecycleStatus: 'DRAFT',
+        },
       ]),
     ).toEqual({ minQuantity: 1, assignedActiveUnits: 1 });
   });

@@ -1,8 +1,8 @@
-import { z } from 'zod';
-import {
+import type {
   peripheralProductCreateSchema,
   peripheralProductUpdateSchema,
 } from '@repo/schemas';
+import { z } from 'zod';
 
 export const PERIPHERAL_PRODUCT_FORM_UNIQUE_MAX = 64;
 
@@ -35,11 +35,13 @@ export const peripheralProductFormSchema = z
       'SUPPORT_EQUIPMENT',
       'DIAGNOSTIC_EQUIPMENT',
     ]),
+    series: z.string().trim().max(128).optional().default(''),
     sku: z.string().trim().min(1, 'SKU is required'),
     barcode: z.string().trim().max(128).optional(),
     weight: z
       .number({ invalid_type_error: 'Weight must be a number' })
       .nonnegative('Weight must be 0 or greater'),
+    description: z.string().max(100).optional().default(''),
     purchaseDate: z
       .string()
       .min(1, 'Purchase date is required')
@@ -55,18 +57,13 @@ export const peripheralProductFormSchema = z
       .number({ invalid_type_error: 'Quantity must be a number' })
       .int('Quantity must be a whole number')
       .min(1, 'Quantity must be at least 1'),
-    vendorId: z
-      .string()
-      .trim()
-      .uuid('Vendor ID must be a valid UUID'),
-    roomId: z
-      .string()
-      .trim()
-      .uuid('Room ID must be a valid UUID'),
-    staffId: z
-      .string()
-      .trim()
-      .uuid('Staff ID must be a valid UUID'),
+    vendorId: z.string().trim().uuid('Vendor ID must be a valid UUID'),
+    roomId: z.string().trim().uuid('Room ID must be a valid UUID'),
+    staffId: z.string().trim().uuid('Staff ID must be a valid UUID'),
+    vendorName: z.string().trim().max(128).optional().default(''),
+    tags: z.string().trim().max(256).optional().default(''),
+    status: z.enum(['DRAFT', 'ACTIVE', 'ARCHIVED']).default('DRAFT'),
+    assignTo: z.string().trim().max(128).optional().default(''),
     fileId: z.string().trim().optional(),
     units: z
       .array(peripheralProductFormUnitSchema)
@@ -87,11 +84,9 @@ export const peripheralProductFormSchema = z
       }
     });
 
-    // Quantity must be at least the number of units already assigned to a
-    // PeripheralSet — orphaning an assigned unit is not allowed. The
-    // server enforces the same rule for both create and update paths.
     const assignedCount = data.units.filter(
-      (u) => typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
+      (u) =>
+        typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
     ).length;
     if (assignedCount > 0 && data.quantity < assignedCount) {
       ctx.addIssue({
@@ -104,7 +99,6 @@ export const peripheralProductFormSchema = z
 
 export const peripheralProductEditFormSchema = peripheralProductFormSchema;
 
-/** Input type for the create form (matches the form's defaultValues shape). */
 export type PeripheralProductFormValues = z.input<
   typeof peripheralProductFormSchema
 >;
@@ -118,19 +112,10 @@ export type PeripheralProductFormUnit = z.input<
   typeof peripheralProductFormUnitSchema
 >;
 
-/**
- * Narrow helper so callers do not have to import the underlying schema
- * every time. The shape mirrors what the server expects at the create
- * boundary.
- */
 export type PeripheralProductCreatePayload = z.infer<
   typeof peripheralProductCreateSchema
 >;
 
-/**
- * The update schema allows partial fields, so we keep the original type
- * alias around for callers that want to compose an update payload.
- */
 export type PeripheralProductUpdatePayload = z.infer<
   typeof peripheralProductUpdateSchema
 >;

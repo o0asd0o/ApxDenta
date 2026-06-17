@@ -5,18 +5,24 @@ import type {
 
 export type { PeripheralProductFormUnit } from './form-schema';
 
+export const DEMO_VENDOR_ID = '11111111-1111-1111-1111-111111111111';
+export const DEMO_ROOM_ID = '22222222-2222-2222-2222-222222222222';
+export const DEMO_STAFF_ID = '33333333-3333-3333-3333-333333333333';
+
 const slugifyForIdentifier = (value: string): string => {
   const trimmed = value.trim();
   if (!trimmed) {
     return 'UNIT';
   }
-  return trimmed
-    .toUpperCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^A-Z0-9_-]/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 32) || 'UNIT';
+  return (
+    trimmed
+      .toUpperCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^A-Z0-9_-]/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 32) || 'UNIT'
+  );
 };
 
 const padUnitNumber = (n: number): string => {
@@ -25,15 +31,6 @@ const padUnitNumber = (n: number): string => {
   return String(n);
 };
 
-/**
- * Returns N identifier suggestions of the form `<sku>-001`, `<sku>-002`,
- * ... `<sku>-NNN`. Empty or whitespace-only SKU falls back to `UNIT-NNN`.
- *
- * Existing identifiers (for example when adding one more unit to a product
- * that already has identifiers) are not deduplicated here — the caller is
- * expected to merge the result with existing identifiers and pass through
- * the schema's duplicate validator to flag conflicts.
- */
 export const generateIdentifierSuggestions = (
   sku: string,
   count: number,
@@ -62,17 +59,38 @@ export const buildDraftUnits = (
   }));
 };
 
+export const getDefaultCreateValues = (
+  existingFileId: string | null,
+): PeripheralProductFormValues => {
+  return {
+    name: '',
+    category: 'MAIN_EQUIPMENT',
+    series: '',
+    sku: '',
+    barcode: '',
+    weight: 0,
+    description: '',
+    purchaseDate: new Date().toISOString().slice(0, 10),
+    invoiceNumber: '',
+    price: 0,
+    quantity: 1,
+    vendorId: DEMO_VENDOR_ID,
+    roomId: DEMO_ROOM_ID,
+    staffId: DEMO_STAFF_ID,
+    vendorName: '',
+    tags: '',
+    status: 'DRAFT',
+    assignTo: '',
+    fileId: existingFileId ?? '',
+    units: buildDraftUnits('', 1),
+  };
+};
+
 export type DuplicateIdentifierIssue = {
   index: number;
   identifier: string;
 };
 
-/**
- * Returns the indices of units that share an identifier with at least one
- * other unit. Case-insensitive because the server stores the identifier
- * verbatim but the "duplicate" check should match visually-identical tags
- * regardless of casing.
- */
 export const findDuplicateIdentifierIndices = (
   units: ReadonlyArray<{ identifier: string }>,
 ): DuplicateIdentifierIssue[] => {
@@ -105,32 +123,16 @@ export type UnitAssignment = {
 };
 
 export type QuantityFloor = {
-  /** Minimum quantity that does not orphan any active assigned unit. */
   minQuantity: number;
-  /** Number of active units currently assigned to a set. */
   assignedActiveUnits: number;
 };
 
-/**
- * Computes the lowest quantity value the form should accept without
- * orphaning units that are currently assigned to a PeripheralSet.
- *
- * The "active unit" definition intentionally mirrors
- * `getPeripheralUnitDisplayStatus`: a unit is considered active for
- * aggregate counting when it is `lifecycleStatus === 'ACTIVE' &&
- * isActive`. Draft and archived units are ignored — draft units do not
- * yet participate in scheduling and archived units are hidden from the
- * default active lists. Assigned units are never auto-removed by a
- * quantity reduction, so the floor is `max(1, assignedActiveUnits)`.
- */
 export const computeQuantityFloor = (
   units: ReadonlyArray<UnitAssignment>,
 ): QuantityFloor => {
   const assignedActiveUnits = units.filter(
     (u) =>
-      u.peripheralSetId != null &&
-      u.isActive &&
-      u.lifecycleStatus === 'ACTIVE',
+      u.peripheralSetId != null && u.isActive && u.lifecycleStatus === 'ACTIVE',
   ).length;
   return {
     minQuantity: Math.max(1, assignedActiveUnits),
@@ -138,16 +140,6 @@ export const computeQuantityFloor = (
   };
 };
 
-/**
- * Normalizes a PeripheralProductFormValues object so it can be sent to the
- * server. The server schema treats `weight` and `price` as non-negative
- * numbers; the form already enforces that. Empty optional strings are
- * converted to `null` for the `barcode` and `invoiceNumber` columns.
- *
- * The per-unit `peripheralSetId` is preserved when set so create-with-
- * assignment actually persists the assignment. Empty / whitespace values
- * are normalized to `null` so the server treats them as unassigned.
- */
 export const buildCreatePayload = (
   values: PeripheralProductFormValues,
   fileId: string | null,
@@ -179,16 +171,6 @@ export const buildCreatePayload = (
   };
 };
 
-/**
- * Builds the routed edit form's payload. Unlike the legacy assignment-only
- * path, the edit form carries the full `units` array (with optional `id`
- * for existing rows). The server upserts by id, inserts new rows for
- * entries without an id, and soft-archives any existing row that is
- * missing from the array.
- *
- * `id` is forwarded only when non-empty so the server's UUID schema does
- * not reject an empty string.
- */
 export const buildEditPayload = (
   values: PeripheralProductFormValues,
   fileId: string | null,

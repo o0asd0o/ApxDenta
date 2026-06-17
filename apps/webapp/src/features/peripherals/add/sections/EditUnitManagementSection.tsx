@@ -1,10 +1,10 @@
 import { Button } from '@repo/ui/components';
 import { Plug, Plus, Unplug } from 'lucide-react';
 import React from 'react';
-import { useFieldArray, type UseFormReturn } from 'react-hook-form';
+import { type UseFormReturn, useFieldArray } from 'react-hook-form';
 import {
-  findDuplicateIdentifierIndices,
   type PeripheralProductFormUnit,
+  findDuplicateIdentifierIndices,
 } from '../form-helpers';
 import type { PeripheralProductEditFormValues } from '../form-schema';
 import { UnitRow } from './UnitRow';
@@ -44,7 +44,8 @@ export const EditUnitManagementSection: React.FC<Props> = ({
   );
 
   const assignedCount = units.filter(
-    (u) => typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
+    (u) =>
+      typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
   ).length;
   const unassignedCount = Math.max(units.length - assignedCount, 0);
 
@@ -99,7 +100,11 @@ export const EditUnitManagementSection: React.FC<Props> = ({
             return (
               <UnitRow
                 key={field.id}
-                form={form as unknown as React.ComponentProps<typeof UnitRow>['form']}
+                form={
+                  form as unknown as React.ComponentProps<
+                    typeof UnitRow
+                  >['form']
+                }
                 index={index}
                 isDuplicate={duplicateIndexSet.has(index)}
                 disabled={isSaving}
@@ -123,18 +128,18 @@ export const EditUnitManagementSection: React.FC<Props> = ({
           </p>
           <p className="mt-0.5">
             Each unit must have a unique identifier inside this product. The
-            highlighted rows below share an identifier with at least one
-            other unit.
+            highlighted rows below share an identifier with at least one other
+            unit.
           </p>
         </div>
       ) : null}
 
       <p className="text-[11px] text-muted-foreground">
         Identifiers must be 1–64 characters of letters, numbers, hyphens, or
-        underscores. Existing unit ids are preserved on save; new rows
-        receive fresh ids; removed rows are soft-archived. Active units can
-        be assigned to at most one active Peripheral Set. Inactive sets are
-        hidden from the selector.
+        underscores. Existing unit ids are preserved on save; new rows receive
+        fresh ids; removed rows are soft-archived. Active units can be assigned
+        to at most one active Peripheral Set. Inactive sets are hidden from the
+        selector.
         <span className="mt-1 block">
           <Plug className="mr-1 inline size-3 align-text-bottom" aria-hidden />
           {units.filter((u) => u.id && u.id.length > 0).length} existing ·{' '}

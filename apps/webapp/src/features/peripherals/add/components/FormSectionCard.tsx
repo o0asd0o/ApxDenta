@@ -17,7 +17,8 @@ type Props = {
 const TONE_CLASSES: Record<SectionCardTone, string> = {
   default: 'border-primary-100/80 bg-white/95 shadow-sm',
   muted: 'border-primary-100/60 bg-primary-50/20 shadow-sm',
-  accent: 'border-primary-200/70 bg-linear-to-r from-white via-primary-50/35 to-white shadow-sm',
+  accent:
+    'border-primary-200/70 bg-linear-to-r from-white via-primary-50/35 to-white shadow-sm',
 };
 
 const ICON_BG: Record<SectionCardTone, string> = {

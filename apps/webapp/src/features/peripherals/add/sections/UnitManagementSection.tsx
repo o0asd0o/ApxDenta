@@ -1,13 +1,13 @@
 import { Button } from '@repo/ui/components';
 import { ArrowRight, Plug, Plus, Unplug } from 'lucide-react';
 import React from 'react';
-import { useFieldArray, type UseFormReturn } from 'react-hook-form';
+import { type UseFormReturn, useFieldArray } from 'react-hook-form';
 import {
+  type UnitAssignment,
   buildDraftUnits,
   computeQuantityFloor,
   findDuplicateIdentifierIndices,
   generateIdentifierSuggestions,
-  type UnitAssignment,
 } from '../form-helpers';
 import type {
   PeripheralProductFormUnit,
@@ -70,7 +70,10 @@ export const UnitManagementSection: React.FC<Props> = ({
       existing.map((u) => u.identifier.trim().toLowerCase()),
     );
     const safeSku = sku || 'UNIT';
-    const candidates = generateIdentifierSuggestions(safeSku, existing.length + 1);
+    const candidates = generateIdentifierSuggestions(
+      safeSku,
+      existing.length + 1,
+    );
     const nextIdentifier =
       candidates.find(
         (candidate) => !existingIdentifiers.has(candidate.toLowerCase()),
@@ -93,7 +96,8 @@ export const UnitManagementSection: React.FC<Props> = ({
   };
 
   const assignedCount = units.filter(
-    (u) => typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
+    (u) =>
+      typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
   ).length;
   const unassignedCount = Math.max(units.length - assignedCount, 0);
 
@@ -105,8 +109,8 @@ export const UnitManagementSection: React.FC<Props> = ({
             {units.length} unit{units.length === 1 ? '' : 's'} drafted
           </p>
           <p className="text-xs text-muted-foreground">
-            {assignedCount} assigned · {unassignedCount} unassigned · quantity in
-            stock stays in sync with the draft count
+            {assignedCount} assigned · {unassignedCount} unassigned · quantity
+            in stock stays in sync with the draft count
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -115,12 +119,12 @@ export const UnitManagementSection: React.FC<Props> = ({
             variant="secondary"
             onClick={handleRegenerate}
             disabled={
-              isSaving ||
-              Math.floor(Number(quantity) || 0) < regenFloor
+              isSaving || Math.floor(Number(quantity) || 0) < regenFloor
             }
           >
             <Plug className="mr-1.5 size-4" aria-hidden />
-            Regenerate from quantity ({Math.max(0, Math.floor(Number(quantity) || 0))})
+            Regenerate from quantity (
+            {Math.max(0, Math.floor(Number(quantity) || 0))})
           </Button>
           <Button
             type="button"
@@ -141,8 +145,8 @@ export const UnitManagementSection: React.FC<Props> = ({
             No draft units yet
           </p>
           <p className="max-w-sm text-xs text-muted-foreground">
-            Generate identifiers from the quantity, or append a single unit. Each
-            unit needs a unique identifier inside this product.
+            Generate identifiers from the quantity, or append a single unit.
+            Each unit needs a unique identifier inside this product.
           </p>
           <Button
             type="button"
@@ -158,11 +162,14 @@ export const UnitManagementSection: React.FC<Props> = ({
       ) : (
         <div className="flex flex-col gap-2">
           {fields.map((field, index) => {
-
             return (
               <UnitRow
                 key={field.id}
-                form={form as unknown as React.ComponentProps<typeof UnitRow>['form']}
+                form={
+                  form as unknown as React.ComponentProps<
+                    typeof UnitRow
+                  >['form']
+                }
                 index={index}
                 isDuplicate={duplicateIndexSet.has(index)}
                 disabled={isSaving}
@@ -201,6 +208,8 @@ export const UnitManagementSection: React.FC<Props> = ({
   );
 };
 
-export const buildUnitAssignmentFloor = (units: ReadonlyArray<UnitAssignment>) => {
+export const buildUnitAssignmentFloor = (
+  units: ReadonlyArray<UnitAssignment>,
+) => {
   return computeQuantityFloor(units);
 };

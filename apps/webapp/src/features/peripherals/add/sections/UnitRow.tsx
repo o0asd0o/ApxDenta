@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils';
 import {
   FormControl,
   FormField,
@@ -6,7 +7,6 @@ import {
   FormMessage,
   Input,
 } from '@repo/ui/components';
-import { cn } from '@/lib/utils';
 import { Barcode, Hash, Plug, Trash2, Unplug } from 'lucide-react';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
