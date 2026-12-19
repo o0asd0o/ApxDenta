@@ -38,14 +38,14 @@ export function AccountIcon({ account, muted, className }: Props) {
     <span
       aria-hidden="true"
       className={cn(
-        'inline-grid shrink-0 place-items-center rounded-[20%] size-13 text-[#2d3446] [&>svg]:size-[67%]',
-        muted && 'text-[#80899f]',
+        'inline-grid shrink-0 place-items-center rounded-[20%] size-13 [&>svg]:size-[67%]',
+        muted && 'bg-[#e3e5eb] text-[#80899f]',
         className,
       )}
-      style={{ backgroundColor: muted ? '#e3e5eb' : colors[color] }}
+      style={muted ? undefined : colors[color]}
     >
       {SymbolIcon ? (
-        <SymbolIcon strokeWidth={2.6} />
+        <SymbolIcon strokeWidth={2.25} />
       ) : (
         <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
           {icon === 'cash' && (
