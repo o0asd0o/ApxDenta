@@ -29,7 +29,7 @@ Do not document routine implementation details, temporary task notes, or facts a
 
 ## Repo Notes
 
-- Package manager: Bun (`bun@1.2.8` in `package.json`).
+- Package manager: Bun (version pinned by `packageManager` in the root `package.json`).
 - Monorepo orchestration: Turborepo.
 - Main apps: `apps/webapp` and `apps/server`.
 - Shared packages: `packages/domain`, `packages/ui`, `packages/schemas`, `packages/email`, and `packages/error`.
