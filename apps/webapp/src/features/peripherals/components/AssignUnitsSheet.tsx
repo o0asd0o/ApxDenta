@@ -1,8 +1,9 @@
 import { SearchInput } from '@/components/SearchInput';
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useTRPC } from '@/lib/trpc';
-import { Button, Checkbox, SheetClose } from '@repo/ui/components';
+import { Button, Checkbox } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
@@ -38,21 +39,12 @@ export function AssignUnitsSheet({ selected, onAdd, onClose }: Props) {
       }}
       title="Assign units"
       footer={
-        <>
-          <SheetClose asChild>
-            <Button type="button" variant="ghost" className="min-w-24">
-              Cancel
-            </Button>
-          </SheetClose>
-          <Button
-            type="button"
-            disabled={!pending.length}
-            className="min-w-28"
-            onClick={() => onAdd(pending)}
-          >
-            Assign{pending.length > 0 && ` (${pending.length})`}
-          </Button>
-        </>
+        <SheetFormActions
+          submitLabel={`Assign${pending.length > 0 ? ` (${pending.length})` : ''}`}
+          submitType="button"
+          submitDisabled={!pending.length}
+          onSubmitClick={() => onAdd(pending)}
+        />
       }
     >
       <div className="flex min-w-0 flex-col gap-4 py-2">

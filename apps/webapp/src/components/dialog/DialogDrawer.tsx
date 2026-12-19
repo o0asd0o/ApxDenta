@@ -11,19 +11,32 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@repo/ui/components';
-import React, { type FormEventHandler } from 'react';
+import type React from 'react';
+import type { FormEventHandler } from 'react';
+import {
+  DIALOG_DRAWER_CONTENT_CLASS,
+  DIALOG_DRAWER_FOOTER_CLASS,
+  DIALOG_DRAWER_HEADER_CLASS,
+} from './dialog-drawer-styles';
 
 type Props = {
   className?: string;
+  contentClassName?: string;
+  bodyClassName?: string;
+  footerClassName?: string;
   children: React.ReactNode;
   title: React.ReactNode;
+  headerAction?: React.ReactNode;
   actionText?: string;
   trigger?: React.ReactElement;
   disabledTooltip?: string;
   mobileIcon?: React.JSX.Element;
-  footer?: React.JSX.Element;
+  footer?: React.ReactNode;
   open?: boolean;
   setOpen?: (open: boolean) => void;
+  busy?: boolean;
+  rawBody?: boolean;
+  noValidate?: boolean;
   onSubmit?: FormEventHandler<HTMLFormElement>;
 };
 
@@ -31,18 +44,55 @@ export const DialogDrawer: React.FC<Props> = ({
   open,
   setOpen,
   className,
+  contentClassName,
+  bodyClassName,
+  footerClassName,
   actionText,
   trigger,
   disabledTooltip,
   mobileIcon,
   title,
+  headerAction,
   children,
   footer,
+  busy = false,
+  rawBody = false,
+  noValidate,
   onSubmit,
 }) => {
-  const Comp = typeof onSubmit === 'function' ? 'form' : 'div';
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && busy) return;
+    setOpen?.(nextOpen);
+  };
+
+  const preventCloseWhenBusy = (event: Event) => {
+    if (busy) {
+      event.preventDefault();
+    }
+  };
+
+  const innerContent = (
+    <>
+      <div
+        className={cn(
+          'grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-6 py-4',
+          bodyClassName,
+        )}
+      >
+        {children}
+      </div>
+      {!!footer && (
+        <SheetFooter
+          className={cn(DIALOG_DRAWER_FOOTER_CLASS, footerClassName)}
+        >
+          {footer}
+        </SheetFooter>
+      )}
+    </>
+  );
+
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
       {disabledTooltip && (
         <Tooltip>
@@ -77,37 +127,31 @@ export const DialogDrawer: React.FC<Props> = ({
       )}
       <SheetContent
         aria-describedby={undefined}
-        className="gap-0 absolute top-5 sm:top-10 right-2.5 h-[calc(100%_-_40px)] sm:h-[calc(100%_-_80px)] rounded-3xl w-[calc(100%-20px)] sm:max-w-[500px]"
+        onEscapeKeyDown={preventCloseWhenBusy}
+        onPointerDownOutside={preventCloseWhenBusy}
+        className={cn(DIALOG_DRAWER_CONTENT_CLASS, contentClassName)}
       >
-        <SheetHeader
-          className={cn(
-            'border-b border-b-border px-4 py-3 h-14',
-            !footer && 'sm:px-6',
-          )}
-        >
-          <SheetTitle className="text-lg">{title}</SheetTitle>
+        <SheetHeader className={DIALOG_DRAWER_HEADER_CLASS}>
+          <SheetTitle className="truncate text-lg" aria-live="polite">
+            {title}
+          </SheetTitle>
+          {headerAction}
         </SheetHeader>
-        <Comp
-          className="flex flex-col h-[calc(100%_-_56px)] flex-1"
-          // @ts-ignore
-          onSubmit={onSubmit}
-        >
-          <div
-            className={cn(
-              'grid gap-4 py-4 overflow-y-auto',
-              footer
-                ? 'h-[calc(100%_-_70px)] px-6'
-                : 'min-h-0 flex-1 content-start px-4 sm:px-6',
-            )}
-          >
+        {rawBody ? (
+          <div className={cn('flex min-h-0 flex-1 flex-col', bodyClassName)}>
             {children}
           </div>
-          {!!footer && (
-            <SheetFooter className="border-t border-border justify-end">
-              {footer}
-            </SheetFooter>
-          )}
-        </Comp>
+        ) : typeof onSubmit === 'function' ? (
+          <form
+            noValidate={noValidate}
+            className="flex min-h-0 flex-1 flex-col"
+            onSubmit={onSubmit}
+          >
+            {innerContent}
+          </form>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col">{innerContent}</div>
+        )}
       </SheetContent>
     </Sheet>
   );

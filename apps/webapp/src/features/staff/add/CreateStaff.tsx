@@ -1,6 +1,7 @@
 import DoctorSeeder from '@/components/@seeders/DoctorSeeder';
 import GenStaffSSeeder from '@/components/@seeders/GenStaffSeeder';
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 import StepperComponent from '@/components/stepper/StepperComponent';
 import { useUploadFile } from '@/hooks/upload/useUploadFile';
 import { useActiveOrganization } from '@/lib/auth-client';
@@ -12,7 +13,7 @@ import type {
   StaffInfoFormType,
   WorkingHoursFormType,
 } from '@repo/schemas';
-import { Button, Form, SheetClose } from '@repo/ui/components';
+import { Form } from '@repo/ui/components';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type WritableDraft, produce } from 'immer';
 import { PlusIcon } from 'lucide-react';
@@ -187,38 +188,20 @@ const CreateStaff: React.FC = () => {
           }),
         )}
         footer={
-          <>
-            {stepper?.isFirst && (
-              <SheetClose>
-                <Button variant="ghost" className="w-[120px]" type="button">
-                  Cancel
-                </Button>
-              </SheetClose>
-            )}
-            {!stepper?.isFirst && (
-              <Button
-                variant="ghost"
-                className="w-[120px]"
-                onClick={() => {
-                  stepper?.prev();
-                  form.clearErrors();
-                }}
-                type="button"
-              >
-                Back
-              </Button>
-            )}
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-[120px]"
-              disabled={isPending || submitting}
-              isLoading={isPending || submitting}
-              loadingText="Saving..."
-            >
-              {stepper?.isLast ? 'Save' : 'Next'}
-            </Button>
-          </>
+          <SheetFormActions
+            cancelLabel={stepper?.isFirst ? 'Cancel' : 'Back'}
+            onCancel={
+              stepper?.isFirst
+                ? undefined
+                : () => {
+                    stepper?.prev();
+                    form.clearErrors();
+                  }
+            }
+            submitLabel={stepper?.isLast ? 'Save' : 'Next'}
+            busy={isPending || submitting}
+            loadingText="Saving..."
+          />
         }
       >
         <div className="flex flex-col gap-6">

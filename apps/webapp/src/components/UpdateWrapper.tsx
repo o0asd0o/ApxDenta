@@ -1,13 +1,9 @@
-import {
-  Button,
-  Form,
-  Loader,
-  SheetClose,
-  SheetFooter,
-} from '@repo/ui/components';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
+import { DIALOG_DRAWER_FOOTER_CLASS } from '@/components/dialog/dialog-drawer-styles';
+import { Form, Loader, SheetFooter } from '@repo/ui/components';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-client';
-import React from 'react';
+import type React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 type Props<T extends {}> = {
@@ -32,7 +28,7 @@ function UpdateWrapper<T extends {}>({
   return (
     <Form {...form}>
       <form
-        className="h-full flex flex-col"
+        className="flex min-h-0 flex-1 flex-col"
         onSubmit={form.handleSubmit(onSubmit)}
       >
         <AnimatePresence>
@@ -41,27 +37,18 @@ function UpdateWrapper<T extends {}>({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: -5, opacity: 0 }}
             transition={{ duration: 0.1 }}
-            className="px-5 py-4 max-h-[calc(100%_-_70px)] overflow-x-auto"
+            className="min-h-0 flex-1 overflow-y-auto px-6 py-4"
           >
             {children}
           </motion.div>
         </AnimatePresence>
-        <SheetFooter className="px-5 flex justify-end border-t">
-          <SheetClose>
-            <Button variant="ghost" className="w-[120px]" type="button">
-              Cancel
-            </Button>
-          </SheetClose>
-          <Button
-            type="submit"
-            variant="primary"
-            className="w-[120px]"
-            disabled={isLoading || !form.formState.isDirty}
-            isLoading={isLoading}
+        <SheetFooter className={DIALOG_DRAWER_FOOTER_CLASS}>
+          <SheetFormActions
+            submitLabel="Update"
+            busy={isLoading}
             loadingText="Saving..."
-          >
-            Update
-          </Button>
+            submitDisabled={!form.formState.isDirty}
+          />
         </SheetFooter>
       </form>
     </Form>

@@ -14,9 +14,23 @@ and forwards `id`/`aria-*` props so it works both standalone and inside
 `<FormControl>`. Avoid borderless or `px-0` select triggers whose focus ring
 collapses flush against the icon and chevron.
 
-Use `DialogDrawer` for offset detail sheets. Without a footer the scroll
-area fills the space below the fixed header. Forms with a footer keep
-their reserved action area.
+Use `apps/webapp/src/components/dialog/DialogDrawer.tsx` as the single shell for
+offset form and detail sheets (floating `rounded-3xl` container on both mobile
+and desktop, `h-14` bordered header with optional `headerAction`, scrollable
+body, and sticky bordered footer). Avoid hand-rolling feature-local `Sheet`
+wrappers.
+
+- For forms that own `useForm` at the same level as the sheet, pass `onSubmit`
+  and `footer={<SheetFormActions ... />}` (`apps/webapp/src/components/dialog/SheetFormActions.tsx`)
+  directly to `DialogDrawer`.
+- For standalone form components mounted inside a parent sheet (e.g.
+  `AccountForm`, `TransferForm`, `CashMethodForm`, `BankAccountForm`), pass
+  `rawBody` to `DialogDrawer` and wrap the form fields in `SheetFormLayout`
+  (`apps/webapp/src/components/dialog/SheetFormLayout.tsx`), which provides the
+  scrollable `<fieldset disabled={busy}>` body and sticky `SheetFormActions`
+  footer while keeping the form component unit-testable outside a Radix portal.
+- `StackDialogDrawer` shares the same shell, header, and footer classes from
+  `apps/webapp/src/components/dialog/dialog-drawer-styles.ts`.
 
 Initial candidates to validate before documenting deeply:
 

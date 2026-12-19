@@ -1,3 +1,4 @@
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { useTRPC } from '@/lib/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -7,7 +8,6 @@ import type {
   BankAccountPaymentMethod,
 } from './__types';
 import { BankAccountForm } from './components/BankAccountForm';
-import { PaymentMethodSheet } from './components/PaymentMethodSheet';
 
 type Props = {
   account?: BankAccountPaymentMethod;
@@ -43,10 +43,15 @@ export function SaveBankAccount({
   const busy = create.isPending || update.isPending;
 
   return (
-    <PaymentMethodSheet
-      title={account ? 'Edit bank account' : 'Add bank account'}
-      onClose={onClose}
+    <DialogDrawer
+      open
+      rawBody
       busy={busy}
+      setOpen={(next) => {
+        if (!next) onClose();
+      }}
+      title={account ? 'Edit bank account' : 'Add bank account'}
+      contentClassName="bg-white text-[#233248]"
     >
       <BankAccountForm
         account={account}
@@ -59,6 +64,6 @@ export function SaveBankAccount({
             : create.mutate(values)
         }
       />
-    </PaymentMethodSheet>
+    </DialogDrawer>
   );
 }
