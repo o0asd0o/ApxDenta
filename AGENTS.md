@@ -60,7 +60,7 @@ This forces the agent to actively look at what was added and surface contradicti
 
 ## Repo Notes
 
-- Package manager: Bun (`bun@1.2.8` in `package.json`).
+- Package manager: Bun (version pinned by `packageManager` in the root `package.json`).
 - Monorepo orchestration: Turborepo.
 - Main apps: `apps/webapp` and `apps/server`.
 - Shared packages: `packages/domain`, `packages/ui`, `packages/schemas`, `packages/email`, and `packages/error`.
