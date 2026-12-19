@@ -6,3 +6,4 @@ export * from './reservation.schema';
 export * from './peripheral.schema';
 export * from './peripheral-status';
 export * from './stock.schema';
+export * from './asset.schema';

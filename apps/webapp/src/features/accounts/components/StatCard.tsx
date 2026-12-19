@@ -1,57 +1,35 @@
-import { cn } from '@/lib/utils';
-import { TrendingDown, TrendingUp } from 'lucide-react';
-import React from 'react';
+import type { ReactNode } from 'react';
+import { money } from '../__helpers';
 
-type Props = {
-  title: string;
-  value: number;
-  icon: React.ReactNode;
-  trend?: {
-    value: number;
-    isPositive: boolean;
-  };
-};
-
-const StatCard: React.FC<Props> = ({ title, value, icon, trend }) => {
-  const formattedValue = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value);
-
+type Props = { title: string; value: number; icon: ReactNode; pesos?: number };
+export default function StatCard({ title, value, icon, pesos }: Props) {
   return (
-    <div className="flex items-center gap-3 px-4 py-3 min-w-[200px]">
-      <div className="size-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-500">
+    <div className="flex items-start gap-3 @min-[42rem]:px-5 @min-[42rem]:first:pl-0">
+      <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500">
         {icon}
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">
+      </span>
+      <div className="min-w-0">
+        <p className="mb-1 text-xs font-medium uppercase text-slate-500">
           {title}
         </p>
-        <div className="flex items-center gap-2">
-          <p className="text-xl font-semibold text-gray-900">
-            {formattedValue}
-          </p>
-          {trend && (
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <span className="text-2xl font-bold tracking-tight break-all">
+            {money(value)}
+          </span>
+          {!!pesos && (
             <span
-              className={cn(
-                'inline-flex items-center gap-0.5 text-xs font-medium',
-                trend.isPositive ? 'text-emerald-600' : 'text-red-500',
-              )}
+              className="text-sm font-medium text-slate-500 break-all"
+              title="Peripheral value in PHP"
             >
-              {trend.isPositive ? (
-                <TrendingUp className="size-3" />
-              ) : (
-                <TrendingDown className="size-3" />
-              )}
-              {trend.value}%
+              +{' '}
+              {pesos.toLocaleString('en-PH', {
+                style: 'currency',
+                currency: 'PHP',
+              })}
             </span>
           )}
         </div>
       </div>
     </div>
   );
-};
-
-export default StatCard;
+}
