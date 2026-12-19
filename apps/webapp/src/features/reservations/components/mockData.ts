@@ -8,6 +8,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Dentist',
     todayAppointments: 4,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '2',
@@ -16,6 +17,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Dentist',
     todayAppointments: 1,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '3',
@@ -24,6 +26,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Dentist',
     todayAppointments: 0,
     isAvailable: false,
+    assignedTreatmentIds: [],
   },
   {
     id: '4',
@@ -32,6 +35,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Orthodontist',
     todayAppointments: 3,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '5',
@@ -40,6 +44,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Oral Surgeon',
     todayAppointments: 2,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '6',
@@ -48,6 +53,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Dentist',
     todayAppointments: 5,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '7',
@@ -56,6 +62,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Endodontist',
     todayAppointments: 2,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '8',
@@ -64,6 +71,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Periodontist',
     todayAppointments: 0,
     isAvailable: false,
+    assignedTreatmentIds: [],
   },
   {
     id: '9',
@@ -72,6 +80,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Dentist',
     todayAppointments: 4,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '10',
@@ -80,6 +89,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Pediatric Dentist',
     todayAppointments: 3,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '11',
@@ -88,6 +98,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Prosthodontist',
     todayAppointments: 1,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '12',
@@ -96,6 +107,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Dentist',
     todayAppointments: 2,
     isAvailable: true,
+    assignedTreatmentIds: [],
   },
   {
     id: '13',
@@ -104,6 +116,7 @@ export const mockDoctors: Doctor[] = [
     position: 'Oral Surgeon',
     todayAppointments: 0,
     isAvailable: false,
+    assignedTreatmentIds: [],
   },
 ];
 

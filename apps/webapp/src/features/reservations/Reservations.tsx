@@ -5,8 +5,11 @@ import {
   TabContent,
 } from '@/components/tabs/NavigationTabs';
 import { useDeferredDisclosure } from '@/hooks/use-deferred-disclosure';
+import { useTRPC } from '@/lib/trpc';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 import React, { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { CreateWaitlistReservation } from './add/CreateWaitlistReservation';
 import { CreateWaitlistProvider } from './add/context/CreateWaitlistProvider';
 import CalendarHeader from './components/CalendarHeader';
@@ -15,16 +18,20 @@ import RescheduleReservationDialog from './components/RescheduleReservationDialo
 import ReservationFilterDialog from './components/ReservationFilterDialog';
 import WeekView from './components/WeekView';
 import {
-  createLocalReservationId,
-  getMockPatientOptions,
-  getMockTreatmentOptions,
+  formatTimeValue,
+  getDateAtTime,
+  mapApiDoctorToReservationDoctor,
+  mapApiPatientToReservationPatient,
+  mapApiPeripheralSetToPeripheralSet,
+  mapApiReservationToReservation,
+  mapApiTreatmentToTreatmentOption,
+  markPeripheralSetAvailability,
 } from './components/__helpers';
 import type {
   ReservationAddSlot,
   ReservationRescheduleRequest,
   WaitlistReservationInput,
 } from './components/__types';
-import { mockDoctors, mockReservations } from './components/mockData';
 import {
   type ReservationFilterType,
   hasReservationFilters,
@@ -32,7 +39,29 @@ import {
 } from './components/reservationFilters';
 import type { Reservation, ViewMode } from './components/types';
 
+const getCalendarQueryRange = (date: Date, viewMode: ViewMode) => {
+  const from = new Date(date);
+  from.setHours(0, 0, 0, 0);
+
+  if (viewMode === 'Day') {
+    const to = new Date(from);
+    to.setDate(to.getDate() + 1);
+    return { from, to };
+  }
+
+  const day = from.getDay();
+  const diff = from.getDate() - day + (day === 0 ? -6 : 1);
+  from.setDate(diff);
+
+  const to = new Date(from);
+  to.setDate(to.getDate() + 7);
+
+  return { from, to };
+};
+
 const Reservations: React.FC = () => {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useQueryState('tab', {
     defaultValue: 'calendar',
   });
@@ -41,11 +70,109 @@ const Reservations: React.FC = () => {
   const [selectedDoctorId, setSelectedDoctorId] = useState('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState<ReservationFilterType>({});
-  const [reservations, setReservations] =
-    useState<Reservation[]>(mockReservations);
   const waitlist = useDeferredDisclosure<ReservationAddSlot>();
   const [rescheduleRequest, setRescheduleRequest] =
     useState<ReservationRescheduleRequest | null>(null);
+
+  const reservationRange = useMemo(
+    () => getCalendarQueryRange(selectedDate, viewMode),
+    [selectedDate, viewMode],
+  );
+
+  const { data: reservationList, isLoading: reservationsLoading } = useQuery(
+    trpc.reservations.getAllReservations.queryOptions(reservationRange),
+  );
+  const { data: staffList } = useQuery(
+    trpc.staffs.getAllStaffs.queryOptions({ type: 'DOCTOR' }),
+  );
+  const { data: patientList } = useQuery(
+    trpc.patients.getAllPatients.queryOptions({ isActive: true }),
+  );
+  const { data: treatmentList, isLoading: treatmentsLoading } = useQuery({
+    ...trpc.treatments.getReservationTreatmentOptions.queryOptions({
+      staffId: waitlist.value?.doctor.id ?? '',
+    }),
+    enabled: Boolean(waitlist.value),
+  });
+  const { data: peripheralSetList } = useQuery({
+    ...trpc.peripherals.getPeripheralSets.queryOptions({}),
+    enabled: Boolean(waitlist.value),
+  });
+
+  const reservations = useMemo<Reservation[]>(() => {
+    return (reservationList?.data ?? [])
+      .map(mapApiReservationToReservation)
+      .filter((reservation): reservation is Reservation =>
+        Boolean(reservation),
+      );
+  }, [reservationList?.data]);
+
+  const doctors = useMemo(() => {
+    return (staffList?.data ?? []).map(mapApiDoctorToReservationDoctor);
+  }, [staffList?.data]);
+
+  const patientOptions = useMemo(() => {
+    return (patientList?.data ?? []).map(mapApiPatientToReservationPatient);
+  }, [patientList?.data]);
+
+  const treatmentOptions = useMemo(() => {
+    const slotDoctorTreatmentIds = waitlist.value?.doctor.assignedTreatmentIds;
+    const options = (treatmentList?.data ?? []).map(
+      mapApiTreatmentToTreatmentOption,
+    );
+
+    if (!slotDoctorTreatmentIds?.length) return options;
+
+    return options.filter((treatment) =>
+      slotDoctorTreatmentIds.includes(treatment.id),
+    );
+  }, [treatmentList?.data, waitlist.value?.doctor.assignedTreatmentIds]);
+
+  const peripheralSetOptions = useMemo(() => {
+    if (!waitlist.value) return [];
+
+    const slotStart = getDateAtTime(
+      waitlist.value.date,
+      formatTimeValue(waitlist.value.startTime),
+    );
+    const slotEnd = getDateAtTime(
+      waitlist.value.date,
+      formatTimeValue(waitlist.value.endTime),
+    );
+
+    const sets = (peripheralSetList?.data ?? []).map(
+      mapApiPeripheralSetToPeripheralSet,
+    );
+
+    return markPeripheralSetAvailability(
+      sets,
+      slotStart,
+      slotEnd,
+      reservations,
+    );
+  }, [peripheralSetList?.data, reservations, waitlist.value]);
+
+  const invalidateReservations = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: trpc.reservations.getAllReservations.queryKey(),
+    });
+  };
+
+  const { mutateAsync: createReservation, isPending: isCreatingReservation } =
+    useMutation(
+      trpc.reservations.createReservation.mutationOptions({
+        onSuccess: invalidateReservations,
+      }),
+    );
+
+  const {
+    mutateAsync: rescheduleReservation,
+    isPending: isReschedulingReservation,
+  } = useMutation(
+    trpc.reservations.rescheduleReservation.mutationOptions({
+      onSuccess: invalidateReservations,
+    }),
+  );
 
   const hasActiveFilters = hasReservationFilters(filters);
 
@@ -62,8 +189,8 @@ const Reservations: React.FC = () => {
   const filteredDoctors = useMemo(() => {
     const visibleDoctors =
       selectedDoctorId === 'all'
-        ? mockDoctors
-        : mockDoctors.filter((doctor) => doctor.id === selectedDoctorId);
+        ? doctors
+        : doctors.filter((doctor) => doctor.id === selectedDoctorId);
     const appointmentCounts = new Map<string, number>();
 
     for (const reservation of filteredReservations) {
@@ -77,7 +204,7 @@ const Reservations: React.FC = () => {
       ...doctor,
       todayAppointments: appointmentCounts.get(doctor.id) ?? 0,
     }));
-  }, [selectedDoctorId, filteredReservations]);
+  }, [selectedDoctorId, filteredReservations, doctors]);
 
   // Get week start date for week view
   const weekStartDate = useMemo(() => {
@@ -91,51 +218,41 @@ const Reservations: React.FC = () => {
   const showNoFilterResults =
     hasActiveFilters && filteredReservations.length === 0;
 
-  const patientOptions = useMemo(
-    () => getMockPatientOptions(reservations),
-    [reservations],
-  );
-  const treatmentOptions = useMemo(
-    () => getMockTreatmentOptions(reservations),
-    [reservations],
-  );
-
-  const handleCreateReservation = (input: WaitlistReservationInput) => {
-    setReservations((currentReservations) => [
-      ...currentReservations,
-      {
-        id: createLocalReservationId(),
-        startTime: input.startTime,
-        endTime: input.endTime,
-        duration: input.duration,
-        status: 'PENDING',
-        note: input.note,
-        doctor: input.slot.doctor,
-        patient: input.patient,
-        treatment: input.treatment,
-      },
-    ]);
+  const handleCreateReservation = async (input: WaitlistReservationInput) => {
+    await createReservation({
+      staffId: input.slot.doctor.id,
+      patientId: input.patient.id,
+      initialTreatmentId: input.treatment.id,
+      startTime: input.startTime,
+      endTime: input.endTime,
+      duration: input.duration,
+      peripheralSetId: input.peripheralSetId,
+      note: input.note ?? null,
+    });
   };
 
-  const handleConfirmReschedule = () => {
+  const handleConfirmReschedule = async () => {
     if (!rescheduleRequest) return;
 
-    setReservations((currentReservations) =>
-      currentReservations.map((reservation) => {
-        if (reservation.id !== rescheduleRequest.reservation.id) {
-          return reservation;
-        }
-
-        return {
-          ...reservation,
-          doctor: rescheduleRequest.doctor,
-          startTime: rescheduleRequest.startTime,
-          endTime: rescheduleRequest.endTime,
-          duration: rescheduleRequest.duration,
-        };
-      }),
-    );
-    setRescheduleRequest(null);
+    try {
+      await rescheduleReservation({
+        id: rescheduleRequest.reservation.id,
+        staffId: rescheduleRequest.doctor.id,
+        startTime: rescheduleRequest.startTime,
+        endTime: rescheduleRequest.endTime,
+        duration: rescheduleRequest.duration,
+        peripheralSetId: rescheduleRequest.peripheralSetId,
+        initialTreatmentId: rescheduleRequest.reservation.treatment.id,
+      });
+      setRescheduleRequest(null);
+      toast.success('Reservation rescheduled successfully');
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to reschedule reservation. Please try again.',
+      );
+    }
   };
 
   return (
@@ -154,7 +271,7 @@ const Reservations: React.FC = () => {
             date={selectedDate}
             viewMode={viewMode}
             totalAppointments={filteredReservations.length}
-            doctors={mockDoctors}
+            doctors={doctors}
             selectedDoctorId={selectedDoctorId}
             hasFilters={hasActiveFilters}
             onDateChange={setSelectedDate}
@@ -165,7 +282,11 @@ const Reservations: React.FC = () => {
 
           {/* Calendar view */}
           <div className="flex-1 min-h-0 overflow-hidden">
-            {showNoFilterResults ? (
+            {reservationsLoading ? (
+              <div className="flex h-full items-center justify-center rounded-lg border bg-white text-sm font-medium text-gray-500">
+                Loading reservations...
+              </div>
+            ) : showNoFilterResults ? (
               <div className="flex h-full items-center justify-center rounded-lg border bg-white text-sm font-medium text-gray-500">
                 No matching reservations found. Adjust or reset filters to see
                 appointments.
@@ -206,11 +327,13 @@ const Reservations: React.FC = () => {
                 open={waitlist.open}
                 setOpen={waitlist.setOpen}
                 slot={waitlist.value}
-                doctors={mockDoctors}
+                doctors={doctors}
                 patients={patientOptions}
                 treatments={treatmentOptions}
+                peripheralSets={peripheralSetOptions}
                 reservations={reservations}
                 onCreateReservation={handleCreateReservation}
+                isSaving={isCreatingReservation || treatmentsLoading}
               />
             </CreateWaitlistProvider>
           )}
@@ -222,6 +345,7 @@ const Reservations: React.FC = () => {
             }}
             request={rescheduleRequest}
             onConfirm={handleConfirmReschedule}
+            isSaving={isReschedulingReservation}
           />
         </TabContent>
         <TabContent value="log" className="py-5 gap-5 flex flex-col flex-1">

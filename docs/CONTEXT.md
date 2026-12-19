@@ -1,6 +1,44 @@
 # ApxDenta
 
+Dental clinic management platform. Tracks patients, staff, treatments, and reservations across one or more chairs/rooms in a single clinic organization.
+
 ## Language
+
+**PeripheralSet**:
+A configured facility (chair + equipment) that reservations book against. Two reservations on the same set in the same window conflict; two on different sets do not.
+_Avoid_: Chair, room, station, suite
+
+**PeripheralUnit**:
+An individually identifiable physical instance of a `Peripheral` product (e.g. "Scaler SN-4042"), tracked via a per-product unique identifier. A unit may be assigned to zero or one `PeripheralSet` at a time, or to no set. Archive sets `isActive=false`; it does not break existing reservations.
+_Avoid_: Unit, item, instance
+
+**Peripheral**:
+A single physical asset tracked in clinic inventory (drill, scaler, X-ray unit), with SKU, vendor, and purchase metadata. Not directly bookable. The product record; individual physical instances are `PeripheralUnit` rows.
+_Avoid_: Equipment, device, asset, instrument
+
+**Treatment**:
+A dental service a patient can be booked for (cleaning, filling, extraction), with a duration stored in hours and a price per unit.
+_Avoid_: Procedure, service, operation
+
+**Reservation**:
+A scheduled appointment tying a patient, a doctor (`Staff` of type `DOCTOR`), a treatment, and a peripheral set to a specific time window.
+_Avoid_: Appointment, booking, slot
+
+**Staff**:
+A clinic employee. May be a `DOCTOR` (can perform treatments and owns reservations) or `STAFF` (front desk, hygienist, etc., cannot own reservations).
+_Avoid_: Employee, worker, practitioner
+
+**Patient**:
+A person receiving dental care at the clinic, with oral-hygiene habits and medical history attached.
+_Avoid_: Client, customer, member
+
+**Organization**:
+The clinic itself. All other entities are scoped to a single organization; cross-organization access is not supported.
+_Avoid_: Clinic, tenant, account, workspace
+
+**Reservation status**:
+Workflow label on a `Reservation`: `PENDING` (waitlist), `ENCOUNTER` (in chair), `DONE`, `CANCELLED`, `NO_SHOW`. Independent of the visual/payment state shown on the calendar card.
+_Avoid_: State, stage, phase
 
 **Clinic Account**:
 A named balance held by one Organization for a particular purpose, such as free cash or treatment funds.

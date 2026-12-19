@@ -36,7 +36,7 @@ Use for rare cross-repository truths:
 
 If a note applies to only one feature, keep it under `docs/features/<feature>/`.
 
-### `docs/features/<feature>/context.md`
+### `docs/features/<feature>/README.md`
 
 Use for durable feature context:
 

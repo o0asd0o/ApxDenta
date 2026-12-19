@@ -24,6 +24,7 @@ const ReservationSlotDropTarget: React.FC<Props> = ({
     <button
       ref={setNodeRef}
       type="button"
+      data-slot-drop-target
       disabled={!addSlot}
       className={cn(
         'group absolute left-2 right-2 z-[1] rounded-lg overflow-visible focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',

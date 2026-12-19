@@ -163,7 +163,6 @@ const TimelineItem = React.forwardRef<HTMLLIElement, TimelineItemProps>(
           className={commonClassName}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          // biome-ignore lint/a11y/useSemanticElements: <explanation>
           role="status"
           {...props}
         >

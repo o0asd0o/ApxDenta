@@ -43,6 +43,7 @@ export async function getAllAssets({
             ),
           )
           .where('organizationId', '=', organizationId)
+          .where('isActive', '=', true)
           .as('equipment'),
       ])
       .executeTakeFirstOrThrow(),

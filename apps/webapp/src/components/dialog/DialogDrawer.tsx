@@ -18,6 +18,7 @@ type Props = {
   children: React.ReactNode;
   title: React.ReactNode;
   actionText?: string;
+  trigger?: React.ReactElement;
   disabledTooltip?: string;
   mobileIcon?: React.JSX.Element;
   footer?: React.JSX.Element;
@@ -31,6 +32,7 @@ export const DialogDrawer: React.FC<Props> = ({
   setOpen,
   className,
   actionText,
+  trigger,
   disabledTooltip,
   mobileIcon,
   title,
@@ -41,6 +43,7 @@ export const DialogDrawer: React.FC<Props> = ({
   const Comp = typeof onSubmit === 'function' ? 'form' : 'div';
   return (
     <Sheet open={open} onOpenChange={setOpen}>
+      {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
       {disabledTooltip && (
         <Tooltip>
           <TooltipTrigger>
@@ -72,8 +75,16 @@ export const DialogDrawer: React.FC<Props> = ({
           </Button>
         </SheetTrigger>
       )}
-      <SheetContent className="gap-0 absolute top-5 sm:top-10 right-2.5 h-[calc(100%_-_40px)] sm:h-[calc(100%_-_80px)] rounded-3xl w-[calc(100%-20px)] sm:max-w-[500px]">
-        <SheetHeader className="border-b border-b-border px-4 py-3 h-14">
+      <SheetContent
+        aria-describedby={undefined}
+        className="gap-0 absolute top-5 sm:top-10 right-2.5 h-[calc(100%_-_40px)] sm:h-[calc(100%_-_80px)] rounded-3xl w-[calc(100%-20px)] sm:max-w-[500px]"
+      >
+        <SheetHeader
+          className={cn(
+            'border-b border-b-border px-4 py-3 h-14',
+            !footer && 'sm:px-6',
+          )}
+        >
           <SheetTitle className="text-lg">{title}</SheetTitle>
         </SheetHeader>
         <Comp
@@ -83,8 +94,10 @@ export const DialogDrawer: React.FC<Props> = ({
         >
           <div
             className={cn(
-              'grid gap-4 py-4 h-[calc(100%_-_70px)] overflow-y-scroll',
-              !!footer && 'px-6',
+              'grid gap-4 py-4 overflow-y-auto',
+              footer
+                ? 'h-[calc(100%_-_70px)] px-6'
+                : 'min-h-0 flex-1 content-start px-4 sm:px-6',
             )}
           >
             {children}

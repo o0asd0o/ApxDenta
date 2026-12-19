@@ -37,6 +37,14 @@
     "lib_dev": { "outputs": ["dist/**"] },
     "clean": {
       "cache": false
+    },
+    "test": {
+      "cache": true,
+      "dependsOn": ["^build"]
+    },
+    "ts-compile": {
+      "cache": true,
+      "dependsOn": ["^build"]
     }
   }
 }

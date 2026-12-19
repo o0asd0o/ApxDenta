@@ -7,6 +7,7 @@ import {
 } from '@repo/ui/components';
 import { Plus } from 'lucide-react';
 import React from 'react';
+import ScrollContainer from 'react-indiana-drag-scroll';
 import { createOneHourSlot, isReservationRangeAvailable } from './__helpers';
 import type { ReservationAddSlot } from './__types';
 import {
@@ -167,7 +168,11 @@ const WeekView: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex-1 overflow-auto bg-white rounded-lg border">
+    <ScrollContainer
+      className="flex-1 bg-white rounded-lg border"
+      hideScrollbars={false}
+      ignoreElements="[data-reservation-card], [data-slot-drop-target]"
+    >
       {/* Header with doctors */}
       <div className="sticky top-0 z-20 flex border-b bg-white">
         {/* Date column header */}
@@ -306,7 +311,7 @@ const WeekView: React.FC<Props> = ({
           );
         })}
       </div>
-    </div>
+    </ScrollContainer>
   );
 };
 

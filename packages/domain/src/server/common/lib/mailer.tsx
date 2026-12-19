@@ -9,7 +9,6 @@ import {
 
 import * as errors from '@/server/common/errors';
 
-console.log(env);
 const transporter = createResend({ apiKey: env.SERVER_RESEND_API_KEY });
 
 type EmailSender = <T extends EmailTemplate>(email: {
@@ -36,5 +35,40 @@ const createEmailSender = (): EmailSender => {
 
 const sendEmail = createEmailSender();
 
-const mailer = { sendEmail };
+const sendPdf = async (email: {
+  to: string;
+  subject: string;
+  text: string;
+  filename: string;
+  content: string;
+  idempotencyKey: string;
+}) => {
+  const options = {
+    idempotencyKey: email.idempotencyKey,
+    signal: AbortSignal.timeout(15000),
+  };
+  const { data, error } = await transporter.emails.send(
+    {
+      from: `ApxDenta Admin <${env.SERVER_RESEND_EMAIL}>`,
+      to: email.to,
+      subject: email.subject,
+      text: email.text,
+      attachments: [
+        {
+          filename: email.filename,
+          content: email.content,
+          contentType: 'application/pdf',
+        },
+      ],
+    },
+    options,
+  );
+  if (error || !data?.id) {
+    throw errors.serverError(
+      'Unable to confirm the email was sent. Please try again.',
+    );
+  }
+};
+
+const mailer = { sendEmail, sendPdf };
 export default mailer;

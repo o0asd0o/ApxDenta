@@ -108,9 +108,12 @@ model organization {
   medicalServices  MedicalService[]
   patients         Patient[]
   peripherals      Peripheral[]
+  peripheralSets   PeripheralSet[]
+  peripheralUnits  PeripheralUnit[]
   reservations     Reservation[]
   staffs           Staff[]
   stocks           Stock[]
+  stockOrders      StockOrder[]
   treatments       Treatment[]
   vendors          Vendor[]
   invitation       invitation[]
@@ -250,6 +253,7 @@ model Treatment {
   visits           TreatmentVisit[]
   visitTreatment   TreatmentVisit[]     @relation("VisitTreatment")
   staffsAssigned   Staff[]              @relation("StaffAssignedTreatment")
+  peripheralSets   PeripheralSet[]      @relation("TreatmentPeripheralSets")
 
   @@index([name, category, visitType], map: "idx_treatment_name_category_visitType")
 }
@@ -327,7 +331,8 @@ model File {
   review        Review?      @relation(fields: [reviewId], references: [id])
   notes         Note[]
   patients      Patient[]
-  peripherals   Peripheral[]
+  peripherals   Peripheral[] @relation("PeripheralPhoto")
+  peripheralAttachments Peripheral[] @relation("PeripheralAttachment")
   staffs        Staff[]
   stocks        Stock[]
 }
@@ -389,6 +394,7 @@ model Reservation {
   endTime            DateTime
   startTime          DateTime
   updatedAt          DateTime          @default(now()) @updatedAt
+  peripheralSetId    String?
   bills              Bill[]
   billsHistory       BillHistory[]
   attachments        File[]
@@ -397,9 +403,11 @@ model Reservation {
   organization       organization?     @relation(fields: [organizationId], references: [id])
   patient            Patient           @relation(fields: [patientId], references: [id])
   doctor             Staff             @relation(fields: [staffId], references: [id])
+  peripheralSet      PeripheralSet?    @relation(fields: [peripheralSetId], references: [id])
 
   @@index([startTime, endTime], map: "idx_reservation_time")
   @@index([staffId, startTime], map: "idx_reservation_staff_time")
+  @@index([peripheralSetId, startTime], map: "idx_reservation_peripheral_time")
 }
 
 model MedicalCheckup {
@@ -481,6 +489,7 @@ model Vendor {
   Peripheral     Peripheral[]
   organization   organization? @relation(fields: [organizationId], references: [id])
   stock          Stock[]       @relation("VendorStock")
+  stockOrders    StockOrder[]
 }
 
 model Stock {
@@ -498,14 +507,59 @@ model Stock {
   organizationId String?
   image          File?         @relation(fields: [fileId], references: [id])
   organization   organization? @relation(fields: [organizationId], references: [id])
+  orderItems     StockOrderItem[]
   vendors        Vendor[]      @relation("VendorStock")
 }
 
+model StockOrder {
+  id             String           @id @default(dbgenerated("gen_random_uuid()"))
+  orderNumber    String
+  vendorId       String
+  organizationId String?
+  status         StockOrderStatus @default(REVIEWED)
+  note           String?
+  reviewedAt     DateTime?
+  sentAt         DateTime?
+  cancelledAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @default(now()) @updatedAt
+  vendor         Vendor           @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  organization   organization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  items          StockOrderItem[]
+
+  @@unique([organizationId, orderNumber], map: "uniq_stock_order_org_order_number")
+  @@index([organizationId, status], map: "idx_stock_order_org_status")
+  @@index([vendorId], map: "idx_stock_order_vendor")
+}
+
+model StockOrderItem {
+  id        String     @id @default(dbgenerated("gen_random_uuid()"))
+  orderId   String
+  stockId   String?
+  stockName String
+  sku       String
+  category  StockCategory
+  unit      String?
+  quantity  Int
+  unitCost  Float
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  order     StockOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  stock     Stock?     @relation(fields: [stockId], references: [id], onDelete: SetNull)
+
+  @@index([orderId], map: "idx_stock_order_item_order")
+  @@index([stockId], map: "idx_stock_order_item_stock")
+}
+
 model Peripheral {
-  id             String             @id @default(dbgenerated("gen_random_uuid()"))
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @default(now())
+  id             String        @id @default(dbgenerated("gen_random_uuid()"))
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @default(now())
   fileId         String?
+  attachmentId   String?
+  series         String?
+  description    String?
+  tags           String?
   weight         Float
   category       PeripheralCategory
   barcode        String
@@ -514,16 +568,21 @@ model Peripheral {
   price          Float
   quantity       Int
   vendorId       String
-  sku            String             @unique
+  sku            String        @unique
   name           String
-  roomId         String
-  staffId        String
+  roomId         String?
+  staffId        String?
   organizationId String?
-  image          File?              @relation(fields: [fileId], references: [id])
-  organization   organization?      @relation(fields: [organizationId], references: [id])
-  assignedRoom   Room               @relation(fields: [roomId], references: [id])
-  createdBy      Staff              @relation(fields: [staffId], references: [id])
-  vendor         Vendor             @relation(fields: [vendorId], references: [id])
+  isActive       Boolean       @default(true)
+  attachment     File?         @relation("PeripheralAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  image          File?         @relation("PeripheralPhoto", fields: [fileId], references: [id])
+  organization   organization? @relation(fields: [organizationId], references: [id])
+  assignedRoom   Room?         @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  createdBy      Staff?        @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  vendor         Vendor        @relation(fields: [vendorId], references: [id])
+  units          PeripheralUnit[]
+
+  @@index([organizationId, isActive], map: "idx_peripheral_org_active")
 }
 
 model Room {
@@ -531,6 +590,42 @@ model Room {
   name        String
   description String?
   peripherals Peripheral[]
+}
+
+model PeripheralSet {
+  id             String        @id @default(dbgenerated("gen_random_uuid()"))
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @default(now())
+  name           String
+  description    String?
+  isActive       Boolean       @default(true)
+  organizationId String?
+  organization   organization? @relation(fields: [organizationId], references: [id])
+  units          PeripheralUnit[]
+  reservations   Reservation[]
+  treatments     Treatment[]   @relation("TreatmentPeripheralSets")
+
+  @@index([organizationId, isActive], map: "idx_peripheral_set_org_active")
+}
+
+model PeripheralUnit {
+  id             String                       @id @default(dbgenerated("gen_random_uuid()"))
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @default(now())
+  organizationId String?
+  peripheralId   String
+  peripheralSetId String?
+  identifier     String
+  serialNumber   String?
+  barcode        String?
+  isActive       Boolean                      @default(true)
+  lifecycleStatus PeripheralUnitLifecycleStatus @default(DRAFT)
+  organization   organization? @relation(fields: [organizationId], references: [id])
+  peripheral     Peripheral     @relation(fields: [peripheralId], references: [id], onDelete: Cascade)
+  peripheralSet  PeripheralSet? @relation(fields: [peripheralSetId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, peripheralId, identifier], map: "uniq_peripheral_unit_org_peripheral_identifier")
+  @@index([peripheralSetId], map: "idx_peripheral_unit_peripheral_set")
 }
 
 model BillHistory {
@@ -615,6 +710,12 @@ enum PeripheralCategory {
   DIAGNOSTIC_EQUIPMENT
 }
 
+enum PeripheralUnitLifecycleStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
 enum StockCategory {
   ANALGESIC
   ANTIACID
@@ -659,6 +760,13 @@ enum StockCategory {
   SLEEPING_DRUG
   TRANQUILIZER
   VITAMIN
+}
+
+enum StockOrderStatus {
+  DRAFT
+  REVIEWED
+  SENT
+  CANCELLED
 }
 
 enum StockStatus {

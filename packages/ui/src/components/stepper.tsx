@@ -312,8 +312,6 @@ const StepperSeparator = ({
       data-orientation={orientation}
       data-state={state}
       data-disabled={disabled}
-      role="separator"
-      tabIndex={-1}
       className={classForSeparator({ orientation, labelOrientation })}
     />
   );

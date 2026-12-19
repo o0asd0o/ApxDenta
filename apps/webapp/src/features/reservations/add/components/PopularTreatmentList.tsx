@@ -1,15 +1,10 @@
 import React from 'react';
+import { formatTreatmentDuration } from '../../components/__helpers';
 import type { TreatmentOption } from '../../components/__types';
 
 type Props = {
   treatments: TreatmentOption[];
   onSelect: (treatmentId: string) => void;
-};
-
-const formatDuration = (duration: number) => {
-  return duration % 60 === 0
-    ? `${duration / 60} hour(s)`
-    : `${duration / 60} hour(s)`;
 };
 
 const formatCurrency = (value: number) => {
@@ -37,11 +32,11 @@ const PopularTreatmentList: React.FC<Props> = ({ treatments, onSelect }) => {
             onClick={() => onSelect(treatment.id)}
           >
             <span className="h-6 w-1 rounded-full bg-primary" />
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900">
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900 max-w-[211px]">
               {treatment.name}
             </span>
             <span className="whitespace-nowrap text-sm text-gray-700">
-              {formatDuration(treatment.duration)}
+              {formatTreatmentDuration(treatment.duration)}
             </span>
             <span className="h-5 w-px bg-gray-200" />
             <span className="whitespace-nowrap text-sm text-gray-400">

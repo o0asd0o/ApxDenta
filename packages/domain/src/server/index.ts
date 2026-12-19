@@ -9,7 +9,10 @@ import files from './routes/_aux/files';
 import specialistRecord from './routes/_aux/specialists-record';
 import assets from './routes/assets';
 import patients from './routes/patient';
+import peripherals from './routes/peripherals';
+import reservations from './routes/reservations';
 import staffs from './routes/staff';
+import stocks from './routes/stocks';
 import treatments from './routes/treatments';
 import { createTRPCContext as createTRPCContextInternal, router } from './trpc';
 
@@ -21,7 +24,10 @@ type ApiType = {
 const routes = {
   assets,
   patients,
+  peripherals,
+  reservations,
   staffs,
+  stocks,
   treatments,
 
   // auxilalries

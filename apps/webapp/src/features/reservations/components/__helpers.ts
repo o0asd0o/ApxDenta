@@ -1,12 +1,252 @@
+import type { ReservationStatus } from '@repo/domain/db';
 import type {
+  OralHygieneHabitsFormValues,
+  PeripheralSetOption,
   ReservationRangeValidationContext,
   TreatmentOption,
 } from './__types';
 import { BREAK_TIME } from './mockData';
-import type { Patient, Reservation, TimeSlot } from './types';
+import type {
+  Doctor,
+  Patient,
+  PeripheralSet,
+  Reservation,
+  TimeSlot,
+} from './types';
 
 const HALF_HOUR_MINUTES = 30;
 const ONE_HOUR_MINUTES = 60;
+
+type ApiAvatar = string | { url?: string | null } | null | undefined;
+
+type ApiReservationDoctor = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  position?: string | null;
+  avatar?: ApiAvatar;
+} | null;
+
+type ApiReservationPatient = {
+  id: string;
+  name: string;
+  avatar?: ApiAvatar;
+} | null;
+
+type ApiReservationTreatment = {
+  id: string;
+  name: string;
+} | null;
+
+type ApiReservationPeripheralSet = {
+  id: string;
+  name: string;
+  description?: string | null;
+  isActive?: boolean | null;
+} | null;
+
+type ApiReservation = {
+  id: string;
+  startTime: Date | string;
+  endTime: Date | string;
+  duration: number;
+  status: ReservationStatus;
+  note?: string | null;
+  doctor: ApiReservationDoctor;
+  patient: ApiReservationPatient;
+  treatment: ApiReservationTreatment;
+  peripheralSet?: ApiReservationPeripheralSet;
+};
+
+type ApiDoctor = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  position?: string | null;
+  status?: string | null;
+  avatar?: ApiAvatar;
+  assignedServices?: { id: string; name: string }[] | null;
+};
+
+type ApiPatient = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  avatar?: ApiAvatar;
+  email?: string | null;
+  phoneNumber?: string | null;
+  age?: number | null;
+  gender?: 'MALE' | 'FEMALE' | null;
+  dentalCareStart?: string | null;
+  lastDentalVisit?: string | null;
+  oralHygieneDuration?: string | null;
+  washTeethFrequency?: string | null;
+  changeToothBrushFrequency?: string | null;
+  usingDentalFloss?: boolean | null;
+  usingMouthWash?: boolean | null;
+};
+
+type ApiTreatment = {
+  id: string;
+  name: string;
+  duration?: number | null;
+  averageDuration?: number | null;
+  pricePerDuration?: number | null;
+  startingPrice?: number | null;
+};
+
+type ApiPeripheralSet = {
+  id: string;
+  name: string;
+  description?: string | null;
+  isActive?: boolean | null;
+};
+
+const getAvatarUrl = (avatar: ApiAvatar) => {
+  if (!avatar) return undefined;
+  if (typeof avatar === 'string') return avatar;
+  return avatar.url ?? undefined;
+};
+
+const mapPatientOralHygieneHabits = (
+  patient: ApiPatient,
+): OralHygieneHabitsFormValues | undefined => {
+  if (
+    !patient.dentalCareStart ||
+    !patient.lastDentalVisit ||
+    !patient.oralHygieneDuration ||
+    !patient.washTeethFrequency ||
+    !patient.changeToothBrushFrequency ||
+    patient.usingDentalFloss === null ||
+    patient.usingDentalFloss === undefined ||
+    patient.usingMouthWash === null ||
+    patient.usingMouthWash === undefined
+  ) {
+    return undefined;
+  }
+
+  return {
+    dentalCareStart: patient.dentalCareStart,
+    lastDentalVisit: patient.lastDentalVisit,
+    oralHygieneDuration: patient.oralHygieneDuration,
+    washTeethFrequency: patient.washTeethFrequency,
+    changeToothBrushFrequency: patient.changeToothBrushFrequency,
+    usingDentalFloss: patient.usingDentalFloss,
+    usingMouthWash: patient.usingMouthWash,
+  };
+};
+
+export const mapApiDoctorToReservationDoctor = (doctor: ApiDoctor): Doctor => ({
+  id: doctor.id,
+  firstName: doctor.firstName,
+  lastName: doctor.lastName,
+  avatar: getAvatarUrl(doctor.avatar),
+  position: doctor.position ?? 'Dentist',
+  todayAppointments: 0,
+  isAvailable: doctor.status ? doctor.status === 'ACTIVE' : true,
+  assignedTreatmentIds:
+    doctor.assignedServices?.map((treatment) => treatment.id) ?? [],
+});
+
+export const mapApiPatientToReservationPatient = (
+  patient: ApiPatient,
+): Patient => ({
+  id: patient.id,
+  name: `${patient.firstName} ${patient.lastName}`.trim(),
+  avatar: getAvatarUrl(patient.avatar),
+  email: patient.email ?? undefined,
+  phoneNumber: patient.phoneNumber ?? undefined,
+  age: patient.age ?? undefined,
+  gender: patient.gender ?? undefined,
+  oralHygieneHabits: mapPatientOralHygieneHabits(patient),
+});
+
+export const mapApiTreatmentToTreatmentOption = (
+  treatment: ApiTreatment,
+): TreatmentOption => ({
+  id: treatment.id,
+  name: treatment.name,
+  duration: Math.max(
+    Math.round(
+      (treatment.averageDuration ?? treatment.duration ?? 1) * ONE_HOUR_MINUTES,
+    ),
+    HALF_HOUR_MINUTES,
+  ),
+  pricePerDuration: treatment.startingPrice ?? treatment.pricePerDuration ?? 0,
+});
+
+export const treatmentHoursToMinutes = (hours: number) => {
+  return Math.max(Math.round(hours * ONE_HOUR_MINUTES), HALF_HOUR_MINUTES);
+};
+
+export const formatTreatmentDuration = (durationMinutes: number) => {
+  if (durationMinutes === HALF_HOUR_MINUTES) return '30m';
+
+  const hours = durationMinutes / ONE_HOUR_MINUTES;
+  const formattedHours = Number.isInteger(hours)
+    ? String(hours)
+    : hours.toFixed(1);
+
+  return `${formattedHours}hr`;
+};
+
+export const mapApiPeripheralSetToPeripheralSet = (
+  peripheralSet: ApiPeripheralSet,
+): PeripheralSet => ({
+  id: peripheralSet.id,
+  name: peripheralSet.name,
+  description: peripheralSet.description ?? undefined,
+  isActive: peripheralSet.isActive ?? true,
+});
+
+export const markPeripheralSetAvailability = (
+  peripheralSets: PeripheralSet[],
+  startTime: Date,
+  endTime: Date,
+  reservations: Reservation[],
+): PeripheralSetOption[] => {
+  return peripheralSets.map((set) => {
+    const occupied = reservations.some(
+      (reservation) =>
+        reservation.peripheralSet?.id === set.id &&
+        rangesOverlap(
+          startTime,
+          endTime,
+          reservation.startTime,
+          reservation.endTime,
+        ),
+    );
+
+    return { ...set, isAvailable: !occupied };
+  });
+};
+
+export const mapApiReservationToReservation = (
+  reservation: ApiReservation,
+): Reservation | null => {
+  if (!reservation.doctor || !reservation.patient || !reservation.treatment) {
+    return null;
+  }
+
+  return {
+    id: reservation.id,
+    startTime: new Date(reservation.startTime),
+    endTime: new Date(reservation.endTime),
+    duration: reservation.duration,
+    status: reservation.status,
+    note: reservation.note ?? undefined,
+    doctor: mapApiDoctorToReservationDoctor(reservation.doctor),
+    patient: {
+      id: reservation.patient.id,
+      name: reservation.patient.name,
+      avatar: getAvatarUrl(reservation.patient.avatar),
+    },
+    treatment: reservation.treatment,
+    peripheralSet: reservation.peripheralSet
+      ? mapApiPeripheralSetToPeripheralSet(reservation.peripheralSet)
+      : null,
+  };
+};
 
 export const getDateKey = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -74,23 +314,33 @@ export const crossesBreakTime = (
 };
 
 export const getReservationConflict = ({
-  doctorId,
   startTime,
   endTime,
   reservations,
+  peripheralSetId,
   ignoredReservationId,
 }: ReservationRangeValidationContext) => {
   return reservations.find((reservation) => {
-    return (
-      reservation.id !== ignoredReservationId &&
-      reservation.doctor.id === doctorId &&
-      isSameCalendarDay(reservation.startTime, startTime) &&
-      rangesOverlap(
-        startTime,
-        endTime,
-        reservation.startTime,
-        reservation.endTime,
-      )
+    if (reservation.id === ignoredReservationId) return false;
+    if (!isSameCalendarDay(reservation.startTime, startTime)) return false;
+
+    if (peripheralSetId) {
+      return (
+        reservation.peripheralSet?.id === peripheralSetId &&
+        rangesOverlap(
+          startTime,
+          endTime,
+          reservation.startTime,
+          reservation.endTime,
+        )
+      );
+    }
+
+    return rangesOverlap(
+      startTime,
+      endTime,
+      reservation.startTime,
+      reservation.endTime,
     );
   });
 };

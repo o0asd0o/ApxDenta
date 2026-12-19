@@ -1,0 +1,39 @@
+# Database Context
+
+## Scope
+
+Prisma schema, migrations, database client exports, and seed fixtures under `packages/domain/src/db`.
+
+## Current Baseline
+
+- `packages/domain/src/db/index.ts`
+- `packages/domain/src/db/client.ts`
+- `packages/domain/src/db/prisma/schema.prisma`
+- `packages/domain/src/db/prisma/migrations/**`
+- `packages/domain/src/db/seeder-fixtures/**`
+
+## Reservation Conflict Boundary
+
+Reservations are scheduled against a `PeripheralSet` (a configured facility
+such as a chair + equipment), not against a doctor. The `Reservation` row
+stores `peripheralSetId` and uses it as the conflict boundary; two
+reservations on different peripheral sets in the same window are allowed,
+even if they share a doctor.
+
+A `PeripheralSet` is organization-scoped, activatable, and compatible with
+zero or more `Treatment` rows through the implicit `_TreatmentPeripheralSets`
+join table. The peripheral set is exposed to the webapp through the
+`trpc.peripherals` router (`getPeripheralSets`, `getAvailablePeripheralSets`).
+
+The overlap check uses a half-open range `[startTime, endTime)`, so
+back-to-back reservations on the same peripheral set are allowed. The
+backend revalidates peripheral-set compatibility with the treatment on
+both create and reschedule.
+
+## Load When
+
+Load this context for database schema, migration, database client, seed fixture, or persistence-contract changes.
+
+## Update Triggers
+
+Update this file when schema invariants, migration strategy, model ownership, seed data rules, or persistence boundaries change.

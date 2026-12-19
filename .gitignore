@@ -58,3 +58,10 @@ next-env.d.ts
 todos.md
 task.md
 temp
+
+.omo
+.omx
+.playwright-mcp
+.playwright-cli
+coverage
+.slim

@@ -26,6 +26,14 @@ const formatTime = (date: Date) => {
   });
 };
 
+const getDisplayHeight = (duration: number) => {
+  const durationHeight = (duration / 60) * HOUR_HEIGHT;
+  const clampedHeight =
+    duration <= 60 ? HOUR_HEIGHT : Math.min(durationHeight, HOUR_HEIGHT);
+
+  return clampedHeight - 4;
+};
+
 const ReservationCard: React.FC<Props> = ({
   reservation,
   startHour,
@@ -49,13 +57,14 @@ const ReservationCard: React.FC<Props> = ({
   const startMinutes = startTime.getHours() * 60 + startTime.getMinutes();
   const startOffset = startMinutes - startHour * 60;
   const top = (startOffset / 60) * HOUR_HEIGHT;
-  const height = (duration / 60) * HOUR_HEIGHT;
+  const height = getDisplayHeight(duration);
 
   return (
     <div
       ref={setNodeRef}
       {...listeners}
       {...attributes}
+      data-reservation-card
       className={cn(
         'absolute left-1 right-1 z-10 rounded-xl border p-2 overflow-hidden cursor-grab touch-none transition-shadow hover:shadow-md active:cursor-grabbing',
         isDragging && 'z-30 opacity-80 shadow-lg',
@@ -63,8 +72,8 @@ const ReservationCard: React.FC<Props> = ({
       )}
       style={{
         top: `${top}px`,
-        height: `${height - 4}px`,
-        minHeight: '60px',
+        height: `${height}px`,
+        maxHeight: `${HOUR_HEIGHT - 4}px`,
         transform: transform
           ? `translate3d(${transform.x}px, ${transform.y}px, 0)`
           : undefined,

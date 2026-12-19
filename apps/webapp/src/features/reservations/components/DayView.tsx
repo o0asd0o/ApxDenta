@@ -8,6 +8,7 @@ import {
 } from '@dnd-kit/core';
 import { Coffee } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
+import ScrollContainer from 'react-indiana-drag-scroll';
 import DoctorColumn from './DoctorColumn';
 import ReservationCard from './ReservationCard';
 import ReservationSlotDropTarget from './ReservationSlotDropTarget';
@@ -187,6 +188,7 @@ const DayView: React.FC<Props> = ({
       startTime,
       endTime,
       duration: getDurationInMinutes(startTime, endTime),
+      peripheralSetId: reservation.peripheralSet?.id ?? '',
     });
   };
 
@@ -199,7 +201,11 @@ const DayView: React.FC<Props> = ({
   };
 
   return (
-    <div className="h-full overflow-auto bg-white rounded-lg border">
+    <ScrollContainer
+      className="h-full bg-white rounded-lg border"
+      hideScrollbars={false}
+      ignoreElements="[data-reservation-card], [data-slot-drop-target]"
+    >
       <div className="min-w-max">
         {/* Header with doctor columns */}
         <div className="sticky top-0 z-20 flex border-b bg-white">
@@ -342,7 +348,7 @@ const DayView: React.FC<Props> = ({
           </div>
         </DndContext>
       </div>
-    </div>
+    </ScrollContainer>
   );
 };
 

@@ -12,6 +12,7 @@ const inputSchema = z
     type: z.enum(['MULTIPLE_VISIT', 'SINGLE_VISIT']).optional(),
     excludeTotalCount: z.boolean().default(false),
     treatmentIdIn: z.array(z.string()).optional(),
+    staffId: z.string().optional(),
 
     // sorting
     orderBy: z
