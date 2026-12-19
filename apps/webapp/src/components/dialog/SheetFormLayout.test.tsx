@@ -1,10 +1,33 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DialogDrawer } from './DialogDrawer';
 import { SheetFormActions } from './SheetFormActions';
 import { SheetFormLayout } from './SheetFormLayout';
+import { useSheetDismiss } from './use-sheet-dismiss';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+function DismissibleSheet({ onClose }: { onClose: () => void }) {
+  const { dismiss, drawerProps } = useSheetDismiss(onClose);
+  return (
+    <DialogDrawer
+      {...drawerProps}
+      title="Dismissible sheet"
+      footer={<SheetFormActions submitLabel="Save" onCancel={dismiss} />}
+    >
+      <p>Body</p>
+    </DialogDrawer>
+  );
+}
 
 describe('SheetFormLayout & DialogDrawer', () => {
   it('renders standalone form layout with right-aligned ghost cancel and primary submit buttons', () => {
@@ -80,5 +103,21 @@ describe('SheetFormLayout & DialogDrawer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(setOpen).not.toHaveBeenCalled();
+  });
+
+  it('defers onClose via useSheetDismiss until the exit animation completes', () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+
+    render(<DismissibleSheet onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    // Remains mounted during exit animation instead of unmounting immediately.
+    expect(onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(350);
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

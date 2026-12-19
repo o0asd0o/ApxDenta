@@ -1,4 +1,5 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -11,6 +12,7 @@ type Props = { accounts: Account[]; fromId?: string; onClose: () => void };
 export function TransferMoney({ accounts, fromId, onClose }: Props) {
   const trpc = useTRPC();
   const refresh = useRefreshAccounts();
+  const { dismiss, drawerProps } = useSheetDismiss(onClose);
   const [draft, setDraft] = useState<TransferReview>();
   const [review, setReview] = useState<TransferReview>();
   const transfer = useMutation(
@@ -18,12 +20,9 @@ export function TransferMoney({ accounts, fromId, onClose }: Props) {
   );
   return (
     <DialogDrawer
-      open
+      {...drawerProps}
       rawBody
       busy={transfer.isPending}
-      setOpen={(next) => {
-        if (!next) onClose();
-      }}
       title={review && !transfer.isSuccess ? 'Confirmation' : 'Transfer money'}
       contentClassName="bg-white text-[#233248]"
     >
@@ -32,7 +31,7 @@ export function TransferMoney({ accounts, fromId, onClose }: Props) {
           review={review}
           completedAt={transfer.data?.data.createdAt}
           busy={transfer.isPending}
-          onClose={onClose}
+          onClose={dismiss}
           onBack={() => {
             setDraft(review);
             setReview(undefined);
@@ -46,7 +45,7 @@ export function TransferMoney({ accounts, fromId, onClose }: Props) {
           accounts={accounts}
           fromId={fromId}
           onReview={setReview}
-          onClose={onClose}
+          onClose={dismiss}
           draft={draft}
         />
       )}

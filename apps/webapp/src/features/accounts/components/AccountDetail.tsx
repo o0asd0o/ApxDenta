@@ -1,4 +1,5 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
 import { Button, Skeleton } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
@@ -14,6 +15,7 @@ export function AccountDetail({
   onClose,
 }: { id: string; actions: AccountActions; onClose: () => void }) {
   const trpc = useTRPC();
+  const { drawerProps } = useSheetDismiss(onClose);
   const [page, setPage] = useState(1);
   const query = useQuery({
     ...trpc.assets.getAsset.queryOptions({ id, page }),
@@ -23,11 +25,8 @@ export function AccountDetail({
   const activity = query.data?.data.activity ?? [];
   return (
     <DialogDrawer
-      open
+      {...drawerProps}
       rawBody
-      setOpen={(next) => {
-        if (!next) onClose();
-      }}
       title="Detail account"
       contentClassName="bg-white text-[#233248]"
       headerAction={

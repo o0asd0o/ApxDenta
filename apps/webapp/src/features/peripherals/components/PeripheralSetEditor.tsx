@@ -1,5 +1,6 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { SheetFormActions } from '@/components/dialog/SheetFormActions';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -34,6 +35,7 @@ export function PeripheralSetEditor({
   onClose,
 }: { detail?: PeripheralSetDetail; onClose: () => void | Promise<void> }) {
   const trpc = useTRPC();
+  const { dismiss, drawerProps } = useSheetDismiss(onClose);
   const [assigning, setAssigning] = useState(false);
   const queryClient = useQueryClient();
   const [original] = useState(() => detail?.assignedUnits ?? []);
@@ -77,7 +79,7 @@ export function PeripheralSetEditor({
       toast.success(
         detail ? 'Peripheral set updated' : 'Peripheral set created',
       );
-      await onClose();
+      dismiss();
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -102,11 +104,8 @@ export function PeripheralSetEditor({
   return (
     <Form {...form}>
       <DialogDrawer
-        open
+        {...drawerProps}
         busy={busy}
-        setOpen={(open) => {
-          if (!open) void onClose();
-        }}
         title={detail ? 'Edit Peripheral Set' : 'New Peripheral Set'}
         onSubmit={submit}
         footer={
