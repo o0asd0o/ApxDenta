@@ -49,7 +49,10 @@ window.
 Admin management now lives in the same router:
 
 - `getManagedPeripheralSets` and `getManagedPeripheralSet` for active-list
-  and detail reads
+  and detail reads. The list returns filtered set and unit totals with
+  the page. The details sheet shows assigned units and recent reservations.
+- `getAssignablePeripheralUnits` for paginated search by product name, SKU
+  or unit identifier in the set editor
 - `getPeripheralProductSummary` for the inventory list summary band: an
   organization-scoped, active-product-only aggregate over the filtered
   inventory (`search`, `category`, `statusIn`) that returns product count,
@@ -70,12 +73,23 @@ sets so reservation history remains readable.
 
 ## Web Route Surface
 
-`/peripherals` is now a nested admin route shell rather than an
-UnderDevelopment stub. The index route owns the URL-synced
-`inventory` / `peripheral-sets` tabs, while create and edit stay as
-dedicated child pages under `/peripherals/inventory/**` and
-`/peripherals/peripheral-sets/**`. Edit routes validate the UUID param
-and prefetch the matching detail query before the real form mounts.
+`/peripherals` keeps the active list mounted while the URL selects a
+PeripheralSet create or edit sheet. The existing
+`/peripherals/peripheral-sets/**` links open the sheet directly over the
+sets tab. Assign units temporarily replaces the editor in the sheet.
+Returning restores the unsaved draft. Inventory product create and edit
+remain full pages under `/peripherals/inventory/**`.
+
+## Stock inventory and orders
+
+The Stocks summary reads organization-wide counts and value from
+`getStockMetrics`. Zero quantity is allowed for out-of-stock products.
+The Order Stock tab lists previous orders. Review creates an order with
+snapshotted line items. Review Order downloads a PDF from those items
+and the displayed totals. Send Email uses the same PDF generator and the
+organization's saved vendor email. Provider acceptance marks the order sent.
+Mark as sent remains available for orders sent outside the app. Neither action
+receives stock.
 
 ## Load When
 

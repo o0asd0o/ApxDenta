@@ -1,50 +1,41 @@
+import { Root } from '@/components/tabs/NavigationTabs';
 import {
-  List,
-  ListItem,
-  Root,
-  TabContent,
-} from '@/components/tabs/NavigationTabs';
-import { parseAsStringEnum, useQueryState } from 'nuqs';
-import type React from 'react';
+  Outlet,
+  useChildMatches,
+  useNavigate,
+  useSearch,
+} from '@tanstack/react-router';
 import Inventory from './components/Inventory';
 import PeripheralSets from './components/PeripheralSets';
 
-const peripheralTabs: Array<'inventory' | 'peripheral-sets'> = [
-  'inventory',
-  'peripheral-sets',
-];
-
-const tabParser = parseAsStringEnum(peripheralTabs).withDefault('inventory');
-
-const Peripherals: React.FC = () => {
-  const [tab, setTab] = useQueryState('tab', tabParser);
-
+export default function Peripherals() {
+  const child = useChildMatches({ select: (matches) => matches[0]?.routeId });
+  const navigate = useNavigate();
+  const tab = useSearch({ strict: false, select: (search) => search.tab });
+  const isSetEditor =
+    child === '/_protected/(physical-asset)/peripherals/peripheral-sets/new' ||
+    child ===
+      '/_protected/(physical-asset)/peripherals/peripheral-sets/$peripheralSetId/edit';
+  if (!isSetEditor && child !== '/_protected/(physical-asset)/peripherals/')
+    return <Outlet />;
+  const activeTab =
+    isSetEditor || tab === 'peripheral-sets' ? 'peripheral-sets' : 'inventory';
   return (
-    <div className="flex h-full flex-col">
+    <>
       <Root
-        defaultValue={tab}
-        onChangeTab={(nextTab) =>
-          setTab(nextTab === 'peripheral-sets' ? nextTab : 'inventory')
+        key={activeTab}
+        defaultValue={activeTab}
+        onChangeTab={(next) =>
+          void navigate({
+            to: '/peripherals',
+            search: next === 'peripheral-sets' ? { tab: next } : {},
+            replace: true,
+          })
         }
       >
-        <List>
-          <ListItem value="inventory">Inventory</ListItem>
-          <ListItem value="peripheral-sets">Peripheral Sets</ListItem>
-        </List>
-
-        <TabContent value="inventory" className="flex flex-1 flex-col gap-5 py-5">
-          <Inventory />
-        </TabContent>
-
-        <TabContent
-          value="peripheral-sets"
-          className="flex flex-1 flex-col gap-5 py-5"
-        >
-          <PeripheralSets />
-        </TabContent>
+        {activeTab === 'peripheral-sets' ? <PeripheralSets /> : <Inventory />}
       </Root>
-    </div>
+      <Outlet />
+    </>
   );
-};
-
-export default Peripherals;
+}

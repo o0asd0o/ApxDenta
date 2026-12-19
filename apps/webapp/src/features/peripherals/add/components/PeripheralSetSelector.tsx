@@ -1,8 +1,8 @@
 import { Combobox } from '@/components/Combobox';
 import { useTRPC } from '@/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, Plug } from 'lucide-react';
-import React, { useMemo } from 'react';
+import { Armchair } from 'lucide-react';
+import { useMemo } from 'react';
 
 type PeripheralSetOption = {
   id: string;
@@ -13,9 +13,8 @@ type PeripheralSetOption = {
 type Props = {
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
-  emptyMessage?: string;
-  className?: string;
+  savedSet?: { name: string; isActive: boolean } | null;
+  id?: string;
   disabled?: boolean;
 };
 
@@ -32,78 +31,51 @@ const normalizeSets = (
     .sort((a, b) => a.name.localeCompare(b.name));
 };
 
-export const PeripheralSetSelector: React.FC<Props> = ({
+export function PeripheralSetSelector({
   value,
   onChange,
-  placeholder = 'Assign to active Peripheral Set',
-  emptyMessage = 'No active Peripheral Set available yet.',
-  className,
-  disabled = false,
-}) => {
-  const trpc = useTRPC();
-
-  const { data, isLoading } = useQuery({
-    ...trpc.peripherals.getManagedPeripheralSets.queryOptions({
-      perPage: 100,
-      page: 1,
-      excludeTotalCount: true,
-    }),
-    staleTime: 30_000,
-  });
-
-  const sets = useMemo(() => {
-    const rows = (data?.data ?? []) as ReadonlyArray<{
-      id: string;
-      name: string;
-      isActive: boolean;
-    }>;
-    return normalizeSets(rows);
-  }, [data?.data]);
-
+  savedSet,
+  disabled,
+  ...props
+}: Props) {
+  const { sets, isLoading } = useActivePeripheralSetLookup();
   const items = useMemo(
-    () =>
-      sets.map((set) => ({
+    () => [
+      { value: 'none', label: 'Unassigned', labelRaw: 'Unassigned' },
+      ...sets.map((set) => ({
         value: set.id,
-        label: (
-          <span className="flex w-full items-center gap-2">
-            <Plug className="size-3.5 text-primary" aria-hidden />
-            <span className="truncate font-medium">{set.name}</span>
-            <span className="ml-auto inline-flex items-center rounded-full bg-green-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-green-700">
-              Active
-            </span>
-          </span>
-        ),
+        label: set.name,
         labelRaw: set.name,
       })),
+    ],
     [sets],
   );
-
-  if (isLoading) {
-    return (
-      <div
-        className={`flex h-10 items-center gap-2 rounded-sm border border-dashed border-primary-100 bg-white/70 px-3 text-xs text-muted-foreground ${className ?? ''}`}
-      >
-        <Loader2 className="size-3.5 animate-spin" aria-hidden />
-        Loading active Peripheral Sets...
-      </div>
-    );
-  }
+  const selected = items.find((item) => item.value === (value || 'none'));
+  const fallback = savedSet
+    ? savedSet.name + (savedSet.isActive ? '' : ' (archived)')
+    : isLoading
+      ? 'Loading assignment…'
+      : 'Unavailable set';
 
   return (
-    <div className={disabled ? 'pointer-events-none opacity-50' : undefined}>
-      <Combobox
-        items={items}
-        value={value || undefined}
-        onChange={(next) => onChange(next)}
-        placeholder={placeholder}
-        searchPlaceholder="Search active Peripheral Sets..."
-        emptyText={
-          sets.length === 0 ? emptyMessage : 'No matching Peripheral Set found.'
-        }
-      />
-    </div>
+    <Combobox
+      {...props}
+      className="gap-2 rounded-md border-border px-2.5 text-left font-normal focus-visible:outline-none focus-visible:ring-primary-200 focus-visible:ring-offset-0 [&>svg]:size-4.5 [&>svg]:shrink-0"
+      items={items}
+      value={value || 'none'}
+      disabled={disabled || isLoading}
+      triggerLabel={
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+          <Armchair className="size-4 shrink-0 text-grayish-blue" aria-hidden />
+          <span className="truncate">{selected?.label ?? fallback}</span>
+        </span>
+      }
+      onChange={(next) => onChange(next === 'none' ? '' : next)}
+      searchPlaceholder="Search peripheral sets…"
+      emptyText="No matching sets."
+    />
   );
-};
+}
 
 export const useActivePeripheralSetLookup = (): {
   sets: PeripheralSetOption[];
@@ -111,21 +83,12 @@ export const useActivePeripheralSetLookup = (): {
 } => {
   const trpc = useTRPC();
   const { data, isLoading } = useQuery({
-    ...trpc.peripherals.getManagedPeripheralSets.queryOptions({
-      perPage: 100,
-      page: 1,
-      excludeTotalCount: true,
-    }),
+    ...trpc.peripherals.getPeripheralSets.queryOptions({}),
     staleTime: 30_000,
   });
 
   const sets = useMemo(() => {
-    const rows = (data?.data ?? []) as ReadonlyArray<{
-      id: string;
-      name: string;
-      isActive: boolean;
-    }>;
-    return normalizeSets(rows);
+    return normalizeSets(data?.data ?? []);
   }, [data?.data]);
 
   return { sets, isLoading };

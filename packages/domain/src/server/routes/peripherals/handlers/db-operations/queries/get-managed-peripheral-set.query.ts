@@ -1,7 +1,9 @@
 import type { DatabaseInstance } from '@/db';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
 
-type ManagedPeripheralSetRow = Awaited<ReturnType<typeof getManagedPeripheralSet>>;
+type ManagedPeripheralSetRow = Awaited<
+  ReturnType<typeof getManagedPeripheralSet>
+>;
 
 export const getManagedPeripheralSet = async (
   db: DatabaseInstance,
@@ -16,8 +18,14 @@ export const getManagedPeripheralSet = async (
       jsonArrayFrom(
         eb
           .selectFrom('PeripheralUnit')
-          .innerJoin('Peripheral', 'Peripheral.id', 'PeripheralUnit.peripheralId')
+          .innerJoin(
+            'Peripheral',
+            'Peripheral.id',
+            'PeripheralUnit.peripheralId',
+          )
+          .leftJoin('File', 'File.id', 'Peripheral.fileId')
           .select([
+            'File.url as imageUrl',
             'PeripheralUnit.id',
             'PeripheralUnit.identifier',
             'PeripheralUnit.serialNumber',
@@ -87,7 +95,11 @@ export const getManagedPeripheralSet = async (
               reservationEb
                 .selectFrom('Treatment')
                 .select(['Treatment.id', 'Treatment.name'])
-                .whereRef('Treatment.id', '=', 'Reservation.initialTreatmentId'),
+                .whereRef(
+                  'Treatment.id',
+                  '=',
+                  'Reservation.initialTreatmentId',
+                ),
             ).as('treatment'),
           )
           .whereRef('Reservation.peripheralSetId', '=', 'PeripheralSet.id')

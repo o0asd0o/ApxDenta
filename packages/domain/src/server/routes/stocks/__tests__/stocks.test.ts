@@ -1,14 +1,23 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDb, type DatabaseInstance } from '@/db';
-import { handler as createStockHandler } from '../handlers/create-stock';
-import { handler as getStockHandler } from '../handlers/get-stock';
-import { handler as getStocksHandler } from '../handlers/get-stocks';
-import { handler as getStockMetricsHandler } from '../handlers/get-stock-metrics';
-import { handler as getStockVendorsHandler } from '../handlers/get-stock-vendors';
-import { handler as createStockOrderHandler } from '../handlers/create-stock-order';
-import { handler as getStockOrderHandler } from '../handlers/get-stock-order';
-import { handler as markStockOrderSentHandler } from '../handlers/mark-stock-order-sent';
+import { type DatabaseInstance, createDb } from '@/db';
+import { createStockOrderPdf } from '@/stock-order';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { handler as cancelStockOrderHandler } from '../handlers/cancel-stock-order';
+import { handler as createStockHandler } from '../handlers/create-stock';
+import { handler as createStockOrderHandler } from '../handlers/create-stock-order';
+import { handler as getStockHandler } from '../handlers/get-stock';
+import { handler as getStockMetricsHandler } from '../handlers/get-stock-metrics';
+import { handler as getStockOrderHandler } from '../handlers/get-stock-order';
+import { handler as getStockVendorsHandler } from '../handlers/get-stock-vendors';
+import { handler as getStocksHandler } from '../handlers/get-stocks';
+import { handler as markStockOrderSentHandler } from '../handlers/mark-stock-order-sent';
+import { handler as sendStockOrderHandler } from '../handlers/send-stock-order';
+
+vi.mock('@/env', () => ({
+  env: {
+    SERVER_RESEND_EMAIL: 'orders@example.com',
+    SERVER_RESEND_API_KEY: 're_test',
+  },
+}));
 
 const dbUrl = process.env.SERVER_POSTGRES_URL;
 if (!dbUrl) {
@@ -94,7 +103,8 @@ afterAll(async () => {
       .execute();
 
     const relationRows = vendorStockRows.filter(
-      (row) => createdStockIds.includes(row.A) || createdVendorIds.includes(row.B),
+      (row) =>
+        createdStockIds.includes(row.A) || createdVendorIds.includes(row.B),
     );
 
     if (relationRows.length > 0) {
@@ -204,8 +214,35 @@ describe('stocks handlers', () => {
 
     expect(filtered.data).toHaveLength(1);
     expect(filtered.data[0]?.id).toBe(beta.data.id);
-    expect(filtered.hasNextPage).toBe(true);
+    // Only Beta belongs to this vendor. Gamma matches the category alone.
+    expect(filtered.hasNextPage).toBe(false);
+    expect(filtered.data[0]?.vendors[0]?.name).toBe(vendor.name);
     expect(filtered.count).toBe(1);
+
+    const byValue = await getStocksHandler({
+      ctx,
+      input: {
+        search: 'vitamin',
+        page: 1,
+        perPage: 1,
+        orderBy: { field: 'assetValue', direction: 'desc' },
+        excludeTotalCount: false,
+      },
+    });
+    expect(byValue.data[0]?.id).toBe(beta.data.id);
+    expect(byValue.count).toBe(2);
+    expect(byValue.hasNextPage).toBe(true);
+    const byVendor = await getStocksHandler({
+      ctx,
+      input: {
+        search: 'vitamin',
+        page: 1,
+        perPage: 1,
+        orderBy: { field: 'vendor', direction: 'asc' },
+        excludeTotalCount: false,
+      },
+    });
+    expect(byVendor.data[0]?.id).toBe(beta.data.id);
 
     const pageTwo = await getStocksHandler({
       ctx,
@@ -250,7 +287,9 @@ describe('stocks handlers', () => {
     });
 
     createdStockIds.push(created.data.id);
-    expect(created.data.vendors.map((item: { id: string }) => item.id)).toContain(vendor.id);
+    expect(
+      created.data.vendors.map((item: { id: string }) => item.id),
+    ).toContain(vendor.id);
 
     await expect(
       createStockHandler({
@@ -362,6 +401,111 @@ describe('stocks handlers', () => {
     expect(afterCancel.data.quantity).toBe(25);
   });
 
+  it('emails the downloadable PDF only to the confirmed vendor and records provider acceptance once', async () => {
+    const ctx = makeCtx(ORG_A);
+    const vendor = await insertVendor(ORG_A, `mail-${RUN_ID}`);
+    const { data: order } = await createStockOrderHandler({
+      ctx,
+      input: {
+        vendorId: vendor.id,
+        note: 'Deliver on Monday',
+        items: [
+          {
+            stockName: 'Dental gel',
+            sku: 'GEL-001',
+            category: 'ANTISEPTIC',
+            unit: 'box',
+            quantity: 2,
+            unitCost: 19.5,
+          },
+        ],
+      },
+    });
+    createdOrderIds.push(order.id);
+    const input = {
+      id: order.id,
+      expectedEmail: vendor.email,
+      expectedSentAt: null,
+      timeZone: 'Asia/Manila',
+    };
+    const provider = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => Response.json({ id: 'accepted' }))
+      .mockResolvedValueOnce(
+        Response.json({ message: 'Rejected' }, { status: 422 }),
+      );
+    try {
+      await expect(
+        sendStockOrderHandler({ ctx: makeCtx(ORG_B), input }),
+      ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+      await expect(
+        sendStockOrderHandler({
+          ctx,
+          input: { ...input, expectedEmail: 'other@example.com' },
+        }),
+      ).rejects.toThrow(/vendor email/);
+      expect(provider).not.toHaveBeenCalled();
+
+      await expect(sendStockOrderHandler({ ctx, input })).rejects.toMatchObject(
+        { code: 'INTERNAL_SERVER_ERROR' },
+      );
+      const unchanged = await getStockOrderHandler({
+        ctx,
+        input: { id: order.id },
+      });
+      expect(unchanged.data).toMatchObject({
+        status: 'REVIEWED',
+        sentAt: null,
+      });
+
+      const attempts = await Promise.allSettled([
+        sendStockOrderHandler({ ctx, input }),
+        sendStockOrderHandler({ ctx, input }),
+      ]);
+      expect(
+        attempts.filter((attempt) => attempt.status === 'fulfilled'),
+      ).toHaveLength(1);
+      expect(provider).toHaveBeenCalledTimes(2);
+      const request = provider.mock.calls[1]?.[1];
+      const mail = JSON.parse(String(request?.body));
+      expect(mail.to).toBe(vendor.email);
+      expect(mail.text).toContain('Total $39.00');
+      expect(mail.attachments).toHaveLength(1);
+      const attachment = mail.attachments[0];
+      expect(attachment.filename).toBe(`${order.orderNumber}.pdf`);
+      expect(
+        Buffer.from(attachment.content, 'base64').subarray(0, 5).toString(),
+      ).toBe('%PDF-');
+      const download = await createStockOrderPdf(order, input.timeZone);
+      expect(attachment.content === (await download.getBase64())).toBe(true);
+      const key = (index: number) =>
+        new Headers(provider.mock.calls[index]?.[1]?.headers).get(
+          'Idempotency-Key',
+        );
+      expect(key(1)).toBeTruthy();
+      expect(key(1)).toEqual(key(0));
+
+      const sent = await getStockOrderHandler({ ctx, input: { id: order.id } });
+      expect(sent.data.status).toBe('SENT');
+      const resend = {
+        ...input,
+        expectedSentAt: sent.data.sentAt?.toISOString() ?? null,
+      };
+      await sendStockOrderHandler({ ctx, input: resend });
+      expect(key(2)).not.toEqual(key(1));
+      await cancelStockOrderHandler({
+        ctx,
+        input: { id: order.id, status: 'CANCELLED' },
+      });
+      await expect(
+        sendStockOrderHandler({ ctx, input: resend }),
+      ).rejects.toThrow(/Cancelled/);
+      expect(provider).toHaveBeenCalledTimes(3);
+    } finally {
+      provider.mockRestore();
+    }
+  });
+
   it('enforces cross-organization vendor, stock, and order isolation', async () => {
     const ctxA = makeCtx(ORG_A);
     const ctxB = makeCtx(ORG_B);
@@ -407,8 +551,12 @@ describe('stocks handlers', () => {
       ctx: ctxA,
       input: {},
     });
-    expect(vendorList.data.map((item: { id: string }) => item.id)).toContain(vendorA.id);
-    expect(vendorList.data.map((item: { id: string }) => item.id)).not.toContain(vendorB.id);
+    expect(vendorList.data.map((item: { id: string }) => item.id)).toContain(
+      vendorA.id,
+    );
+    expect(
+      vendorList.data.map((item: { id: string }) => item.id),
+    ).not.toContain(vendorB.id);
 
     await expect(
       getStockHandler({ ctx: ctxB, input: { id: stockA.data.id } }),
@@ -443,7 +591,7 @@ describe('stocks handlers', () => {
               stockName: stockA.data.name,
               sku: stockA.data.sku,
               category: stockA.data.category,
-            unit: stockA.data.unit ?? undefined,
+              unit: stockA.data.unit ?? undefined,
               quantity: 1,
               unitCost: stockA.data.unitPrice,
             },

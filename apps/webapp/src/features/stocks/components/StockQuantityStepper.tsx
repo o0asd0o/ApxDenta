@@ -19,7 +19,9 @@ export const StockQuantityStepper: React.FC<StockQuantityStepperProps> = ({
   disabled,
   onChange,
 }) => {
-  const [internalValue, setInternalValue] = React.useState<number>(value ?? min);
+  const [internalValue, setInternalValue] = React.useState<number>(
+    value ?? min,
+  );
 
   React.useEffect(() => {
     if (value == null) {
@@ -42,25 +44,22 @@ export const StockQuantityStepper: React.FC<StockQuantityStepperProps> = ({
   };
 
   return (
-    <div
-      className={cn(
-        'flex items-center gap-2 rounded-2xl border border-primary-100 bg-white p-2 shadow-sm',
-        className,
-      )}
-    >
+    <div className={cn('inline-flex items-center gap-1', className)}>
       <Button
         type="button"
         variant="outline"
+        aria-label="Decrease quantity"
         disabled={disabled || resolvedValue <= min}
         onClick={() => commitValue(resolvedValue - step)}
-        className="size-9 rounded-xl border-primary-100 bg-primary-50/70 p-0 text-primary hover:bg-primary-100"
+        className="size-8 rounded-md border-border p-0 text-primary"
       >
         <Minus className="size-4" />
       </Button>
 
-      <div className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-muted/25 px-3 py-1.5">
+      <div className="flex min-w-0 items-center justify-center gap-1">
         <Input
           type="number"
+          aria-label="Quantity"
           value={resolvedValue}
           min={min}
           max={max}
@@ -70,7 +69,7 @@ export const StockQuantityStepper: React.FC<StockQuantityStepperProps> = ({
           inputMode="numeric"
           className="w-auto"
           inputClassName={cn(
-            'h-8 w-20 border-none bg-transparent p-0 text-center text-base font-semibold shadow-none focus-visible:ring-0',
+            'h-8 w-12 border-none bg-muted/50 p-0 text-center text-sm font-semibold shadow-none',
             inputClassName,
           )}
           onChange={(event) => {
@@ -94,9 +93,10 @@ export const StockQuantityStepper: React.FC<StockQuantityStepperProps> = ({
       <Button
         type="button"
         variant="outline"
+        aria-label="Increase quantity"
         disabled={disabled || resolvedValue >= max}
         onClick={() => commitValue(resolvedValue + step)}
-        className="size-9 rounded-xl border-primary-100 bg-white p-0 text-primary hover:bg-primary-50"
+        className="size-8 rounded-md border-border p-0 text-primary"
       >
         <Plus className="size-4" />
       </Button>

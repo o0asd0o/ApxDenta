@@ -1,62 +1,68 @@
+import { cn } from '@/lib/utils';
 import { Button } from '@repo/ui/components';
-import { Loader2, Save, X } from 'lucide-react';
-import React from 'react';
+import { useRouter } from '@tanstack/react-router';
+import type React from 'react';
+
+export const peripheralFieldStyles =
+  '[&_input]:rounded-md [&_input]:border-border [&_input]:text-sm [&_textarea]:rounded-md [&_textarea]:border-border [&_button[role=combobox]]:w-full [&_button[role=combobox]]:rounded-md [&_button[role=combobox]]:not-focus:border-border';
 
 type Props = {
   title: string;
   onCancel?: () => void;
   isSubmitting: boolean;
+  canSave?: boolean;
   left: React.ReactNode;
   right: React.ReactNode;
-  belowGrid?: React.ReactNode;
 };
 
 export const PeripheralFormLayout: React.FC<Props> = ({
   title,
   onCancel,
   isSubmitting,
+  canSave = true,
   left,
   right,
-  belowGrid,
 }) => {
+  const router = useRouter();
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground md:text-2xl">
+    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-8 py-2 [&_label]:text-xs [&_label]:font-medium [&_label]:text-foreground">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight">
           {title}
         </h1>
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex gap-3">
           <Button
             type="button"
-            variant="secondary"
-            onClick={() => (onCancel ? onCancel() : undefined)}
+            variant="ghost"
+            onClick={
+              onCancel ?? (() => void router.navigate({ to: '/peripherals' }))
+            }
             disabled={isSubmitting}
           >
-            <X className="mr-1.5 size-4" aria-hidden />
             Cancel
           </Button>
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={!canSave}
+            className="min-w-24 disabled:bg-gray-400"
             isLoading={isSubmitting}
-            loadingText="Saving..."
+            loadingText="Saving…"
           >
-            {!isSubmitting ? (
-              <Save className="mr-1.5 size-4" aria-hidden />
-            ) : (
-              <Loader2 className="mr-1.5 size-4 animate-spin" aria-hidden />
-            )}
             Save
           </Button>
         </div>
       </header>
-
-      <div className="grid gap-6 md:grid-cols-3">
-        <div className="flex flex-col gap-5 md:col-span-1">{left}</div>
-        <div className="flex flex-col gap-8 md:col-span-2">{right}</div>
+      <div className="grid items-start gap-7 md:grid-cols-[10rem_minmax(0,1fr)] lg:gap-12">
+        {left}
+        <div
+          className={cn(
+            'min-w-0 rounded-lg border p-5 sm:p-6 [&_section_label]:block [&_section+section]:border-t [&_section+section]:pt-7',
+            peripheralFieldStyles,
+          )}
+        >
+          {right}
+        </div>
       </div>
-
-      {belowGrid ? <div className="mt-2">{belowGrid}</div> : null}
     </div>
   );
 };

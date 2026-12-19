@@ -21,6 +21,7 @@ const handler = async (params: GetManagedPeripheralSetsParams) => {
     hasPrevPage: result.hasPrevPage,
     endCursor: result.endCursor,
     count: result.count,
+    summary: result.summary,
   };
 };
 

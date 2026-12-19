@@ -127,7 +127,7 @@ const ListItem: React.FC<{
     >
       <button
         ref={ref}
-        tabIndex={-1}
+        aria-pressed={isSelected}
         className="py-3 px-5"
         type="button"
         onClick={() => setSelected?.(value)}

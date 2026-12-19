@@ -141,6 +141,9 @@ export const formatUnitCounts = ({
 const PERIPHERAL_INVENTORY_ORDERABLE_FIELDS = [
   'name',
   'category',
+  'assetValue',
+  'assignTo',
+  'status',
   'createdAt',
 ] as const;
 
@@ -170,3 +173,16 @@ export const getPeripheralInventoryOrderBy = (sorting: SortingState) => {
     direction: 'asc' | 'desc';
   };
 };
+
+export function formatDetailDate(
+  date: Date | string | null,
+  includeTime = false,
+) {
+  if (!date) return '—';
+  const value = new Date(date);
+  if (Number.isNaN(value.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
+    timeStyle: includeTime ? 'short' : undefined,
+  }).format(value);
+}

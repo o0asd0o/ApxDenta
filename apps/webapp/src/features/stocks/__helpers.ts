@@ -1,18 +1,26 @@
 import {
+  STOCK_ORDER_STATUS_LABELS,
+  normalizeFiniteNumber,
+} from '@repo/domain/stock-order';
+export {
+  STOCK_ORDER_STATUS_LABELS,
+  calculateStockOrderLineTotal,
+  calculateStockOrderTotals,
+  formatStockCurrency,
+} from '@repo/domain/stock-order';
+import {
+  type StockCategory,
+  type StockOrderStatus,
+  type StockStatus,
   stockCategorySchema,
   stockOrderStatusSchema,
   stockStatusSchema,
-  type StockCategory,
-  type StockOrderItemInput,
-  type StockOrderStatus,
-  type StockStatus,
 } from '@repo/schemas';
 import type {
   StockCategoryOption,
   StockInventorySummary,
   StockInventorySummaryInput,
   StockOrderStatusOption,
-  StockOrderSummary,
   StockStatusColorStyle,
   StockStatusCounts,
   StockStatusOption,
@@ -43,13 +51,6 @@ const buildCountMap = (): StockStatusCounts => ({
   OUT_OF_STOCK: 0,
 });
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 const COMPACT_CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
   style: 'currency',
   currency: 'USD',
@@ -64,17 +65,8 @@ const WHOLE_CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,
 });
 
-const normalizeFiniteNumber = (value: number | null | undefined) => {
-  if (!Number.isFinite(value)) {
-    return 0;
-  }
-
-  return value ?? 0;
-};
-
-export const STOCK_CATEGORY_LABELS: Record<StockCategory, string> = buildLabelMap(
-  stockCategorySchema.options,
-);
+export const STOCK_CATEGORY_LABELS: Record<StockCategory, string> =
+  buildLabelMap(stockCategorySchema.options);
 
 export const STOCK_STATUS_LABELS: Record<StockStatus, string> = {
   IN_STOCK: 'In Stock',
@@ -82,11 +74,10 @@ export const STOCK_STATUS_LABELS: Record<StockStatus, string> = {
   OUT_OF_STOCK: 'Out of Stock',
 };
 
-export const STOCK_ORDER_STATUS_LABELS: Record<StockOrderStatus, string> = buildLabelMap(
-  stockOrderStatusSchema.options,
-);
-
-export const STOCK_STATUS_COLOR_STYLES: Record<StockStatus, StockStatusColorStyle> = {
+export const STOCK_STATUS_COLOR_STYLES: Record<
+  StockStatus,
+  StockStatusColorStyle
+> = {
   IN_STOCK: {
     tone: 'teal',
     badgeClassName: 'border-teal-200 bg-teal-50 text-teal-700',
@@ -137,10 +128,6 @@ export const formatStockOrderStatusLabel = (status: StockOrderStatus) => {
   return STOCK_ORDER_STATUS_LABELS[status];
 };
 
-export const formatStockCurrency = (value: number) => {
-  return CURRENCY_FORMATTER.format(normalizeFiniteNumber(value));
-};
-
 export const formatCompactStockCurrency = (value: number) => {
   return COMPACT_CURRENCY_FORMATTER.format(normalizeFiniteNumber(value));
 };
@@ -159,7 +146,10 @@ export const calculateStockAssetValue = (
 };
 
 export const getStockAssetValue = (
-  stock: Pick<StockInventorySummaryInput, 'quantity' | 'unitPrice' | 'assetValue'>,
+  stock: Pick<
+    StockInventorySummaryInput,
+    'quantity' | 'unitPrice' | 'assetValue'
+  >,
 ) => {
   if (stock.assetValue != null && Number.isFinite(stock.assetValue)) {
     return stock.assetValue;
@@ -202,41 +192,6 @@ export const summarizeStocksInventory = (
       totalQuantity: 0,
       totalAssetValue: 0,
       statusCounts: buildCountMap(),
-    },
-  );
-};
-
-export const calculateStockOrderLineTotal = (
-  item: Pick<StockOrderItemInput, 'quantity' | 'unitCost'>,
-) => {
-  const quantity = normalizeFiniteNumber(item.quantity);
-  const unitCost = normalizeFiniteNumber(item.unitCost);
-
-  return quantity * unitCost;
-};
-
-export const calculateStockOrderTotals = (
-  items: ReadonlyArray<Pick<StockOrderItemInput, 'quantity' | 'unitCost'>>,
-): StockOrderSummary => {
-  if (items.length === 0) {
-    return {
-      totalItems: 0,
-      totalQuantity: 0,
-      subtotal: 0,
-    };
-  }
-
-  return items.reduce<StockOrderSummary>(
-    (acc, item) => {
-      acc.totalItems += 1;
-      acc.totalQuantity += normalizeFiniteNumber(item.quantity);
-      acc.subtotal += calculateStockOrderLineTotal(item);
-      return acc;
-    },
-    {
-      totalItems: 0,
-      totalQuantity: 0,
-      subtotal: 0,
     },
   );
 };

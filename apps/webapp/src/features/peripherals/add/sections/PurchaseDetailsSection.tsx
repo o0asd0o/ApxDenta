@@ -1,3 +1,4 @@
+import { useTRPC } from '@/lib/trpc';
 import {
   FormControl,
   FormField,
@@ -6,7 +7,14 @@ import {
   FormMessage,
   Input,
 } from '@repo/ui/components';
-import { CalendarDays } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui/components';
+import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 import type {
@@ -21,6 +29,10 @@ type Props = {
 };
 
 export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
+  const trpc = useTRPC();
+  const { data, isLoading, isError } = useQuery(
+    trpc.stocks.getStockVendors.queryOptions({ search: '' }),
+  );
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2">
@@ -29,8 +41,7 @@ export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
           name="purchaseDate"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                <CalendarDays className="size-3.5 text-primary" aria-hidden />
+              <FormLabel className="inline-flex items-center gap-1.5 text-xs font-medium">
                 Purchase Date
               </FormLabel>
               <FormControl>
@@ -57,20 +68,21 @@ export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
           name="price"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <FormLabel className="text-xs font-medium">
                 Purchase Price
               </FormLabel>
               <FormControl>
                 <div className="relative">
-                  <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-muted-foreground">
-                    $
+                  <span className="pointer-events-none absolute z-1 inset-y-0 left-0 flex items-center pl-3 text-sm text-muted-foreground">
+                    ₱
                   </span>
                   <Input
                     type="number"
                     min={0}
                     step="0.01"
                     placeholder="12,000"
-                    className="pl-7"
+                    inputClassName="pl-7"
+                    enableStepper={false}
                     value={
                       Number.isFinite(field.value as number)
                         ? String(field.value as number)
@@ -93,19 +105,38 @@ export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
 
         <FormField
           control={form.control}
-          name="vendorName"
+          name="vendorId"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Vendor
-              </FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="Enter vendor name."
-                  autoComplete="off"
-                  {...field}
-                />
-              </FormControl>
+            <FormItem className="flex min-w-0 flex-col gap-2 space-y-0">
+              <FormLabel>Vendor</FormLabel>
+              <Select value={field.value} onValueChange={field.onChange}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue
+                      placeholder={
+                        isLoading ? 'Loading vendors…' : 'Select vendor'
+                      }
+                    />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {data?.data.map((vendor) => (
+                    <SelectItem key={vendor.id} value={vendor.id}>
+                      {vendor.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {isError && (
+                <p className="text-xs text-destructive">
+                  Unable to load vendors.
+                </p>
+              )}
+              {data && !data.data.length && (
+                <p className="text-xs text-muted-foreground">
+                  No vendors available.
+                </p>
+              )}
               <FormMessage />
             </FormItem>
           )}
@@ -116,7 +147,7 @@ export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
           name="invoiceNumber"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <FormLabel className="text-xs font-medium">
                 Invoice Number
               </FormLabel>
               <FormControl>
@@ -131,12 +162,6 @@ export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
           )}
         />
       </div>
-
-      {/* Hidden server-required fields */}
-      <input type="hidden" {...form.register('quantity')} />
-      <input type="hidden" {...form.register('vendorId')} />
-      <input type="hidden" {...form.register('roomId')} />
-      <input type="hidden" {...form.register('staffId')} />
     </div>
   );
 };

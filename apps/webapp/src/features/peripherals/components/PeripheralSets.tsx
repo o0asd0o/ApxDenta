@@ -1,90 +1,133 @@
 import type { PaginationState } from '@/components/__types';
-import { Input, Separator } from '@repo/ui/components';
+import { AssetSummary } from '@/components/inventory/AssetSummary';
+import { InventoryToolbar } from '@/components/inventory/InventoryToolbar';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useTRPC } from '@/lib/trpc';
+import { Button } from '@repo/ui/components';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
 import type { SortingState } from '@tanstack/react-table';
-import { debounce } from 'lodash';
-import { Plug, Search } from 'lucide-react';
-import React, { useCallback, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { PeripheralActionsProvider } from '../__common/context/PeripheralActionsProvider';
-import ArchivePeripheralSet from '../archive/ArchivePeripheralSet';
 import ArchiveMultiplePeripheralSets from '../archive/ArchiveMultiplePeripheralSets';
+import ArchivePeripheralSet from '../archive/ArchivePeripheralSet';
+import ViewPeripheralSetSheet from '../view/ViewPeripheralSetSheet';
+import { FilterPeripheralSetsDialog } from './FilterPeripheralSetsDialog';
 import PeripheralSetListLayout from './PeripheralSetListLayout';
-import type { PeripheralSetFilterType } from '../__set-types';
+import { PeripheralsTabShell } from './PeripheralsTabShell';
 
-const PeripheralSets: React.FC = () => {
+export default function PeripheralSets() {
+  const trpc = useTRPC();
   const [pagination, setPagination] = useState<PaginationState>({
     current: 1,
     pageSize: 10,
   });
-  const [filters, setFilters] = useState<PeripheralSetFilterType>({});
-  const [searchInput, setSearchInput] = useState<string>('');
+  const [input, setInput] = useState('');
+  const search = useDebouncedValue(input.trim(), 300);
   const [sorting, setSorting] = useState<SortingState>([]);
-
-  const handleSearchChange = useCallback(
-    debounce((value: string) => {
-      setFilters((prev) => ({ ...prev, search: value }));
-      setPagination((prev) => ({ ...prev, current: 1 }));
-    }, 300),
-    [],
+  const [hasUnits, setHasUnits] = useState<boolean>();
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [viewId, setViewId] = useState<string>();
+  const sort = sorting[0];
+  const { data, isLoading, isError } = useQuery(
+    trpc.peripherals.getManagedPeripheralSets.queryOptions({
+      search,
+      hasUnits,
+      page: pagination.current,
+      perPage: pagination.pageSize,
+      orderBy: sort
+        ? {
+            field: sort.id === 'createdAt' ? 'createdAt' : 'name',
+            direction: sort.desc ? 'desc' : 'asc',
+          }
+        : undefined,
+    }),
   );
+  const count = data?.count ?? 0;
+  const withUnits = data?.summary?.withUnits ?? 0;
+  const rows = data?.data ?? [];
+  const firstPage = () => setPagination((prev) => ({ ...prev, current: 1 }));
+  useEffect(() => {
+    if (!data) return;
+    const lastPage = Math.max(1, Math.ceil(data.count / pagination.pageSize));
+    if (pagination.current > lastPage)
+      setPagination((prev) => ({ ...prev, current: lastPage }));
+  }, [data, pagination.current, pagination.pageSize]);
 
   return (
     <PeripheralActionsProvider>
-      <ArchivePeripheralSet />
-      <ArchiveMultiplePeripheralSets />
-
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex size-8 items-center justify-center rounded-sm bg-accent text-accent-foreground">
-              <Plug className="size-4" />
-            </span>
-            <div className="flex flex-col">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                Peripheral Sets
-              </span>
-              <span className="text-sm text-foreground">
-                Manage bookable Peripheral Sets and their unit assignments.
-              </span>
-            </div>
-          </div>
-          <div className="lg:ml-auto flex items-center gap-2">
-            <div className="relative w-full lg:w-[400px]">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={searchInput}
-                placeholder="Search sets by name"
-                className="pl-9"
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  setSearchInput(e.target.value);
-                  handleSearchChange(e.target.value);
-                }}
-                type="search"
-              />
-            </div>
-            <Separator
-              orientation="vertical"
-              className="mx-1 hidden lg:block"
-              style={{ height: '30px', width: '1px' }}
-            />
-            <a
-              href="/peripherals/peripheral-sets/new"
-              className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
-            >
-              New Peripheral Set
-            </a>
-          </div>
-        </div>
-
-        <PeripheralSetListLayout
-          filters={filters}
-          pagination={pagination}
-          sorting={sorting}
-          setSorting={setSorting}
-          setPagination={setPagination}
+      <ArchivePeripheralSet rows={rows} />
+      <ArchiveMultiplePeripheralSets rows={rows} />
+      {viewId && (
+        <ViewPeripheralSetSheet
+          id={viewId}
+          onClose={() => setViewId(undefined)}
         />
-      </div>
+      )}
+      <PeripheralsTabShell
+        summary={
+          <AssetSummary
+            kind="sets"
+            value={(data?.summary?.units ?? 0).toLocaleString()}
+            count={count}
+            loading={isLoading}
+            error={isError}
+            segments={[
+              { label: 'With units', count: withUnits, color: 'bg-[#10c4c5]' },
+              {
+                label: 'Without units',
+                count: count - withUnits,
+                color: 'bg-[#a4aabb]',
+              },
+            ]}
+          />
+        }
+      >
+        <InventoryToolbar
+          value={input}
+          placeholder="Search set name or description"
+          onSearch={(value) => {
+            setInput(value);
+            firstPage();
+          }}
+          hasFilters={hasUnits !== undefined}
+          onFilter={() => setFilterOpen(true)}
+        >
+          <Button asChild>
+            <Link to="/peripherals/peripheral-sets/new" resetScroll={false}>
+              <Plus className="mr-1.5 size-4" />
+              Add Peripheral Set
+            </Link>
+          </Button>
+        </InventoryToolbar>
+        <PeripheralSetListLayout
+          key={rows.map((row) => row.id).join(',')}
+          rows={rows}
+          count={count}
+          loading={isLoading}
+          error={isError}
+          pagination={pagination}
+          setPagination={setPagination}
+          sorting={sorting}
+          setSorting={(next) => {
+            setSorting(next);
+            firstPage();
+          }}
+          onShowView={setViewId}
+        />
+        {filterOpen && (
+          <FilterPeripheralSetsDialog
+            hasUnits={hasUnits}
+            onClose={() => setFilterOpen(false)}
+            onApply={(next) => {
+              setHasUnits(next);
+              firstPage();
+              setFilterOpen(false);
+            }}
+          />
+        )}
+      </PeripheralsTabShell>
     </PeripheralActionsProvider>
   );
-};
-
-export default PeripheralSets;
+}

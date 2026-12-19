@@ -8,6 +8,7 @@ import {
   generateIdentifierSuggestions,
 } from './form-helpers';
 import {
+  addUnitFormSchema,
   peripheralProductEditFormSchema,
   peripheralProductFormSchema,
 } from './form-schema';
@@ -78,6 +79,33 @@ describe('buildDraftUnits', () => {
       serialNumber: '',
       barcode: '',
       peripheralSetId: '',
+    });
+  });
+});
+
+describe('Add unit sheet', () => {
+  const schema = addUnitFormSchema(new Set(['drl-001', 'drl-002']));
+
+  it('rejects reserved identifiers regardless of case or whitespace at the identifier field', () => {
+    const result = schema.safeParse({ units: [{ identifier: ' DRL-002 ' }] });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(['units', 0, 'identifier']);
+    }
+  });
+
+  it('validates a single unit independently of product fields', () => {
+    expect(
+      schema.safeParse({ units: [{ identifier: 'bad id' }] }).success,
+    ).toBe(false);
+    expect(
+      schema.parse({
+        units: [{ identifier: ' DRL-003 ', serialNumber: ' S3 ' }],
+      }).units[0],
+    ).toMatchObject({
+      identifier: 'DRL-003',
+      serialNumber: 'S3',
+      id: '',
     });
   });
 });
@@ -297,7 +325,9 @@ describe('peripheralProductFormSchema', () => {
 
 describe('peripheralProductEditFormSchema', () => {
   it('is the same shape as the create form schema (units array with optional id)', () => {
-    expect(peripheralProductEditFormSchema).toBe(peripheralProductFormSchema);
+    expect(
+      peripheralProductEditFormSchema.parse(validCreateFormValues),
+    ).toEqual(peripheralProductFormSchema.parse(validCreateFormValues));
   });
 
   it('accepts a payload with existing unit ids so the server can upsert', () => {
@@ -424,6 +454,29 @@ describe('peripheralProductEditFormSchema', () => {
 });
 
 describe('buildCreatePayload', () => {
+  it('saves draft status, product metadata and the attachment separately from the photo', () => {
+    const payload = buildCreatePayload(
+      {
+        ...validCreateFormValues,
+        status: 'DRAFT',
+        series: ' A12 ',
+        tags: 'chair',
+        description: 'Dental chair',
+        attachmentId: 'invoice',
+      },
+      'photo',
+    );
+    expect(payload).toMatchObject({
+      series: 'A12',
+      tags: 'chair',
+      description: 'Dental chair',
+      fileId: 'photo',
+      attachmentId: 'invoice',
+    });
+    expect(payload.units[0]?.lifecycleStatus).toBe('DRAFT');
+    expect(payload).not.toHaveProperty('staffId');
+    expect(payload).not.toHaveProperty('roomId');
+  });
   it('shapes the create payload the server expects and trims string fields', () => {
     const payload = buildCreatePayload(
       {
@@ -482,6 +535,31 @@ describe('buildCreatePayload', () => {
 });
 
 describe('buildEditPayload', () => {
+  it('permits metadata edits when all units have been archived', () => {
+    expect(
+      peripheralProductEditFormSchema.safeParse({
+        ...validCreateFormValues,
+        units: [],
+      }).success,
+    ).toBe(true);
+  });
+  it('preserves per-unit lifecycle on edit and explicitly clears a removed image', () => {
+    const payload = buildEditPayload(
+      {
+        ...validCreateFormValues,
+        units: [
+          { identifier: 'U1', lifecycleStatus: 'DRAFT' },
+          { identifier: 'U2', lifecycleStatus: 'ACTIVE' },
+        ],
+      },
+      null,
+    );
+    expect(payload.units.map((unit) => unit.lifecycleStatus)).toEqual([
+      'DRAFT',
+      'ACTIVE',
+    ]);
+    expect(payload.fileId).toBeNull();
+  });
   it('forwards units with non-empty ids so the server can upsert them', () => {
     const payload = buildEditPayload(
       {

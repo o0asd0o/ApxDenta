@@ -35,11 +35,22 @@ export const getPeripheralProductView = async (
       'Peripheral.createdAt',
       'Peripheral.updatedAt',
       'Peripheral.fileId',
+      'Peripheral.description',
+      'Peripheral.series',
+      'Peripheral.tags',
       'Peripheral.roomId',
       'Peripheral.vendorId',
       'Peripheral.staffId',
       'Peripheral.organizationId',
     ])
+    .select((eb) =>
+      jsonObjectFrom(
+        eb
+          .selectFrom('File')
+          .select(['File.id', 'File.url', 'File.name'])
+          .whereRef('File.id', '=', 'Peripheral.attachmentId'),
+      ).as('attachment'),
+    )
     .where('Peripheral.id', '=', params.id)
     .where('Peripheral.organizationId', '=', params.organizationId)
     .select((eb) =>

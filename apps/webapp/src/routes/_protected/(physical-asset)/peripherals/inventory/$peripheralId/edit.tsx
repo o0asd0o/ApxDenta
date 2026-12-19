@@ -4,7 +4,7 @@ import { useTRPC } from '@/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import React from 'react';
-import { toast } from 'sonner';
+
 import z from 'zod';
 
 const InventoryEditPage = () => {
@@ -50,32 +50,7 @@ const InventoryEditPage = () => {
     );
   }
 
-  const detail = data.data as {
-    id: string;
-    name: string;
-    category: 'MAIN_EQUIPMENT' | 'SUPPORT_EQUIPMENT' | 'DIAGNOSTIC_EQUIPMENT';
-    sku: string;
-    barcode: string | null;
-    weight: number;
-    purchaseDate: Date | null;
-    invoiceNumber: string | null;
-    price: number;
-    quantity: number;
-    vendorId: string;
-    roomId: string;
-    staffId: string;
-    fileId: string | null;
-    units: Array<{
-      id: string;
-      identifier: string;
-      serialNumber: string | null;
-      barcode: string | null;
-      isActive: boolean;
-      lifecycleStatus: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
-      peripheralSetId: string | null;
-    }>;
-  };
-
+  const detail = data.data;
   return (
     <div className="flex flex-1 flex-col gap-6 px-5 py-5 md:px-6 md:py-6">
       <React.Suspense
@@ -89,7 +64,6 @@ const InventoryEditPage = () => {
           productId={peripheralId}
           detail={detail}
           onAfterSave={() => {
-            toast.success('Peripheral product updated');
             void router.navigate({ to: '/peripherals' });
           }}
         />

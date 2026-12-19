@@ -1,151 +1,70 @@
-import { Button } from '@repo/ui/components';
-import { Plug, Plus, Unplug } from 'lucide-react';
-import React from 'react';
-import { type UseFormReturn, useFieldArray } from 'react-hook-form';
-import {
-  type PeripheralProductFormUnit,
-  findDuplicateIdentifierIndices,
-} from '../form-helpers';
+import { type UseFormReturn, useFieldArray, useWatch } from 'react-hook-form';
+import { SectionHeading } from '../components/SectionHeading';
+import { findDuplicateIdentifierIndices } from '../form-helpers';
 import type { PeripheralProductEditFormValues } from '../form-schema';
+import { AddUnitSheet } from './AddUnitSheet';
 import { UnitRow } from './UnitRow';
 
 type Props = {
   form: UseFormReturn<PeripheralProductEditFormValues>;
+  units: ReadonlyArray<{
+    identifier: string;
+    peripheralSetId: string | null;
+    assignedSet?: { name: string; isActive: boolean } | null;
+  }>;
   isSaving?: boolean;
-  onAppendOne: () => Promise<void> | void;
-  onRemoveRow: (index: number) => Promise<void> | void;
+  onRemoveRow: (index: number) => void;
 };
 
-export const EditUnitManagementSection: React.FC<Props> = ({
+export function EditUnitManagementSection({
   form,
+  units: savedUnits,
   isSaving,
-  onAppendOne,
   onRemoveRow,
-}) => {
-  const { control, setValue, trigger, watch } = form;
-  const { fields } = useFieldArray({
-    control,
-    name: 'units',
-  });
-
-  const units = (watch('units') ?? []) as PeripheralProductFormUnit[];
-
-  const duplicates = React.useMemo(
-    () =>
-      findDuplicateIdentifierIndices(
-        units as ReadonlyArray<{ identifier: string }>,
-      ),
-    [units],
+}: Props) {
+  const { control } = form;
+  const { fields, append } = useFieldArray({ control, name: 'units' });
+  const units = useWatch({ control, name: 'units' });
+  const duplicates = new Set(
+    findDuplicateIdentifierIndices(units).map((issue) => issue.index),
   );
-
-  const duplicateIndexSet = React.useMemo(
-    () => new Set(duplicates.map((d) => d.index)),
-    [duplicates],
+  const assigned = units.filter((unit) => unit.peripheralSetId).length;
+  const savedSets = new Map(
+    savedUnits.map((unit) => [unit.peripheralSetId, unit.assignedSet]),
   );
-
-  const assignedCount = units.filter(
-    (u) =>
-      typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
-  ).length;
-  const unassignedCount = Math.max(units.length - assignedCount, 0);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-xl border border-dashed border-primary-100 bg-white/70 px-4 py-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col gap-1">
-          <p className="text-sm font-medium text-foreground">
-            {units.length} unit{units.length === 1 ? '' : 's'} tracked
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {assignedCount} assigned · {unassignedCount} unassigned · add or
-            remove units and edit identifiers below
+    <section className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <SectionHeading>Unit Management</SectionHeading>
+          <p className="text-xs text-muted-foreground" aria-live="polite">
+            {units.length === 0
+              ? 'No units added yet'
+              : `${assigned} of ${units.length} ${units.length === 1 ? 'unit' : 'units'} assigned`}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void onAppendOne()}
-            disabled={isSaving}
-          >
-            <Plus className="mr-1.5 size-4" aria-hidden />
-            Add unit
-          </Button>
-        </div>
+        <AddUnitSheet
+          productForm={form}
+          savedUnits={savedUnits}
+          disabled={isSaving}
+          onAdd={(unit) => {
+            append(unit, { shouldFocus: false });
+            form.setValue('quantity', fields.length + 1, { shouldDirty: true });
+            void form.trigger(['units', 'quantity']);
+          }}
+        />
       </div>
-
-      {fields.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-primary-100 bg-white/70 px-6 py-10 text-center">
-          <Unplug className="size-6 text-muted-foreground" aria-hidden />
-          <p className="text-sm font-medium text-foreground">
-            No units tracked
-          </p>
-          <p className="max-w-sm text-xs text-muted-foreground">
-            Add a unit to start managing identifiers and Peripheral Set
-            assignments.
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => void onAppendOne()}
-            disabled={isSaving}
-          >
-            <Plus className="mr-1.5 size-4" aria-hidden />
-            Add first unit
-          </Button>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {fields.map((field, index) => {
-            return (
-              <UnitRow
-                key={field.id}
-                form={
-                  form as unknown as React.ComponentProps<
-                    typeof UnitRow
-                  >['form']
-                }
-                index={index}
-                isDuplicate={duplicateIndexSet.has(index)}
-                disabled={isSaving}
-                onRemove={() => void onRemoveRow(index)}
-                onClearAssignment={async () => {
-                  setValue(`units.${index}.peripheralSetId`, '', {
-                    shouldDirty: true,
-                  });
-                  await trigger(`units.${index}.peripheralSetId`);
-                }}
-              />
-            );
-          })}
-        </div>
-      )}
-
-      {duplicates.length > 0 ? (
-        <div className="rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-xs text-destructive">
-          <p className="font-semibold">
-            Duplicate identifier{duplicates.length > 1 ? 's' : ''} detected
-          </p>
-          <p className="mt-0.5">
-            Each unit must have a unique identifier inside this product. The
-            highlighted rows below share an identifier with at least one other
-            unit.
-          </p>
-        </div>
-      ) : null}
-
-      <p className="text-[11px] text-muted-foreground">
-        Identifiers must be 1–64 characters of letters, numbers, hyphens, or
-        underscores. Existing unit ids are preserved on save; new rows receive
-        fresh ids; removed rows are soft-archived. Active units can be assigned
-        to at most one active Peripheral Set. Inactive sets are hidden from the
-        selector.
-        <span className="mt-1 block">
-          <Plug className="mr-1 inline size-3 align-text-bottom" aria-hidden />
-          {units.filter((u) => u.id && u.id.length > 0).length} existing ·{' '}
-          {units.filter((u) => !u.id || u.id.length === 0).length} new
-        </span>
-      </p>
-    </div>
+      {fields.map((field, index) => (
+        <UnitRow
+          key={field.id}
+          index={index}
+          savedSet={savedSets.get(units[index]?.peripheralSetId ?? '')}
+          isDuplicate={duplicates.has(index)}
+          disabled={isSaving}
+          onRemove={fields.length > 1 ? () => onRemoveRow(index) : undefined}
+        />
+      ))}
+    </section>
   );
-};
+}

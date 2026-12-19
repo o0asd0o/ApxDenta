@@ -1,7 +1,8 @@
+import type { DB, DatabaseInstance } from '@/db';
 import { badRequest, notFound } from '@/server/common/errors';
-import type { DatabaseInstance, DB } from '@/db';
 import type { Transaction } from 'kysely';
 import type { CreatePeripheralProductParams } from '../../create-peripheral-product';
+import { validateProductVendor } from './validate-product-vendor';
 
 // `Kysely<DB>` and `Transaction<DB>` share the same builder surface for the
 // operations we use (insertInto/updateTable/selectFrom). We type the helper
@@ -29,6 +30,8 @@ export const insertPeripheralProduct = async (
   db: AnyDb,
   params: CreatePeripheralProductParams['input'] & { organizationId: string },
 ) => {
+  if (params.vendorId)
+    await validateProductVendor(db, params.vendorId, params.organizationId);
   const created = await db
     .insertInto('Peripheral')
     .values({
@@ -44,6 +47,10 @@ export const insertPeripheralProduct = async (
       vendorId: params.vendorId,
       roomId: params.roomId,
       staffId: params.staffId,
+      series: params.series,
+      description: params.description,
+      tags: params.tags,
+      attachmentId: params.attachmentId,
       fileId: params.fileId ?? null,
       organizationId: params.organizationId,
       isActive: true,
@@ -59,7 +66,9 @@ export const insertPeripheralProduct = async (
       new Set(
         units
           .map((u) => u.peripheralSetId ?? null)
-          .filter((id): id is string => typeof id === 'string' && id.length > 0),
+          .filter(
+            (id): id is string => typeof id === 'string' && id.length > 0,
+          ),
       ),
     );
     if (uniqueSetIds.length > 0) {
@@ -93,7 +102,8 @@ export const insertPeripheralProduct = async (
           organizationId: params.organizationId,
           peripheralId: created.id,
           peripheralSetId:
-            typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0
+            typeof u.peripheralSetId === 'string' &&
+            u.peripheralSetId.length > 0
               ? u.peripheralSetId
               : null,
           identifier: u.identifier,

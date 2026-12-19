@@ -1,7 +1,8 @@
+import type { DB, DatabaseInstance } from '@/db';
 import { badRequest, notFound } from '@/server/common/errors';
-import type { DatabaseInstance, DB } from '@/db';
 import type { Transaction } from 'kysely';
 import type { UpdatePeripheralProductParams } from '../../update-peripheral-product';
+import { validateProductVendor } from './validate-product-vendor';
 
 type AnyDb = DatabaseInstance | Transaction<DB>;
 
@@ -50,6 +51,8 @@ export const updatePeripheralProduct = async (
     organizationId: string;
   },
 ) => {
+  if (params.vendorId)
+    await validateProductVendor(db, params.vendorId, params.organizationId);
   const updated = await db
     .updateTable('Peripheral')
     .set({
@@ -67,6 +70,10 @@ export const updatePeripheralProduct = async (
       vendorId: params.vendorId ?? undefined,
       roomId: params.roomId ?? undefined,
       staffId: params.staffId ?? undefined,
+      series: params.series,
+      description: params.description,
+      tags: params.tags,
+      attachmentId: params.attachmentId,
       fileId: params.fileId === undefined ? undefined : params.fileId,
       updatedAt: new Date(),
     })
@@ -82,8 +89,7 @@ export const updatePeripheralProduct = async (
         params.units
           .map((u) => u.peripheralSetId ?? null)
           .filter(
-            (id): id is string =>
-              typeof id === 'string' && id.length > 0,
+            (id): id is string => typeof id === 'string' && id.length > 0,
           ),
       ),
     );
@@ -175,14 +181,13 @@ export const updatePeripheralProduct = async (
     }
 
     if (rowsToInsert.length > 0) {
-      await db
-        .insertInto('PeripheralUnit')
-        .values(rowsToInsert)
-        .execute();
+      await db.insertInto('PeripheralUnit').values(rowsToInsert).execute();
     }
 
     // ---- Archive (not delete) any existing unit the form dropped ----
-    const removedIds = Array.from(existingIds).filter((id) => !inputIds.has(id));
+    const removedIds = Array.from(existingIds).filter(
+      (id) => !inputIds.has(id),
+    );
     if (removedIds.length > 0) {
       await db
         .updateTable('PeripheralUnit')

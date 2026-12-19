@@ -12,6 +12,7 @@ type Props = {
 const FilterButton: React.FC<Props> = ({ onClick, hasFilters, className }) => {
   return (
     <Button
+      aria-label="Filter"
       variant="outline"
       onClick={onClick}
       className={cn(className, 'h-[38px]')}

@@ -1,11 +1,10 @@
+import type { DatabaseInstance } from '@/db';
 import {
+  type PeripheralUnit as DisplayPeripheralUnit,
   getPeripheralDisplayStatus,
   getPeripheralUnitDisplayStatus,
-  type PeripheralUnit as DisplayPeripheralUnit,
 } from '@repo/schemas';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
-import type { DatabaseInstance } from '@/db';
-import type { GetPeripheralProductParams } from '../../get-peripheral-product';
 
 /**
  * Returns a single peripheral product (scoped to the current organization)
@@ -23,6 +22,14 @@ export const getPeripheralProduct = async (
   return db
     .selectFrom('Peripheral')
     .selectAll()
+    .select((eb) =>
+      jsonObjectFrom(
+        eb
+          .selectFrom('File')
+          .select(['File.id', 'File.url', 'File.name'])
+          .whereRef('File.id', '=', 'Peripheral.attachmentId'),
+      ).as('attachment'),
+    )
     .where('Peripheral.id', '=', id)
     .where('Peripheral.organizationId', '=', organizationId)
     .select((eb) => {
@@ -45,7 +52,8 @@ export const getPeripheralProduct = async (
                   'PeripheralSet.id',
                   '=',
                   'PeripheralUnit.peripheralSetId',
-                ),
+                )
+                .where('PeripheralSet.organizationId', '=', organizationId),
             ).as('assignedSet');
           }),
       ).as('units');
@@ -71,7 +79,8 @@ export const getPeripheralProduct = async (
         eb
           .selectFrom('Vendor')
           .select(['Vendor.id', 'Vendor.name', 'Vendor.shortName'])
-          .whereRef('Vendor.id', '=', 'Peripheral.vendorId'),
+          .whereRef('Vendor.id', '=', 'Peripheral.vendorId')
+          .where('Vendor.organizationId', '=', organizationId),
       ).as('vendor');
     })
     .select((eb) => {
@@ -79,7 +88,8 @@ export const getPeripheralProduct = async (
         eb
           .selectFrom('Staff')
           .select(['Staff.id', 'Staff.firstName', 'Staff.lastName'])
-          .whereRef('Staff.id', '=', 'Peripheral.staffId'),
+          .whereRef('Staff.id', '=', 'Peripheral.staffId')
+          .where('Staff.organizationId', '=', organizationId),
       ).as('staff');
     })
     .executeTakeFirst();

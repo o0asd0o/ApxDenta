@@ -32,6 +32,9 @@ const StockListLoaderItem: React.FC<Props> = ({ id }) => {
       <TableCell key={`${id}7`} className="first:pl-3 last:pr-3">
         <Skeleton className="h-3.5 w-16 rounded" />
       </TableCell>
+      <TableCell>
+        <Skeleton className="size-4" />
+      </TableCell>
     </TableRow>
   );
 };

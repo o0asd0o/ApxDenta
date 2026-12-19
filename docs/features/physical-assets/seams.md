@@ -73,6 +73,38 @@ The invariant is split deliberately:
   keys. This is the replacement for hard delete in all UI bulk-action
   flows.
 
+### PeripheralSet editor
+
+The set editor stages unit changes locally. The picker searches active,
+unassigned units on active products across the organization, one page at a
+time. Existing assignments come from the set detail. Save sends the full
+active selection in one transaction only when membership changes. An empty
+array releases all active units. Omit the array for metadata edits. Archived
+unit links remain intact. The list summary covers all filtered sets.
+
+### Inventory product details
+
+The photo and optional supporting document reference separate files. Use the
+file URL for previews and its ID for writes. Series, tags and description belong
+to the product. The editor stores tags as comma-separated text (256 characters
+total). Enter or the return icon adds a tag to the form. Save persists the list.
+New products can omit the legacy room and creator links.
+Use the signed-in staff record when available. Never infer a room from a
+PeripheralSet name. Product assignment and lifecycle controls on create apply
+to the first PeripheralUnit. Edits preserve individual unit identities.
+Add unit stages one validated unit in the product editor. Dismissing the
+sheet leaves the product unchanged. Only product Save writes the units.
+The unit editor displays the saved set name even when that set has been
+archived. The assignment menu offers only active sets and Unassigned.
+
+## Stock order email
+
+The browser confirms the saved recipient and previous send time. The server
+checks both against the organization-scoped order under a row lock before
+sending. The sender uses the previous send time in the provider idempotency key,
+so retries share a key and a confirmed resend gets a new one. A cancelled
+order cannot be sent. Download and email share `@repo/domain/stock-order`.
+
 ## Initial candidates to validate before documenting deeply
 
 - Webapp stock and peripheral management views.

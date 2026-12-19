@@ -21,6 +21,9 @@ export const updateStockOrderStatus = async (
     .set(patch)
     .where('StockOrder.id', '=', id)
     .where('StockOrder.organizationId', '=', organizationId)
+    .$if(patch.status === 'SENT', (query) =>
+      query.where('StockOrder.status', '!=', 'CANCELLED'),
+    )
     .returningAll()
     .executeTakeFirst();
 };

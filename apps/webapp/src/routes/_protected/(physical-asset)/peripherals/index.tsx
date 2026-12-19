@@ -1,14 +1,10 @@
-import LoadingCard from '@/components/LoaderCard';
 import { createFileRoute } from '@tanstack/react-router';
-import React from 'react';
+import { z } from 'zod';
 
-const Peripherals = React.lazy(() => import('@/features/peripherals/Peripherals'));
-
-export const Route = createFileRoute('/_protected/(physical-asset)/peripherals/')({
-  component: Peripherals,
-  pendingComponent: () => (
-    <div className="flex h-[500px] w-full items-center justify-center">
-      <LoadingCard />
-    </div>
-  ),
+export const Route = createFileRoute(
+  '/_protected/(physical-asset)/peripherals/',
+)({
+  validateSearch: z.object({
+    tab: z.enum(['inventory', 'peripheral-sets']).optional().catch(undefined),
+  }),
 });

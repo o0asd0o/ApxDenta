@@ -84,11 +84,30 @@ export const getPeripheralProducts = async ({
     db
       .selectFrom('Peripheral')
       .selectAll()
+      .select((eb) =>
+        eb
+          .selectFrom('File')
+          .select('url')
+          .whereRef('File.id', '=', 'Peripheral.fileId')
+          .as('imageUrl'),
+      )
       .select((eb) => {
         return jsonArrayFrom(
           eb
             .selectFrom('PeripheralUnit')
             .selectAll()
+            .select((unit) =>
+              unit
+                .selectFrom('PeripheralSet')
+                .select('name')
+                .whereRef(
+                  'PeripheralSet.id',
+                  '=',
+                  'PeripheralUnit.peripheralSetId',
+                )
+                .where('PeripheralSet.organizationId', '=', organizationId)
+                .as('setName'),
+            )
             .whereRef('PeripheralUnit.peripheralId', '=', 'Peripheral.id')
             .orderBy('PeripheralUnit.createdAt', 'asc'),
         ).as('units');
@@ -97,12 +116,53 @@ export const getPeripheralProducts = async ({
     organizationId as string,
   );
 
-  if (input.orderBy) {
+  if (input.orderBy?.field === 'assetValue') {
+    query = query.orderBy(
+      sql`"Peripheral"."price" * "Peripheral"."quantity"`,
+      input.orderBy.direction,
+    );
+  } else if (input.orderBy?.field === 'assignTo') {
+    query = query.orderBy(
+      (eb) =>
+        eb
+          .selectFrom('PeripheralUnit')
+          .innerJoin(
+            'PeripheralSet',
+            'PeripheralSet.id',
+            'PeripheralUnit.peripheralSetId',
+          )
+          .whereRef('PeripheralUnit.peripheralId', '=', 'Peripheral.id')
+          .where('PeripheralSet.organizationId', '=', organizationId)
+          .where('PeripheralUnit.isActive', '=', true)
+          .where('PeripheralUnit.lifecycleStatus', '=', 'ACTIVE')
+          .select('PeripheralSet.name')
+          .orderBy('PeripheralSet.name')
+          .limit(1),
+      input.orderBy.direction,
+    );
+  } else if (input.orderBy?.field === 'status') {
+    // Match getPeripheralDisplayStatus across the whole inventory before paging.
+    query = query.orderBy(
+      (eb) =>
+        eb
+          .selectFrom('PeripheralUnit')
+          .whereRef('PeripheralUnit.peripheralId', '=', 'Peripheral.id')
+          .where('PeripheralUnit.isActive', '=', true)
+          .where('PeripheralUnit.lifecycleStatus', '=', 'ACTIVE')
+          .select(
+            sql<number>`case when count(*)=0 then 0 when count("peripheralSetId")=0 then 1 else 2 end`.as(
+              'statusRank',
+            ),
+          ),
+      input.orderBy.direction,
+    );
+  } else if (input.orderBy) {
     query = query.orderBy(input.orderBy.field, input.orderBy.direction);
   } else {
     query = query.orderBy('Peripheral.createdAt', 'desc');
   }
 
+  query = query.orderBy('Peripheral.id');
   if (input.perPage) {
     return executeWithOffsetPagination(query, {
       page: input.page || 1,

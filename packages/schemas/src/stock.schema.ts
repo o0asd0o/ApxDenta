@@ -57,39 +57,77 @@ export const stockCategorySchema = z.enum([
   'VITAMIN',
 ]);
 
-export const stockStatusSchema = z.enum(['LOW_STOCK', 'IN_STOCK', 'OUT_OF_STOCK']);
+export const stockStatusSchema = z.enum([
+  'LOW_STOCK',
+  'IN_STOCK',
+  'OUT_OF_STOCK',
+]);
 
-export const stockOrderStatusSchema = z.enum(['DRAFT', 'REVIEWED', 'SENT', 'CANCELLED']);
+export const stockOrderStatusSchema = z.enum([
+  'DRAFT',
+  'REVIEWED',
+  'SENT',
+  'CANCELLED',
+]);
 
 export const stockListFiltersSchema = z.object({
   search: z.string().trim().optional(),
   categoryIn: z.array(stockCategorySchema).optional(),
   statusIn: z.array(stockStatusSchema).optional(),
-  vendorId: z.string().uuid({ message: 'Vendor ID must be a valid UUID' }).optional(),
+  vendorId: z
+    .string()
+    .uuid({ message: 'Vendor ID must be a valid UUID' })
+    .optional(),
   page: z.number().int().min(1).default(1),
   perPage: z.number().int().min(1).max(100).default(10),
   orderBy: z
     .object({
-      field: z.enum(['name', 'category', 'quantity', 'status', 'createdAt', 'updatedAt']),
+      field: z.enum([
+        'name',
+        'category',
+        'sku',
+        'vendor',
+        'quantity',
+        'status',
+        'assetValue',
+        'createdAt',
+        'updatedAt',
+      ]),
       direction: z.enum(['asc', 'desc']),
     })
     .optional(),
 });
 
-export const createStockSchema = z.object({
-  name: requiredString('Name'),
-  category: stockCategorySchema,
-  sku: requiredString('SKU'),
-  quantity: positiveInteger('Quantity'),
-  status: stockStatusSchema,
-  unit: optionalNonEmptyString,
-  unitPrice: nonNegativeNumber('Unit price'),
-  vendorIds: z.array(z.string().uuid({ message: 'Each vendor ID must be a valid UUID' })).default([]),
-  fileId: z.string().uuid({ message: 'File ID must be a valid UUID' }).optional().nullable(),
-});
+export const createStockSchema = z
+  .object({
+    name: requiredString('Name'),
+    category: stockCategorySchema,
+    sku: requiredString('SKU'),
+    quantity: z.number().int().nonnegative(),
+    status: stockStatusSchema,
+    unit: optionalNonEmptyString,
+    unitPrice: nonNegativeNumber('Unit price'),
+    vendorIds: z
+      .array(
+        z.string().uuid({ message: 'Each vendor ID must be a valid UUID' }),
+      )
+      .default([]),
+    fileId: z
+      .string()
+      .uuid({ message: 'File ID must be a valid UUID' })
+      .optional()
+      .nullable(),
+  })
+  .refine((stock) => stock.quantity > 0 || stock.status === 'OUT_OF_STOCK', {
+    path: ['status'],
+    message: 'Select Out of Stock for zero quantity.',
+  });
 
 export const stockOrderItemInputSchema = z.object({
-  stockId: z.string().uuid({ message: 'Stock ID must be a valid UUID' }).optional(),
+  stockId: z
+    .string()
+    .uuid({ message: 'Stock ID must be a valid UUID' })
+    .optional(),
   stockName: requiredString('Stock name'),
   sku: requiredString('SKU'),
   category: stockCategorySchema,
@@ -102,13 +140,17 @@ export const createStockOrderSchema = z
   .object({
     vendorId: z.string().uuid({ message: 'Vendor ID must be a valid UUID' }),
     note: z.string().trim().optional(),
-    items: z.array(stockOrderItemInputSchema).min(1, 'At least one order item is required'),
+    items: z
+      .array(stockOrderItemInputSchema)
+      .min(1, 'At least one order item is required'),
   })
   .superRefine((data, ctx) => {
     const seen = new Set<string>();
 
     for (const [index, item] of data.items.entries()) {
-      const duplicateKey = item.stockId ?? `${item.sku.trim().toLowerCase()}::${item.stockName.trim().toLowerCase()}`;
+      const duplicateKey =
+        item.stockId ??
+        `${item.sku.trim().toLowerCase()}::${item.stockName.trim().toLowerCase()}`;
 
       if (seen.has(duplicateKey)) {
         ctx.addIssue({
@@ -137,7 +179,23 @@ export const markStockOrderSentSchema = z.object({
   status: z.literal('SENT').default('SENT'),
 });
 
-export const sendStockOrderSchema = markStockOrderSentSchema;
+export const sendStockOrderSchema = getStockOrderSchema
+  .extend({
+    expectedEmail: z.string().trim().email(),
+    expectedSentAt: z.string().datetime().nullable(),
+    timeZone: z
+      .string()
+      .max(100)
+      .refine((zone) => {
+        try {
+          new Intl.DateTimeFormat('en', { timeZone: zone });
+          return true;
+        } catch {
+          return false;
+        }
+      }, 'Invalid time zone'),
+  })
+  .strict();
 
 export const cancelStockOrderSchema = z.object({
   id: z.string().uuid({ message: 'ID must be a valid UUID' }),
@@ -147,7 +205,10 @@ export const cancelStockOrderSchema = z.object({
 export const stockOrderListFiltersSchema = z.object({
   search: z.string().trim().optional(),
   statusIn: z.array(stockOrderStatusSchema).optional(),
-  vendorId: z.string().uuid({ message: 'Vendor ID must be a valid UUID' }).optional(),
+  vendorId: z
+    .string()
+    .uuid({ message: 'Vendor ID must be a valid UUID' })
+    .optional(),
   page: z.number().int().min(1).default(1),
   perPage: z.number().int().min(1).max(100).default(10),
   orderBy: z

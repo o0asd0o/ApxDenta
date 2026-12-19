@@ -165,21 +165,10 @@ export const UnitManagementSection: React.FC<Props> = ({
             return (
               <UnitRow
                 key={field.id}
-                form={
-                  form as unknown as React.ComponentProps<
-                    typeof UnitRow
-                  >['form']
-                }
                 index={index}
                 isDuplicate={duplicateIndexSet.has(index)}
                 disabled={isSaving}
                 onRemove={() => handleRemoveRow(index)}
-                onClearAssignment={async () => {
-                  setValue(`units.${index}.peripheralSetId`, '', {
-                    shouldDirty: true,
-                  });
-                  await trigger(`units.${index}.peripheralSetId`);
-                }}
               />
             );
           })}

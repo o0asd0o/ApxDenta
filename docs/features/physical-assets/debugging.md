@@ -23,9 +23,7 @@ Record reusable debugging lessons only. Do not log one-off command output or tra
   units carrying a non-empty `peripheralSetId`. The server-side update
   command also requires the metadata-only path to leave the unit table
   alone, so quantity alone never silently orphans an assigned unit.
-- **The edit form does not support identifier editing or add/remove unit
-  rows** — only the per-unit assignment field changes. Earlier wording
-  in the header and the section description suggested otherwise
-  ("Identifier and quantity changes are preserved at the API
-  boundary"). The UI now explicitly states that identifiers, the unit
-  row set, and the in-stock quantity are read-only on the edit route.
+- **Product edits and unit edits have different write scopes.** Metadata-only
+  edits omit the unit array. Editing identifiers, adding units or assigning
+  sets sends the active rows with their original IDs and lifecycle statuses.
+  Removing a row archives it. Archived rows stay out of the editor.

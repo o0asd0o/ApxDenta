@@ -5,10 +5,6 @@ import type {
 
 export type { PeripheralProductFormUnit } from './form-schema';
 
-export const DEMO_VENDOR_ID = '11111111-1111-1111-1111-111111111111';
-export const DEMO_ROOM_ID = '22222222-2222-2222-2222-222222222222';
-export const DEMO_STAFF_ID = '33333333-3333-3333-3333-333333333333';
-
 const slugifyForIdentifier = (value: string): string => {
   const trimmed = value.trim();
   if (!trimmed) {
@@ -74,13 +70,10 @@ export const getDefaultCreateValues = (
     invoiceNumber: '',
     price: 0,
     quantity: 1,
-    vendorId: DEMO_VENDOR_ID,
-    roomId: DEMO_ROOM_ID,
-    staffId: DEMO_STAFF_ID,
-    vendorName: '',
+    vendorId: '',
+    attachmentId: null,
     tags: '',
     status: 'DRAFT',
-    assignTo: '',
     fileId: existingFileId ?? '',
     units: buildDraftUnits('', 1),
   };
@@ -155,8 +148,10 @@ export const buildCreatePayload = (
     price: values.price,
     quantity: values.quantity,
     vendorId: values.vendorId,
-    roomId: values.roomId,
-    staffId: values.staffId,
+    series: values.series?.trim() || null,
+    description: values.description?.trim() || null,
+    tags: values.tags?.trim() || null,
+    attachmentId: values.attachmentId,
     fileId: fileId ?? undefined,
     units: values.units.map((u) => {
       const trimmedSetId = u.peripheralSetId?.trim() || null;
@@ -164,7 +159,8 @@ export const buildCreatePayload = (
         identifier: u.identifier.trim(),
         serialNumber: u.serialNumber?.trim() || undefined,
         barcode: u.barcode?.trim() || undefined,
-        lifecycleStatus: 'ACTIVE' as const,
+        lifecycleStatus:
+          u.lifecycleStatus ?? values.status ?? ('ACTIVE' as const),
         peripheralSetId: trimmedSetId,
       };
     }),
@@ -175,31 +171,15 @@ export const buildEditPayload = (
   values: PeripheralProductFormValues,
   fileId: string | null,
 ) => {
+  const payload = buildCreatePayload(values, fileId);
   return {
-    name: values.name.trim(),
-    category: values.category,
-    sku: values.sku.trim(),
-    barcode: values.barcode?.trim() || undefined,
-    weight: values.weight,
-    purchaseDate: values.purchaseDate,
-    invoiceNumber: values.invoiceNumber?.trim() || undefined,
-    price: values.price,
-    quantity: values.quantity,
-    vendorId: values.vendorId,
-    roomId: values.roomId,
-    staffId: values.staffId,
-    fileId: fileId ?? undefined,
-    units: values.units.map((u) => {
-      const trimmedSetId = u.peripheralSetId?.trim() || null;
-      const id = u.id?.trim() || undefined;
-      return {
-        id,
-        identifier: u.identifier.trim(),
-        serialNumber: u.serialNumber?.trim() || undefined,
-        barcode: u.barcode?.trim() || undefined,
-        lifecycleStatus: 'ACTIVE' as const,
-        peripheralSetId: trimmedSetId,
-      };
-    }),
+    ...payload,
+    barcode: values.barcode?.trim() ?? '',
+    invoiceNumber: values.invoiceNumber?.trim() ?? '',
+    fileId,
+    units: payload.units.map((unit, index) => ({
+      ...unit,
+      id: values.units[index]?.id?.trim() || undefined,
+    })),
   };
 };

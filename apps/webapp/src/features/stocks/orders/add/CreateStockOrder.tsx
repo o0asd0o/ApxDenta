@@ -1,18 +1,11 @@
-'use client';
-
+import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
+import { useTRPC } from '@/lib/trpc';
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
+  type StockOrderItemInput,
+  createStockOrderSchema,
+} from '@repo/schemas';
+import {
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Input,
   Label,
   Select,
@@ -20,413 +13,259 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Separator,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Textarea,
 } from '@repo/ui/components';
-import { useTRPC } from '@/lib/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ClipboardList, Plus, Trash2 } from 'lucide-react';
-import React, { useState } from 'react';
+import { Building2, ChevronLeft, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { toast } from 'sonner';
 import {
-  createStockOrderSchema,
-  type StockCategory,
-} from '@repo/schemas';
-import {
-  STOCK_CATEGORY_OPTIONS,
-  formatStockCurrency,
-  calculateStockOrderLineTotal,
   calculateStockOrderTotals,
+  formatStockCurrency,
 } from '../../__helpers';
 import { StockQuantityStepper } from '../../components/StockQuantityStepper';
+import { OrderProductPicker } from './OrderProductPicker';
 
-interface OrderItemForm {
+export type OrderLine = StockOrderItemInput & {
   id: string;
-  stockId?: string;
-  stockName: string;
-  sku: string;
-  category: StockCategory | '';
-  unit: string;
-  quantity: number;
-  unitCost: number;
-}
-
-const createLocalId = () => Math.random().toString(36).slice(2, 9);
-
-const emptyItem = (): OrderItemForm => ({
-  id: createLocalId(),
-  stockName: '',
-  sku: '',
-  category: '',
-  unit: '',
-  quantity: 1,
-  unitCost: 0,
-});
-
-const CreateStockOrder: React.FC = () => {
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-
-  const [vendorId, setVendorId] = useState('');
-  const [note, setNote] = useState('');
-  const [items, setItems] = useState<OrderItemForm[]>([emptyItem()]);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const { data: vendorsData } = useQuery(
-    trpc.stocks.getStockVendors.queryOptions({ search: '' }),
-  );
-  const vendors = vendorsData?.data ?? [];
-
-  const { data: stocksData } = useQuery(
-    trpc.stocks.getStocks.queryOptions({
-      perPage: 100,
-      page: 1,
-      excludeTotalCount: true,
-    }),
-  );
-  const stocks = stocksData?.data ?? [];
-
-  const addItem = () => {
-    setItems((prev) => [...prev, emptyItem()]);
-  };
-
-  const removeItem = (id: string) => {
-    setItems((prev) => (prev.length > 1 ? prev.filter((item) => item.id !== id) : prev));
-  };
-
-  const updateItem = (id: string, field: keyof OrderItemForm, value: string | number) => {
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, [field]: value } : item)),
-    );
-  };
-
-  const fillFromStock = (itemId: string, stockId: string) => {
-    const stock = stocks.find((s: { id: string }) => s.id === stockId);
-    if (stock) {
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === itemId
-            ? {
-                ...item,
-                stockId: stock.id,
-                stockName: stock.name,
-                sku: stock.sku,
-                category: stock.category,
-                unit: stock.unit || '',
-              }
-            : item,
-        ),
-      );
-    }
-  };
-
-  const totals = calculateStockOrderTotals(
-    items.map((item) => ({
-      quantity: item.quantity,
-      unitCost: item.unitCost,
-    })),
-  );
-
-  const createStockOrderMutation = useMutation(
-    trpc.stocks.createStockOrder.mutationOptions({
-      onSuccess: (data) => {
-        queryClient.invalidateQueries({
-          queryKey: trpc.stocks.getStockOrders.queryKey(),
-        });
-        if (data?.data?.id) {
-          navigate({ to: `/stocks/orders/${data.data.id}` });
-        } else {
-          navigate({ to: '/stocks' });
-        }
-      },
-      onError: (error) => {
-        console.error('Error creating stock order:', error);
-      },
-    }),
-  );
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrors({});
-
-    const payload = {
-      vendorId,
-      note: note || undefined,
-      items: items.map((item) => ({
-        stockId: item.stockId || undefined,
-        stockName: item.stockName,
-        sku: item.sku,
-        category: item.category as StockCategory,
-        unit: item.unit || undefined,
-        quantity: item.quantity,
-        unitCost: item.unitCost,
-      })),
-    };
-
-    const result = createStockOrderSchema.safeParse(payload);
-    if (!result.success) {
-      const fieldErrors: Record<string, string> = {};
-      for (const issue of result.error.issues) {
-        const path = issue.path.join('.');
-        fieldErrors[path] = issue.message;
-      }
-      setErrors(fieldErrors);
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      await createStockOrderMutation.mutateAsync(result.data);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="flex flex-1 flex-col gap-6 px-5 py-5 md:px-6 md:py-6">
-      <div className="flex flex-col gap-4">
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link to="/stocks">Stocks</Link>
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>New Order</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-
-        <div className="flex flex-col gap-4 rounded-2xl border border-primary-100 bg-linear-to-r from-white via-primary-50/25 to-white p-6 shadow-sm lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-3">
-            <div className="inline-flex rounded-full border border-primary-200 bg-white/80 px-3 py-1 text-[11px] font-semibold tracking-[0.18em] text-primary uppercase">
-              Create route
-            </div>
-            <div className="space-y-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-                New Stock Order
-              </h1>
-              <p className="max-w-3xl text-sm leading-6 text-muted-foreground md:text-base">
-                Create a purchase order for stock items. Select a vendor and add line items with quantities and costs.
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button asChild variant="secondary">
-              <Link to="/stocks">Cancel</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <Card className="border-primary-100/80 shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <ClipboardList className="size-5 text-primary" />
-            Order Details
-          </CardTitle>
-          <CardDescription>
-            Select a vendor and add items to the order.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="vendor">Vendor *</Label>
-                <Select value={vendorId} onValueChange={setVendorId}>
-                  <SelectTrigger id="vendor">
-                    <SelectValue placeholder="Select vendor" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {vendors.map((vendor: { id: string; name: string; shortName: string | null }) => (
-                      <SelectItem key={vendor.id} value={vendor.id}>
-                        {vendor.shortName || vendor.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {errors.vendorId && <p className="text-sm text-destructive">{errors.vendorId}</p>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="note">Notes</Label>
-                <Input
-                  id="note"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Order notes (optional)"
-                />
-              </div>
-            </div>
-
-            <Separator />
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-foreground">Order Items</h3>
-                <Button type="button" variant="outline" size="sm" onClick={addItem}>
-                  <Plus className="size-4 mr-1" />
-                  Add Item
-                </Button>
-              </div>
-
-              {items.map((item, index) => (
-                <Card key={item.id} className="border-dashed">
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        Item {index + 1}
-                      </span>
-                      {items.length > 1 && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => removeItem(item.id)}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      )}
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      <div className="space-y-1">
-                        <Label className="text-xs">Stock Item</Label>
-                        <Select
-                          value={item.stockId || ''}
-                          onValueChange={(v) => fillFromStock(item.id, v)}
-                        >
-                          <SelectTrigger className="h-9">
-                            <SelectValue placeholder="Select or type" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {stocks.map((s: { id: string; name: string; sku: string }) => (
-                              <SelectItem key={s.id} value={s.id}>
-                                {s.name} (SKU: {s.sku})
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Item Name *</Label>
-                        <Input
-                          value={item.stockName}
-                          onChange={(e) => updateItem(item.id, 'stockName', e.target.value)}
-                          placeholder="Item name"
-                          className="h-9"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">SKU *</Label>
-                        <Input
-                          value={item.sku}
-                          onChange={(e) => updateItem(item.id, 'sku', e.target.value)}
-                          placeholder="SKU code"
-                          className="h-9"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Category *</Label>
-                        <Select
-                          value={item.category}
-                          onValueChange={(v) => updateItem(item.id, 'category', v)}
-                        >
-                          <SelectTrigger className="h-9">
-                            <SelectValue placeholder="Category" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {STOCK_CATEGORY_OPTIONS.map((opt) => (
-                              <SelectItem key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div className="space-y-1">
-                        <Label className="text-xs">Quantity *</Label>
-                        <StockQuantityStepper
-                          value={item.quantity}
-                          min={1}
-                          onChange={(v) => updateItem(item.id, 'quantity', v)}
-                          unitLabel={item.unit || undefined}
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Unit Cost *</Label>
-                        <Input
-                          type="number"
-                          min={0}
-                          step={0.01}
-                          value={item.unitCost}
-                          onChange={(e) => updateItem(item.id, 'unitCost', Number(e.target.value))}
-                          placeholder="0.00"
-                          className="h-9"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">Unit</Label>
-                        <Input
-                          value={item.unit}
-                          onChange={(e) => updateItem(item.id, 'unit', e.target.value)}
-                          placeholder="e.g., pcs, ml"
-                          className="h-9"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex justify-end text-sm font-medium text-foreground">
-                      Line Total: {formatStockCurrency(calculateStockOrderLineTotal(item))}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-
-            <Separator />
-
-            <div className="flex justify-end">
-              <div className="rounded-2xl border bg-white p-5 shadow-sm min-w-[250px]">
-                <h3 className="text-sm font-semibold text-foreground mb-3">Order Summary</h3>
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Total Items</span>
-                    <span className="text-foreground">{totals.totalItems}</span>
-                  </div>
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Total Quantity</span>
-                    <span className="text-foreground">{totals.totalQuantity}</span>
-                  </div>
-                  <Separator />
-                  <div className="flex justify-between font-semibold text-foreground">
-                    <span>Subtotal</span>
-                    <span>{formatStockCurrency(totals.subtotal)}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3">
-              <Button asChild variant="secondary">
-                <Link to="/stocks">Cancel</Link>
-              </Button>
-              <Button type="submit" isLoading={isSubmitting}>
-                Create Order
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
-  );
+  imageUrl?: string | null;
 };
 
-export default CreateStockOrder;
+export default function CreateStockOrder() {
+  const trpc = useTRPC();
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const [vendorId, setVendor] = useState('');
+  const [note, setNote] = useState('');
+  const [items, setItems] = useState<OrderLine[]>([]);
+  const { data, isError } = useQuery(
+    trpc.stocks.getStockVendors.queryOptions({ search: '' }),
+  );
+  const vendor = data?.data.find((v) => v.id === vendorId);
+  const create = useMutation(
+    trpc.stocks.createStockOrder.mutationOptions({
+      onSuccess: ({ data: order }) => {
+        client.invalidateQueries({
+          queryKey: trpc.stocks.getStockOrders.queryKey(),
+          refetchType: 'all',
+        });
+        toast.success('Order created', { description: 'Ready for review.' });
+        void navigate({
+          to: '/stocks/orders/$orderId',
+          params: { orderId: order.id },
+        });
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
+  function change(id: string, patch: Partial<OrderLine>) {
+    setItems((current) =>
+      current.map((item) => (item.id === id ? { ...item, ...patch } : item)),
+    );
+  }
+  return (
+    <form
+      className="mx-auto flex w-full max-w-[888px] flex-col gap-7 px-5 py-8 sm:px-8"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (create.isPending) return;
+        const result = createStockOrderSchema.safeParse({
+          items,
+          vendorId,
+          note: note.trim() || undefined,
+        });
+        if (!result.success) {
+          toast.error(
+            result.error.issues[0]?.message ?? 'Check the order details.',
+          );
+          return;
+        }
+        create.mutate(result.data);
+      }}
+    >
+      <div className="flex items-center gap-3">
+        <Button
+          asChild
+          variant="light"
+          className="size-8 rounded-full bg-muted p-0"
+        >
+          <Link to="/stocks" aria-label="Back to stocks">
+            <ChevronLeft className="size-4" />
+          </Link>
+        </Button>
+        <h1 className="text-xl font-semibold">New stock order</h1>
+      </div>
+      <section className="grid gap-4 rounded-lg border px-5 py-4 text-sm sm:grid-cols-[1fr_1fr_1.5fr] sm:divide-x [&>div]:min-w-0 [&>div]:space-y-1 [&>div]:break-words">
+        <div className="sm:pr-4">
+          <Label htmlFor="vendor" className="text-xs text-muted-foreground">
+            Vendor
+          </Label>
+          <Select value={vendorId} onValueChange={setVendor}>
+            <SelectTrigger
+              id="vendor"
+              icon={<Building2 className="size-4 shrink-0 text-grayish-blue" />}
+              className="h-8 w-full gap-2 border-transparent px-0 shadow-none"
+            >
+              <SelectValue placeholder="Select vendor" />
+            </SelectTrigger>
+            <SelectContent>
+              {data?.data.map((v) => (
+                <SelectItem key={v.id} value={v.id}>
+                  {v.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {isError && <p role="alert">Unable to load vendors.</p>}
+          {data && !data.data.length && <p>No vendors available.</p>}
+        </div>
+        <div className="sm:pr-4">
+          <p className="text-xs text-muted-foreground">Address</p>
+          <p>{vendor?.address || '—'}</p>
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">Contact</p>
+          <p>{vendor?.contactPerson || '—'}</p>
+          <p className="text-xs">
+            {[vendor?.contactNumber, vendor?.email].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+      </section>
+      <section className="min-w-0 space-y-5 rounded-lg border p-5 sm:p-6">
+        <h2 className="text-lg font-semibold">Add product</h2>
+        <OrderProductPicker
+          onAdd={(line) =>
+            setItems((current) => {
+              const existing = current.find((item) => item.id === line.id);
+              return existing
+                ? current.map((item) =>
+                    item.id === line.id
+                      ? { ...item, quantity: item.quantity + 1 }
+                      : item,
+                  )
+                : [...current, line];
+            })
+          }
+        />
+        <Table className="[&_th]:h-11 [&_th]:bg-[#f8f9fb] [&_th]:text-xs [&_th]:uppercase [&_th]:text-slate-500 [&_td]:h-16 [&_td]:text-[13px]">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="rounded-l-md">Product name</TableHead>
+              <TableHead>SKU</TableHead>
+              <TableHead>Order</TableHead>
+              <TableHead>Unit cost</TableHead>
+              <TableHead className="rounded-r-md">
+                <span className="sr-only">Remove</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {items.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <AssetThumbnail url={item.imageUrl} />
+                    <span>
+                      {item.stockName}
+                      {item.unit && (
+                        <span className="block text-xs text-muted-foreground">
+                          {item.unit}
+                        </span>
+                      )}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>{item.sku}</TableCell>
+                <TableCell>
+                  <StockQuantityStepper
+                    min={1}
+                    value={item.quantity}
+                    onChange={(quantity) => change(item.id, { quantity })}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Input
+                    type="number"
+                    required
+                    aria-label={`Unit cost for ${item.stockName}`}
+                    enableStepper={false}
+                    min={0}
+                    step="0.01"
+                    icon={<span>$</span>}
+                    className="w-28"
+                    inputClassName="h-9 rounded-md border-border pl-6 text-sm"
+                    value={item.unitCost}
+                    onChange={(event) =>
+                      change(item.id, { unitCost: Number(event.target.value) })
+                    }
+                  />
+                </TableCell>
+                <TableCell>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    aria-label={`Remove ${item.stockName}`}
+                    className="size-8 p-0 text-grayish-blue hover:text-destructive"
+                    onClick={() =>
+                      setItems((current) =>
+                        current.filter((i) => i.id !== item.id),
+                      )
+                    }
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+            {!items.length && (
+              <TableRow>
+                <TableCell
+                  colSpan={5}
+                  className="text-center text-muted-foreground"
+                >
+                  Search for a product to add it to this order.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+        {!!items.length && (
+          <p className="text-right text-sm font-medium">
+            Subtotal　
+            {formatStockCurrency(calculateStockOrderTotals(items).subtotal)}
+          </p>
+        )}
+      </section>
+      <div className="space-y-2">
+        <Label htmlFor="note">Note</Label>
+        <Textarea
+          id="note"
+          className="min-h-28 rounded-md border-border"
+          placeholder="Add a note"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </div>
+      <div className="flex justify-end gap-4">
+        <Button asChild variant="ghost">
+          <Link to="/stocks">Cancel</Link>
+        </Button>
+        <Button
+          type="submit"
+          className="px-6"
+          disabled={!vendor || !items.length}
+          isLoading={create.isPending}
+        >
+          Review Order
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -17,7 +17,23 @@ const handler = async ({ ctx, input }: CreatePeripheralProductParams) => {
     const organizationId = ctx.organizationId as string;
 
     const created = await ctx.db.transaction().execute(async (trx) => {
-      return insertPeripheralProduct(trx, { ...input, organizationId });
+      const userId = ctx.session?.user.id;
+      const creator =
+        userId && !input.staffId
+          ? await trx
+              .selectFrom('Staff')
+              .innerJoin('account', 'account.id', 'Staff.accountId')
+              .where('Staff.organizationId', '=', organizationId)
+              .where('account.userId', '=', userId)
+              .where('Staff.isArchived', '=', false)
+              .select('Staff.id')
+              .executeTakeFirst()
+          : undefined;
+      return insertPeripheralProduct(trx, {
+        ...input,
+        staffId: input.staffId ?? creator?.id,
+        organizationId,
+      });
     });
 
     // Re-read so the response includes the joined units (and matches the

@@ -331,7 +331,8 @@ model File {
   review        Review?      @relation(fields: [reviewId], references: [id])
   notes         Note[]
   patients      Patient[]
-  peripherals   Peripheral[]
+  peripherals   Peripheral[] @relation("PeripheralPhoto")
+  peripheralAttachments Peripheral[] @relation("PeripheralAttachment")
   staffs        Staff[]
   stocks        Stock[]
 }
@@ -555,6 +556,10 @@ model Peripheral {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @default(now())
   fileId         String?
+  attachmentId   String?
+  series         String?
+  description    String?
+  tags           String?
   weight         Float
   category       PeripheralCategory
   barcode        String
@@ -565,14 +570,15 @@ model Peripheral {
   vendorId       String
   sku            String        @unique
   name           String
-  roomId         String
-  staffId        String
+  roomId         String?
+  staffId        String?
   organizationId String?
   isActive       Boolean       @default(true)
-  image          File?         @relation(fields: [fileId], references: [id])
+  attachment     File?         @relation("PeripheralAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  image          File?         @relation("PeripheralPhoto", fields: [fileId], references: [id])
   organization   organization? @relation(fields: [organizationId], references: [id])
-  assignedRoom   Room          @relation(fields: [roomId], references: [id])
-  createdBy      Staff         @relation(fields: [staffId], references: [id])
+  assignedRoom   Room?         @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  createdBy      Staff?        @relation(fields: [staffId], references: [id], onDelete: Restrict)
   vendor         Vendor        @relation(fields: [vendorId], references: [id])
   units          PeripheralUnit[]
 

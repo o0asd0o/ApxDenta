@@ -1,10 +1,11 @@
 'use client';
 
+import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
 import { cn } from '@/lib/utils';
-import { Button, Checkbox } from '@repo/ui/components';
 import type { StockStatus } from '@repo/schemas';
+import { Button, Checkbox } from '@repo/ui/components';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Building2, Pill } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import type React from 'react';
 import {
   calculateStockOrderLineTotal,
@@ -18,24 +19,21 @@ import type {
   StockColumnType,
   StockColumnsOptions,
   StockOrderItemColumnType,
-  StockOrderItemColumnsOptions,
 } from './__types';
 
 const sortableHeaderClassName =
-  'h-auto gap-1 p-1 text-xs uppercase tracking-wide text-grayish-blue hover:bg-transparent hover:text-foreground';
-
-const plainHeaderClassName = 'text-grayish-blue text-xs uppercase tracking-wide';
+  'h-auto gap-1 p-0 text-xs uppercase text-slate-500 hover:bg-transparent hover:text-foreground';
 
 const STOCK_STATUS_TEXT_CLASS: Record<StockStatus, string> = {
   IN_STOCK: 'text-teal-600',
   LOW_STOCK: 'text-amber-600',
-  OUT_OF_STOCK: 'text-red-600',
+  OUT_OF_STOCK: 'text-[#d45256]',
 };
 
 const STOCK_STATUS_DOT_CLASS: Record<StockStatus, string> = {
-  IN_STOCK: 'bg-teal-500',
-  LOW_STOCK: 'bg-amber-500',
-  OUT_OF_STOCK: 'bg-red-500',
+  IN_STOCK: 'bg-[#10c4c5]',
+  LOW_STOCK: 'bg-[#ee9c30]',
+  OUT_OF_STOCK: 'bg-[#e36769]',
 };
 
 const StockStatusText: React.FC<{ status: StockStatus }> = ({ status }) => (
@@ -45,7 +43,9 @@ const StockStatusText: React.FC<{ status: StockStatus }> = ({ status }) => (
       STOCK_STATUS_TEXT_CLASS[status],
     )}
   >
-    <span className={cn('size-1.5 rounded-[2px]', STOCK_STATUS_DOT_CLASS[status])} />
+    <span
+      className={cn('size-1.5 rounded-[2px]', STOCK_STATUS_DOT_CLASS[status])}
+    />
     {formatStockStatusLabel(status)}
   </span>
 );
@@ -100,11 +100,9 @@ export const getStockColumns = ({
         const stock = row.original;
 
         return (
-          <div className="flex min-w-56 items-center gap-3">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted text-muted-foreground">
-              <Pill className="size-4" />
-            </span>
-            <span className="truncate text-sm font-medium text-foreground">
+          <div className="flex min-w-44 items-center gap-3">
+            <AssetThumbnail url={stock.imageUrl} />
+            <span className="truncate text-[13px] font-medium text-foreground">
               {stock.name}
             </span>
           </div>
@@ -124,32 +122,60 @@ export const getStockColumns = ({
         </Button>
       ),
       cell: ({ row }) => (
-        <span className="text-sm text-foreground">
+        <span className="text-[13px] text-foreground">
           {formatStockCategoryLabel(row.original.category)}
         </span>
       ),
     },
     {
       accessorKey: 'sku',
-      header: () => <span className={plainHeaderClassName}>SKU</span>,
+      enableSorting: true,
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          className={sortableHeaderClassName}
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
+          SKU
+        </Button>
+      ),
       cell: ({ row }) => (
-        <span className="text-sm text-muted-foreground">{row.original.sku}</span>
+        <span className="text-[13px] text-muted-foreground">
+          {row.original.sku}
+        </span>
       ),
     },
     {
       id: 'vendor',
-      header: () => <span className={plainHeaderClassName}>Vendor</span>,
+      enableSorting: true,
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          className={sortableHeaderClassName}
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
+          Vendor
+        </Button>
+      ),
       cell: ({ row }) => {
-        const vendor = row.original.vendorNames?.[0];
+        const vendor = row.original.vendors[0]?.name;
 
         if (!vendor) {
-          return <span className="text-sm text-muted-foreground">—</span>;
+          return <span className="text-[13px] text-muted-foreground">—</span>;
         }
 
         return (
-          <span className="inline-flex items-center gap-1.5 text-sm text-foreground">
+          <span className="inline-flex items-center gap-1.5 text-[13px] text-foreground">
             <Building2 className="size-3.5 text-muted-foreground" />
-            <span className="truncate">{vendor}</span>
+            <span
+              className="max-w-32 truncate"
+              title={row.original.vendors.map((v) => v.name).join(', ')}
+            >
+              {vendor}
+            </span>
+            {row.original.vendors.length > 1 && (
+              <span>+{row.original.vendors.length - 1}</span>
+            )}
           </span>
         );
       },
@@ -167,7 +193,7 @@ export const getStockColumns = ({
         </Button>
       ),
       cell: ({ row }) => (
-        <span className="text-sm font-medium text-foreground">
+        <span className="text-[13px] font-medium text-foreground">
           {row.original.quantity}
         </span>
       ),
@@ -175,15 +201,31 @@ export const getStockColumns = ({
     {
       accessorKey: 'status',
       enableSorting: true,
-      header: () => <span className={plainHeaderClassName}>Status</span>,
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          className={sortableHeaderClassName}
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
+          Status
+        </Button>
+      ),
       cell: ({ row }) => <StockStatusText status={row.original.status} />,
     },
     {
       accessorKey: 'assetValue',
       enableSorting: true,
-      header: () => <span className={plainHeaderClassName}>Asset Value</span>,
+      header: ({ column }) => (
+        <Button
+          variant="ghost"
+          className={sortableHeaderClassName}
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+        >
+          Asset Value
+        </Button>
+      ),
       cell: ({ row }) => (
-        <span className="text-sm font-medium text-foreground">
+        <span className="text-[13px] font-medium text-foreground">
           {formatWholeStockCurrency(getStockAssetValue(row.original))}
         </span>
       ),
@@ -203,96 +245,33 @@ export const getStockColumns = ({
   return columns;
 };
 
-export const getStockOrderItemColumns = ({
-  renderActions,
-}: StockOrderItemColumnsOptions = {}): ColumnDef<StockOrderItemColumnType>[] => {
-  const columns: ColumnDef<StockOrderItemColumnType>[] = [
+export const getStockOrderItemColumns =
+  (): ColumnDef<StockOrderItemColumnType>[] => [
     {
       accessorKey: 'stockName',
-      header: () => (
-        <span className="text-grayish-blue text-xs uppercase">Item</span>
-      ),
-      cell: ({ row }) => {
-        const item = row.original;
-
-        return (
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-foreground">{item.stockName}</span>
-            <span className="text-[11px] text-muted-foreground">SKU {item.sku}</span>
-          </div>
-        );
-      },
-    },
-    {
-      accessorKey: 'category',
-      header: () => (
-        <span className="text-grayish-blue text-xs uppercase">Category</span>
-      ),
+      header: 'Product',
       cell: ({ row }) => (
-        <span className="text-sm text-foreground">
-          {formatStockCategoryLabel(row.original.category)}
-        </span>
+        <div className="flex items-center gap-2">
+          <AssetThumbnail url={row.original.imageUrl} />
+          {row.original.stockName}
+        </div>
       ),
     },
+    { accessorKey: 'sku', header: 'SKU' },
     {
       accessorKey: 'quantity',
-      header: () => (
-        <span className="text-grayish-blue text-xs uppercase">Quantity</span>
-      ),
-      cell: ({ row }) => {
-        const item = row.original;
-
-        return (
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-foreground">{item.quantity}</span>
-            <span className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-              {item.unit || 'units'}
-            </span>
-          </div>
-        );
-      },
+      header: 'Quantity',
+      cell: ({ row }) => `${row.original.quantity} ${row.original.unit ?? ''}`,
     },
     {
       accessorKey: 'unitCost',
-      header: () => (
-        <span className="text-grayish-blue text-xs uppercase">Unit Cost</span>
-      ),
-      cell: ({ row }) => (
-        <span className="text-sm text-foreground">
-          {formatStockCurrency(row.original.unitCost)}
-        </span>
-      ),
+      header: 'Unit cost',
+      cell: ({ row }) => formatStockCurrency(row.original.unitCost),
     },
     {
       id: 'lineTotal',
-      header: () => (
-        <span className="text-grayish-blue text-xs uppercase">Line Total</span>
-      ),
-      cell: ({ row }) => {
-        const item = row.original;
-        const lineTotal =
-          item.lineTotal != null && Number.isFinite(item.lineTotal)
-            ? item.lineTotal
-            : calculateStockOrderLineTotal(item);
-
-        return (
-          <span className={cn('text-sm font-medium text-foreground')}>
-            {formatStockCurrency(lineTotal)}
-          </span>
-        );
-      },
+      header: 'Total cost',
+      cell: ({ row }) =>
+        formatStockCurrency(calculateStockOrderLineTotal(row.original)),
     },
   ];
-
-  if (renderActions) {
-    columns.push({
-      id: 'actions',
-      size: 52,
-      cell: ({ row }) => (
-        <div className="flex justify-end">{renderActions(row.original)}</div>
-      ),
-    });
-  }
-
-  return columns;
-};

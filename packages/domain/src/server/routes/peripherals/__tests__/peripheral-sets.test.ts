@@ -1,6 +1,5 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDb, type DatabaseInstance } from '@/db';
-import { getPeripheralSets } from '../handlers/db-operations/queries/get-peripheral-sets.query';
+import { type DatabaseInstance, createDb } from '@/db';
+import { assert, afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   archivePeripheralSet,
   archivePeripheralSets,
@@ -9,11 +8,13 @@ import { archivePeripheralUnits } from '../handlers/db-operations/commands/archi
 import { insertPeripheralProduct } from '../handlers/db-operations/commands/insert-peripheral-product.command';
 import { insertPeripheralSet } from '../handlers/db-operations/commands/insert-peripheral-set.command';
 import { updatePeripheralSet } from '../handlers/db-operations/commands/update-peripheral-set.command';
+import { getAssignablePeripheralUnits } from '../handlers/db-operations/queries/get-assignable-peripheral-units.query';
 import {
   decorateManagedPeripheralSet,
   getManagedPeripheralSet,
 } from '../handlers/db-operations/queries/get-managed-peripheral-set.query';
 import { getManagedPeripheralSets } from '../handlers/db-operations/queries/get-managed-peripheral-sets.query';
+import { getPeripheralSets } from '../handlers/db-operations/queries/get-peripheral-sets.query';
 
 const ORG_ID = 'D4iZ2zI7oIJO5Xdc4RQeNo1I4f6o0bbv';
 const VENDOR_ID = '91e2e17b-6c2d-4158-837e-e3e8a6646341';
@@ -189,6 +190,84 @@ afterAll(async () => {
 });
 
 describe('managed PeripheralSet list', () => {
+  it('summarizes all matching sets and filters empty sets before pagination', async () => {
+    const { units } = await createProductForTest('summary', 2);
+    assert(units[0] && units[1]);
+    const search = `summary-${RUN_ID}`;
+    const filled = await createSetForTest(
+      search,
+      units.map((unit) => unit.id),
+    );
+    const empty = await createSetForTest(`${search}-empty`);
+    const list = (hasUnits?: boolean) =>
+      getManagedPeripheralSets({
+        ctx: { db, session: null, organizationId: ORG_ID },
+        input: {
+          page: 1,
+          perPage: 1,
+          excludeTotalCount: false,
+          search,
+          hasUnits,
+        },
+      });
+    expect(await list()).toMatchObject({
+      count: 2,
+      hasNextPage: true,
+      summary: { units: 2, withUnits: 1 },
+    });
+    expect(await list(true)).toMatchObject({
+      count: 1,
+      items: [{ id: filled.id }],
+    });
+    expect(await list(false)).toMatchObject({
+      count: 1,
+      summary: { units: 0, withUnits: 0 },
+      items: [{ id: empty.id }],
+    });
+  });
+
+  it('paginates assignable units and excludes drafts, archived, assigned and foreign rows', async () => {
+    const { units, product } = await createProductForTest('picker', 5);
+    assert(units[0] && units[1] && units[2] && units[3] && units[4]);
+    await createSetForTest('picker', [units[0].id]);
+    await archivePeripheralUnits(db, {
+      ids: [units[1].id],
+      organizationId: ORG_ID,
+    });
+    await db
+      .updateTable('PeripheralUnit')
+      .set({ lifecycleStatus: 'DRAFT' })
+      .where('id', '=', units[2].id)
+      .execute();
+    const list = (
+      page: number,
+      search = product.sku,
+      organizationId = ORG_ID,
+    ) =>
+      getAssignablePeripheralUnits({
+        ctx: { db, session: null, organizationId },
+        input: { page, perPage: 1, search },
+      });
+    const first = await list(1);
+    const last = await list(2);
+    expect(first.hasNextPage).toBe(true);
+    expect(last.hasNextPage).toBe(false);
+    expect([...first.items, ...last.items].map((row) => row.id).sort()).toEqual(
+      units
+        .slice(3)
+        .map((row) => row.id)
+        .sort(),
+    );
+    expect((await list(1, units[3].identifier)).items[0]?.id).toBe(units[3].id);
+    expect((await list(1, product.sku, 'another-org')).items).toEqual([]);
+    await db
+      .updateTable('Peripheral')
+      .set({ isActive: false })
+      .where('id', '=', product.id)
+      .execute();
+    expect((await list(1)).items).toEqual([]);
+  });
+
   it('active list excludes inactive sets by default', async () => {
     const activeSet = await createSetForTest('managed-list-active');
     const inactiveSet = await createInactiveSetForTest('managed-list-inactive');
@@ -207,32 +286,41 @@ describe('managed PeripheralSet list', () => {
 describe('createPeripheralSet (create)', () => {
   it('creates a set with assigned units transactionally', async () => {
     const { units } = await createProductForTest('create-set', 2);
+    assert(units[0] && units[1]);
 
-    const created = await createSetForTest('create-success', units.map((unit) => unit.id));
+    const created = await createSetForTest(
+      'create-success',
+      units.map((unit) => unit.id),
+    );
     const row = await getManagedPeripheralSet(db, {
       id: created.id,
       organizationId: ORG_ID,
     });
 
-    expect(row).toBeDefined();
-    const decorated = decorateManagedPeripheralSet(row!);
+    assert(row);
+    const decorated = decorateManagedPeripheralSet(row);
     expect(decorated.assignedUnitCount).toBe(2);
     expect(decorated.groupedAssignedUnits).toHaveLength(1);
-    expect(decorated.groupedAssignedUnits[0]!.units).toHaveLength(2);
+    expect(decorated.groupedAssignedUnits[0]?.units).toHaveLength(2);
 
     const assignedUnits = await db
       .selectFrom('PeripheralUnit')
       .select(['id', 'peripheralSetId'])
-      .where('PeripheralUnit.id', 'in', units.map((unit) => unit.id))
+      .where(
+        'PeripheralUnit.id',
+        'in',
+        units.map((unit) => unit.id),
+      )
       .execute();
-    expect(assignedUnits.every((unit) => unit.peripheralSetId === created.id)).toBe(
-      true,
-    );
+    expect(
+      assignedUnits.every((unit) => unit.peripheralSetId === created.id),
+    ).toBe(true);
   });
 
   it('assigning an inactive unit via create fails with typed error PERIPHERAL_UNIT_INACTIVE', async () => {
     const { units } = await createProductForTest('create-inactive-unit', 1);
-    const target = units[0]!;
+    assert(units[0]);
+    const target = units[0];
 
     await archivePeripheralUnits(db, {
       ids: [target.id],
@@ -257,14 +345,16 @@ describe('createPeripheralSet (create)', () => {
 describe('updatePeripheralSet (update)', () => {
   it('can add and remove unit assignments', async () => {
     const { units } = await createProductForTest('update-set', 3);
-    const set = await createSetForTest('update-start', [units[0]!.id]);
+    const [first, second] = units;
+    assert(first && second);
+    const set = await createSetForTest('update-start', [first.id]);
 
     await db.transaction().execute(async (trx) => {
       return updatePeripheralSet(trx, {
         id: set.id,
         name: 'Updated PeripheralSet Name',
         description: 'Updated description',
-        unitIds: [units[0]!.id, units[1]!.id],
+        unitIds: [first.id, second.id],
         organizationId: ORG_ID,
       });
     });
@@ -272,16 +362,19 @@ describe('updatePeripheralSet (update)', () => {
     let assignedUnits = await db
       .selectFrom('PeripheralUnit')
       .select(['id', 'peripheralSetId'])
-      .where('PeripheralUnit.id', 'in', [units[0]!.id, units[1]!.id])
+      .where('PeripheralUnit.id', 'in', [first.id, second.id])
       .orderBy('PeripheralUnit.id', 'asc')
       .execute();
 
-    expect(assignedUnits.map((unit) => unit.peripheralSetId)).toEqual([set.id, set.id]);
+    expect(assignedUnits.map((unit) => unit.peripheralSetId)).toEqual([
+      set.id,
+      set.id,
+    ]);
 
     await db.transaction().execute(async (trx) => {
       return updatePeripheralSet(trx, {
         id: set.id,
-        unitIds: [units[1]!.id],
+        unitIds: [second.id],
         organizationId: ORG_ID,
       });
     });
@@ -289,26 +382,83 @@ describe('updatePeripheralSet (update)', () => {
     assignedUnits = await db
       .selectFrom('PeripheralUnit')
       .select(['id', 'peripheralSetId'])
-      .where('PeripheralUnit.id', 'in', [units[0]!.id, units[1]!.id])
+      .where('PeripheralUnit.id', 'in', [first.id, second.id])
       .orderBy('PeripheralUnit.id', 'asc')
       .execute();
 
     expect(assignedUnits).toEqual(
       expect.arrayContaining([
-        { id: units[0]!.id, peripheralSetId: null },
-        { id: units[1]!.id, peripheralSetId: set.id },
+        { id: first.id, peripheralSetId: null },
+        { id: second.id, peripheralSetId: set.id },
       ]),
     );
   });
 
+  it('rolls back metadata if a selected unit is no longer available', async () => {
+    const { units } = await createProductForTest('taken', 1);
+    const taken = units.map((unit) => unit.id);
+    await createSetForTest('other', taken);
+    const set = await createSetForTest('rollback');
+    await expect(
+      db.transaction().execute((trx) =>
+        updatePeripheralSet(trx, {
+          organizationId: ORG_ID,
+          id: set.id,
+          name: 'Unsaved',
+          unitIds: taken,
+        }),
+      ),
+    ).rejects.toMatchObject({
+      causeData: { code: 'PERIPHERAL_UNIT_ALREADY_ASSIGNED' },
+    });
+    expect(
+      await getManagedPeripheralSet(db, { id: set.id, organizationId: ORG_ID }),
+    ).toMatchObject({ name: set.name, assignedUnits: [] });
+  });
+
+  it('keeps archived unit history when the editor releases every visible unit', async () => {
+    const { units } = await createProductForTest('archived', 2);
+    assert(units[0] && units[1]);
+    const set = await createSetForTest(
+      'archived',
+      units.map((u) => u.id),
+    );
+    await archivePeripheralUnits(db, {
+      ids: [units[0].id],
+      organizationId: ORG_ID,
+    });
+    await db.transaction().execute((trx) =>
+      updatePeripheralSet(trx, {
+        organizationId: ORG_ID,
+        id: set.id,
+        unitIds: [],
+        description: null,
+      }),
+    );
+    const assigned = await db
+      .selectFrom('PeripheralUnit')
+      .select('id')
+      .where('peripheralSetId', '=', set.id)
+      .execute();
+    expect(assigned).toEqual([{ id: units[0].id }]);
+    expect(
+      await getManagedPeripheralSet(db, { id: set.id, organizationId: ORG_ID }),
+    ).toMatchObject({ assignedUnits: [], description: null });
+  });
+
   it('removing a unit unassigns it and does not archive it', async () => {
     const { units } = await createProductForTest('remove-unit', 2);
-    const set = await createSetForTest('remove-unit-set', units.map((unit) => unit.id));
+    const [first, second] = units;
+    assert(first && second);
+    const set = await createSetForTest(
+      'remove-unit-set',
+      units.map((unit) => unit.id),
+    );
 
     await db.transaction().execute(async (trx) => {
       return updatePeripheralSet(trx, {
         id: set.id,
-        unitIds: [units[1]!.id],
+        unitIds: [second.id],
         organizationId: ORG_ID,
       });
     });
@@ -316,7 +466,7 @@ describe('updatePeripheralSet (update)', () => {
     const removedUnit = await db
       .selectFrom('PeripheralUnit')
       .select(['id', 'peripheralSetId', 'isActive', 'lifecycleStatus'])
-      .where('PeripheralUnit.id', '=', units[0]!.id)
+      .where('PeripheralUnit.id', '=', first.id)
       .executeTakeFirstOrThrow();
 
     expect(removedUnit.peripheralSetId).toBeNull();
@@ -326,7 +476,8 @@ describe('updatePeripheralSet (update)', () => {
 
   it('assigning an inactive unit via update fails with typed error PERIPHERAL_UNIT_INACTIVE', async () => {
     const { units } = await createProductForTest('update-inactive-unit', 1);
-    const target = units[0]!;
+    assert(units[0]);
+    const target = units[0];
     const set = await createSetForTest('update-inactive-unit-set');
 
     await archivePeripheralUnits(db, {
@@ -351,7 +502,8 @@ describe('updatePeripheralSet (update)', () => {
 describe('archivePeripheralSet (archive)', () => {
   it('preserves reservation rows and excludes the set from active lists while keeping detail readable', async () => {
     const { units } = await createProductForTest('archive-set', 1);
-    const set = await createSetForTest('archive-detail', [units[0]!.id]);
+    assert(units[0]);
+    const set = await createSetForTest('archive-detail', [units[0].id]);
     const reservation = await createReservationForSet(set.id, 'archive-detail');
 
     const before = await db
@@ -372,9 +524,11 @@ describe('archivePeripheralSet (archive)', () => {
       organizationId: ORG_ID,
     });
     expect(detail).toBeDefined();
-    expect(detail!.isActive).toBe(false);
-    expect(Number(detail!.reservationCount)).toBe(1);
-    expect(detail!.recentReservations.map((item) => item.id)).toContain(reservation.id);
+    expect(detail?.isActive).toBe(false);
+    expect(Number(detail?.reservationCount)).toBe(1);
+    expect(detail?.recentReservations.map((item) => item.id)).toContain(
+      reservation.id,
+    );
 
     const after = await db
       .selectFrom('Reservation')

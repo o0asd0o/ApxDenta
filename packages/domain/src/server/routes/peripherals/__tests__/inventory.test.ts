@@ -72,6 +72,12 @@ const buildProductPayload = (
   })),
 });
 
+function fixture<T>(value: T | undefined): T {
+  if (value === undefined)
+    throw new Error('Expected an inventory fixture to exist');
+  return value;
+}
+
 const makeInactiveSet = async () => {
   const created = await db
     .insertInto('PeripheralSet')
@@ -160,7 +166,7 @@ describe('getPeripheralProducts (list)', () => {
 
     // Assign the first unit to the set.
     await assignPeripheralUnitToSet(db, {
-      unitId: units[0]!.id,
+      unitId: fixture(units[0]).id,
       peripheralSetId: activeSet.id,
       organizationId: ORG_ID,
     });
@@ -182,11 +188,92 @@ describe('getPeripheralProducts (list)', () => {
       (r) => r.id === product.id,
     );
     expect(row).toBeDefined();
-    expect(row!.totalUnits).toBe(3);
-    expect(row!.assignedUnits).toBe(1);
-    expect(row!.unassignedUnits).toBe(2);
-    expect(row!.displayStatus).toBe('USED');
-    expect(row!.assetValue).toBe(250 * 3);
+    expect(row?.totalUnits).toBe(3);
+    expect(row?.assignedUnits).toBe(1);
+    expect(
+      row?.units.find((unit) => unit.peripheralSetId === activeSet.id)?.setName,
+    ).toBe(activeSet.name);
+    expect(row?.unassignedUnits).toBe(2);
+    expect(row?.displayStatus).toBe('USED');
+    expect(row?.assetValue).toBe(250 * 3);
+    for (const field of ['status', 'assignTo', 'assetValue'] as const) {
+      const sorted = await getPeripheralProducts({
+        ctx: { db, session: null, organizationId: ORG_ID },
+        input: {
+          search: product.sku,
+          page: 1,
+          perPage: 1,
+          orderBy: { field, direction: 'desc' },
+          excludeTotalCount: false,
+        },
+      });
+      expect(sorted.items[0]?.id).toBe(product.id);
+    }
+  });
+
+  it('keeps the product photo separate from an optional document without requiring a room or staff link', async () => {
+    const files = await db
+      .insertInto('File')
+      .values(
+        ['photo', 'invoice'].map((name) => ({
+          name,
+          url: `${name}-${RUN_ID}`,
+          type: name === 'photo' ? 'image/png' : 'application/pdf',
+          size: 128,
+        })),
+      )
+      .returningAll()
+      .execute();
+    const [photo, invoice] = files;
+    if (!photo || !invoice) throw new Error('Missing file fixture');
+    try {
+      const product = await db.transaction().execute((trx) =>
+        insertPeripheralProduct(trx, {
+          ...buildProductPayload('metadata', 1),
+          roomId: undefined,
+          staffId: undefined,
+          organizationId: ORG_ID,
+          series: 'M-10',
+          description: 'Test product',
+          tags: 'surgical',
+          fileId: photo.id,
+          attachmentId: invoice.id,
+        }),
+      );
+      createdProductIds.push(product.id);
+      const key = { id: product.id, organizationId: ORG_ID };
+      const detail = await getPeripheralProduct(db, key);
+      expect(detail).toMatchObject({
+        room: null,
+        staff: null,
+        series: 'M-10',
+        tags: 'surgical',
+        description: 'Test product',
+        file: { url: photo.url },
+        attachment: { url: invoice.url },
+      });
+      await updatePeripheralProduct(db, {
+        ...key,
+        attachmentId: null,
+        description: null,
+      });
+      const edited = await getPeripheralProduct(db, key);
+      expect(edited).toMatchObject({
+        attachment: null,
+        description: null,
+        file: { url: photo.url },
+      });
+      expect(edited?.units[0]?.id).toBe(detail?.units[0]?.id);
+    } finally {
+      await db
+        .deleteFrom('File')
+        .where(
+          'id',
+          'in',
+          files.map((file) => file.id),
+        )
+        .execute();
+    }
   });
 
   it('excludes inactive products by default (isActive=false products are not returned)', async () => {
@@ -214,7 +301,7 @@ describe('getPeripheralProducts (list)', () => {
     await db
       .updateTable('PeripheralUnit')
       .set({ lifecycleStatus: 'DRAFT' })
-      .where('PeripheralUnit.id', '=', units[0]!.id)
+      .where('PeripheralUnit.id', '=', fixture(units[0]).id)
       .execute();
 
     // Filter by ACTIVE — this product has no ACTIVE unit, so it must NOT match.
@@ -377,7 +464,7 @@ describe('getPeripheralProduct (detail)', () => {
       organizationId: ORG_ID,
     });
     expect(row).toBeDefined();
-    const decorated = decoratePeripheralProductList([row!])[0]!;
+    const decorated = fixture(decoratePeripheralProductList([fixture(row)])[0]);
     expect(decorated.totalUnits).toBe(2);
     expect(decorated.unassignedUnits).toBe(2);
     expect(decorated.displayStatus).toBe('NOT_USED');
@@ -568,8 +655,8 @@ describe('updatePeripheralProduct (update)', () => {
 
   it('inserts new units and archives units that were removed from the payload', async () => {
     const { product, units } = await createProductForTest('upd-diff', 3);
-    const keepId = units[0]!.id;
-    const removedIds = [units[1]!.id, units[2]!.id];
+    const keepId = fixture(units[0]).id;
+    const removedIds = [fixture(units[1]).id, fixture(units[2]).id];
 
     await db.transaction().execute(async (trx) => {
       return updatePeripheralProduct(trx, {
@@ -637,8 +724,8 @@ describe('updatePeripheralProduct (update)', () => {
           id: product.id,
           units: [
             {
-              id: units[0]!.id,
-              identifier: units[0]!.identifier,
+              id: fixture(units[0]).id,
+              identifier: fixture(units[0]).identifier,
               lifecycleStatus: 'ACTIVE' as const,
               peripheralSetId: inactiveSet.id,
             },
@@ -653,10 +740,10 @@ describe('updatePeripheralProduct (update)', () => {
     const after = await db
       .selectFrom('PeripheralUnit')
       .selectAll()
-      .where('PeripheralUnit.id', '=', units[0]!.id)
+      .where('PeripheralUnit.id', '=', fixture(units[0]).id)
       .executeTakeFirstOrThrow();
     expect(after.peripheralSetId).toBeNull();
-    expect(after.identifier).toBe(units[0]!.identifier);
+    expect(after.identifier).toBe(fixture(units[0]).identifier);
   });
 });
 
@@ -670,7 +757,7 @@ describe('archivePeripheralProduct (archive)', () => {
       organizationId: ORG_ID,
     });
     expect(updated).toHaveLength(1);
-    expect(updated[0]!.isActive).toBe(false);
+    expect(updated[0]?.isActive).toBe(false);
 
     const unitsAfter = await db
       .selectFrom('PeripheralUnit')
@@ -696,13 +783,13 @@ describe('archivePeripheralProduct (archive)', () => {
 describe('archivePeripheralUnit (unit archive)', () => {
   it('archives a single unit (does NOT remove it)', async () => {
     const { units } = await createProductForTest('unit-arc-single', 1);
-    const target = units[0]!;
+    const target = fixture(units[0]);
     const updated = await archivePeripheralUnits(db, {
       ids: [target.id],
       organizationId: ORG_ID,
     });
     expect(updated).toHaveLength(1);
-    expect(updated[0]!.isActive).toBe(false);
+    expect(updated[0]?.isActive).toBe(false);
 
     const after = await db
       .selectFrom('PeripheralUnit')
@@ -727,7 +814,7 @@ describe('archivePeripheralUnit (unit archive)', () => {
 describe('assignPeripheralUnitToSet (assign)', () => {
   it('assigns an active unit to an active set', async () => {
     const { units } = await createProductForTest('assign-ok', 1);
-    const target = units[0]!;
+    const target = fixture(units[0]);
     const set = await makeActiveSet();
 
     const updated = await db.transaction().execute(async (trx) => {
@@ -743,7 +830,7 @@ describe('assignPeripheralUnitToSet (assign)', () => {
 
   it('rejects assignment to an inactive PeripheralSet with the typed error PERIPHERAL_SET_INACTIVE', async () => {
     const { units } = await createProductForTest('assign-inactive-set', 1);
-    const target = units[0]!;
+    const target = fixture(units[0]);
     const set = await makeInactiveSet();
 
     await expect(
@@ -768,7 +855,7 @@ describe('assignPeripheralUnitToSet (assign)', () => {
 
   it('rejects assignment of an inactive unit with the typed error PERIPHERAL_UNIT_INACTIVE', async () => {
     const { units } = await createProductForTest('assign-inactive-unit', 1);
-    const target = units[0]!;
+    const target = fixture(units[0]);
     const set = await makeActiveSet();
 
     // Deactivate the unit first.
@@ -792,7 +879,7 @@ describe('assignPeripheralUnitToSet (assign)', () => {
 
   it('rejects double-assignment: assigning an already-assigned unit to a different set fails', async () => {
     const { units } = await createProductForTest('assign-double', 1);
-    const target = units[0]!;
+    const target = fixture(units[0]);
     const setA = await makeActiveSet();
     const setB = await makeActiveSet();
 
@@ -831,7 +918,7 @@ describe('assignPeripheralUnitToSet (assign)', () => {
 describe('unassignPeripheralUnit (unassign)', () => {
   it('clears peripheralSetId to null without archiving the unit', async () => {
     const { units } = await createProductForTest('unassign-ok', 1);
-    const target = units[0]!;
+    const target = fixture(units[0]);
     const set = await makeActiveSet();
 
     // Assign first.
@@ -869,7 +956,7 @@ describe('mixed assigned/unassigned units (aggregate)', () => {
     const { product, units } = await createProductForTest('mixed', 4);
     const set = await makeActiveSet();
 
-    for (const u of [units[0]!, units[1]!]) {
+    for (const u of [fixture(units[0]), fixture(units[1])]) {
       await db.transaction().execute(async (trx) =>
         assignPeripheralUnitToSet(trx, {
           unitId: u.id,
@@ -888,10 +975,10 @@ describe('mixed assigned/unassigned units (aggregate)', () => {
       (r) => r.id === product.id,
     );
     expect(row).toBeDefined();
-    expect(row!.totalUnits).toBe(4);
-    expect(row!.assignedUnits).toBe(2);
-    expect(row!.unassignedUnits).toBe(2);
-    expect(row!.displayStatus).toBe('USED');
+    expect(row?.totalUnits).toBe(4);
+    expect(row?.assignedUnits).toBe(2);
+    expect(row?.unassignedUnits).toBe(2);
+    expect(row?.displayStatus).toBe('USED');
   });
 
   it('product whose only assigned unit is archived drops to NOT_USED', async () => {
@@ -900,14 +987,14 @@ describe('mixed assigned/unassigned units (aggregate)', () => {
 
     await db.transaction().execute(async (trx) =>
       assignPeripheralUnitToSet(trx, {
-        unitId: units[0]!.id,
+        unitId: fixture(units[0]).id,
         peripheralSetId: set.id,
         organizationId: ORG_ID,
       }),
     );
 
     await archivePeripheralUnits(db, {
-      ids: [units[0]!.id],
+      ids: [fixture(units[0]).id],
       organizationId: ORG_ID,
     });
 
@@ -920,10 +1007,10 @@ describe('mixed assigned/unassigned units (aggregate)', () => {
       (r) => r.id === product.id,
     );
     expect(row).toBeDefined();
-    expect(row!.totalUnits).toBe(2);
-    expect(row!.assignedUnits).toBe(0);
-    expect(row!.unassignedUnits).toBe(1);
-    expect(row!.displayStatus).toBe('NOT_USED');
+    expect(row?.totalUnits).toBe(2);
+    expect(row?.assignedUnits).toBe(0);
+    expect(row?.unassignedUnits).toBe(1);
+    expect(row?.displayStatus).toBe('NOT_USED');
   });
 });
 
@@ -946,7 +1033,7 @@ describe('product with only DRAFT / archived units (zero active units)', () => {
       organizationId: ORG_ID,
     });
     expect(row).toBeDefined();
-    const decorated = decoratePeripheralProductList([row!])[0]!;
+    const decorated = fixture(decoratePeripheralProductList([fixture(row)])[0]);
     expect(decorated.totalUnits).toBe(2);
     expect(decorated.assignedUnits).toBe(0);
     expect(decorated.unassignedUnits).toBe(0);
@@ -966,7 +1053,7 @@ describe('product with only DRAFT / archived units (zero active units)', () => {
       organizationId: ORG_ID,
     });
     expect(row).toBeDefined();
-    const decorated = decoratePeripheralProductList([row!])[0]!;
+    const decorated = fixture(decoratePeripheralProductList([fixture(row)])[0]);
     expect(decorated.totalUnits).toBe(2);
     expect(decorated.assignedUnits).toBe(0);
     expect(decorated.unassignedUnits).toBe(0);
@@ -977,7 +1064,7 @@ describe('product with only DRAFT / archived units (zero active units)', () => {
 describe('PeripheralUnit unique constraint (DB-level duplicate identifier)', () => {
   it('rejects inserting two units with the same (org, peripheral, identifier) triple', async () => {
     const { product, units } = await createProductForTest('uniq-fail', 1);
-    const dupIdentifier = units[0]!.identifier;
+    const dupIdentifier = fixture(units[0]).identifier;
 
     await expect(
       db

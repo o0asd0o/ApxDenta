@@ -6,9 +6,10 @@ import * as getStock from './handlers/get-stock';
 import * as getStockMetrics from './handlers/get-stock-metrics';
 import * as getStockOrder from './handlers/get-stock-order';
 import * as getStockOrders from './handlers/get-stock-orders';
-import * as getStocks from './handlers/get-stocks';
 import * as getStockVendors from './handlers/get-stock-vendors';
+import * as getStocks from './handlers/get-stocks';
 import * as markStockOrderSent from './handlers/mark-stock-order-sent';
+import * as sendStockOrder from './handlers/send-stock-order';
 
 const stocks = router({
   getStocks: protectedProcedure
@@ -36,6 +37,9 @@ const stocks = router({
   createStockOrder: protectedProcedure
     .input(createStockOrder.inputSchema)
     .mutation(createStockOrder.handler),
+  sendStockOrder: protectedProcedure
+    .input(sendStockOrder.inputSchema)
+    .mutation(sendStockOrder.handler),
   markStockOrderSent: protectedProcedure
     .input(markStockOrderSent.inputSchema)
     .mutation(markStockOrderSent.handler),

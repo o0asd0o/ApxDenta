@@ -3,7 +3,11 @@ import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
 
 export const getStockOrder = async (
   db: DatabaseInstance,
-  { id, organizationId }: { id: string; organizationId: string },
+  {
+    id,
+    organizationId,
+    forUpdate = false,
+  }: { id: string; organizationId: string; forUpdate?: boolean },
 ) => {
   return db
     .selectFrom('StockOrder')
@@ -32,9 +36,19 @@ export const getStockOrder = async (
         eb
           .selectFrom('StockOrderItem')
           .selectAll('StockOrderItem')
+          .select((item) =>
+            item
+              .selectFrom('Stock')
+              .innerJoin('File', 'File.id', 'Stock.fileId')
+              .select('File.url')
+              .whereRef('Stock.id', '=', 'StockOrderItem.stockId')
+              .where('Stock.organizationId', '=', organizationId)
+              .as('imageUrl'),
+          )
           .whereRef('StockOrderItem.orderId', '=', 'StockOrder.id')
           .orderBy('StockOrderItem.createdAt', 'asc'),
       ).as('items'),
     )
+    .$if(forUpdate, (query) => query.forUpdate('StockOrder'))
     .executeTakeFirst();
 };

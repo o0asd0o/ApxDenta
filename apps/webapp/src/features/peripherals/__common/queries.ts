@@ -18,6 +18,8 @@ const invalidateQueryKeys = async (
     queryKeys.map((queryKey) =>
       queryClient.invalidateQueries({
         queryKey,
+        // The app disables refetchOnMount, including lists behind routed forms.
+        refetchType: 'all',
       }),
     ),
   );
@@ -29,6 +31,7 @@ export const invalidatePeripheralInventoryList = async (
 ) => {
   await invalidateQueryKeys(queryClient, [
     trpc.peripherals.getPeripheralProducts.queryKey(),
+    trpc.peripherals.getAssignablePeripheralUnits.queryKey(),
     trpc.peripherals.getPeripheralProductSummary.queryKey(),
     peripheralInventoryListQueryKey,
   ]);

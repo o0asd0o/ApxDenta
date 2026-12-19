@@ -6,14 +6,13 @@ import { useRouter } from '@tanstack/react-router';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { invalidatePeripheralInventoryQueries } from '../__common/queries';
+import { invalidatePeripheralUnitMutationQueries } from '../__common/queries';
 import { LeftColumnPanel } from './components/LeftColumnPanel';
 import { PeripheralFormLayout } from './components/PeripheralFormLayout';
 import { SectionHeading } from './components/SectionHeading';
-import { buildDraftUnits, buildEditPayload } from './form-helpers';
+import { buildEditPayload } from './form-helpers';
 import {
   type PeripheralProductEditFormValues,
-  type PeripheralProductFormUnit,
   peripheralProductEditFormSchema,
 } from './form-schema';
 import { AttachmentSection } from './sections/AttachmentSection';
@@ -29,6 +28,7 @@ type DetailUnit = {
   isActive: boolean;
   lifecycleStatus: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
   peripheralSetId: string | null;
+  assignedSet?: { name: string; isActive: boolean } | null;
 };
 
 type ProductDetail = {
@@ -43,8 +43,11 @@ type ProductDetail = {
   price: number;
   quantity: number;
   vendorId: string;
-  roomId: string;
-  staffId: string;
+  series: string | null;
+  description: string | null;
+  tags: string | null;
+  file: { id: string; url: string } | null;
+  attachment: { id: string; url: string; name: string } | null;
   fileId: string | null;
   units: DetailUnit[];
 };
@@ -62,11 +65,11 @@ const detailToFormValues = (
   return {
     name: detail.name,
     category: detail.category,
-    series: '',
+    series: detail.series ?? '',
     sku: detail.sku,
     barcode: detail.barcode ?? '',
     weight: detail.weight,
-    description: '',
+    description: detail.description ?? '',
     purchaseDate: detail.purchaseDate
       ? new Date(detail.purchaseDate).toISOString().slice(0, 10)
       : new Date().toISOString().slice(0, 10),
@@ -74,20 +77,19 @@ const detailToFormValues = (
     price: detail.price,
     quantity: detail.quantity,
     vendorId: detail.vendorId,
-    roomId: detail.roomId,
-    staffId: detail.staffId,
-    vendorName: '',
-    tags: '',
-    status: 'DRAFT',
-    assignTo: '',
+    tags: detail.tags ?? '',
+    attachmentId: detail.attachment?.id ?? null,
     fileId: detail.fileId ?? '',
-    units: detail.units.map((unit) => ({
-      id: unit.id,
-      identifier: unit.identifier,
-      serialNumber: unit.serialNumber ?? '',
-      barcode: unit.barcode ?? '',
-      peripheralSetId: unit.peripheralSetId ?? '',
-    })),
+    units: detail.units
+      .filter((unit) => unit.isActive && unit.lifecycleStatus !== 'ARCHIVED')
+      .map((unit) => ({
+        id: unit.id,
+        identifier: unit.identifier,
+        lifecycleStatus: unit.lifecycleStatus,
+        serialNumber: unit.serialNumber ?? '',
+        barcode: unit.barcode ?? '',
+        peripheralSetId: unit.peripheralSetId ?? '',
+      })),
   };
 };
 
@@ -125,31 +127,30 @@ export const EditInventoryProductForm: React.FC<Props> = ({
     useMutation(
       trpc.peripherals.updatePeripheralProduct.mutationOptions({
         onSuccess: async () => {
-          await invalidatePeripheralInventoryQueries(queryClient, trpc);
+          await invalidatePeripheralUnitMutationQueries(queryClient, trpc);
         },
       }),
     );
 
-  const isSubmitting = isUpdatingProduct;
+  const [uploading, setUploading] = React.useState(false);
+  const isSubmitting = isUpdatingProduct || uploading;
 
-  const assignedActiveCount = React.useMemo(() => {
-    const units = (form.watch('units') ?? []) as PeripheralProductFormUnit[];
-    return units.filter(
-      (u) =>
-        typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
-    ).length;
-  }, [form]);
+  const changedUnits = !!form.formState.dirtyFields.units;
 
   const handleSubmit = form.handleSubmit(async (values) => {
     try {
-      const payload = buildEditPayload(values, fileId);
-      await updateProduct({ id: productId, ...payload });
+      if (uploading) return;
+      const { units, quantity, ...payload } = buildEditPayload(values, fileId);
+      await updateProduct({
+        id: productId,
+        ...payload,
+        ...(changedUnits ? { units, quantity } : {}),
+      });
 
       toast.success('Peripheral product updated successfully');
       if (onAfterSave) {
         onAfterSave();
       } else {
-        await invalidatePeripheralInventoryQueries(queryClient, trpc);
         await router.navigate({ to: '/peripherals' });
       }
     } catch (error) {
@@ -161,28 +162,8 @@ export const EditInventoryProductForm: React.FC<Props> = ({
     }
   });
 
-  const handleAppendOne = async () => {
-    const existing = (form.getValues('units') ??
-      []) as PeripheralProductFormUnit[];
-    const existingIdentifiers = new Set(
-      existing.map((u) => u.identifier.trim().toLowerCase()),
-    );
-    const safeSku = form.getValues('sku') || 'UNIT';
-    const candidates = buildDraftUnits(safeSku, existing.length + 1);
-    const next =
-      candidates.find(
-        (candidate) =>
-          !existingIdentifiers.has(candidate.identifier.toLowerCase()),
-      ) ?? candidates[candidates.length - 1];
-    if (!next) return;
-    form.setValue('units', [...existing, next], { shouldDirty: true });
-    form.setValue('quantity', existing.length + 1, { shouldDirty: true });
-    await form.trigger(['units', 'quantity']);
-  };
-
   const handleRemoveRow = async (index: number) => {
-    const existing = (form.getValues('units') ??
-      []) as PeripheralProductFormUnit[];
+    const existing = form.getValues('units');
     if (existing.length <= 1) {
       toast.error('At least one unit is required.');
       return;
@@ -194,7 +175,7 @@ export const EditInventoryProductForm: React.FC<Props> = ({
       removed &&
       typeof removed.peripheralSetId === 'string' &&
       removed.peripheralSetId.length > 0;
-    if (!removedAssigned) {
+    if (!removed?.id || !removedAssigned) {
       form.setValue('quantity', next.length, { shouldDirty: true });
     }
     await form.trigger(['units', 'quantity']);
@@ -210,7 +191,8 @@ export const EditInventoryProductForm: React.FC<Props> = ({
           left={
             <LeftColumnPanel
               form={form}
-              fileId={fileId}
+              initial={detail.file}
+              onUploading={setUploading}
               onFileChange={setFileId}
               disabled={isSubmitting}
             />
@@ -222,6 +204,13 @@ export const EditInventoryProductForm: React.FC<Props> = ({
                 <ProductDetailsSection form={form} />
               </section>
 
+              <EditUnitManagementSection
+                form={form}
+                units={detail.units}
+                isSaving={isSubmitting}
+                onRemoveRow={handleRemoveRow}
+              />
+
               <section className="flex flex-col gap-4">
                 <SectionHeading>Purchase Details</SectionHeading>
                 <PurchaseDetailsSection form={form} />
@@ -230,37 +219,15 @@ export const EditInventoryProductForm: React.FC<Props> = ({
               <section className="flex flex-col gap-4">
                 <SectionHeading>Attachment</SectionHeading>
                 <AttachmentSection
-                  fileId={fileId}
-                  onChange={setFileId}
+                  initial={detail.attachment}
+                  onUploading={setUploading}
+                  onChange={(id) =>
+                    form.setValue('attachmentId', id, { shouldDirty: true })
+                  }
                   disabled={isSubmitting}
                 />
               </section>
             </div>
-          }
-          belowGrid={
-            <section className="flex flex-col gap-4 rounded-2xl border border-primary-100 bg-white/95 p-5 shadow-sm md:p-6">
-              <div className="flex items-center justify-between">
-                <SectionHeading>Unit Management</SectionHeading>
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
-                    {assignedActiveCount} assigned
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-                    {Math.max(
-                      (form.watch('units') ?? []).length - assignedActiveCount,
-                      0,
-                    )}{' '}
-                    unassigned
-                  </span>
-                </div>
-              </div>
-              <EditUnitManagementSection
-                form={form}
-                isSaving={isSubmitting}
-                onAppendOne={handleAppendOne}
-                onRemoveRow={handleRemoveRow}
-              />
-            </section>
           }
         />
       </form>

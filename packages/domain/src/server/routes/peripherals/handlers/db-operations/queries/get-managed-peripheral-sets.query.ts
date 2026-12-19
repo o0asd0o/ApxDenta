@@ -40,21 +40,42 @@ export const getManagedPeripheralSets = async ({
     );
   }
 
-  if (input.orderBy) {
-    query = query.orderBy(
-      `PeripheralSet.${input.orderBy.field}` as
-        | 'PeripheralSet.name'
-        | 'PeripheralSet.createdAt'
-        | 'PeripheralSet.updatedAt',
-      input.orderBy.direction,
-    );
-  } else {
-    query = query.orderBy('PeripheralSet.name', 'asc');
+  let sets = db.selectFrom(query.as('sets')).selectAll();
+  if (input.hasUnits !== undefined) {
+    sets = sets.where('assignedUnitCount', input.hasUnits ? '>' : '=', 0);
   }
 
-  return executeWithOffsetPagination(query, {
-    page: input.page || 1,
-    perPage: input.perPage,
-    excludeTotalCount: input.excludeTotalCount,
-  });
+  const [page, totals] = await Promise.all([
+    executeWithOffsetPagination(
+      sets
+        .orderBy(
+          input.orderBy?.field ?? 'name',
+          input.orderBy?.direction ?? 'asc',
+        )
+        .orderBy('id'),
+      { page: input.page, perPage: input.perPage, excludeTotalCount: true },
+    ),
+    input.excludeTotalCount
+      ? undefined
+      : sets
+          .clearSelect()
+          .select(({ fn }) => [
+            fn.countAll().as('count'),
+            fn.sum('assignedUnitCount').as('units'),
+            fn
+              .countAll()
+              .filterWhere('assignedUnitCount', '>', 0)
+              .as('withUnits'),
+          ])
+          .executeTakeFirstOrThrow(),
+  ]);
+
+  return {
+    ...page,
+    count: Number(totals?.count ?? 0),
+    summary: totals && {
+      units: Number(totals.units ?? 0),
+      withUnits: Number(totals.withUnits),
+    },
+  };
 };

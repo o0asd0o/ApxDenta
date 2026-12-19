@@ -1,4 +1,4 @@
-import type { DatabaseInstance, DB } from '@/db';
+import type { DB, DatabaseInstance } from '@/db';
 import { badRequest, notFound } from '@/server/common/errors';
 import type { Transaction } from 'kysely';
 import type { UpdatePeripheralSetParams } from '../../update-peripheral-set';
@@ -91,10 +91,10 @@ export const updatePeripheralSet = async (
     })
     .where('PeripheralUnit.organizationId', '=', params.organizationId)
     .where('PeripheralUnit.peripheralSetId', '=', params.id)
+    .where('PeripheralUnit.isActive', '=', true)
     .$if(desiredUnitIds.length > 0, (qb) =>
       qb.where('PeripheralUnit.id', 'not in', desiredUnitIds),
     )
-    .$if(desiredUnitIds.length === 0, (qb) => qb)
     .execute();
 
   for (const unit of desiredUnits) {

@@ -6,7 +6,7 @@ import { useRouter } from '@tanstack/react-router';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { invalidatePeripheralInventoryQueries } from '../__common/queries';
+import { invalidatePeripheralUnitMutationQueries } from '../__common/queries';
 import { LeftColumnPanel } from './components/LeftColumnPanel';
 import { PeripheralFormLayout } from './components/PeripheralFormLayout';
 import { SectionHeading } from './components/SectionHeading';
@@ -41,23 +41,18 @@ export const InventoryProductForm: React.FC<Props> = ({
   const router = useRouter();
 
   const form = useForm<PeripheralProductFormValues>({
-    mode: 'onSubmit',
+    mode: 'onChange',
     resolver: zodResolver(peripheralProductFormSchema),
     defaultValues: getDefaultCreateValues(initialFileId),
   });
 
   const sku = form.watch('sku');
-  const quantity = form.watch('quantity');
-
-  // Auto-regenerate draft units from [sku, quantity] on create.
   React.useEffect(() => {
-    if (mode !== 'create') return;
-    const safeQuantity = Math.max(1, Math.floor(Number(quantity) || 0));
-    const drafts = buildDraftUnits(sku, safeQuantity);
-    form.setValue('units', drafts, { shouldDirty: false });
-    form.setValue('quantity', safeQuantity, { shouldDirty: false });
-  }, [sku, quantity, mode, form]);
+    const [draft] = buildDraftUnits(sku, 1);
+    if (draft) form.setValue('units.0.identifier', draft.identifier);
+  }, [sku, form]);
 
+  const [uploading, setUploading] = React.useState(false);
   const [fileId, setFileId] = React.useState<string | null>(initialFileId);
   React.useEffect(() => {
     setFileId(initialFileId);
@@ -66,15 +61,16 @@ export const InventoryProductForm: React.FC<Props> = ({
   const { mutateAsync: createProduct, isPending: isCreating } = useMutation(
     trpc.peripherals.createPeripheralProduct.mutationOptions({
       onSuccess: async () => {
-        await invalidatePeripheralInventoryQueries(queryClient, trpc);
+        await invalidatePeripheralUnitMutationQueries(queryClient, trpc);
       },
     }),
   );
 
-  const formIsBusy = isCreating;
+  const formIsBusy = isCreating || uploading;
 
   const handleSubmit = form.handleSubmit(async (values) => {
     try {
+      if (uploading) return;
       if (mode === 'create') {
         const payload = buildCreatePayload(values, fileId);
         const created = await createProduct(payload);
@@ -105,12 +101,13 @@ export const InventoryProductForm: React.FC<Props> = ({
       <form onSubmit={handleSubmit} noValidate>
         <PeripheralFormLayout
           title="New Peripherals"
+          canSave={form.formState.isValid}
           onCancel={onCancel}
           isSubmitting={formIsBusy}
           left={
             <LeftColumnPanel
               form={form}
-              fileId={fileId}
+              onUploading={setUploading}
               onFileChange={setFileId}
               disabled={formIsBusy}
             />
@@ -119,7 +116,7 @@ export const InventoryProductForm: React.FC<Props> = ({
             <div className="flex flex-col gap-8">
               <section className="flex flex-col gap-4">
                 <SectionHeading>Product Details</SectionHeading>
-                <ProductDetailsSection form={form} />
+                <ProductDetailsSection form={form} showInitialUnit />
               </section>
 
               <section className="flex flex-col gap-4">
@@ -130,8 +127,10 @@ export const InventoryProductForm: React.FC<Props> = ({
               <section className="flex flex-col gap-4">
                 <SectionHeading>Attachment</SectionHeading>
                 <AttachmentSection
-                  fileId={fileId}
-                  onChange={setFileId}
+                  onUploading={setUploading}
+                  onChange={(id) =>
+                    form.setValue('attachmentId', id, { shouldDirty: true })
+                  }
                   disabled={formIsBusy}
                 />
               </section>

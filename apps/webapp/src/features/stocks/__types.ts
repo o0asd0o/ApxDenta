@@ -43,12 +43,19 @@ export type StockColumnType = {
   unit?: string | null;
   unitPrice: number;
   assetValue?: number | null;
-  vendorNames?: string[];
+  vendors: { id: string; name: string }[];
+  imageUrl: string | null;
   createdAt?: Date | string | null;
   updatedAt?: Date | string | null;
 };
 
-export type StockOrderItemColumnType = StockOrderItemInput & {
+export type StockOrderItemColumnType = Omit<
+  StockOrderItemInput,
+  'unit' | 'stockId'
+> & {
+  unit?: string | null;
+  stockId?: string | null;
+  imageUrl?: string | null;
   id: string;
   lineTotal?: number | null;
 };
@@ -88,7 +95,11 @@ export type StocksSectionProps = React.ComponentPropsWithoutRef<'section'> & {
   action?: React.ReactNode;
 };
 
-export type StocksSectionCardTone = 'default' | 'muted' | 'accent' | 'spotlight';
+export type StocksSectionCardTone =
+  | 'default'
+  | 'muted'
+  | 'accent'
+  | 'spotlight';
 
 export type StocksSectionCardProps = React.ComponentPropsWithoutRef<'div'> & {
   title?: string;
@@ -123,12 +134,6 @@ export type StockColumnsOptions = {
 
 export type StockOrderItemColumnsOptions = {
   renderActions?: (item: StockOrderItemColumnType) => React.ReactNode;
-};
-
-export type StockOrderSummary = {
-  totalItems: number;
-  totalQuantity: number;
-  subtotal: number;
 };
 
 export type StockStatusOption = {

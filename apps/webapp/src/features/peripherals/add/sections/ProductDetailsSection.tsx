@@ -19,6 +19,7 @@ import type {
   PeripheralProductEditFormValues,
   PeripheralProductFormValues,
 } from '../form-schema';
+import { InitialUnitFields } from './InitialUnitFields';
 
 const CATEGORY_OPTIONS = (
   Object.keys(PERIPHERAL_CATEGORY_LABELS) as Array<
@@ -33,9 +34,13 @@ type FormValues = PeripheralProductFormValues | PeripheralProductEditFormValues;
 
 type Props = {
   form: UseFormReturn<FormValues>;
+  showInitialUnit?: boolean;
 };
 
-export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
+export const ProductDetailsSection: React.FC<Props> = ({
+  form,
+  showInitialUnit,
+}) => {
   const descriptionValue = form.watch('description') ?? '';
   const descriptionLength = descriptionValue.length;
 
@@ -47,12 +52,12 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <FormLabel className="text-xs font-medium">
                 Product name
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder="Ex chair dental"
+                  placeholder="Electric dental chair"
                   autoComplete="off"
                   {...field}
                 />
@@ -67,7 +72,7 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
           name="series"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <FormLabel className="text-xs font-medium">
                 Series (optional)
               </FormLabel>
               <FormControl>
@@ -86,10 +91,8 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
           control={form.control}
           name="category"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Category
-              </FormLabel>
+            <FormItem className="flex min-w-0 flex-col gap-2 space-y-0">
+              <FormLabel className="text-xs font-medium">Category</FormLabel>
               <Select
                 onValueChange={field.onChange}
                 value={field.value as string}
@@ -117,9 +120,7 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
           name="weight"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Weight (lb)
-              </FormLabel>
+              <FormLabel className="text-xs font-medium">Weight</FormLabel>
               <FormControl>
                 <div className="relative">
                   <Input
@@ -127,7 +128,8 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
                     min={0}
                     step="0.01"
                     placeholder="Ex 60"
-                    className="pr-12"
+                    inputClassName="pr-12"
+                    enableStepper={false}
                     value={
                       Number.isFinite(field.value as number)
                         ? String(field.value as number)
@@ -156,9 +158,7 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
           name="sku"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                SKU
-              </FormLabel>
+              <FormLabel className="text-xs font-medium">SKU</FormLabel>
               <FormControl>
                 <Input
                   placeholder="Ex EZ12KL3LNV"
@@ -176,9 +176,7 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
           name="barcode"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Barcode
-              </FormLabel>
+              <FormLabel className="text-xs font-medium">Barcode</FormLabel>
               <FormControl>
                 <Input
                   placeholder="Ex 231129392930"
@@ -190,6 +188,7 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
             </FormItem>
           )}
         />
+        {showInitialUnit && <InitialUnitFields form={form} />}
       </div>
 
       <FormField
@@ -198,18 +197,16 @@ export const ProductDetailsSection: React.FC<Props> = ({ form }) => {
         render={({ field }) => (
           <FormItem>
             <div className="flex items-center justify-between">
-              <FormLabel className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Descriptions
-              </FormLabel>
+              <FormLabel className="text-xs font-medium">Description</FormLabel>
               <span className="text-[11px] tabular-nums text-muted-foreground">
-                {descriptionLength} / 100
+                {descriptionLength} / 500
               </span>
             </div>
             <FormControl>
               <Textarea
-                placeholder="Description info"
-                rows={3}
-                maxLength={100}
+                placeholder="Enter a description"
+                rows={4}
+                maxLength={500}
                 {...field}
               />
             </FormControl>

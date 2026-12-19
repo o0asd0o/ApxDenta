@@ -6,6 +6,7 @@ import {
   getStockOrderSchema,
   markStockOrderSentSchema,
   reviewStockOrderSchema,
+  sendStockOrderSchema,
   stockListFiltersSchema,
 } from '../stock.schema';
 
@@ -36,6 +37,22 @@ describe('createStockSchema', () => {
     }
   });
 
+  it('allows a zero balance for out-of-stock inventory only', () => {
+    const stock = {
+      name: 'Dental gel',
+      category: 'ANTISEPTIC',
+      sku: 'GEL',
+      quantity: 0,
+      unitPrice: 2,
+    };
+    expect(
+      createStockSchema.safeParse({ ...stock, status: 'OUT_OF_STOCK' }).success,
+    ).toBe(true);
+    expect(
+      createStockSchema.safeParse({ ...stock, status: 'IN_STOCK' }).success,
+    ).toBe(false);
+  });
+
   it('rejects an empty stock name', () => {
     const result = createStockSchema.safeParse({
       name: '   ',
@@ -48,7 +65,11 @@ describe('createStockSchema', () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.message === 'Name is required')).toBe(true);
+      expect(
+        result.error.issues.some(
+          (issue) => issue.message === 'Name is required',
+        ),
+      ).toBe(true);
     }
   });
 });
@@ -90,7 +111,11 @@ describe('createStockOrderSchema', () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.message === 'At least one order item is required')).toBe(true);
+      expect(
+        result.error.issues.some(
+          (issue) => issue.message === 'At least one order item is required',
+        ),
+      ).toBe(true);
     }
   });
 
@@ -119,7 +144,11 @@ describe('createStockOrderSchema', () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.message === 'Duplicate order item is not allowed')).toBe(true);
+      expect(
+        result.error.issues.some(
+          (issue) => issue.message === 'Duplicate order item is not allowed',
+        ),
+      ).toBe(true);
     }
   });
 
@@ -139,7 +168,11 @@ describe('createStockOrderSchema', () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.message === 'Quantity must be at least 1')).toBe(true);
+      expect(
+        result.error.issues.some(
+          (issue) => issue.message === 'Quantity must be at least 1',
+        ),
+      ).toBe(true);
     }
   });
 
@@ -159,7 +192,12 @@ describe('createStockOrderSchema', () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.message === 'Unit cost must be a non-negative number')).toBe(true);
+      expect(
+        result.error.issues.some(
+          (issue) =>
+            issue.message === 'Unit cost must be a non-negative number',
+        ),
+      ).toBe(true);
     }
   });
 
@@ -180,17 +218,52 @@ describe('createStockOrderSchema', () => {
 
     expect(result.success).toBe(false);
     if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.message === 'Vendor ID must be a valid UUID')).toBe(true);
-      expect(result.error.issues.some((issue) => issue.message === 'Stock ID must be a valid UUID')).toBe(true);
+      expect(
+        result.error.issues.some(
+          (issue) => issue.message === 'Vendor ID must be a valid UUID',
+        ),
+      ).toBe(true);
+      expect(
+        result.error.issues.some(
+          (issue) => issue.message === 'Stock ID must be a valid UUID',
+        ),
+      ).toBe(true);
     }
   });
 });
 
 describe('stock order action schemas', () => {
   it('defaults review/send/cancel actions to legal stock order statuses', () => {
-    expect(reviewStockOrderSchema.parse({ id: ORDER_ID }).status).toBe('REVIEWED');
-    expect(markStockOrderSentSchema.parse({ id: ORDER_ID }).status).toBe('SENT');
-    expect(cancelStockOrderSchema.parse({ id: ORDER_ID }).status).toBe('CANCELLED');
+    expect(reviewStockOrderSchema.parse({ id: ORDER_ID }).status).toBe(
+      'REVIEWED',
+    );
+    expect(markStockOrderSentSchema.parse({ id: ORDER_ID }).status).toBe(
+      'SENT',
+    );
+    expect(cancelStockOrderSchema.parse({ id: ORDER_ID }).status).toBe(
+      'CANCELLED',
+    );
+  });
+
+  it('requires a confirmed recipient and rejects client-supplied attachments', () => {
+    const input = {
+      id: ORDER_ID,
+      expectedEmail: 'vendor@example.com',
+      expectedSentAt: null,
+      timeZone: 'Asia/Manila',
+    };
+    expect(sendStockOrderSchema.parse(input)).toEqual(input);
+    for (const invalid of [
+      { expectedEmail: 'invalid' },
+      { timeZone: 'invalid' },
+      { expectedSentAt: 'yesterday' },
+      { attachments: ['untrusted.pdf'] },
+      { to: 'another@example.com' },
+    ]) {
+      expect(
+        sendStockOrderSchema.safeParse({ ...input, ...invalid }).success,
+      ).toBe(false);
+    }
   });
 
   it('rejects invalid stock order action ids', () => {
@@ -200,6 +273,9 @@ describe('stock order action schemas', () => {
 
 describe('stockListFiltersSchema', () => {
   it('applies pagination defaults', () => {
-    expect(stockListFiltersSchema.parse({})).toMatchObject({ page: 1, perPage: 10 });
+    expect(stockListFiltersSchema.parse({})).toMatchObject({
+      page: 1,
+      perPage: 10,
+    });
   });
 });

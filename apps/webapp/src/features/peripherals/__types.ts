@@ -13,6 +13,7 @@ import type { SortingState } from '@tanstack/react-table';
 import type React from 'react';
 
 export type PeripheralProductColumnUnit = PeripheralUnit & {
+  setName?: string | null;
   identifier: string;
   serialNumber: string | null;
   barcode: string | null;
@@ -22,6 +23,7 @@ export type PeripheralProductColumnUnit = PeripheralUnit & {
 };
 
 export type PeripheralProductColumnType = {
+  imageUrl?: string | null;
   id: string;
   name: string;
   sku: string;
@@ -80,16 +82,18 @@ export type PeripheralViewUnit = PeripheralUnit & {
   serialNumber: string | null;
   barcode: string | null;
   displayStatus: PeripheralUnitDisplayStatus;
-  assignedSet:
-    | {
-        id: string;
-        name: string;
-        isActive: boolean;
-      }
-    | null;
+  assignedSet: {
+    id: string;
+    name: string;
+    isActive: boolean;
+  } | null;
 };
 
 export type PeripheralViewPayload = {
+  series: string | null;
+  tags: string | null;
+  description: string | null;
+  attachment: { url: string; name: string } | null;
   id: string;
   name: string;
   sku: string;
@@ -110,25 +114,21 @@ export type PeripheralViewPayload = {
   assetValue: number;
   file: { id: string; url: string; thumb: string | null } | null;
   room: { id: string; name: string; description: string | null } | null;
-  vendor:
-    | {
-        id: string;
-        name: string;
-        shortName: string | null;
-        contactPerson: string | null;
-        contactNumber: string | null;
-        email: string | null;
-        address: string | null;
-      }
-    | null;
-  staff:
-    | {
-        id: string;
-        firstName: string;
-        lastName: string;
-        position: string;
-      }
-    | null;
+  vendor: {
+    id: string;
+    name: string;
+    shortName: string | null;
+    contactPerson: string | null;
+    contactNumber: string | null;
+    email: string | null;
+    address: string | null;
+  } | null;
+  staff: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    position: string;
+  } | null;
   units: PeripheralViewUnit[];
   reservationCount: number;
   reservationPreview: PeripheralViewReservation[];
