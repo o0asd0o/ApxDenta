@@ -1,4 +1,5 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -22,12 +23,13 @@ export function SaveBankAccount({
 }: Props) {
   const trpc = useTRPC();
   const refresh = useRefreshPaymentMethods();
+  const { dismiss, drawerProps } = useSheetDismiss(onClose);
 
   const mutationOptions = {
     onSuccess: async () => {
       await refresh();
       toast.success(account ? 'Bank account updated' : 'Bank account added');
-      onClose();
+      dismiss();
     },
     onError: (error: { message: string }) => {
       toast.error(error.message);
@@ -44,12 +46,9 @@ export function SaveBankAccount({
 
   return (
     <DialogDrawer
-      open
+      {...drawerProps}
       rawBody
       busy={busy}
-      setOpen={(next) => {
-        if (!next) onClose();
-      }}
       title={account ? 'Edit bank account' : 'Add bank account'}
       contentClassName="bg-white text-[#233248]"
     >
@@ -57,7 +56,7 @@ export function SaveBankAccount({
         account={account}
         availableAccounts={availableAccounts}
         busy={busy}
-        onClose={onClose}
+        onClose={dismiss}
         onSave={(values) =>
           account
             ? update.mutate({ ...values, id: account.id })

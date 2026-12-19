@@ -1,4 +1,5 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -15,13 +16,14 @@ type Props = {
 export function SaveCashMethod({ cash, availableAccounts, onClose }: Props) {
   const trpc = useTRPC();
   const refresh = useRefreshPaymentMethods();
+  const { dismiss, drawerProps } = useSheetDismiss(onClose);
 
   const updateCash = useMutation(
     trpc.paymentMethods.updateCashPaymentMethod.mutationOptions({
       onSuccess: async () => {
         await refresh();
         toast.success('Cash settings updated');
-        onClose();
+        dismiss();
       },
       onError: (error) => {
         toast.error(error.message);
@@ -31,12 +33,9 @@ export function SaveCashMethod({ cash, availableAccounts, onClose }: Props) {
 
   return (
     <DialogDrawer
-      open
+      {...drawerProps}
       rawBody
       busy={updateCash.isPending}
-      setOpen={(next) => {
-        if (!next) onClose();
-      }}
       title="Edit Cash settings"
       contentClassName="bg-white text-[#233248]"
     >
@@ -44,7 +43,7 @@ export function SaveCashMethod({ cash, availableAccounts, onClose }: Props) {
         cash={cash}
         availableAccounts={availableAccounts}
         busy={updateCash.isPending}
-        onClose={onClose}
+        onClose={dismiss}
         onSave={(values) => updateCash.mutate(values)}
       />
     </DialogDrawer>

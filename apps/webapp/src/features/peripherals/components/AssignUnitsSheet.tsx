@@ -1,6 +1,7 @@
 import { SearchInput } from '@/components/SearchInput';
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { SheetFormActions } from '@/components/dialog/SheetFormActions';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useTRPC } from '@/lib/trpc';
 import { Button, Checkbox } from '@repo/ui/components';
@@ -18,6 +19,7 @@ type Props = {
 
 export function AssignUnitsSheet({ selected, onAdd, onClose }: Props) {
   const trpc = useTRPC();
+  const { drawerProps } = useSheetDismiss(onClose);
 
   const [input, setInput] = useState('');
   const [page, setPage] = useState(1);
@@ -33,10 +35,7 @@ export function AssignUnitsSheet({ selected, onAdd, onClose }: Props) {
   const loading = isLoading || search !== input.trim();
   return (
     <DialogDrawer
-      open
-      setOpen={(next) => {
-        if (!next) onClose();
-      }}
+      {...drawerProps}
       title="Assign units"
       footer={
         <SheetFormActions

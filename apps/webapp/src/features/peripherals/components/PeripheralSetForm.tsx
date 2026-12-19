@@ -1,4 +1,5 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
 import { Button, Skeleton } from '@repo/ui/components';
 import { skipToken, useQuery } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ export function PeripheralSetForm({ setId }: { setId?: string }) {
       replace: true,
       resetScroll: false,
     });
+  const { drawerProps } = useSheetDismiss(back);
   const { data, isLoading, error, refetch } = useQuery(
     trpc.peripherals.getManagedPeripheralSet.queryOptions(
       setId ? { id: setId } : skipToken,
@@ -22,13 +24,7 @@ export function PeripheralSetForm({ setId }: { setId?: string }) {
   );
   if (setId && (isLoading || error || !data?.data.isActive)) {
     return (
-      <DialogDrawer
-        open
-        title="Edit Peripheral Set"
-        setOpen={(open) => {
-          if (!open) void back();
-        }}
-      >
+      <DialogDrawer {...drawerProps} title="Edit Peripheral Set">
         {isLoading ? (
           <Skeleton className="h-32" />
         ) : (

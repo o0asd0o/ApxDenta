@@ -1,4 +1,5 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
 import { useTRPC } from '@/lib/trpc';
 import { Button, Skeleton } from '@repo/ui/components';
@@ -15,19 +16,14 @@ export default function ViewPeripheralSetSheet({
   onClose,
 }: { id: string; onClose: () => void }) {
   const trpc = useTRPC();
+  const { drawerProps } = useSheetDismiss(onClose);
   const { data, isLoading, isError } = useQuery({
     ...trpc.peripherals.getManagedPeripheralSet.queryOptions({ id }),
     refetchOnMount: 'always',
   });
   const set = data?.data;
   return (
-    <DialogDrawer
-      open
-      setOpen={(open) => {
-        if (!open) onClose();
-      }}
-      title="Peripheral Set Details"
-    >
+    <DialogDrawer {...drawerProps} title="Peripheral Set Details">
       {isLoading ? (
         <Skeleton className="h-32" />
       ) : isError || !set ? (
