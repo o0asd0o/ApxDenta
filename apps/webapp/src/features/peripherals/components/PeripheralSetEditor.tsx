@@ -1,10 +1,10 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { peripheralSetCreateSchema } from '@repo/schemas';
 import {
-  Button,
   Form,
   FormControl,
   FormField,
@@ -12,7 +12,6 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  SheetClose,
   Textarea,
 } from '@repo/ui/components';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -104,37 +103,22 @@ export function PeripheralSetEditor({
     <Form {...form}>
       <DialogDrawer
         open
+        busy={busy}
         setOpen={(open) => {
-          if (!open && !busy) void onClose();
+          if (!open) void onClose();
         }}
         title={detail ? 'Edit Peripheral Set' : 'New Peripheral Set'}
         onSubmit={submit}
         footer={
-          <>
-            <SheetClose asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy}
-                className="min-w-24"
-              >
-                Cancel
-              </Button>
-            </SheetClose>
-            <Button
-              type="submit"
-              className="min-w-28"
-              isLoading={busy}
-              loadingText="Saving…"
-              disabled={
-                busy ||
-                !form.formState.isValid ||
-                (!!detail && !form.formState.isDirty && !changed)
-              }
-            >
-              Save
-            </Button>
-          </>
+          <SheetFormActions
+            submitLabel="Save"
+            busy={busy}
+            loadingText="Saving…"
+            submitDisabled={
+              !form.formState.isValid ||
+              (!!detail && !form.formState.isDirty && !changed)
+            }
+          />
         }
       >
         <div

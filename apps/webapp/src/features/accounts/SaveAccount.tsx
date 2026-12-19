@@ -1,10 +1,10 @@
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { useTRPC } from '@/lib/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useRefreshAccounts } from './__common/queries';
 import type { Account } from './__types';
 import { AccountForm } from './components/AccountForm';
-import { AccountSheet } from './components/AccountSheet';
 
 export function SaveAccount({
   account,
@@ -26,10 +26,15 @@ export function SaveAccount({
   const update = useMutation(trpc.assets.updateAsset.mutationOptions(options));
   const busy = create.isPending || update.isPending;
   return (
-    <AccountSheet
-      title={account ? 'Edit account' : 'Add new account'}
-      onClose={onClose}
+    <DialogDrawer
+      open
+      rawBody
       busy={busy}
+      setOpen={(next) => {
+        if (!next) onClose();
+      }}
+      title={account ? 'Edit account' : 'Add new account'}
+      contentClassName="bg-white text-[#233248]"
     >
       <AccountForm
         account={account}
@@ -41,6 +46,6 @@ export function SaveAccount({
             : create.mutate({ ...details, openingAmount })
         }
       />
-    </AccountSheet>
+    </DialogDrawer>
   );
 }

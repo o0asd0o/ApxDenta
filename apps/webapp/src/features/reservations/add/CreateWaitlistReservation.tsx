@@ -1,7 +1,8 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 import StepperComponent from '@/components/stepper/StepperComponent';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Form, SheetClose } from '@repo/ui/components';
+import { Form } from '@repo/ui/components';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-client';
 import React from 'react';
@@ -341,36 +342,19 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
         title="Add patient to waitlist"
         onSubmit={form.handleSubmit(onSubmit)}
         footer={
-          <>
-            {stepper.isFirst && (
-              <SheetClose>
-                <Button variant="ghost" className="w-[120px]" type="button">
-                  Cancel
-                </Button>
-              </SheetClose>
-            )}
-            {!stepper.isFirst && (
-              <Button
-                variant="ghost"
-                className="w-[120px]"
-                onClick={() => {
-                  stepper.prev();
-                  form.clearErrors();
-                }}
-                type="button"
-              >
-                Back
-              </Button>
-            )}
-            <Button
-              type="submit"
-              variant="primary"
-              className="w-[120px]"
-              disabled={isSaving}
-            >
-              {stepper.isLast ? 'Save' : 'Next'}
-            </Button>
-          </>
+          <SheetFormActions
+            cancelLabel={stepper.isFirst ? 'Cancel' : 'Back'}
+            onCancel={
+              stepper.isFirst
+                ? undefined
+                : () => {
+                    stepper.prev();
+                    form.clearErrors();
+                  }
+            }
+            submitLabel={stepper.isLast ? 'Save' : 'Next'}
+            busy={isSaving}
+          />
         }
       >
         <div className="flex flex-col gap-6">

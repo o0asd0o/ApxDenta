@@ -14,6 +14,11 @@ import {
 } from '@repo/ui/components';
 import { useIsMobile } from '@repo/ui/hooks/use-mobile';
 import React from 'react';
+import {
+  DIALOG_DRAWER_CONTENT_CLASS,
+  DIALOG_DRAWER_FOOTER_CLASS,
+  DIALOG_DRAWER_HEADER_CLASS,
+} from '../dialog-drawer-styles';
 import { useCurrentIndex, useCurrentIndexAction } from './StackProvider';
 import { getStackTranslation } from './__helpers';
 
@@ -99,7 +104,7 @@ export const StackDialogDrawer: React.FC<Props> = ({
             side={index !== 0 ? 'none' : undefined}
             key={stack.id}
             className={cn(
-              'gap-0 absolute top-5 sm:top-10 right-2.5 h-[calc(100%_-_40px)] sm:h-[calc(100%_-_80px)] rounded-3xl w-[calc(100%-20px)] sm:max-w-[500px]',
+              DIALOG_DRAWER_CONTENT_CLASS,
               currentIndex !== 0 && 'translate-x-[var(--translation)]',
             )}
             overlay={false}
@@ -109,24 +114,26 @@ export const StackDialogDrawer: React.FC<Props> = ({
                 onClose: decrementIndex,
               })}
           >
-            <SheetHeader className="border-b border-b-border px-4 py-3 h-14">
-              <SheetTitle className="text-lg">{stack.title}</SheetTitle>
+            <SheetHeader className={DIALOG_DRAWER_HEADER_CLASS}>
+              <SheetTitle className="truncate text-lg">
+                {stack.title}
+              </SheetTitle>
             </SheetHeader>
             <Comp
-              className="flex flex-col h-[calc(100%_-_56px)] flex-1"
+              className="flex min-h-0 flex-1 flex-col"
               // @ts-ignore
               onSubmit={(e) => onSubmit(e, currentIndex)}
             >
               <div
                 className={cn(
-                  'grid gap-4 py-4 h-[calc(100%_-_70px)] overflow-y-scroll',
+                  'grid min-h-0 flex-1 content-start gap-4 overflow-y-auto py-4',
                   !!footer && 'px-6',
                 )}
               >
                 {stack.component}
               </div>
               {!!footer && (
-                <SheetFooter className="border-t border-border justify-end">
+                <SheetFooter className={DIALOG_DRAWER_FOOTER_CLASS}>
                   {footer}
                 </SheetFooter>
               )}

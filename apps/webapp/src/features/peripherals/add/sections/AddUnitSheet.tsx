@@ -1,7 +1,8 @@
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Form, SheetClose } from '@repo/ui/components';
+import { Button, Form } from '@repo/ui/components';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
@@ -87,20 +88,10 @@ export function AddUnitSheet({
         void submit(event);
       }}
       footer={
-        <>
-          <SheetClose asChild>
-            <Button type="button" variant="ghost" className="min-w-24">
-              Cancel
-            </Button>
-          </SheetClose>
-          <Button
-            type="submit"
-            className="min-w-28"
-            disabled={disabled || form.formState.isSubmitting}
-          >
-            Add unit
-          </Button>
-        </>
+        <SheetFormActions
+          submitLabel="Add unit"
+          submitDisabled={disabled || form.formState.isSubmitting}
+        />
       }
     >
       <Form {...form}>

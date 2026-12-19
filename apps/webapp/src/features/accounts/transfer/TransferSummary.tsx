@@ -25,7 +25,7 @@ export function TransferSummary({
 }: Props) {
   const { input, from, to } = review;
   return (
-    <div className="overflow-y-auto px-6 pt-12 pb-6 text-center sm:pt-20">
+    <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-12 pb-6 text-center sm:pt-20">
       <div className="mx-auto max-w-88">
         {completedAt ? (
           <div

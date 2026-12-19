@@ -1,4 +1,5 @@
 import { SelectField } from '@/components/SelectField';
+import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -31,7 +32,6 @@ import {
   toFormAssetId,
 } from '../__helpers';
 import type { AvailableClinicAccount, CashPaymentMethod } from '../__types';
-import { PaymentMethodFormFooter } from './PaymentMethodFormFooter';
 
 const cashFormSchema = z.object({
   assetId: z.string(),
@@ -137,155 +137,146 @@ export function CashMethodForm({
 
   return (
     <Form {...form}>
-      <form
-        noValidate
-        className="flex min-h-0 flex-1 flex-col"
+      <SheetFormLayout
         onSubmit={handleSubmit}
+        busy={busy}
+        onCancel={onClose}
+        submitLabel="Save changes"
+        bodyClassName="space-y-6"
       >
-        <fieldset
-          disabled={busy}
-          className="flex-1 space-y-6 overflow-y-auto p-6"
-        >
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-emerald-900">
-            Cash is the default payment method in PHP and always stays enabled.
-            Link a Clinic Account below to automatically credit cash payments
-            when billing is recorded.
-          </div>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs leading-relaxed text-emerald-900">
+          Cash is the default payment method in PHP and always stays enabled.
+          Link a Clinic Account below to automatically credit cash payments when
+          billing is recorded.
+        </div>
 
-          <FormField
-            control={form.control}
-            name="assetId"
-            render={({ field, fieldState }) => (
-              <FormItem className="space-y-2">
+        <FormField
+          control={form.control}
+          name="assetId"
+          render={({ field, fieldState }) => (
+            <FormItem className="space-y-2">
+              <FormLabel className="text-sm font-medium">
+                Linked Clinic Account
+              </FormLabel>
+              <FormControl>
+                <SelectField
+                  id="cash-linked-account"
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  options={accountOptions}
+                  placeholder="Select clinic account"
+                  icon={<Landmark className="size-4 text-slate-400" />}
+                  hasError={fieldState.invalid}
+                />
+              </FormControl>
+              <FormDescription className="text-xs text-slate-500">
+                Optional. If left unlinked, staff will pick a Clinic Account
+                when collecting payment.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="cashPresets"
+          render={() => (
+            <FormItem className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
                 <FormLabel className="text-sm font-medium">
-                  Linked Clinic Account
+                  Quick-amount presets (PHP)
                 </FormLabel>
-                <FormControl>
-                  <SelectField
-                    id="cash-linked-account"
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    options={accountOptions}
-                    placeholder="Select clinic account"
-                    icon={<Landmark className="size-4 text-slate-400" />}
-                    hasError={fieldState.invalid}
+                <span className="text-xs tabular-nums text-slate-500">
+                  {presets.length} / {MAX_CASH_PRESETS}
+                </span>
+              </div>
+
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <Input
+                    aria-label="New quick-amount preset"
+                    inputMode="decimal"
+                    value={draftAmount}
+                    onChange={(event) => {
+                      setDraftAmount(event.target.value);
+                      if (draftError) setDraftError('');
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        handleAddPreset();
+                      }
+                    }}
+                    placeholder="e.g. 1500"
+                    icon={<span className="text-sm font-medium">₱</span>}
+                    hasError={Boolean(draftError)}
+                    inputClassName={cn(
+                      'rounded-md',
+                      !draftError && 'border-gray-200',
+                    )}
                   />
-                </FormControl>
-                <FormDescription className="text-xs text-slate-500">
-                  Optional. If left unlinked, staff will pick a Clinic Account
-                  when collecting payment.
-                </FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="cashPresets"
-            render={() => (
-              <FormItem className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <FormLabel className="text-sm font-medium">
-                    Quick-amount presets (PHP)
-                  </FormLabel>
-                  <span className="text-xs tabular-nums text-slate-500">
-                    {presets.length} / {MAX_CASH_PRESETS}
-                  </span>
                 </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={presets.length >= MAX_CASH_PRESETS}
+                  onClick={handleAddPreset}
+                  className="shrink-0 cursor-pointer gap-1.5 border-gray-200"
+                >
+                  <Plus className="size-4" aria-hidden="true" />
+                  Add
+                </Button>
+              </div>
 
-                <div className="flex gap-2">
-                  <div className="flex-1">
-                    <Input
-                      aria-label="New quick-amount preset"
-                      inputMode="decimal"
-                      value={draftAmount}
-                      onChange={(event) => {
-                        setDraftAmount(event.target.value);
-                        if (draftError) setDraftError('');
-                      }}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter') {
-                          event.preventDefault();
-                          handleAddPreset();
-                        }
-                      }}
-                      placeholder="e.g. 1500"
-                      icon={<span className="text-sm font-medium">₱</span>}
-                      hasError={Boolean(draftError)}
-                      inputClassName={cn(
-                        'rounded-md',
-                        !draftError && 'border-gray-200',
-                      )}
-                    />
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={presets.length >= MAX_CASH_PRESETS}
-                    onClick={handleAddPreset}
-                    className="shrink-0 cursor-pointer gap-1.5 border-gray-200"
+              {draftError && (
+                <p role="alert" className="text-xs font-medium text-red-600">
+                  {draftError}
+                </p>
+              )}
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {presets.map((amount) => (
+                  <span
+                    key={amount}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-slate-50 px-2.5 py-1 text-sm font-medium tabular-nums text-[#233248]"
                   >
-                    <Plus className="size-4" aria-hidden="true" />
-                    Add
-                  </Button>
-                </div>
-
-                {draftError && (
-                  <p role="alert" className="text-xs font-medium text-red-600">
-                    {draftError}
+                    {formatPhpAmount(amount)}
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePreset(amount)}
+                      aria-label={`Remove ${formatPhpAmount(amount)} preset`}
+                      className="grid size-4 cursor-pointer place-items-center rounded-full text-slate-500 hover:bg-gray-200 hover:text-[#233248]"
+                    >
+                      <X className="size-3" aria-hidden="true" />
+                    </button>
+                  </span>
+                ))}
+                {presets.length === 0 && (
+                  <p className="text-xs text-slate-500">
+                    No presets added. Add quick-tap PHP amounts or restore the
+                    defaults.
                   </p>
                 )}
+              </div>
 
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {presets.map((amount) => (
-                    <span
-                      key={amount}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-slate-50 px-2.5 py-1 text-sm font-medium tabular-nums text-[#233248]"
-                    >
-                      {formatPhpAmount(amount)}
-                      <button
-                        type="button"
-                        onClick={() => handleRemovePreset(amount)}
-                        aria-label={`Remove ${formatPhpAmount(amount)} preset`}
-                        className="grid size-4 cursor-pointer place-items-center rounded-full text-slate-500 hover:bg-gray-200 hover:text-[#233248]"
-                      >
-                        <X className="size-3" aria-hidden="true" />
-                      </button>
-                    </span>
-                  ))}
-                  {presets.length === 0 && (
-                    <p className="text-xs text-slate-500">
-                      No presets added. Add quick-tap PHP amounts or restore the
-                      defaults.
-                    </p>
-                  )}
-                </div>
+              <div className="pt-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={handleResetDefaults}
+                  className="h-auto cursor-pointer gap-1.5 px-0 text-xs font-medium text-primary-600 hover:bg-transparent hover:text-primary-700"
+                >
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  Reset to default presets (₱500, ₱1,000, ₱2,000, ₱5,000)
+                </Button>
+              </div>
 
-                <div className="pt-1">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={handleResetDefaults}
-                    className="h-auto cursor-pointer gap-1.5 px-0 text-xs font-medium text-primary-600 hover:bg-transparent hover:text-primary-700"
-                  >
-                    <RotateCcw className="size-3.5" aria-hidden="true" />
-                    Reset to default presets (₱500, ₱1,000, ₱2,000, ₱5,000)
-                  </Button>
-                </div>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </fieldset>
-
-        <PaymentMethodFormFooter
-          label="Save changes"
-          onClose={onClose}
-          busy={busy}
+              <FormMessage />
+            </FormItem>
+          )}
         />
-      </form>
+      </SheetFormLayout>
     </Form>
   );
 }

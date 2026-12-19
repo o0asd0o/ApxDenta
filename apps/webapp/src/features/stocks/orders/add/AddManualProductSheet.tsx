@@ -1,9 +1,9 @@
 import { SelectField } from '@/components/SelectField';
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type StockCategory, stockCategorySchema } from '@repo/schemas';
 import {
-  Button,
   Form,
   FormControl,
   FormField,
@@ -11,7 +11,6 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  SheetClose,
 } from '@repo/ui/components';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
@@ -140,20 +139,10 @@ export function AddManualProductSheet({
           void submit(event);
         }}
         footer={
-          <>
-            <SheetClose asChild>
-              <Button type="button" variant="ghost" className="min-w-24">
-                Cancel
-              </Button>
-            </SheetClose>
-            <Button
-              type="submit"
-              className="min-w-28"
-              disabled={form.formState.isSubmitting}
-            >
-              Add product
-            </Button>
-          </>
+          <SheetFormActions
+            submitLabel="Add product"
+            submitDisabled={form.formState.isSubmitting}
+          />
         }
       >
         <div className="flex min-w-0 flex-col gap-5 py-2 [&_input]:rounded-md [&_input]:text-sm [&_input:not(:focus):not([aria-invalid=true])]:border-border [&_label]:text-xs [&_label]:font-medium">

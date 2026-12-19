@@ -1,9 +1,9 @@
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { useTRPC } from '@/lib/trpc';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useRefreshAccounts } from '../__common/queries';
 import type { Account, TransferReview } from '../__types';
-import { AccountSheet } from '../components/AccountSheet';
 import { TransferForm } from './TransferForm';
 import { TransferSummary } from './TransferSummary';
 
@@ -17,10 +17,15 @@ export function TransferMoney({ accounts, fromId, onClose }: Props) {
     trpc.assets.transferAsset.mutationOptions({ onSettled: refresh }),
   );
   return (
-    <AccountSheet
-      title={review && !transfer.isSuccess ? 'Confirmation' : 'Transfer money'}
-      onClose={onClose}
+    <DialogDrawer
+      open
+      rawBody
       busy={transfer.isPending}
+      setOpen={(next) => {
+        if (!next) onClose();
+      }}
+      title={review && !transfer.isSuccess ? 'Confirmation' : 'Transfer money'}
+      contentClassName="bg-white text-[#233248]"
     >
       {review ? (
         <TransferSummary
@@ -45,6 +50,6 @@ export function TransferMoney({ accounts, fromId, onClose }: Props) {
           draft={draft}
         />
       )}
-    </AccountSheet>
+    </DialogDrawer>
   );
 }

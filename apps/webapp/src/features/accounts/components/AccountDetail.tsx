@@ -1,3 +1,4 @@
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { useTRPC } from '@/lib/trpc';
 import { Button, Skeleton } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
@@ -6,7 +7,6 @@ import { useState } from 'react';
 import { money, timestamp } from '../__helpers';
 import type { AccountActions } from '../__types';
 import { AccountIcon } from './AccountIcon';
-import { AccountSheet } from './AccountSheet';
 
 export function AccountDetail({
   id,
@@ -22,10 +22,15 @@ export function AccountDetail({
   const account = query.isSuccess ? query.data.data.account : undefined;
   const activity = query.data?.data.activity ?? [];
   return (
-    <AccountSheet
+    <DialogDrawer
+      open
+      rawBody
+      setOpen={(next) => {
+        if (!next) onClose();
+      }}
       title="Detail account"
-      onClose={onClose}
-      action={
+      contentClassName="bg-white text-[#233248]"
+      headerAction={
         account &&
         actions.canUpdate && (
           <Button
@@ -39,7 +44,7 @@ export function AccountDetail({
         )
       }
     >
-      <div className="overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         {query.isPending && <Skeleton className="m-6 h-48" />}
         {query.isError && (
           <div role="alert" className="p-6 text-center">
@@ -148,6 +153,6 @@ export function AccountDetail({
           </>
         )}
       </div>
-    </AccountSheet>
+    </DialogDrawer>
   );
 }
