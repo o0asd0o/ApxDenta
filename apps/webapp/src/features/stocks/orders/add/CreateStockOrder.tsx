@@ -1,3 +1,4 @@
+import { SelectField } from '@/components/SelectField';
 import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -8,11 +9,6 @@ import {
   Button,
   Input,
   Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Table,
   TableBody,
   TableCell,
@@ -103,26 +99,21 @@ export default function CreateStockOrder() {
         <h1 className="text-xl font-semibold">New stock order</h1>
       </div>
       <section className="grid gap-4 rounded-lg border px-5 py-4 text-sm sm:grid-cols-[1fr_1fr_1.5fr] sm:divide-x [&>div]:min-w-0 [&>div]:space-y-1 [&>div]:break-words">
-        <div className="sm:pr-4">
+        <div className="space-y-1.5 sm:pr-4">
           <Label htmlFor="vendor" className="text-xs text-muted-foreground">
             Vendor
           </Label>
-          <Select value={vendorId} onValueChange={setVendor}>
-            <SelectTrigger
-              id="vendor"
-              icon={<Building2 className="size-4 shrink-0 text-grayish-blue" />}
-              className="h-8 w-full gap-2 border-transparent px-0 shadow-none"
-            >
-              <SelectValue placeholder="Select vendor" />
-            </SelectTrigger>
-            <SelectContent>
-              {data?.data.map((v) => (
-                <SelectItem key={v.id} value={v.id}>
-                  {v.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SelectField
+            id="vendor"
+            value={vendorId}
+            onValueChange={setVendor}
+            icon={<Building2 className="size-4 shrink-0 text-grayish-blue" />}
+            placeholder="Select vendor"
+            options={(data?.data ?? []).map((v) => ({
+              value: v.id,
+              label: v.name,
+            }))}
+          />
           {isError && <p role="alert">Unable to load vendors.</p>}
           {data && !data.data.length && <p>No vendors available.</p>}
         </div>

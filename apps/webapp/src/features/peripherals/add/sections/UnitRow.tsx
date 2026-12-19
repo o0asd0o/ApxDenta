@@ -1,3 +1,4 @@
+import { SelectField } from '@/components/SelectField';
 import {
   Button,
   FormControl,
@@ -6,11 +7,6 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from '@repo/ui/components';
 import { Trash2 } from 'lucide-react';
 import { useFormContext } from 'react-hook-form';
@@ -128,23 +124,17 @@ export function UnitRow({
         render={({ field }) => (
           <FormItem className="flex min-w-0 flex-col gap-2 space-y-0">
             <FormLabel>Status</FormLabel>
-            <Select
-              value={field.value ?? 'ACTIVE'}
-              disabled={disabled}
-              onValueChange={field.onChange}
-            >
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="DRAFT" disabled={assigned}>
-                  Draft
-                </SelectItem>
-                <SelectItem value="ACTIVE">Active</SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <SelectField
+                value={field.value ?? 'ACTIVE'}
+                disabled={disabled}
+                onValueChange={field.onChange}
+                options={[
+                  { value: 'DRAFT', label: 'Draft', disabled: assigned },
+                  { value: 'ACTIVE', label: 'Active' },
+                ]}
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         )}

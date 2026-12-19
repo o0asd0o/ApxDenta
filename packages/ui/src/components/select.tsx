@@ -32,7 +32,7 @@ function SelectValue({
 const selectTriggerStyles = [
   cn(
     // base
-    'group/trigger flex w-full select-none items-center justify-between gap-2 truncate rounded-sm border px-2.5 py-2 outline-hidden transition sm:text-sm',
+    'group/trigger flex w-full cursor-pointer select-none items-center justify-between gap-2 truncate rounded-sm border px-2.5 py-2 outline-hidden transition sm:text-sm',
     // border color
     'border-gray-300 dark:border-gray-800',
     // text color
@@ -44,7 +44,7 @@ const selectTriggerStyles = [
     // hover
     'hover:bg-gray-50 dark:hover:bg-gray-950/50',
     // disabled
-    'data-disabled:bg-gray-100 data-disabled:text-gray-400',
+    'data-disabled:cursor-not-allowed data-disabled:bg-gray-100 data-disabled:text-gray-400',
     'dark:data-disabled:border-gray-700 dark:data-disabled:bg-gray-800 dark:data-disabled:text-gray-500',
     focusInput,
     // invalid (optional)
@@ -75,12 +75,14 @@ function SelectTrigger({
       tremor-id="tremor-raw"
       {...props}
     >
-      {icon}
-      <span className="truncate">{children}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
+        {icon}
+        <span className="truncate">{children}</span>
+      </span>
       <SelectPrimitives.Icon asChild>
         <ChevronDown
           className={cn(
-            'opacity-50 size-4.5 transition-all duration-200 ease-out group-data-[state=open]:rotate-180',
+            'opacity-50 size-4.5 shrink-0 transition-all duration-200 ease-out group-data-[state=open]:rotate-180',
           )}
         />
       </SelectPrimitives.Icon>

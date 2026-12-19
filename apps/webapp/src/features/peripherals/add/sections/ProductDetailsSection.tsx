@@ -1,3 +1,4 @@
+import { SelectField } from '@/components/SelectField';
 import {
   FormControl,
   FormField,
@@ -5,11 +6,6 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Textarea,
 } from '@repo/ui/components';
 import React from 'react';
@@ -93,23 +89,14 @@ export const ProductDetailsSection: React.FC<Props> = ({
           render={({ field }) => (
             <FormItem className="flex min-w-0 flex-col gap-2 space-y-0">
               <FormLabel className="text-xs font-medium">Category</FormLabel>
-              <Select
-                onValueChange={field.onChange}
-                value={field.value as string}
-              >
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Enter category product." />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {CATEGORY_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <FormControl>
+                <SelectField
+                  value={field.value as string}
+                  onValueChange={field.onChange}
+                  placeholder="Enter category product."
+                  options={CATEGORY_OPTIONS}
+                />
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

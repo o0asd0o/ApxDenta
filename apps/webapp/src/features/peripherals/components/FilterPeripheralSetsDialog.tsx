@@ -1,3 +1,4 @@
+import { SelectField } from '@/components/SelectField';
 import {
   Button,
   Dialog,
@@ -5,11 +6,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from '@repo/ui/components';
 import { useState } from 'react';
 type Props = {
@@ -40,16 +36,16 @@ export function FilterPeripheralSetsDialog({
           <label htmlFor="set-assignments" className="text-xs font-medium">
             Unit assignments
           </label>
-          <Select value={value} onValueChange={setValue}>
-            <SelectTrigger id="set-assignments" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All sets</SelectItem>
-              <SelectItem value="with">With units</SelectItem>
-              <SelectItem value="without">Without units</SelectItem>
-            </SelectContent>
-          </Select>
+          <SelectField
+            id="set-assignments"
+            value={value}
+            onValueChange={setValue}
+            options={[
+              { value: 'all', label: 'All sets' },
+              { value: 'with', label: 'With units' },
+              { value: 'without', label: 'Without units' },
+            ]}
+          />
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => onApply()}>
