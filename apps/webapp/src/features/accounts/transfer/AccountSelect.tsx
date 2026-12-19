@@ -1,3 +1,4 @@
+import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
 import {
   Select,
   SelectContent,
@@ -6,7 +7,6 @@ import {
 } from '@repo/ui/components';
 import { money } from '../__helpers';
 import type { Account } from '../__types';
-import { AccountIcon } from '../components/AccountIcon';
 
 type Props = {
   label: string;
@@ -27,7 +27,7 @@ export function AccountSelect({ label, value, accounts, onChange }: Props) {
         >
           {value ? (
             <span className="flex items-center gap-3">
-              <AccountIcon account={value} />
+              <ClinicAccountIcon account={value} />
               <span className="min-w-0">
                 <span className="block truncate text-xs font-medium uppercase text-slate-500">
                   {value.name}
@@ -50,7 +50,7 @@ export function AccountSelect({ label, value, accounts, onChange }: Props) {
               className="items-center rounded-none border-b border-gray-100 p-3 last:border-0 hover:bg-[#eff2fc] data-[highlighted]:bg-[#eff2fc] data-[state=checked]:bg-[#eff2fc]"
             >
               <span className="flex items-center gap-3 text-xs font-medium uppercase text-slate-500">
-                <AccountIcon account={account} className="size-10" />
+                <ClinicAccountIcon account={account} className="size-10" />
                 <span className="break-all">{account.name}</span>
               </span>
             </SelectItem>

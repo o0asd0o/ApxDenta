@@ -35,8 +35,6 @@ export function Combobox<T extends string>(props: Props<T>) {
   const [open, setOpen] = React.useState(false);
   const [value, setValue] = React.useState(props.value);
 
-  const buttonRef = React.useRef<HTMLButtonElement>(null);
-
   React.useEffect(() => {
     setValue(props.value);
   }, [props.value]);
@@ -58,7 +56,6 @@ export function Combobox<T extends string>(props: Props<T>) {
             focusInput,
             props.className,
           )}
-          ref={buttonRef}
         >
           {props.triggerLabel ??
             (value
@@ -73,22 +70,15 @@ export function Combobox<T extends string>(props: Props<T>) {
           />
         </Button>
       </PopoverTrigger>
-      <PopoverContent
-        className="w-full p-0"
-        style={{
-          width: buttonRef.current?.clientWidth
-            ? `${buttonRef.current?.clientWidth}px`
-            : undefined,
-        }}
-      >
+      <PopoverContent className="w-(--radix-popover-trigger-width) p-0">
         <Command>
           <CommandInput
-            placeholder={props.searchPlaceholder || 'Search framework...'}
+            placeholder={props.searchPlaceholder || 'Search...'}
             className="h-9"
           />
           <CommandList>
             <CommandEmpty>
-              {props.emptyText || 'No framework found.'}
+              {props.emptyText || 'No results found.'}
             </CommandEmpty>
             <CommandGroup>
               {props.items.map((framework) => (

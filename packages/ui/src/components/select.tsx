@@ -61,7 +61,7 @@ function SelectTrigger({
   ...props
 }: React.ComponentPropsWithoutRef<typeof SelectPrimitives.Trigger> & {
   hasError?: boolean;
-  icon?: React.JSX.Element;
+  icon?: React.ReactNode;
   ref?: React.Ref<React.ElementRef<typeof SelectPrimitives.Trigger>>;
 }) {
   return (
@@ -222,9 +222,11 @@ SelectGroupLabel.displayName = 'SelectGroupLabel';
 function SelectItem({
   className,
   children,
+  icon,
   ref,
   ...props
 }: React.ComponentPropsWithoutRef<typeof SelectPrimitives.Item> & {
+  icon?: React.ReactNode;
   ref?: React.Ref<React.ElementRef<typeof SelectPrimitives.Item>>;
 }) {
   return (
@@ -232,7 +234,7 @@ function SelectItem({
       ref={ref}
       className={cn(
         // base
-        'grid cursor-pointer grid-cols-[1fr_20px] gap-x-2 rounded-sm px-3 py-2 outline-hidden transition-colors data-[state=checked]:font-semibold sm:text-sm',
+        'grid cursor-pointer grid-cols-[1fr_20px] items-center gap-x-2 rounded-sm px-3 py-2 outline-hidden transition-colors data-[state=checked]:font-semibold sm:text-sm',
         // text color
         'text-gray-900 dark:text-gray-50',
         // disabled
@@ -245,9 +247,18 @@ function SelectItem({
       )}
       {...props}
     >
-      <SelectPrimitives.ItemText className="flex-1 truncate">
-        {children}
-      </SelectPrimitives.ItemText>
+      {icon ? (
+        <span className="flex min-w-0 items-center gap-2">
+          {icon}
+          <span className="min-w-0 flex-1 truncate">
+            <SelectPrimitives.ItemText>{children}</SelectPrimitives.ItemText>
+          </span>
+        </span>
+      ) : (
+        <SelectPrimitives.ItemText className="flex-1 truncate">
+          {children}
+        </SelectPrimitives.ItemText>
+      )}
       <SelectPrimitives.ItemIndicator>
         <RiCheckLine
           className="size-5 shrink-0 text-gray-800 dark:text-gray-200"

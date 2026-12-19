@@ -1,4 +1,4 @@
-import { SelectField } from '@/components/SelectField';
+import { ClinicAccountSelect } from '@/components/ClinicAccountSelect';
 import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
 import { AssetUpload } from '@/components/inventory/AssetUpload';
 import { cn } from '@/lib/utils';
@@ -18,12 +18,11 @@ import {
   Input,
   Textarea,
 } from '@repo/ui/components';
-import { Landmark } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import {
-  buildClinicAccountOptions,
+  UNLINKED_ACCOUNT_VALUE,
   fromFormAssetId,
   toFormAssetId,
 } from '../__helpers';
@@ -67,11 +66,6 @@ export function BankAccountForm({
       imageId: account?.imageId ?? null,
     },
   });
-
-  const accountOptions = buildClinicAccountOptions(
-    availableAccounts,
-    account?.linkedAccount,
-  );
 
   const handleSubmit = form.handleSubmit((values) => {
     if (busy || isUploading) return;
@@ -200,13 +194,17 @@ export function BankAccountForm({
                 Linked Clinic Account
               </FormLabel>
               <FormControl>
-                <SelectField
+                <ClinicAccountSelect
                   id="bank-linked-account"
                   value={field.value}
                   onValueChange={field.onChange}
-                  options={accountOptions}
+                  accounts={availableAccounts}
+                  currentLinked={account?.linkedAccount}
+                  unlinkedOption={{
+                    value: UNLINKED_ACCOUNT_VALUE,
+                    label: 'None (choose at billing)',
+                  }}
                   placeholder="Select clinic account"
-                  icon={<Landmark className="size-4 text-slate-400" />}
                   hasError={fieldState.invalid}
                 />
               </FormControl>

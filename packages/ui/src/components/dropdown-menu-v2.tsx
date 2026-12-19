@@ -112,7 +112,7 @@ function DropdownMenuSubMenuContent({
         collisionPadding={collisionPadding}
         className={cn(
           // base
-          'relative z-50 overflow-hidden rounded-md border p-1 shadow-xl shadow-black/[2.5%]',
+          'pointer-events-auto relative z-[52] overflow-hidden rounded-md border p-1 shadow-xl shadow-black/[2.5%]',
           // widths
           'min-w-32',
           // heights
@@ -153,7 +153,7 @@ function DropdownMenuContent({
         ref={ref}
         className={cn(
           // base
-          'relative z-50 overflow-hidden rounded-md border p-1 shadow-xl shadow-black/[2.5%]',
+          'pointer-events-auto relative z-[52] overflow-hidden rounded-md border p-1 shadow-xl shadow-black/[2.5%]',
           // widths
           'min-w-48',
           // heights
