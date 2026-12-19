@@ -154,7 +154,7 @@ function SelectContent({
         ref={ref}
         className={cn(
           // base
-          'relative z-50 overflow-hidden rounded-md border',
+          'relative z-[52] overflow-hidden rounded-md border',
           // widths
           'min-w-[calc(var(--radix-select-trigger-width)-2px)] max-w-[95vw]',
           // heights
