@@ -1,19 +1,7 @@
 # Finance Seams
 
-## Known Seams
+## Accounts
 
-Document stable finance extension boundaries here as they are confirmed.
+`packages/schemas/src/asset.schema.ts` defines the input shared by the webapp and `packages/domain/src/server/routes/assets/`. Money crosses this boundary as decimal strings. The DB stores two decimal places. Account identity is `Asset`, distinct from Better Auth's `account`.
 
-Initial candidates to validate before documenting deeply:
-
-- Webapp finance views for accounts, purchases, payment methods, and sales.
-- Domain billing and purchase routes.
-- Shared data-table patterns used by finance record views.
-
-## Seam Entry Template
-
-- Entry points:
-- Owner:
-- Invariants:
-- Extension points:
-- Avoid:
+Resolve the user and optional Staff from organization membership. Enforce organization and finance access on every operation. See [account attribution](../../adr/0002-clinic-account-attribution.md).

@@ -52,6 +52,8 @@ model user {
   createdAt     DateTime     @db.Timestamp(0)
   updatedAt     DateTime     @db.Timestamp(0)
   account       account[]
+  createdAssets Asset[]
+  createdTransfers AssetTransfer[]
   invitation    invitation[]
   member        member[]
   session       session[]
@@ -565,16 +567,21 @@ model Bill {
 model AssetTransfer {
   id             String        @id @default(dbgenerated("gen_random_uuid()"))
   createdAt      DateTime      @default(now())
-  amount         Float
+  amount         Decimal       @db.Decimal(15, 2)
   fromAssetId    String
   toAssetId      String
   note           String?
-  staffId        String
+  staffId        String?
+  userId         String?
   organizationId String?
   from           Asset         @relation("FromAsset", fields: [fromAssetId], references: [id])
   organization   organization? @relation(fields: [organizationId], references: [id])
-  createdBy      Staff         @relation(fields: [staffId], references: [id])
+  createdBy      Staff?        @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  initiatedBy    user?         @relation(fields: [userId], references: [id], onDelete: Restrict)
   to             Asset         @relation("ToAsset", fields: [toAssetId], references: [id])
+
+  @@index([organizationId, fromAssetId, createdAt])
+  @@index([organizationId, toAssetId, createdAt])
 }
 
 model Asset {
@@ -587,14 +594,19 @@ model Asset {
   isActive           Boolean         @default(true)
   color              String
   icon               String
-  currentAmount      Float
-  staffId            String
+  openingAmount      Decimal?        @db.Decimal(15, 2)
+  currentAmount      Decimal         @db.Decimal(15, 2)
+  staffId            String?
+  userId             String?
   organizationId     String?
   organization       organization?   @relation(fields: [organizationId], references: [id])
-  createdBy          Staff           @relation(fields: [staffId], references: [id])
+  createdBy          Staff?          @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  initiatedBy        user?           @relation(fields: [userId], references: [id], onDelete: Restrict)
   fromAssetTransfers AssetTransfer[] @relation("FromAsset")
   toAssetTransfers   AssetTransfer[] @relation("ToAsset")
   bills              Bill[]
+
+  @@index([organizationId, isActive])
 }
 
 enum PeripheralCategory {

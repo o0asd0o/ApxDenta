@@ -1,17 +1,17 @@
 import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+import { getAccess } from './db-operations/queries/get-access.query';
+import { getAllAssets } from './db-operations/queries/get-all-assets.query';
 
-const inputSchema = z.object({
-  limit: z.number().optional().default(10),
-  cursor: z.string().optional(),
-});
-
-type Props = HandlerType<z.infer<typeof inputSchema>>;
-
-const handler = async ({ input, ctx }: Props) => {
-  const result = await ctx.db.selectFrom('Asset').selectAll().execute();
-  // TODO: implement
-  return { status: 'SUCCESS' as const };
+export const inputSchema = z.object({});
+export const handler = async ({
+  ctx,
+}: HandlerType<z.infer<typeof inputSchema>>) => {
+  const data = await getAllAssets(await getAccess(ctx, 'view'));
+  return {
+    status: 'SUCCESS' as const,
+    data,
+    count: data.accounts.length,
+    endCursor: null,
+  };
 };
-
-export { inputSchema, handler };

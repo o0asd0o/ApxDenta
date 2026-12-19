@@ -1,45 +1,51 @@
 import { ChevronDown } from 'lucide-react';
-import React, { useState } from 'react';
-import AccountCard, { type AccountType } from './AccountCard';
+import { useState } from 'react';
+import type { Account, AccountActions } from '../__types';
+import AccountCard from './AccountCard';
 
 type Props = {
   title: string;
-  accounts: AccountType[];
-  defaultExpanded?: boolean;
+  accounts: Account[];
+  actions: AccountActions;
+  empty: string;
 };
-
-const AccountsList: React.FC<Props> = ({
+export default function AccountsList({
   title,
   accounts,
-  defaultExpanded = true,
-}) => {
-  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
-
+  actions,
+  empty,
+}: Props) {
+  const [expanded, setExpanded] = useState(true);
   return (
-    <div className="flex flex-col gap-4">
-      <button
-        type="button"
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="flex items-center justify-between w-full group"
-      >
-        <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
+    <section>
+      <h3>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="flex w-full items-center gap-3 text-[11px] font-medium uppercase text-slate-500"
+        >
           {title}
-        </h3>
-        <ChevronDown
-          className={`size-4 text-gray-400 transition-transform ${
-            isExpanded ? 'rotate-0' : '-rotate-90'
-          }`}
-        />
-      </button>
-      {isExpanded && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <span className="h-px flex-1 bg-gray-100" />
+          <span className="grid size-6 place-items-center rounded-full border border-gray-100">
+            <ChevronDown
+              className={`size-4 transition-transform ${expanded ? '' : '-rotate-90'}`}
+            />
+          </span>
+        </button>
+      </h3>
+      {expanded && (
+        <div className="mt-3 grid grid-cols-1 gap-4 @min-[38rem]:grid-cols-2 @min-[57rem]:grid-cols-3">
           {accounts.map((account) => (
-            <AccountCard key={account.id} account={account} />
+            <AccountCard key={account.id} account={account} actions={actions} />
           ))}
+          {!accounts.length && (
+            <p className="col-span-full rounded-xl border border-dashed px-4 py-7 text-center text-sm text-slate-500">
+              {empty}
+            </p>
+          )}
         </div>
       )}
-    </div>
+    </section>
   );
-};
-
-export default AccountsList;
+}
