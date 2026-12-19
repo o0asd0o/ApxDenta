@@ -3,3 +3,4 @@ export * from './auth.schema';
 export * from './treatment.schema';
 export * from './patient.schema';
 export * from './reservation.schema';
+export * from './asset.schema';
