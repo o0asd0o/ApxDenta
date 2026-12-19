@@ -1,4 +1,5 @@
 import { SearchInput } from '@/components/SearchInput';
+import { SelectField } from '@/components/SelectField';
 import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
 import { useTRPC } from '@/lib/trpc';
 import type { StockCategory } from '@repo/schemas';
@@ -9,11 +10,6 @@ import {
   CommandItem,
   CommandList,
   Input,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { Command as CommandPrimitive } from 'cmdk';
@@ -154,21 +150,12 @@ export function OrderProductPicker({
             value={sku}
             onChange={(e) => setSku(e.target.value)}
           />
-          <Select
+          <SelectField
             value={category}
             onValueChange={(v) => setCategory(v as StockCategory)}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Category" />
-            </SelectTrigger>
-            <SelectContent>
-              {STOCK_CATEGORY_OPTIONS.map((opt) => (
-                <SelectItem key={opt.value} value={opt.value}>
-                  {opt.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            placeholder="Category"
+            options={STOCK_CATEGORY_OPTIONS}
+          />
           <Input
             placeholder="Unit (optional)"
             value={unit}

@@ -1,14 +1,10 @@
+import { SelectField } from '@/components/SelectField';
 import {
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from '@repo/ui/components';
 import { Armchair } from 'lucide-react';
 import type { UseFormReturn } from 'react-hook-form';
@@ -28,31 +24,23 @@ export function InitialUnitFields({
         render={({ field }) => (
           <FormItem className="flex min-w-0 flex-col gap-2 space-y-0">
             <FormLabel>Assign to</FormLabel>
-            <Select
-              value={field.value || 'none'}
-              onValueChange={(v) => {
-                field.onChange(v === 'none' ? '' : v);
-                if (v !== 'none')
-                  form.setValue('status', 'ACTIVE', { shouldDirty: true });
-              }}
-            >
-              <FormControl>
-                <SelectTrigger
-                  className="text-left [&>span]:flex-1 [&>svg]:shrink-0"
-                  icon={<Armchair className="size-4 text-grayish-blue" />}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="none">Unassigned</SelectItem>
-                {sets.map((set) => (
-                  <SelectItem key={set.id} value={set.id}>
-                    {set.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <SelectField
+                value={field.value || 'none'}
+                onValueChange={(v) => {
+                  field.onChange(v === 'none' ? '' : v);
+                  if (v !== 'none')
+                    form.setValue('status', 'ACTIVE', { shouldDirty: true });
+                }}
+                icon={
+                  <Armchair className="size-4 shrink-0 text-grayish-blue" />
+                }
+                options={[
+                  { value: 'none', label: 'Unassigned' },
+                  ...sets.map((set) => ({ value: set.id, label: set.name })),
+                ]}
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         )}
@@ -63,19 +51,16 @@ export function InitialUnitFields({
         render={({ field }) => (
           <FormItem className="flex min-w-0 flex-col gap-2 space-y-0">
             <FormLabel>Status</FormLabel>
-            <Select value={field.value} onValueChange={field.onChange}>
-              <FormControl>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-              </FormControl>
-              <SelectContent>
-                <SelectItem value="DRAFT" disabled={assigned}>
-                  Draft
-                </SelectItem>
-                <SelectItem value="ACTIVE">Active</SelectItem>
-              </SelectContent>
-            </Select>
+            <FormControl>
+              <SelectField
+                value={field.value}
+                onValueChange={field.onChange}
+                options={[
+                  { value: 'DRAFT', label: 'Draft', disabled: assigned },
+                  { value: 'ACTIVE', label: 'Active' },
+                ]}
+              />
+            </FormControl>
             <FormMessage />
           </FormItem>
         )}

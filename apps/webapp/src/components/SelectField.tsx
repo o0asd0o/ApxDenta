@@ -1,0 +1,90 @@
+import { cn } from '@/lib/utils';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui/components';
+import type React from 'react';
+
+export type SelectFieldOption<T extends string = string> = {
+  value: T;
+  label: React.ReactNode;
+  disabled?: boolean;
+};
+
+type Props<T extends string = string> = {
+  value?: string;
+  onValueChange: (value: T) => void;
+  options: ReadonlyArray<SelectFieldOption<T>>;
+  placeholder?: string;
+  icon?: React.JSX.Element;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  hasError?: boolean;
+  className?: string;
+  contentClassName?: string;
+  'aria-label'?: string;
+  'aria-invalid'?: React.AriaAttributes['aria-invalid'];
+  'aria-describedby'?: string;
+  ref?: React.Ref<HTMLButtonElement>;
+};
+
+export function SelectField<T extends string = string>({
+  value,
+  onValueChange,
+  options,
+  placeholder,
+  icon,
+  id,
+  name,
+  disabled,
+  hasError,
+  className,
+  contentClassName,
+  'aria-label': ariaLabel,
+  'aria-invalid': ariaInvalid,
+  'aria-describedby': ariaDescribedBy,
+  ref,
+}: Props<T>) {
+  const invalid = hasError ?? (ariaInvalid === true || ariaInvalid === 'true');
+
+  return (
+    <Select
+      value={value}
+      name={name}
+      disabled={disabled}
+      onValueChange={(next) => onValueChange(next as T)}
+    >
+      <SelectTrigger
+        ref={ref}
+        id={id}
+        aria-label={ariaLabel}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
+        hasError={invalid}
+        icon={icon}
+        className={cn(
+          'w-full rounded-md px-3 py-2 text-sm shadow-none',
+          !invalid && 'border-border',
+          className,
+        )}
+      >
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent className={contentClassName}>
+        {options.map((option) => (
+          <SelectItem
+            key={option.value}
+            value={option.value}
+            disabled={option.disabled}
+          >
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}

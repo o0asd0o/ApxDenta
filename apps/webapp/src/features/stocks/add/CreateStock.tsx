@@ -1,5 +1,6 @@
 'use client';
 
+import { SelectField } from '@/components/SelectField';
 import { AssetUpload } from '@/components/inventory/AssetUpload';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -7,16 +8,7 @@ import {
   type StockStatus,
   createStockSchema,
 } from '@repo/schemas';
-import {
-  Button,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@repo/ui/components';
+import { Button, Input, Label } from '@repo/ui/components';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import React, { useState } from 'react';
@@ -128,7 +120,7 @@ const CreateStock: React.FC = () => {
         onUploading={setUploading}
         disabled={isSubmitting}
       />
-      <div className="min-w-0 space-y-6 rounded-lg border p-6 [&_input]:border-border [&_button[role=combobox]]:w-full">
+      <div className="min-w-0 space-y-6 rounded-lg border p-6 [&_input]:border-border">
         <h2 className="font-semibold">Product Details</h2>
         <div className="grid gap-5 sm:grid-cols-2 [&>div:nth-last-child(-n+2)]:sm:col-span-2">
           <div className="space-y-2">
@@ -146,21 +138,14 @@ const CreateStock: React.FC = () => {
 
           <div className="space-y-2">
             <Label htmlFor="category">Category *</Label>
-            <Select
+            <SelectField
+              id="category"
               value={category}
               onValueChange={(v) => setCategory(v as StockCategory)}
-            >
-              <SelectTrigger id="category">
-                <SelectValue placeholder="Select category" />
-              </SelectTrigger>
-              <SelectContent>
-                {STOCK_CATEGORY_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              placeholder="Select category"
+              hasError={Boolean(errors.category)}
+              options={STOCK_CATEGORY_OPTIONS}
+            />
             {errors.category && (
               <p className="text-sm text-destructive">{errors.category}</p>
             )}
@@ -200,21 +185,14 @@ const CreateStock: React.FC = () => {
 
           <div className="space-y-2">
             <Label htmlFor="status">Status *</Label>
-            <Select
+            <SelectField
+              id="status"
               value={status}
               onValueChange={(v) => setStatus(v as StockStatus)}
-            >
-              <SelectTrigger id="status">
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                {STOCK_STATUS_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              placeholder="Select status"
+              hasError={Boolean(errors.status)}
+              options={STOCK_STATUS_OPTIONS}
+            />
             {errors.status && (
               <p className="text-sm text-destructive">{errors.status}</p>
             )}

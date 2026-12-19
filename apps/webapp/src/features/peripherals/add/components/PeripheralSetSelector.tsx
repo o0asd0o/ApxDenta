@@ -60,7 +60,7 @@ export function PeripheralSetSelector({
   return (
     <Combobox
       {...props}
-      className="gap-2 rounded-md border-border px-2.5 text-left font-normal focus-visible:outline-none focus-visible:ring-primary-200 focus-visible:ring-offset-0 [&>svg]:size-4.5 [&>svg]:shrink-0"
+      className="gap-2 rounded-md border-border px-3 text-left font-normal focus-visible:outline-none focus-visible:ring-primary-200 focus-visible:ring-offset-0 [&>svg]:size-4.5 [&>svg]:shrink-0"
       items={items}
       value={value || 'none'}
       disabled={disabled || isLoading}

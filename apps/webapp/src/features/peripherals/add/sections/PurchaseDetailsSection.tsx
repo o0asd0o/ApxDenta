@@ -1,3 +1,4 @@
+import { SelectField } from '@/components/SelectField';
 import { useTRPC } from '@/lib/trpc';
 import {
   FormControl,
@@ -6,13 +7,6 @@ import {
   FormLabel,
   FormMessage,
   Input,
-} from '@repo/ui/components';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
 } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
@@ -109,24 +103,17 @@ export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
           render={({ field }) => (
             <FormItem className="flex min-w-0 flex-col gap-2 space-y-0">
               <FormLabel>Vendor</FormLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <FormControl>
-                  <SelectTrigger>
-                    <SelectValue
-                      placeholder={
-                        isLoading ? 'Loading vendors…' : 'Select vendor'
-                      }
-                    />
-                  </SelectTrigger>
-                </FormControl>
-                <SelectContent>
-                  {data?.data.map((vendor) => (
-                    <SelectItem key={vendor.id} value={vendor.id}>
-                      {vendor.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <FormControl>
+                <SelectField
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  placeholder={isLoading ? 'Loading vendors…' : 'Select vendor'}
+                  options={(data?.data ?? []).map((vendor) => ({
+                    value: vendor.id,
+                    label: vendor.name,
+                  }))}
+                />
+              </FormControl>
               {isError && (
                 <p className="text-xs text-destructive">
                   Unable to load vendors.

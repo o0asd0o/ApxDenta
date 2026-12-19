@@ -1,14 +1,8 @@
 'use client';
 
+import { SelectField } from '@/components/SelectField';
 import { useTRPC } from '@/lib/trpc';
 import type { StockCategory, StockStatus } from '@repo/schemas';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@repo/ui/components';
 import {
   Button,
   Checkbox,
@@ -86,22 +80,16 @@ const FilterStocksDialog: React.FC<Props> = ({
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">
-          <Select
+          <SelectField
+            aria-label="Vendor"
             value={vendorId ?? 'all'}
             onValueChange={(v) => setVendorId(v === 'all' ? undefined : v)}
-          >
-            <SelectTrigger aria-label="Vendor">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All vendors</SelectItem>
-              {data?.data.map((v) => (
-                <SelectItem key={v.id} value={v.id}>
-                  {v.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={[
+              { value: 'all', label: 'All vendors' },
+              ...(data?.data.map((v) => ({ value: v.id, label: v.name })) ??
+                []),
+            ]}
+          />
           <div className="space-y-3">
             <span className="text-sm font-medium">Category</span>
             <div className="grid grid-cols-2 gap-2 max-h-[200px] overflow-y-auto">
