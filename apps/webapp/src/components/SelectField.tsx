@@ -11,6 +11,8 @@ import type React from 'react';
 export type SelectFieldOption<T extends string = string> = {
   value: T;
   label: React.ReactNode;
+  icon?: React.ReactNode;
+  textValue?: string;
   disabled?: boolean;
 };
 
@@ -19,7 +21,7 @@ type Props<T extends string = string> = {
   onValueChange: (value: T) => void;
   options: ReadonlyArray<SelectFieldOption<T>>;
   placeholder?: string;
-  icon?: React.JSX.Element;
+  icon?: React.ReactNode;
   id?: string;
   name?: string;
   disabled?: boolean;
@@ -50,6 +52,8 @@ export function SelectField<T extends string = string>({
   ref,
 }: Props<T>) {
   const invalid = hasError ?? (ariaInvalid === true || ariaInvalid === 'true');
+  const selectedOption = options.find((option) => option.value === value);
+  const triggerIcon = selectedOption?.icon ?? icon;
 
   return (
     <Select
@@ -65,7 +69,7 @@ export function SelectField<T extends string = string>({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         hasError={invalid}
-        icon={icon}
+        icon={triggerIcon}
         className={cn(
           'w-full rounded-md px-3 py-2 text-sm shadow-none',
           !invalid && 'border-border',
@@ -79,6 +83,8 @@ export function SelectField<T extends string = string>({
           <SelectItem
             key={option.value}
             value={option.value}
+            icon={option.icon}
+            textValue={option.textValue}
             disabled={option.disabled}
           >
             {option.label}

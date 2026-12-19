@@ -1,9 +1,11 @@
+import {
+  CLINIC_ACCOUNT_COLORS,
+  ClinicAccountIcon,
+} from '@/components/ClinicAccountIcon';
 import { type AssetDetails, assetColors, assetIcons } from '@repo/schemas';
 import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components';
 import { Check, ChevronDown } from 'lucide-react';
 import { useRef } from 'react';
-import { colors } from '../__constants';
-import { AccountIcon } from './AccountIcon';
 
 type Appearance = Pick<AssetDetails, 'icon' | 'color'>;
 export function AccountPicker({
@@ -16,10 +18,10 @@ export function AccountPicker({
     <Popover>
       <PopoverTrigger
         aria-label="Choose account color and icon"
-        className="group flex items-center gap-2"
+        className="group flex cursor-pointer items-center gap-2 rounded-lg p-1 -m-1 focus-visible:outline-2 focus-visible:outline-primary-500"
       >
-        <AccountIcon account={value} className="size-11" />
-        <ChevronDown className="size-4 text-slate-500 group-data-[state=open]:rotate-180" />
+        <ClinicAccountIcon account={value} className="size-11" />
+        <ChevronDown className="size-4 text-slate-500 transition-transform duration-200 group-data-[state=open]:rotate-180" />
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -40,7 +42,7 @@ export function AccountPicker({
               aria-label={color}
               aria-pressed={color === value.color}
               className="grid aspect-square cursor-pointer place-items-center rounded-md focus-visible:outline-2 focus-visible:outline-primary-500"
-              style={colors[color]}
+              style={CLINIC_ACCOUNT_COLORS[color]}
               onClick={() => onChange({ ...value, color })}
             >
               {color === value.color && (
@@ -60,7 +62,7 @@ export function AccountPicker({
               className="group flex aspect-square cursor-pointer rounded-[20%] focus-visible:outline-2 focus-visible:outline-primary-500"
               onClick={() => onChange({ ...value, icon })}
             >
-              <AccountIcon
+              <ClinicAccountIcon
                 account={{ icon, color: value.color }}
                 muted={icon !== value.icon}
                 className="size-full group-hover:inset-ring-1 group-aria-pressed:inset-ring-2"

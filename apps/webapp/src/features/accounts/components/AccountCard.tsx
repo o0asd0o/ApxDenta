@@ -1,3 +1,4 @@
+import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
 import { cn } from '@/lib/utils';
 import {
   Button,
@@ -16,7 +17,6 @@ import {
 } from 'lucide-react';
 import { money } from '../__helpers';
 import type { Account, AccountActions } from '../__types';
-import { AccountIcon } from './AccountIcon';
 
 export default function AccountCard({
   account,
@@ -33,7 +33,7 @@ export default function AccountCard({
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-3">
-          <AccountIcon
+          <ClinicAccountIcon
             account={account}
             muted={!isActive}
             className="size-14"

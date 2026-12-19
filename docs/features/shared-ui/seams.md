@@ -11,8 +11,12 @@ Use `apps/webapp/src/components/SelectField.tsx` for single-select dropdowns in
 forms and filters (including Stocks and Peripherals). It renders a bordered,
 padded (`px-3 py-2`), full-width `SelectTrigger` with left-aligned icon/text
 and forwards `id`/`aria-*` props so it works both standalone and inside
-`<FormControl>`. Avoid borderless or `px-0` select triggers whose focus ring
-collapses flush against the icon and chevron.
+`<FormControl>`. Options may include an `icon`, which renders beside each item
+and replaces the trigger's fallback prefix icon when selected. For Clinic
+Account dropdowns, use `apps/webapp/src/components/ClinicAccountSelect.tsx`
+together with `apps/webapp/src/components/ClinicAccountIcon.tsx`. Avoid
+borderless or `px-0` select triggers whose focus ring collapses flush against
+the icon and chevron.
 
 Use `apps/webapp/src/components/PageFormActions.tsx` inside full-page form
 grids. Give the action group and its visibility anchor the same grid slot.

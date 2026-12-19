@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils';
-import { assetColors, assetIcons } from '@repo/schemas';
+import { type AssetDetails, assetColors, assetIcons } from '@repo/schemas';
 import {
   Hospital,
   Landmark,
@@ -10,8 +10,22 @@ import {
   Wallet,
   Wrench,
 } from 'lucide-react';
-import { colors } from '../__constants';
-import type { Account } from '../__types';
+
+export const CLINIC_ACCOUNT_COLORS = {
+  slate: { backgroundColor: '#8792a9', color: '#333f60' },
+  blue: { backgroundColor: '#62afff', color: '#124f99' },
+  rose: { backgroundColor: '#ed5384', color: '#761039' },
+  coral: { backgroundColor: '#f78273', color: '#942e28' },
+  yellow: { backgroundColor: '#fce064', color: '#91600c' },
+  lime: { backgroundColor: '#b1e87c', color: '#41731e' },
+  mint: { backgroundColor: '#73dfc4', color: '#0b695e' },
+  violet: { backgroundColor: '#8c85e3', color: '#413090' },
+  pink: { backgroundColor: '#edace9', color: '#893685' },
+  gray: { backgroundColor: '#c1c4ce', color: '#525c73' },
+} satisfies Record<
+  AssetDetails['color'],
+  { backgroundColor: string; color: string }
+>;
 
 const symbols = {
   building: Hospital,
@@ -24,25 +38,34 @@ const symbols = {
   treatment: Stethoscope,
 };
 
+export type ClinicAccountAppearance = {
+  color: string;
+  icon: string;
+};
+
 type Props = {
-  account: Pick<Account, 'color' | 'icon'>;
+  account: ClinicAccountAppearance;
   muted?: boolean;
   className?: string;
 };
-export function AccountIcon({ account, muted, className }: Props) {
+
+export function ClinicAccountIcon({ account, muted, className }: Props) {
   const color = assetColors.find((c) => c === account.color) ?? 'mint';
   const icon = assetIcons.find((i) => i === account.icon) ?? 'cash';
   const SymbolIcon =
     icon in symbols ? symbols[icon as keyof typeof symbols] : null;
+
   return (
     <span
       aria-hidden="true"
+      data-account-icon={icon}
+      data-account-color={color}
       className={cn(
         'inline-grid shrink-0 place-items-center rounded-[20%] size-13 [&>svg]:size-[67%]',
         muted && 'bg-[#e3e5eb] text-[#80899f]',
         className,
       )}
-      style={muted ? undefined : colors[color]}
+      style={muted ? undefined : CLINIC_ACCOUNT_COLORS[color]}
     >
       {SymbolIcon ? (
         <SymbolIcon strokeWidth={2.25} />

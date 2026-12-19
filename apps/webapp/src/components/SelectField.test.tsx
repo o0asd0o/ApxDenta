@@ -45,4 +45,33 @@ describe('SelectField', () => {
     expect(trigger.getAttribute('aria-invalid')).toBe('true');
     expect(trigger.className).toContain('border-red-500');
   });
+
+  it('replaces the fallback trigger icon with the selected option icon', () => {
+    render(
+      <SelectField
+        aria-label="Account"
+        value="acc-2"
+        onValueChange={vi.fn()}
+        icon={<span data-testid="fallback-icon" />}
+        options={[
+          {
+            value: 'acc-1',
+            label: 'Funds',
+            icon: <span data-testid="funds-icon" />,
+          },
+          {
+            value: 'acc-2',
+            label: 'My Money',
+            icon: <span data-testid="money-icon" />,
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.queryByTestId('fallback-icon')).toBeNull();
+    expect(screen.getByTestId('money-icon')).toBeTruthy();
+    expect(
+      screen.getByRole('combobox', { name: 'Account' }).textContent,
+    ).toContain('My Money');
+  });
 });

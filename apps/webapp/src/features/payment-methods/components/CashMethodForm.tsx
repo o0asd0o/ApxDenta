@@ -1,4 +1,4 @@
-import { SelectField } from '@/components/SelectField';
+import { ClinicAccountSelect } from '@/components/ClinicAccountSelect';
 import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
 import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -21,12 +21,12 @@ import {
   FormMessage,
   Input,
 } from '@repo/ui/components';
-import { Landmark, Plus, RotateCcw, X } from 'lucide-react';
+import { Plus, RotateCcw, X } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import {
-  buildClinicAccountOptions,
+  UNLINKED_ACCOUNT_VALUE,
   formatPhpAmount,
   fromFormAssetId,
   toFormAssetId,
@@ -68,10 +68,6 @@ export function CashMethodForm({
   });
 
   const presets = form.watch('cashPresets');
-  const accountOptions = buildClinicAccountOptions(
-    availableAccounts,
-    cash.linkedAccount,
-  );
 
   const handleAddPreset = () => {
     const trimmed = draftAmount.trim().replaceAll(',', '');
@@ -159,13 +155,17 @@ export function CashMethodForm({
                 Linked Clinic Account
               </FormLabel>
               <FormControl>
-                <SelectField
+                <ClinicAccountSelect
                   id="cash-linked-account"
                   value={field.value}
                   onValueChange={field.onChange}
-                  options={accountOptions}
+                  accounts={availableAccounts}
+                  currentLinked={cash.linkedAccount}
+                  unlinkedOption={{
+                    value: UNLINKED_ACCOUNT_VALUE,
+                    label: 'None (choose at billing)',
+                  }}
                   placeholder="Select clinic account"
-                  icon={<Landmark className="size-4 text-slate-400" />}
                   hasError={fieldState.invalid}
                 />
               </FormControl>

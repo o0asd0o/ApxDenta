@@ -1,9 +1,9 @@
+import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
 import { cn } from '@/lib/utils';
 import { Button } from '@repo/ui/components';
 import { BadgeCheck } from 'lucide-react';
 import { money, timestamp } from '../__helpers';
 import type { TransferReview } from '../__types';
-import { AccountIcon } from '../components/AccountIcon';
 
 type Props = {
   review: TransferReview;
@@ -88,7 +88,7 @@ export function TransferSummary({
               )}
             >
               <span className="text-slate-500">{i === 0 ? 'From' : 'To'}</span>
-              <AccountIcon account={account} className="size-7" />
+              <ClinicAccountIcon account={account} className="size-7" />
               <span className="font-medium break-all">{account.name}</span>
             </div>
           ))}

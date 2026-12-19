@@ -1,3 +1,4 @@
+import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
@@ -7,7 +8,6 @@ import { ArrowLeftRight, Banknote, Pencil, ReceiptText } from 'lucide-react';
 import { useState } from 'react';
 import { money, timestamp } from '../__helpers';
 import type { AccountActions } from '../__types';
-import { AccountIcon } from './AccountIcon';
 
 export function AccountDetail({
   id,
@@ -56,7 +56,7 @@ export function AccountDetail({
         {account && (
           <>
             <div className="flex flex-col items-center gap-3 border-b border-gray-100 px-6 py-10 text-center">
-              <AccountIcon account={account} muted={!account.isActive} />
+              <ClinicAccountIcon account={account} muted={!account.isActive} />
               <div className="max-w-full break-words">
                 <h2 className="text-lg font-bold">{account.name}</h2>
                 {account.description && (

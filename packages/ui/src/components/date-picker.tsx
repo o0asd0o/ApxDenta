@@ -237,7 +237,7 @@ function CalendarPopover({
         onOpenAutoFocus={(e) => e.preventDefault()}
         className={cn(
           // base
-          'relative z-50 w-fit rounded-md border text-sm shadow-xl shadow-black/[2.5%]',
+          'pointer-events-auto relative z-[52] w-fit rounded-md border text-sm shadow-xl shadow-black/[2.5%]',
           // widths
           'max-w-[95vw] min-w-[calc(var(--radix-select-trigger-width)-2px)]',
           // border color
