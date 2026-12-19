@@ -47,3 +47,7 @@ _Avoid_: Login account, bank account
 **Account Transfer**:
 A movement of money between two active Clinic Accounts in the same Organization that preserves their combined balance.
 _Avoid_: Payment, sale
+
+**Payment Method**:
+A configured way an Organization accepts patient payments at billing (built-in `Cash`, clinic receiving `Bank Account`, or a future third-party gateway). Distinct from a `Clinic Account`: a Payment Method describes *how* a patient pays and may optionally link to a `Clinic Account` where collected funds settle.
+_Avoid_: Clinic account, payment channel, payout account

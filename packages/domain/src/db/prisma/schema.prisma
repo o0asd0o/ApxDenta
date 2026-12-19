@@ -52,8 +52,9 @@ model user {
   createdAt     DateTime     @db.Timestamp(0)
   updatedAt     DateTime     @db.Timestamp(0)
   account       account[]
-  createdAssets Asset[]
-  createdTransfers AssetTransfer[]
+  createdAssets         Asset[]
+  createdTransfers      AssetTransfer[]
+  createdPaymentMethods PaymentMethod[]
   invitation    invitation[]
   member        member[]
   session       session[]
@@ -107,6 +108,7 @@ model organization {
   cosmeticServices CosmeticService[]
   medicalServices  MedicalService[]
   patients         Patient[]
+  paymentMethods   PaymentMethod[]
   peripherals      Peripheral[]
   peripheralSets   PeripheralSet[]
   peripheralUnits  PeripheralUnit[]
@@ -145,6 +147,7 @@ model Staff {
   emergencyContactRelation String?
   createdAssets            Asset[]
   createdAssetTransfer     AssetTransfer[]
+  createdPaymentMethods    PaymentMethod[]
   processedBillHistory     BillHistory[]
   createdPeripherals       Peripheral[]
   reservations             Reservation[]
@@ -330,8 +333,9 @@ model File {
   reservation   Reservation? @relation(fields: [reservationId], references: [id])
   review        Review?      @relation(fields: [reviewId], references: [id])
   notes         Note[]
-  patients      Patient[]
-  peripherals   Peripheral[] @relation("PeripheralPhoto")
+  patients              Patient[]
+  paymentMethods        PaymentMethod[] @relation("PaymentMethodImage")
+  peripherals           Peripheral[] @relation("PeripheralPhoto")
   peripheralAttachments Peripheral[] @relation("PeripheralAttachment")
   staffs        Staff[]
   stocks        Stock[]
@@ -646,17 +650,52 @@ model BillHistory {
 }
 
 model Bill {
-  id            Int           @id @default(autoincrement())
-  createdAt     DateTime      @default(now())
-  assetId       String
-  billType      BillType
-  amount        Float
-  status        BillStatus
-  paymentType   PaymentType?
-  reservationId String
-  asset         Asset         @relation(fields: [assetId], references: [id])
-  reservation   Reservation   @relation(fields: [reservationId], references: [id])
-  billHistory   BillHistory[]
+  id              Int            @id @default(autoincrement())
+  createdAt       DateTime       @default(now())
+  assetId         String
+  billType        BillType
+  amount          Float
+  status          BillStatus
+  paymentType     PaymentType?
+  paymentMethodId String?
+  reservationId   String
+  asset           Asset          @relation(fields: [assetId], references: [id])
+  paymentMethod   PaymentMethod? @relation(fields: [paymentMethodId], references: [id], onDelete: Restrict)
+  reservation     Reservation    @relation(fields: [reservationId], references: [id])
+  billHistory     BillHistory[]
+
+  @@index([paymentMethodId], map: "idx_bill_payment_method")
+}
+
+model PaymentMethod {
+  id             String            @id @default(dbgenerated("gen_random_uuid()"))
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @default(now()) @updatedAt
+  organizationId String
+  kind           PaymentMethodKind
+  name           String
+  isActive       Boolean           @default(true)
+  currency       String            @default("PHP")
+  assetId        String?
+  cashPresets    Json?
+  bankName       String?
+  accountName    String?
+  accountNumber  String?
+  imageId        String?
+  instructions   String?
+  providerCode   String?
+  providerConfig Json?
+  userId         String?
+  staffId        String?
+  organization   organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  asset          Asset?            @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  image          File?             @relation("PaymentMethodImage", fields: [imageId], references: [id], onDelete: SetNull)
+  initiatedBy    user?             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdBy      Staff?            @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  bills          Bill[]
+
+  @@index([organizationId, kind, isActive], map: "idx_payment_method_org_kind_active")
+  @@index([assetId], map: "idx_payment_method_asset")
 }
 
 model AssetTransfer {
@@ -700,6 +739,7 @@ model Asset {
   fromAssetTransfers AssetTransfer[] @relation("FromAsset")
   toAssetTransfers   AssetTransfer[] @relation("ToAsset")
   bills              Bill[]
+  paymentMethods     PaymentMethod[]
 
   @@index([organizationId, isActive])
 }
@@ -846,6 +886,12 @@ enum PaymentType {
   CASH
   E_WALLET
   BANK_TRANSFER
+}
+
+enum PaymentMethodKind {
+  CASH
+  BANK_ACCOUNT
+  GATEWAY
 }
 
 enum VisitStatus {
