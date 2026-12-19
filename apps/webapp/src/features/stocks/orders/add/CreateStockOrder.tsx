@@ -1,3 +1,4 @@
+import { PageFormActions } from '@/components/PageFormActions';
 import { SelectField } from '@/components/SelectField';
 import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
 import { useTRPC } from '@/lib/trpc';
@@ -105,7 +106,7 @@ export default function CreateStockOrder() {
   }
   return (
     <form
-      className="mx-auto flex w-full max-w-[888px] flex-col gap-7 px-5 py-8 sm:px-8"
+      className="mx-auto grid w-full max-w-[888px] grid-cols-[minmax(0,1fr)] gap-x-3 gap-y-7 px-5 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] sm:px-8 md:grid-cols-[minmax(0,1fr)_auto] md:pb-8"
       onSubmit={(event) => {
         event.preventDefault();
         if (create.isPending) return;
@@ -123,7 +124,7 @@ export default function CreateStockOrder() {
         create.mutate(result.data);
       }}
     >
-      <div className="flex items-center gap-3">
+      <div className="col-start-1 row-start-1 flex items-center gap-3 md:self-center">
         <Button
           asChild
           variant="light"
@@ -135,7 +136,7 @@ export default function CreateStockOrder() {
         </Button>
         <h1 className="text-xl font-semibold">New stock order</h1>
       </div>
-      <section className="grid gap-4 rounded-lg border px-5 py-4 text-sm sm:grid-cols-[1fr_1fr_1.5fr] sm:divide-x [&>div]:min-w-0 [&>div]:space-y-1 [&>div]:break-words">
+      <section className="col-[1/-1] row-start-2 grid gap-4 rounded-lg border px-5 py-4 text-sm sm:grid-cols-[1fr_1fr_1.5fr] sm:divide-x [&>div]:min-w-0 [&>div]:space-y-1 [&>div]:break-words">
         <div className="space-y-1.5 sm:pr-4">
           <Label htmlFor="vendor" className="text-xs text-muted-foreground">
             Vendor
@@ -166,7 +167,7 @@ export default function CreateStockOrder() {
           </p>
         </div>
       </section>
-      <section className="min-w-0 space-y-5 rounded-lg border p-5 sm:p-6">
+      <section className="col-[1/-1] row-start-3 min-w-0 space-y-5 rounded-lg border p-5 sm:p-6">
         <h2 className="text-lg font-semibold">Add product</h2>
         <OrderProductPicker
           onAdd={addLine}
@@ -300,7 +301,7 @@ export default function CreateStockOrder() {
           onAdd={addLine}
         />
       </section>
-      <div className="space-y-2">
+      <div className="col-[1/-1] row-start-4 space-y-2">
         <Label htmlFor="note">Note</Label>
         <Textarea
           id="note"
@@ -310,19 +311,16 @@ export default function CreateStockOrder() {
           onChange={(e) => setNote(e.target.value)}
         />
       </div>
-      <div className="flex justify-end gap-4">
-        <Button asChild variant="ghost">
-          <Link to="/stocks">Cancel</Link>
-        </Button>
-        <Button
-          type="submit"
-          className="px-6"
-          disabled={!vendor || !items.length}
-          isLoading={create.isPending}
-        >
-          Review Order
-        </Button>
-      </div>
+      <PageFormActions
+        className="col-start-1 row-start-5 md:col-start-2 md:row-start-1"
+        cancel={{ asChild: true, children: <Link to="/stocks">Cancel</Link> }}
+        submit={{
+          children: 'Review Order',
+          className: 'px-6',
+          disabled: !vendor || !items.length,
+          isLoading: create.isPending,
+        }}
+      />
     </form>
   );
 }

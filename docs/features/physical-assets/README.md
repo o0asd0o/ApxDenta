@@ -80,6 +80,11 @@ sets tab. Assign units temporarily replaces the editor in the sheet.
 Returning restores the unsaved draft. Inventory product create and edit
 remain full pages under `/peripherals/inventory/**`.
 
+The Stock Product create page, Peripheral inventory create and edit pages,
+and New Stock Order share form actions. The inline actions sit below the
+form on mobile and beside the title on desktop. They float at the matching
+viewport edge when the inline actions leave view.
+
 ## Stock inventory and orders
 
 The Stocks summary reads organization-wide counts and value from
