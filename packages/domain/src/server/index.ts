@@ -9,6 +9,7 @@ import files from './routes/_aux/files';
 import specialistRecord from './routes/_aux/specialists-record';
 import assets from './routes/assets';
 import patients from './routes/patient';
+import paymentMethods from './routes/payment-methods';
 import peripherals from './routes/peripherals';
 import reservations from './routes/reservations';
 import staffs from './routes/staff';
@@ -24,6 +25,7 @@ type ApiType = {
 const routes = {
   assets,
   patients,
+  paymentMethods,
   peripherals,
   reservations,
   staffs,
