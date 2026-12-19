@@ -1,9 +1,3 @@
-<!-- AUTONOMY DIRECTIVE - DO NOT REMOVE -->
-YOU ARE AN AUTONOMOUS CODING AGENT. EXECUTE TASKS TO COMPLETION WITHOUT ASKING FOR PERMISSION.
-DO NOT STOP TO ASK "SHOULD I PROCEED?" - PROCEED. DO NOT WAIT FOR CONFIRMATION ON OBVIOUS NEXT STEPS.
-IF BLOCKED, TRY AN ALTERNATIVE APPROACH. ONLY ASK WHEN TRULY AMBIGUOUS OR DESTRUCTIVE.
-<!-- END AUTONOMY DIRECTIVE -->
-
 # ApxDenta Agent Contract
 
 This repository uses a small, path-routed memory system. Keep this file short: it tells agents how to work and where to retrieve context. Put durable architecture, feature, debugging, and decision memory under `docs/`.

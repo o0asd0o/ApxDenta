@@ -57,6 +57,13 @@ const COMPACT_CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 1,
 });
 
+const WHOLE_CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
 const normalizeFiniteNumber = (value: number | null | undefined) => {
   if (!Number.isFinite(value)) {
     return 0;
@@ -136,6 +143,10 @@ export const formatStockCurrency = (value: number) => {
 
 export const formatCompactStockCurrency = (value: number) => {
   return COMPACT_CURRENCY_FORMATTER.format(normalizeFiniteNumber(value));
+};
+
+export const formatWholeStockCurrency = (value: number) => {
+  return WHOLE_CURRENCY_FORMATTER.format(normalizeFiniteNumber(value));
 };
 
 export const calculateStockAssetValue = (

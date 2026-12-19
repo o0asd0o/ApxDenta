@@ -32,7 +32,7 @@ const PopularTreatmentList: React.FC<Props> = ({ treatments, onSelect }) => {
             onClick={() => onSelect(treatment.id)}
           >
             <span className="h-6 w-1 rounded-full bg-primary" />
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900">
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900 max-w-[211px]">
               {treatment.name}
             </span>
             <span className="whitespace-nowrap text-sm text-gray-700">

@@ -4,23 +4,19 @@ import FilterButton from '@/components/FilterButton';
 import Paginate from '@/components/Paginate';
 import type { PaginationState } from '@/components/__types';
 import { DataTable } from '@/components/data-table/DataTable';
+import { List, ListItem, Root } from '@/components/tabs/NavigationTabs';
 import { useTRPC } from '@/lib/trpc';
-import type { StockStatus } from '@repo/schemas';
-import { Input, Separator } from '@repo/ui/components';
+import { cn } from '@/lib/utils';
+import { Input } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import type { SortingState } from '@tanstack/react-table';
 import { debounce } from 'lodash';
-import { Boxes, Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
 import { getStockColumns } from '../__columns';
-import {
-  formatCompactStockCurrency,
-  formatStockCurrency,
-  summarizeStocksInventory,
-} from '../__helpers';
 import type { StockColumnType, StockListFilterType } from '../__types';
-import { StockStatusBadge } from '../components/StockStatusBadge';
-import { StocksSectionCard } from '../components/StocksSectionCard';
+import StockSummaryMetrics from '../components/StockSummaryMetrics';
 import FilterStocksDialog from './FilterStocksDialog';
 import StockListLoaderItem from './StockListLoaderItem';
 
@@ -39,8 +35,17 @@ const isOrderableField = (
   return (ORDERABLE_FIELDS as readonly string[]).includes(field);
 };
 
+const tableShellClassName = cn(
+  'overflow-hidden rounded-2xl border border-border bg-card',
+  '[&_table]:border-separate [&_table]:border-spacing-0',
+  '[&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-muted/40',
+  '[&_td]:h-14 [&_td]:border-b [&_td]:border-border/60 [&_td]:py-2.5',
+  '[&_th]:h-11',
+);
+
 const StockList: React.FC = () => {
   const trpc = useTRPC();
+  const navigate = useNavigate();
   const [pagination, setPagination] = useState<PaginationState>({
     current: 1,
     pageSize: 10,
@@ -77,157 +82,83 @@ const StockList: React.FC = () => {
     }),
   );
 
-  const { data: metricsData } = useQuery(
-    trpc.stocks.getStockMetrics.queryOptions({}),
-  );
-
   const stocks = (stocksData?.data ?? []) as unknown as StockColumnType[];
-  const metrics = metricsData?.data;
-
-  const summary = summarizeStocksInventory(stocks);
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex size-8 items-center justify-center rounded-sm bg-accent text-accent-foreground">
-            <Boxes className="size-4" />
-          </span>
-          <div className="flex flex-col">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-              Stock Inventory
-            </span>
-            <span className="text-sm text-foreground">
-              Track stock items, quantities, and procurement orders.
-            </span>
+      <StockSummaryMetrics />
+
+      <Root
+        defaultValue="inventory"
+        onChangeTab={(nextTab) => {
+          if (nextTab === 'order-stock') {
+            navigate({ to: '/stocks/orders/new' });
+          }
+        }}
+      >
+        <List>
+          <ListItem value="inventory">Inventory</ListItem>
+          <ListItem value="order-stock">Order Stock</ListItem>
+        </List>
+
+        <div className="flex flex-col gap-5 pt-5">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="relative w-full lg:w-[360px]">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={searchInput}
+                placeholder="Search name, SKU, or category"
+                className="h-9 rounded-full bg-muted/40 pl-9 text-sm shadow-none"
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                  setSearchInput(e.target.value);
+                  handleSearchChange(e.target.value);
+                }}
+                type="search"
+              />
+            </div>
+            <div className="flex items-center gap-2 lg:ml-auto">
+              <FilterButton
+                onClick={() => setFilterOpen(true)}
+                hasFilters={Object.entries(filters).some(
+                  ([key, value]) =>
+                    key !== 'search' && value !== undefined && value !== '',
+                )}
+              />
+              <a
+                href="/stocks/orders/new"
+                className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-background px-3.5 text-sm font-medium text-foreground shadow-sm transition hover:bg-muted/60"
+              >
+                Order Stock
+              </a>
+              <a
+                href="/stocks/new"
+                className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90"
+              >
+                <Plus className="size-4" />
+                New Product
+              </a>
+            </div>
           </div>
-        </div>
-        <div className="lg:ml-auto flex items-center gap-2">
-          <div className="relative w-full lg:w-[400px]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchInput}
-              placeholder="Search stocks by name, SKU, or category"
-              className="pl-9"
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                setSearchInput(e.target.value);
-                handleSearchChange(e.target.value);
-              }}
-              type="search"
+
+          <div className={tableShellClassName}>
+            <DataTable
+              data={stocks}
+              sort={{ sorting, setSorting }}
+              loading={isLoading}
+              columns={getStockColumns()}
+              LoaderRow={StockListLoaderItem}
+              loaderCount={pagination.pageSize}
             />
           </div>
-          <FilterButton
-            onClick={() => setFilterOpen(true)}
-            hasFilters={Object.entries(filters).some(
-              ([key, value]) =>
-                key !== 'search' && value !== undefined && value !== '',
-            )}
-          />
-          <Separator
-            orientation="vertical"
-            className="mx-1 hidden lg:block"
-            style={{ height: '30px', width: '1px' }}
-          />
-          <a
-            href="/stocks/new"
-            className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90"
-          >
-            New Stock
-          </a>
+
+          {stocksData?.count !== 0 && !isLoading && (
+            <Paginate
+              listCount={stocksData?.count || 0}
+              pagination={{ setState: setPagination, state: pagination }}
+            />
+          )}
         </div>
-      </div>
-
-      {/* Summary Metrics */}
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <StocksSectionCard tone="default">
-          <div className="flex items-center gap-3">
-            <div className="inline-flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary">
-              <Boxes className="size-4" />
-            </div>
-            <div className="flex min-w-0 flex-col">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                Total Items
-              </span>
-              <span className="truncate text-lg font-semibold leading-tight text-foreground">
-                {metrics?.totalStocks ?? summary.totalItems}
-              </span>
-            </div>
-          </div>
-        </StocksSectionCard>
-        <StocksSectionCard tone="default">
-          <div className="flex items-center gap-3">
-            <div className="inline-flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary">
-              <Boxes className="size-4" />
-            </div>
-            <div className="flex min-w-0 flex-col">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                Total Quantity
-              </span>
-              <span className="truncate text-lg font-semibold leading-tight text-foreground">
-                {metrics?.totalQuantity ?? summary.totalQuantity}
-              </span>
-            </div>
-          </div>
-        </StocksSectionCard>
-        <StocksSectionCard tone="default">
-          <div className="flex items-center gap-3">
-            <div className="inline-flex size-10 items-center justify-center rounded-xl bg-primary-50 text-primary">
-              <Boxes className="size-4" />
-            </div>
-            <div className="flex min-w-0 flex-col">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                Asset Value
-              </span>
-              <span className="truncate text-lg font-semibold leading-tight text-foreground">
-                {formatCompactStockCurrency(
-                  metrics?.totalInventoryValue ?? summary.totalAssetValue,
-                )}
-              </span>
-              <span className="text-[11px] text-muted-foreground">
-                {formatStockCurrency(
-                  metrics?.totalInventoryValue ?? summary.totalAssetValue,
-                )}{' '}
-                total
-              </span>
-            </div>
-          </div>
-        </StocksSectionCard>
-        <StocksSectionCard tone="accent">
-          <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              Status Breakdown
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(summary.statusCounts).map(([status, count]) => (
-                <div key={status} className="flex items-center gap-1.5">
-                  <StockStatusBadge status={status as StockStatus} />
-                  <span className="text-xs text-muted-foreground">{count}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </StocksSectionCard>
-      </div>
-
-      {/* Data Table */}
-      <div className="flex flex-1 flex-col gap-4 overflow-auto">
-        <DataTable
-          data={stocks}
-          sort={{ sorting, setSorting }}
-          loading={isLoading}
-          columns={getStockColumns({
-            enableSelection: true,
-          })}
-          LoaderRow={StockListLoaderItem}
-          loaderCount={pagination.pageSize}
-        />
-        {stocksData?.count !== 0 && !isLoading && (
-          <Paginate
-            listCount={stocksData?.count || 0}
-            pagination={{ setState: setPagination, state: pagination }}
-          />
-        )}
-      </div>
+      </Root>
 
       <FilterStocksDialog
         open={filterOpen}

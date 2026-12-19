@@ -62,4 +62,6 @@ temp
 .omo
 .omx
 .playwright-mcp
+.playwright-cli
 coverage
+.slim
