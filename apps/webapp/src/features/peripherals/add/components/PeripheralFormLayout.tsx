@@ -1,5 +1,5 @@
+import { PageFormActions } from '@/components/PageFormActions';
 import { cn } from '@/lib/utils';
-import { Button } from '@repo/ui/components';
 import { useRouter } from '@tanstack/react-router';
 import type React from 'react';
 
@@ -25,34 +25,11 @@ export const PeripheralFormLayout: React.FC<Props> = ({
 }) => {
   const router = useRouter();
   return (
-    <div className="mx-auto flex w-full max-w-[960px] flex-col gap-8 py-2 [&_label]:text-xs [&_label]:font-medium [&_label]:text-foreground">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="min-w-0 break-words text-xl font-semibold tracking-tight">
-          {title}
-        </h1>
-        <div className="ml-auto flex gap-3">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={
-              onCancel ?? (() => void router.navigate({ to: '/peripherals' }))
-            }
-            disabled={isSubmitting}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            disabled={!canSave}
-            className="min-w-24 disabled:bg-gray-400"
-            isLoading={isSubmitting}
-            loadingText="Saving…"
-          >
-            Save
-          </Button>
-        </div>
-      </header>
-      <div className="grid items-start gap-7 md:grid-cols-[10rem_minmax(0,1fr)] lg:gap-12">
+    <div className="mx-auto grid w-full max-w-[960px] grid-cols-[minmax(0,1fr)] gap-x-3 gap-y-8 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:grid-cols-[minmax(0,1fr)_auto] md:pb-2 [&_label]:text-xs [&_label]:font-medium [&_label]:text-foreground">
+      <h1 className="col-start-1 row-start-1 min-w-0 break-words text-xl font-semibold tracking-tight md:self-center">
+        {title}
+      </h1>
+      <div className="col-[1/-1] row-start-2 grid items-start gap-7 md:grid-cols-[10rem_minmax(0,1fr)] lg:gap-12">
         {left}
         <div
           className={cn(
@@ -63,6 +40,20 @@ export const PeripheralFormLayout: React.FC<Props> = ({
           {right}
         </div>
       </div>
+      <PageFormActions
+        className="col-start-1 row-start-3 md:col-start-2 md:row-start-1"
+        cancel={{
+          onClick:
+            onCancel ?? (() => void router.navigate({ to: '/peripherals' })),
+          disabled: isSubmitting,
+        }}
+        submit={{
+          disabled: !canSave,
+          className: 'disabled:bg-gray-400',
+          isLoading: isSubmitting,
+          loadingText: 'Saving…',
+        }}
+      />
     </div>
   );
 };

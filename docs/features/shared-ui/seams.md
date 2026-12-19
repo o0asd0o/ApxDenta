@@ -14,6 +14,13 @@ and forwards `id`/`aria-*` props so it works both standalone and inside
 `<FormControl>`. Avoid borderless or `px-0` select triggers whose focus ring
 collapses flush against the icon and chevron.
 
+Use `apps/webapp/src/components/PageFormActions.tsx` inside full-page form
+grids. Give the action group and its visibility anchor the same grid slot.
+Place that slot below the fields on mobile and in the title row on desktop.
+The shared component keeps one pair of controls for keyboard navigation,
+native submission, and loading states. Both placements use the same button
+variants and corner radii.
+
 Use `apps/webapp/src/components/dialog/DialogDrawer.tsx` as the single shell for
 offset form and detail sheets (floating `rounded-3xl` container on both mobile
 and desktop, `h-14` bordered header with optional `headerAction`, scrollable

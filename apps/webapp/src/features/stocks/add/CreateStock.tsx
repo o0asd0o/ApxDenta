@@ -1,5 +1,6 @@
 'use client';
 
+import { PageFormActions } from '@/components/PageFormActions';
 import { SelectField } from '@/components/SelectField';
 import { AssetUpload } from '@/components/inventory/AssetUpload';
 import { useTRPC } from '@/lib/trpc';
@@ -8,10 +9,10 @@ import {
   type StockStatus,
   createStockSchema,
 } from '@repo/schemas';
-import { Button, Input, Label } from '@repo/ui/components';
+import { Input, Label } from '@repo/ui/components';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import React, { useState } from 'react';
+import { type FC, type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
 import {
   STOCK_CATEGORY_OPTIONS,
@@ -20,7 +21,7 @@ import {
 } from '../__helpers';
 import { StockQuantityStepper } from '../components/StockQuantityStepper';
 
-const CreateStock: React.FC = () => {
+const CreateStock: FC = () => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -63,7 +64,7 @@ const CreateStock: React.FC = () => {
   );
 
   const isSubmitting = createStockMutation.isPending;
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (uploading || isSubmitting) return;
     setErrors({});
@@ -97,24 +98,11 @@ const CreateStock: React.FC = () => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto grid w-full max-w-[1008px] gap-8 px-6 py-8 md:grid-cols-[10rem_minmax(0,1fr)] lg:gap-x-12"
+      className="mx-auto grid w-full max-w-[1008px] grid-cols-[minmax(0,1fr)] gap-8 px-6 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] md:grid-cols-[10rem_minmax(0,1fr)] md:pb-8 lg:gap-x-12"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 md:col-span-2">
-        <h1 className="text-xl font-semibold">New Product</h1>
-        <div className="flex items-center gap-3">
-          <Button asChild variant="ghost">
-            <Link to="/stocks">Cancel</Link>
-          </Button>
-          <Button
-            type="submit"
-            className="min-w-24"
-            disabled={uploading}
-            isLoading={isSubmitting}
-          >
-            Save
-          </Button>
-        </div>
-      </div>
+      <h1 className="text-xl font-semibold md:col-[1/-1] md:row-start-1 md:self-center">
+        New Product
+      </h1>
       <AssetUpload
         onChange={setFileId}
         onUploading={setUploading}
@@ -265,6 +253,11 @@ const CreateStock: React.FC = () => {
           {formatStockCurrency(quantity * unitPrice)}
         </div>
       </div>
+      <PageFormActions
+        className="col-[1/-1] row-start-4 md:row-start-1"
+        cancel={{ asChild: true, children: <Link to="/stocks">Cancel</Link> }}
+        submit={{ disabled: uploading, isLoading: isSubmitting }}
+      />
     </form>
   );
 };

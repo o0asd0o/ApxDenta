@@ -1,0 +1,86 @@
+import { cn } from '@/lib/utils';
+import { Button, type ButtonProps } from '@repo/ui/components';
+import { useLayoutEffect, useRef, useState } from 'react';
+
+type Props = {
+  className: string;
+  cancel: Pick<ButtonProps, 'asChild' | 'children' | 'disabled' | 'onClick'>;
+  submit: Pick<
+    ButtonProps,
+    'children' | 'className' | 'disabled' | 'isLoading' | 'loadingText'
+  >;
+};
+
+export function PageFormActions({ className, cancel, submit }: Props) {
+  const [floating, setFloating] = useState(false);
+  const anchor = useRef<HTMLDivElement>(null);
+  const actions = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const slot = anchor.current;
+    const row = actions.current;
+    const layout = slot?.parentElement;
+    if (!slot || !row || !layout) return;
+
+    let wasFloating: boolean | undefined;
+    const updateFloating = () => {
+      // Compare actual positions to account for viewport insets and reflow.
+      const isFloating =
+        Math.abs(
+          row.getBoundingClientRect().top - slot.getBoundingClientRect().top,
+        ) > 0.5;
+      if (isFloating === wasFloating) return;
+      wasFloating = isFloating;
+      setFloating(isFloating);
+    };
+
+    const resizeObserver = new ResizeObserver(updateFloating);
+    resizeObserver.observe(layout);
+    window.addEventListener('resize', updateFloating);
+    window.addEventListener('scroll', updateFloating, { passive: true });
+    updateFloating();
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', updateFloating);
+      window.removeEventListener('scroll', updateFloating);
+    };
+  }, []);
+
+  return (
+    <>
+      <div
+        ref={anchor}
+        aria-hidden="true"
+        className={cn(className, 'pointer-events-none h-11 self-center')}
+      />
+      <div
+        ref={actions}
+        className={cn(
+          className,
+          'sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 self-center justify-self-end md:top-4 md:bottom-auto',
+        )}
+      >
+        <Button
+          {...cancel}
+          type={cancel.asChild ? undefined : 'button'}
+          variant="ghost"
+          className={cn('min-h-11 px-4', floating && 'bg-background shadow-md')}
+        >
+          {cancel.children ?? 'Cancel'}
+        </Button>
+        <Button
+          {...submit}
+          type="submit"
+          className={cn(
+            'min-h-11 min-w-24',
+            submit.className,
+            floating && 'shadow-md',
+          )}
+        >
+          {submit.children ?? 'Save'}
+        </Button>
+      </div>
+    </>
+  );
+}
