@@ -19,14 +19,24 @@ import {
 } from '@repo/ui/components';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Building2, ChevronLeft, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import {
+  Building2,
+  ChevronLeft,
+  PackagePlus,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
   calculateStockOrderTotals,
   formatStockCurrency,
 } from '../../__helpers';
 import { StockQuantityStepper } from '../../components/StockQuantityStepper';
+import {
+  AddManualProductSheet,
+  getManualOrderLineKey,
+} from './AddManualProductSheet';
 import { OrderProductPicker } from './OrderProductPicker';
 
 export type OrderLine = StockOrderItemInput & {
@@ -41,6 +51,33 @@ export default function CreateStockOrder() {
   const [vendorId, setVendor] = useState('');
   const [note, setNote] = useState('');
   const [items, setItems] = useState<OrderLine[]>([]);
+  const [manualOpen, setManualOpen] = useState(false);
+  const [manualSeed, setManualSeed] = useState('');
+  const manualKeys = useMemo(
+    () =>
+      new Set(
+        items
+          .filter((item) => !item.stockId)
+          .map((item) => getManualOrderLineKey(item.sku, item.stockName)),
+      ),
+    [items],
+  );
+  function openManualSheet(seed = '') {
+    setManualSeed(seed);
+    setManualOpen(true);
+  }
+  function addLine(line: OrderLine) {
+    setItems((current) => {
+      const existing = current.find((item) => item.id === line.id);
+      return existing
+        ? current.map((item) =>
+            item.id === line.id
+              ? { ...item, quantity: item.quantity + line.quantity }
+              : item,
+          )
+        : [...current, line];
+    });
+  }
   const { data, isError } = useQuery(
     trpc.stocks.getStockVendors.queryOptions({ search: '' }),
   );
@@ -132,107 +169,136 @@ export default function CreateStockOrder() {
       <section className="min-w-0 space-y-5 rounded-lg border p-5 sm:p-6">
         <h2 className="text-lg font-semibold">Add product</h2>
         <OrderProductPicker
-          onAdd={(line) =>
-            setItems((current) => {
-              const existing = current.find((item) => item.id === line.id);
-              return existing
-                ? current.map((item) =>
-                    item.id === line.id
-                      ? { ...item, quantity: item.quantity + 1 }
-                      : item,
-                  )
-                : [...current, line];
-            })
-          }
+          onAdd={addLine}
+          onRequestManualAdd={(seed) => openManualSheet(seed)}
         />
-        <Table className="[&_th]:h-11 [&_th]:bg-[#f8f9fb] [&_th]:text-xs [&_th]:uppercase [&_th]:text-slate-500 [&_td]:h-16 [&_td]:text-[13px]">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="rounded-l-md">Product name</TableHead>
-              <TableHead>SKU</TableHead>
-              <TableHead>Order</TableHead>
-              <TableHead>Unit cost</TableHead>
-              <TableHead className="rounded-r-md">
-                <span className="sr-only">Remove</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    <AssetThumbnail url={item.imageUrl} />
-                    <span>
-                      {item.stockName}
-                      {item.unit && (
-                        <span className="block text-xs text-muted-foreground">
-                          {item.unit}
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-[#f8f9fb]/70 px-5 py-8 text-center">
+            <div className="flex size-10 items-center justify-center rounded-full bg-white text-grayish-blue ring-1 ring-border">
+              <PackagePlus className="size-5" aria-hidden />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">
+                No products in this order yet
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Search existing stock above, or add a product manually.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              className="mt-1 gap-1.5 border-border bg-white text-primary"
+              onClick={() => openManualSheet()}
+            >
+              <Plus className="size-4" aria-hidden />
+              Enter product manually
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Table className="[&_th]:h-11 [&_th]:bg-[#f8f9fb] [&_th]:text-xs [&_th]:uppercase [&_th]:text-slate-500 [&_td]:h-16 [&_td]:text-[13px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="rounded-l-md">Product name</TableHead>
+                  <TableHead>SKU</TableHead>
+                  <TableHead>Order</TableHead>
+                  <TableHead>Unit cost</TableHead>
+                  <TableHead className="rounded-r-md">
+                    <span className="sr-only">Remove</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <AssetThumbnail url={item.imageUrl} />
+                        <span>
+                          {item.stockName}
+                          {item.unit && (
+                            <span className="block text-xs text-muted-foreground">
+                              {item.unit}
+                            </span>
+                          )}
                         </span>
-                      )}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell>{item.sku}</TableCell>
-                <TableCell>
-                  <StockQuantityStepper
-                    min={1}
-                    value={item.quantity}
-                    onChange={(quantity) => change(item.id, { quantity })}
-                  />
-                </TableCell>
-                <TableCell>
-                  <Input
-                    type="number"
-                    required
-                    aria-label={`Unit cost for ${item.stockName}`}
-                    enableStepper={false}
-                    min={0}
-                    step="0.01"
-                    icon={<span>$</span>}
-                    className="w-28"
-                    inputClassName="h-9 rounded-md border-border pl-6 text-sm"
-                    value={item.unitCost}
-                    onChange={(event) =>
-                      change(item.id, { unitCost: Number(event.target.value) })
-                    }
-                  />
-                </TableCell>
-                <TableCell>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    aria-label={`Remove ${item.stockName}`}
-                    className="size-8 p-0 text-grayish-blue hover:text-destructive"
-                    onClick={() =>
-                      setItems((current) =>
-                        current.filter((i) => i.id !== item.id),
-                      )
-                    }
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-            {!items.length && (
-              <TableRow>
-                <TableCell
-                  colSpan={5}
-                  className="text-center text-muted-foreground"
-                >
-                  Search for a product to add it to this order.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-        {!!items.length && (
-          <p className="text-right text-sm font-medium">
-            Subtotal　
-            {formatStockCurrency(calculateStockOrderTotals(items).subtotal)}
-          </p>
+                      </div>
+                    </TableCell>
+                    <TableCell>{item.sku}</TableCell>
+                    <TableCell>
+                      <StockQuantityStepper
+                        min={1}
+                        value={item.quantity}
+                        onChange={(quantity) => change(item.id, { quantity })}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Input
+                        type="number"
+                        required
+                        aria-label={`Unit cost for ${item.stockName}`}
+                        enableStepper={false}
+                        min={0}
+                        step="0.01"
+                        icon={<span>$</span>}
+                        className="w-28"
+                        inputClassName="h-9 rounded-md border-border pl-6 text-sm"
+                        value={item.unitCost}
+                        onChange={(event) =>
+                          change(item.id, {
+                            unitCost: Number(event.target.value),
+                          })
+                        }
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        aria-label={`Remove ${item.stockName}`}
+                        className="size-8 p-0 text-grayish-blue hover:text-destructive"
+                        onClick={() =>
+                          setItems((current) =>
+                            current.filter((i) => i.id !== item.id),
+                          )
+                        }
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                className="gap-1.5 border-border text-primary"
+                onClick={() => openManualSheet()}
+              >
+                <Plus className="size-4" aria-hidden />
+                Enter product manually
+              </Button>
+              <p className="ml-auto flex items-baseline gap-3 text-sm">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="text-base font-semibold tabular-nums text-foreground">
+                  {formatStockCurrency(
+                    calculateStockOrderTotals(items).subtotal,
+                  )}
+                </span>
+              </p>
+            </div>
+          </>
         )}
+        <AddManualProductSheet
+          open={manualOpen}
+          onOpenChange={setManualOpen}
+          initialName={manualSeed}
+          existingKeys={manualKeys}
+          onAdd={addLine}
+        />
       </section>
       <div className="space-y-2">
         <Label htmlFor="note">Note</Label>
