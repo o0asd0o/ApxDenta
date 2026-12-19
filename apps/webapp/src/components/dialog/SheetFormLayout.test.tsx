@@ -113,10 +113,13 @@ describe('SheetFormLayout & DialogDrawer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     // Remains mounted during exit animation instead of unmounting immediately.
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
     expect(onClose).not.toHaveBeenCalled();
 
     act(() => {
-      vi.advanceTimersByTime(350);
+      vi.advanceTimersByTime(120);
     });
     expect(onClose).toHaveBeenCalledTimes(1);
   });

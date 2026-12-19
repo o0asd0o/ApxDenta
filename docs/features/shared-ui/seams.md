@@ -30,11 +30,14 @@ wrappers.
   scrollable `<fieldset disabled={busy}>` body and sticky `SheetFormActions`
   footer while keeping the form component unit-testable outside a Radix portal.
 - `StackDialogDrawer` shares the same shell, header, and footer classes from
-  `apps/webapp/src/components/dialog/dialog-drawer-styles.ts`.
+  `apps/webapp/src/components/dialog/dialog-drawer-styles.ts` and renders its
+  `SheetOverlay` inside `SheetPortal` so the backdrop never traps inside a page
+  stacking context.
 - For conditionally-mounted sheets (where the parent unmounts the sheet on
   `onClose`), use `useSheetDismiss` (`apps/webapp/src/components/dialog/use-sheet-dismiss.ts`)
   and spread `drawerProps` onto `DialogDrawer` so the sheet stays mounted while
-  its `slide-out-to-right` exit animation completes before unmounting.
+  its `150ms` `forwards` `slide-out-to-right` exit animation completes before
+  unmounting (`SheetContent` stays at `z-[51]` above `SheetOverlay` `z-50`).
 
 Initial candidates to validate before documenting deeply:
 

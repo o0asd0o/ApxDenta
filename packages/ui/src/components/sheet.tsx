@@ -35,7 +35,7 @@ function SheetOverlay({
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        'data-[state=open]:animate-[enter_0.2s_ease] data-[state=closed]:animate-[exit_0.3s_ease] data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50',
+        'data-[state=open]:animate-[enter_0.18s_ease-out] data-[state=closed]:animate-[exit_0.15s_ease-in_forwards] data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:pointer-events-none! fixed inset-0 z-50 bg-black/50',
         className,
       )}
       {...props}
@@ -61,7 +61,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          'bg-background fixed! data-[state=open]:animate-[enter_0.2s_ease] data-[state=closed]:animate-[exit_0.3s_ease] z-50 flex flex-col gap-4 shadow-lg transition ease-in-[exit_0.3s_ease] data-[state=closed]:duration-300 data-[state=open]:duration-500',
+          'bg-background fixed! data-[state=open]:animate-[enter_0.2s_ease-out] data-[state=closed]:animate-[exit_0.15s_ease-in_forwards] z-[51] flex flex-col gap-4 shadow-lg',
           side === 'right' &&
             'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
           side === 'left' &&
@@ -71,7 +71,7 @@ function SheetContent({
           side === 'bottom' &&
             'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t',
           side === 'none' &&
-            'data-[state=closed]:fade-out data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left data-[state=open]:fade-in  data-[state=open]:animate-[enter_0.5s_ease] inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
+            'data-[state=closed]:fade-out data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left data-[state=open]:fade-in data-[state=open]:animate-[enter_0.25s_ease-out] inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
           className,
         )}
         {...props}
@@ -151,6 +151,7 @@ export {
   Sheet,
   SheetTrigger,
   SheetClose,
+  SheetPortal,
   SheetContent,
   SheetHeader,
   SheetFooter,
