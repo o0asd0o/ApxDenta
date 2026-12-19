@@ -6,6 +6,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetOverlay,
+  SheetPortal,
   SheetTitle,
   SheetTrigger,
   Tooltip,
@@ -96,7 +97,9 @@ export const StackDialogDrawer: React.FC<Props> = ({
           </Button>
         </SheetTrigger>
       )}
-      <SheetOverlay />
+      <SheetPortal>
+        <SheetOverlay />
+      </SheetPortal>
       {stacks.map((stack, index) => {
         if (index > currentIndex) return null;
         return (
@@ -105,6 +108,7 @@ export const StackDialogDrawer: React.FC<Props> = ({
             key={stack.id}
             className={cn(
               DIALOG_DRAWER_CONTENT_CLASS,
+              'transition-transform duration-200 ease-out',
               currentIndex !== 0 && 'translate-x-[var(--translation)]',
             )}
             overlay={false}

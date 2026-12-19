@@ -19,7 +19,7 @@ import {
   DIALOG_DRAWER_HEADER_CLASS,
 } from './dialog-drawer-styles';
 
-const CLOSE_ANIMATION_FALLBACK_MS = 350;
+const CLOSE_ANIMATION_FALLBACK_MS = 220;
 
 type Props = {
   className?: string;
