@@ -148,9 +148,16 @@ function usePlacesAutocomplete(inputValue: string, enabled = true) {
 
   const getPlaceDetails = React.useCallback(
     async (placeId: string): Promise<LocationValue | null> => {
-      if (!placesLib || !map) return null;
+      if (!placesLib) return null;
 
-      const service = new placesLib.PlacesService(map);
+      const serviceTarget =
+        map ??
+        (typeof document !== 'undefined'
+          ? document.createElement('div')
+          : null);
+      if (!serviceTarget) return null;
+
+      const service = new placesLib.PlacesService(serviceTarget);
 
       return new Promise((resolve) => {
         service.getDetails(
@@ -546,7 +553,8 @@ function MapContent({
       ) => {
         if (cancelled) return;
         geocodedAddressRef.current = address;
-        const location = results?.[0]?.geometry?.location;
+        const firstResult = results?.[0];
+        const location = firstResult?.geometry?.location;
         if (status === google.maps.GeocoderStatus.OK && location) {
           const pos = {
             lat: location.lat(),
@@ -556,7 +564,7 @@ function MapContent({
           mapRef.current?.panTo(pos);
           onChangeRef.current?.({
             address: rawAddress,
-            placeId: results[0].place_id,
+            placeId: firstResult.place_id,
             lat: pos.lat,
             lng: pos.lng,
           });
