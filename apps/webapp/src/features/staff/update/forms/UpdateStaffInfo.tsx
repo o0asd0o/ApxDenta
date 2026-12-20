@@ -45,6 +45,8 @@ const UpdateStaffInfo: React.FC<Props> = ({ onSubmitted, type }) => {
         phoneNumber: staff.data.contactNumber || '',
         file: `${import.meta.env.VITE_PUBLIC_CDN_URL}${staff.data.avatar?.url}`,
         address: staff.data.address || '',
+        lat: staff.data.lat ?? null,
+        long: staff.data.long ?? null,
         firstName: staff.data.firstName || '',
         lastName: staff.data.lastName || '',
         specialistId,
@@ -102,6 +104,8 @@ const UpdateStaffInfo: React.FC<Props> = ({ onSubmitted, type }) => {
             phoneNumber: includeIfDirty('phoneNumber'),
             file: newAvatarUrl ? { id: newAvatarUrl } : undefined,
             address: includeIfDirty('address'),
+            lat: includeIfDirty('lat'),
+            long: includeIfDirty('long'),
             firstName: includeIfDirty('firstName'),
             lastName: includeIfDirty('lastName'),
             specialistId: (includeIfDirty('specialistId') as string)?.split(

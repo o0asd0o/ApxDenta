@@ -16,7 +16,7 @@ import {
 } from '@repo/ui/components';
 import { Mail, Phone } from 'lucide-react';
 import React from 'react';
-import type { UseFormReturn } from 'react-hook-form';
+import { type UseFormReturn, useWatch } from 'react-hook-form';
 
 type Props = {
   form: UseFormReturn<StaffInfoFormType>;
@@ -29,6 +29,11 @@ export const StaffInfoForm: React.FC<Props> = ({
   isUpdate,
   type = 'DOCTOR',
 }) => {
+  const [lat, long] = useWatch({
+    control: form.control,
+    name: ['lat', 'long'],
+  });
+
   return (
     <div className="flex flex-col gap-5">
       <FormField
@@ -173,7 +178,17 @@ export const StaffInfoForm: React.FC<Props> = ({
             <FormControl>
               <AddressInput
                 value={field.value}
+                lat={lat}
+                lng={long}
                 onChange={field.onChange}
+                onLocationChange={(location) => {
+                  form.setValue('lat', location?.lat ?? null, {
+                    shouldDirty: true,
+                  });
+                  form.setValue('long', location?.lng ?? null, {
+                    shouldDirty: true,
+                  });
+                }}
                 placeholder="Enter address..."
               />
             </FormControl>

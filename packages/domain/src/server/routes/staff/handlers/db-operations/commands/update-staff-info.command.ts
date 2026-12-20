@@ -14,7 +14,9 @@ export const updateStaffInfo = async (
     contactNumber: staffData?.phoneNumber || undefined,
     employmentType: staffData?.type || undefined,
     email: staffData?.email || undefined,
-    address: staffData?.address || undefined,
+    address: staffData?.address,
+    lat: staffData?.lat,
+    long: staffData?.long,
     specialistsRecordId: staffData?.specialistId || undefined,
     updatedAt: GET_DETAULT_UPDATED_AT(),
   });

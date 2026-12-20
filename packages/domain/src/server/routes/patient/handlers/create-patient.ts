@@ -39,8 +39,8 @@ const inputSchema = z.object({
   ]),
   usingDentalFloss: z.boolean(),
   usingMouthWash: z.boolean(),
-  lat: z.number().optional(),
-  long: z.number().optional(),
+  lat: z.number().nullable().optional(),
+  long: z.number().nullable().optional(),
 });
 
 export type CreatePatientParams = HandlerType<z.infer<typeof inputSchema>>;
