@@ -273,12 +273,30 @@ describe('peripheral set availability marking', () => {
       mapApiPeripheralSetToPeripheralSet({
         id: 'set-A',
         name: 'Chair A',
+        assignedUnits: [
+          {
+            id: 'unit-1',
+            identifier: 'CH-01',
+            peripheralName: 'Treatment Chair',
+            peripheralSku: 'SKU-CH-01',
+          },
+        ],
       }),
       mapApiPeripheralSetToPeripheralSet({
         id: 'set-B',
         name: 'Chair B',
       }),
     ];
+
+    expect(sets[0]?.assignedUnits).toEqual([
+      {
+        id: 'unit-1',
+        identifier: 'CH-01',
+        peripheralName: 'Treatment Chair',
+        peripheralSku: 'SKU-CH-01',
+      },
+    ]);
+    expect(sets[1]?.assignedUnits).toEqual([]);
 
     const reservations: Reservation[] = [
       makeReservation({

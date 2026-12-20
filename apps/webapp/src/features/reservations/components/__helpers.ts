@@ -95,11 +95,19 @@ type ApiTreatment = {
   startingPrice?: number | null;
 };
 
+type ApiPeripheralSetUnit = {
+  id: string;
+  identifier: string;
+  peripheralName: string;
+  peripheralSku?: string | null;
+};
+
 type ApiPeripheralSet = {
   id: string;
   name: string;
   description?: string | null;
   isActive?: boolean | null;
+  assignedUnits?: ApiPeripheralSetUnit[] | null;
 };
 
 const getAvatarUrl = (avatar: ApiAvatar) => {
@@ -197,6 +205,12 @@ export const mapApiPeripheralSetToPeripheralSet = (
   name: peripheralSet.name,
   description: peripheralSet.description ?? undefined,
   isActive: peripheralSet.isActive ?? true,
+  assignedUnits: (peripheralSet.assignedUnits ?? []).map((unit) => ({
+    id: unit.id,
+    identifier: unit.identifier,
+    peripheralName: unit.peripheralName,
+    peripheralSku: unit.peripheralSku ?? undefined,
+  })),
 });
 
 export const markPeripheralSetAvailability = (

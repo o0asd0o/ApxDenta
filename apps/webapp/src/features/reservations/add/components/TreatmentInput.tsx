@@ -25,9 +25,9 @@ const TreatmentInput: React.FC<Props> = ({
       emptyText="No treatment found."
       items={treatments.map((treatment) => ({
         label: (
-          <div className="inline-flex w-full items-center justify-between gap-3">
-            <span>{treatment.name}</span>
-            <span className="text-xs text-gray-400">
+          <div className="flex w-full min-w-0 items-center justify-between gap-3">
+            <span className="min-w-0 flex-1 truncate">{treatment.name}</span>
+            <span className="shrink-0 whitespace-nowrap text-xs text-gray-400">
               {formatTreatmentDuration(treatment.duration)}
             </span>
           </div>

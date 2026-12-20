@@ -16,3 +16,10 @@ Record reusable debugging lessons only. Do not log one-off command output or tra
   pointer events cannot block clicks inside them. Pointer hit tests alone can
   pass while the sheet covers a select listbox because opening the select
   disables pointer events on the sheet.
+- In `apps/webapp/src/components/Combobox.tsx`, keep `CommandItem`'s `value`
+  equal to the unique `item.value` and pass display/unit text through
+  `keywords` with a custom `Command` `filter`. Passing a non-unique label as
+  `value` causes `cmdk` to highlight every duplicate-named option together.
+  Wrap item content in `min-w-0 flex-1` with `shrink-0` on the trailing
+  `Check` icon so right-aligned status labels stay vertically aligned even
+  when option names truncate.
