@@ -20,7 +20,9 @@ export function PeripheralSetUnitAssignment({
   disabled,
 }: Props) {
   const selected = new Set(units.map((unit) => unit.id));
-  const removed = original.filter((unit) => !selected.has(unit.id));
+  const saved = new Set(original.map((unit) => unit.id));
+  const added = units.filter((unit) => !saved.has(unit.id));
+  const rows = [...original, ...added];
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -30,6 +32,11 @@ export function PeripheralSetUnitAssignment({
             {units.length === 0
               ? 'No units assigned'
               : `${units.length} ${units.length === 1 ? 'unit' : 'units'} assigned`}
+            {added.length > 0 && (
+              <span className="block font-medium text-teal-700 dark:text-teal-300">
+                {added.length} added · Unsaved
+              </span>
+            )}
           </p>
         </div>
         <Button
@@ -43,9 +50,9 @@ export function PeripheralSetUnitAssignment({
           Assign units
         </Button>
       </div>
-      {(units.length > 0 || removed.length > 0) && (
+      {rows.length > 0 && (
         <ul className="divide-y">
-          {[...units, ...removed].map((unit) => {
+          {rows.map((unit) => {
             const assigned = selected.has(unit.id);
             return (
               <li
@@ -59,7 +66,7 @@ export function PeripheralSetUnitAssignment({
                       : 'min-w-0 flex-1 opacity-60 line-through'
                   }
                 >
-                  <SetUnitLabel unit={unit} />
+                  <SetUnitLabel unit={unit} added={!saved.has(unit.id)} />
                 </div>
                 <Button
                   type="button"
