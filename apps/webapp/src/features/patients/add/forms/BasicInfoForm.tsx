@@ -14,7 +14,7 @@ import {
 } from '@repo/ui/components';
 import { Mail, Phone } from 'lucide-react';
 import React from 'react';
-import type { UseFormReturn } from 'react-hook-form';
+import { type UseFormReturn, useWatch } from 'react-hook-form';
 
 type Props = {
   // biome-ignore lint/suspicious/noExplicitAny: Flexible form type for create/update
@@ -22,6 +22,11 @@ type Props = {
 };
 
 const BasicInfoForm: React.FC<Props> = ({ form }) => {
+  const [lat, long] = useWatch({
+    control: form.control,
+    name: ['lat', 'long'],
+  });
+
   return (
     <div className="flex flex-col gap-4">
       <FormField
@@ -172,7 +177,20 @@ const BasicInfoForm: React.FC<Props> = ({ form }) => {
           <FormItem className="flex flex-col">
             <FormLabel>Address</FormLabel>
             <FormControl>
-              <AddressInput value={field.value} onChange={field.onChange} />
+              <AddressInput
+                value={field.value}
+                lat={lat}
+                lng={long}
+                onChange={field.onChange}
+                onLocationChange={(location) => {
+                  form.setValue('lat', location?.lat ?? null, {
+                    shouldDirty: true,
+                  });
+                  form.setValue('long', location?.lng ?? null, {
+                    shouldDirty: true,
+                  });
+                }}
+              />
             </FormControl>
             <FormMessage />
           </FormItem>

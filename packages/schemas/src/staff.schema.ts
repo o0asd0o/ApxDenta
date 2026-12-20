@@ -32,6 +32,8 @@ export const staffInfoSchema = z.object({
   phoneNumber: z.string({ required_error: 'Phone Number is required' }),
   email: z.string({ required_error: 'Email is required' }),
   address: z.string().optional(),
+  lat: z.number().nullable().optional(),
+  long: z.number().nullable().optional(),
 });
 
 export const getStaffInfoSchema = z.object({
@@ -46,6 +48,8 @@ export const getStaffInfoSchema = z.object({
   phoneNumber: z.string({ required_error: 'Phone Number is required' }),
   email: z.string({ required_error: 'Email is required' }),
   address: z.string().optional(),
+  lat: z.number().nullable().optional(),
+  long: z.number().nullable().optional(),
 });
 
 const interval = z

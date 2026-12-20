@@ -53,6 +53,8 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
         email: data.email || '',
         phoneNumber: data.phoneNumber || '',
         address: data.address || '',
+        lat: data.lat ?? null,
+        long: data.long ?? null,
         age: data.age || undefined,
         gender: data.gender || undefined,
       } satisfies Partial<PatientBasicInfoFormType>;
@@ -123,6 +125,8 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
           email: includeIfDirty('email'),
           phoneNumber: includeIfDirty('phoneNumber'),
           address: includeIfDirty('address'),
+          lat: includeIfDirty('lat'),
+          long: includeIfDirty('long'),
           age: includeIfDirty('age'),
           gender: includeIfDirty('gender'),
           avatarId: newAvatarId,

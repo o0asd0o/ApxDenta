@@ -115,6 +115,8 @@ const CreatePatient: React.FC = () => {
           email: basicInfo.email,
           phoneNumber: basicInfo.phoneNumber,
           address: basicInfo.address,
+          lat: basicInfo.lat,
+          long: basicInfo.long,
           age: basicInfo.age,
           gender: basicInfo.gender,
           avatarId,

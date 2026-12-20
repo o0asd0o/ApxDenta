@@ -4,6 +4,7 @@ import {
   LocationAutocomplete,
   LocationMapModal,
   type LocationValue,
+  hasValidCoordinates,
 } from '@repo/ui/components/location-picker';
 import { cn } from '@repo/ui/lib/utils';
 import { Expand } from 'lucide-react';
@@ -11,7 +12,10 @@ import * as React from 'react';
 
 interface AddressInputProps {
   value?: string;
+  lat?: number | null;
+  lng?: number | null;
   onChange?: (value: string) => void;
+  onLocationChange?: (location: LocationValue | null) => void;
   placeholder?: string;
   disabled?: boolean;
   hasError?: boolean;
@@ -20,9 +24,41 @@ interface AddressInputProps {
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 
+function buildLocationValue(
+  address?: string,
+  lat?: number | null,
+  lng?: number | null,
+  previous?: LocationValue | null,
+): LocationValue | null {
+  if (!address) return null;
+
+  const propCandidate: LocationValue = {
+    address,
+    lat: lat ?? undefined,
+    lng: lng ?? undefined,
+  };
+  if (hasValidCoordinates(propCandidate)) {
+    return propCandidate;
+  }
+
+  if (previous?.address === address && hasValidCoordinates(previous)) {
+    return {
+      address,
+      placeId: previous.placeId,
+      lat: previous.lat,
+      lng: previous.lng,
+    };
+  }
+
+  return { address };
+}
+
 export function AddressInput({
   value,
+  lat,
+  lng,
   onChange,
+  onLocationChange,
   placeholder = 'Enter address...',
   disabled,
   hasError,
@@ -30,31 +66,19 @@ export function AddressInput({
 }: AddressInputProps) {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [locationValue, setLocationValue] =
-    React.useState<LocationValue | null>(
-      value ? { address: value, lat: 0, lng: 0 } : null,
+    React.useState<LocationValue | null>(() =>
+      buildLocationValue(value, lat, lng),
     );
 
-  // Sync locationValue when value prop changes externally
+  // Sync locationValue when value or coordinate props change externally
   React.useEffect(() => {
-    if (value && value !== locationValue?.address) {
-      setLocationValue((prev) => ({
-        address: value,
-        lat: prev?.lat || 0,
-        lng: prev?.lng || 0,
-      }));
-    } else if (!value) {
-      setLocationValue(null);
-    }
-  }, [value, locationValue?.address]);
+    setLocationValue((prev) => buildLocationValue(value, lat, lng, prev));
+  }, [value, lat, lng]);
 
-  const handleAutocompleteChange = (location: LocationValue | null) => {
+  const handleLocationChange = (location: LocationValue | null) => {
     setLocationValue(location);
     onChange?.(location?.address || '');
-  };
-
-  const handleModalChange = (location: LocationValue | null) => {
-    setLocationValue(location);
-    onChange?.(location?.address || '');
+    onLocationChange?.(location);
   };
 
   return (
@@ -62,7 +86,7 @@ export function AddressInput({
       <LocationAutocomplete
         apiKey={API_KEY}
         value={locationValue}
-        onChange={handleAutocompleteChange}
+        onChange={handleLocationChange}
         placeholder={placeholder}
         disabled={disabled}
         hasError={hasError}
@@ -71,6 +95,7 @@ export function AddressInput({
             type="button"
             onClick={() => setIsModalOpen(true)}
             disabled={disabled}
+            aria-label="Open map to pick location"
             className="rounded p-0.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary/50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Expand className="size-4" />
@@ -82,7 +107,7 @@ export function AddressInput({
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
         value={locationValue}
-        onChange={handleModalChange}
+        onChange={handleLocationChange}
         apiKey={API_KEY}
       />
     </div>

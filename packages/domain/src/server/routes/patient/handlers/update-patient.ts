@@ -41,8 +41,8 @@ const inputSchema = z.object({
   usingDentalFloss: z.boolean().optional(),
   usingMouthWash: z.boolean().optional(),
   status: z.enum(['NEW', 'ACTIVE', 'INACTIVE']).optional(),
-  lat: z.number().optional(),
-  long: z.number().optional(),
+  lat: z.number().nullable().optional(),
+  long: z.number().nullable().optional(),
 });
 
 export type UpdatePatientParams = HandlerType<z.infer<typeof inputSchema>>;

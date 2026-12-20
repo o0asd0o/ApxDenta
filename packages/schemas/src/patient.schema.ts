@@ -21,6 +21,8 @@ export const patientBasicInfoSchema = z.object({
   address: z
     .string({ required_error: 'Address is required' })
     .min(1, 'Address is required'),
+  lat: z.number().nullable().optional(),
+  long: z.number().nullable().optional(),
   age: z
     .number({ required_error: 'Age is required' })
     .min(1, 'Age must be at least 1')

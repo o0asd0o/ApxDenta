@@ -42,8 +42,21 @@ import { cn } from '@repo/ui/lib/utils';
 export interface LocationValue {
   address: string;
   placeId?: string;
-  lat: number;
-  lng: number;
+  lat?: number;
+  lng?: number;
+}
+
+export function hasValidCoordinates(
+  location?: LocationValue | null,
+): location is LocationValue & { lat: number; lng: number } {
+  return (
+    location != null &&
+    typeof location.lat === 'number' &&
+    typeof location.lng === 'number' &&
+    Number.isFinite(location.lat) &&
+    Number.isFinite(location.lng) &&
+    !(location.lat === 0 && location.lng === 0)
+  );
 }
 
 interface LocationPickerProps {
@@ -87,37 +100,38 @@ const DEFAULT_ZOOM = 13;
 type PlacePrediction = google.maps.places.AutocompletePrediction;
 
 // Custom hook for Places Autocomplete
-function usePlacesAutocomplete(inputValue: string) {
+function usePlacesAutocomplete(inputValue: string, enabled = true) {
   const map = useMap();
   const placesLib = useMapsLibrary('places');
   const [predictions, setPredictions] = React.useState<PlacePrediction[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
-  const autocompleteServiceRef =
-    React.useRef<google.maps.places.AutocompleteService | null>(null);
+
+  const autocompleteService = React.useMemo(
+    () => (placesLib ? new placesLib.AutocompleteService() : null),
+    [placesLib],
+  );
 
   React.useEffect(() => {
-    if (!placesLib) return;
-    autocompleteServiceRef.current = new placesLib.AutocompleteService();
-  }, [placesLib]);
-
-  React.useEffect(() => {
-    if (!autocompleteServiceRef.current || !inputValue.trim()) {
+    if (!enabled || !autocompleteService || !inputValue.trim()) {
       setPredictions([]);
+      setIsLoading(false);
       return;
     }
 
+    let cancelled = false;
     setIsLoading(true);
     const request: google.maps.places.AutocompletionRequest = {
       input: inputValue,
       componentRestrictions: { country: 'ph' }, // Restrict to Philippines
     };
 
-    autocompleteServiceRef.current.getPlacePredictions(
+    autocompleteService.getPlacePredictions(
       request,
       (
         results: google.maps.places.AutocompletePrediction[] | null,
         status: google.maps.places.PlacesServiceStatus,
       ) => {
+        if (cancelled) return;
         setIsLoading(false);
         if (status === google.maps.places.PlacesServiceStatus.OK && results) {
           setPredictions(results);
@@ -126,7 +140,11 @@ function usePlacesAutocomplete(inputValue: string) {
         }
       },
     );
-  }, [inputValue]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [inputValue, enabled, autocompleteService]);
 
   const getPlaceDetails = React.useCallback(
     async (placeId: string): Promise<LocationValue | null> => {
@@ -221,7 +239,7 @@ function CurrentLocationButton({
 
   // Check if current value matches user's location (within ~100m)
   const isAtCurrentLocation = React.useMemo(() => {
-    if (!userLocation || !currentValue) return false;
+    if (!userLocation || !hasValidCoordinates(currentValue)) return false;
     const latDiff = Math.abs(userLocation.lat - currentValue.lat);
     const lngDiff = Math.abs(userLocation.lng - currentValue.lng);
     // Approximately 0.001 degrees = ~100m
@@ -322,20 +340,22 @@ function MapSearch({
 }) {
   const [query, setQuery] = React.useState(currentValue?.address || '');
   const [isOpen, setIsOpen] = React.useState(false);
-  const { predictions, isLoading, getPlaceDetails } =
-    usePlacesAutocomplete(query);
+  const [hasEdited, setHasEdited] = React.useState(false);
+  const { predictions, isLoading, getPlaceDetails } = usePlacesAutocomplete(
+    query,
+    isOpen,
+  );
   const containerRef = React.useRef<HTMLDivElement>(null);
   const lastSelectedRef = React.useRef<string | null>(null);
 
   // Sync query when currentValue changes (e.g., from map click)
   // but skip if the value matches what we just selected
   React.useEffect(() => {
-    if (currentValue?.address) {
-      // Only sync if this is a new value from outside (map click)
-      // not from our own selection
-      if (currentValue.address !== lastSelectedRef.current) {
-        setQuery(currentValue.address);
-      }
+    const nextAddress = currentValue?.address || '';
+    if (nextAddress !== lastSelectedRef.current) {
+      setQuery(nextAddress);
+      setHasEdited(false);
+      setIsOpen(false);
     }
   }, [currentValue?.address]);
 
@@ -360,6 +380,7 @@ function MapSearch({
       lastSelectedRef.current = details.address;
       setQuery(details.address);
       setIsOpen(false);
+      setHasEdited(false);
       onSelect(details);
     }
   };
@@ -382,12 +403,15 @@ function MapSearch({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
+              setHasEdited(true);
               setIsOpen(true);
               // Clear the last selected ref when user types
               lastSelectedRef.current = null;
             }}
             onFocus={() => {
-              setIsOpen(true);
+              if (hasEdited && query.trim()) {
+                setIsOpen(true);
+              }
             }}
             className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
@@ -397,6 +421,7 @@ function MapSearch({
               onClick={() => {
                 setQuery('');
                 setIsOpen(false);
+                setHasEdited(false);
                 lastSelectedRef.current = null;
               }}
             />
@@ -461,40 +486,88 @@ function MapContent({
   defaultZoom?: number;
 }) {
   const map = useMap();
+  const geocodingLib = useMapsLibrary('geocoding');
+  const geocoder = React.useMemo(() => {
+    if (geocodingLib) {
+      return new geocodingLib.Geocoder();
+    }
+    if (typeof window !== 'undefined' && window.google?.maps?.Geocoder) {
+      return new window.google.maps.Geocoder();
+    }
+    return null;
+  }, [geocodingLib]);
   const geocoderRef = React.useRef<google.maps.Geocoder | null>(null);
+  geocoderRef.current = geocoder;
+  const geocodedAddressRef = React.useRef<string | null>(null);
+  const mapRef = React.useRef(map);
+  mapRef.current = map;
+
   const [markerPosition, setMarkerPosition] = React.useState<{
     lat: number;
     lng: number;
-  } | null>(value ? { lat: value.lat, lng: value.lng } : null);
+  } | null>(
+    hasValidCoordinates(value) ? { lat: value.lat, lng: value.lng } : null,
+  );
   const [isGeolocating, setIsGeolocating] = React.useState(false);
-  const initializedRef = React.useRef(false);
   const onChangeRef = React.useRef(onChange);
   onChangeRef.current = onChange;
 
-  // Initialize geocoder
+  // Update marker and pan map when value has valid coordinates
   React.useEffect(() => {
-    if (typeof window !== 'undefined' && window.google?.maps?.Geocoder) {
-      geocoderRef.current = new window.google.maps.Geocoder();
-    }
-  }, []);
-
-  // Set initial marker position from value
-  React.useEffect(() => {
-    if (!initializedRef.current) {
-      initializedRef.current = true;
-      if (value) {
-        setMarkerPosition({ lat: value.lat, lng: value.lng });
-      }
-    }
-  }, [value]);
-
-  // Update marker when value changes from search
-  React.useEffect(() => {
-    if (value) {
-      setMarkerPosition({ lat: value.lat, lng: value.lng });
-      map?.panTo({ lat: value.lat, lng: value.lng });
+    if (hasValidCoordinates(value)) {
+      const pos = { lat: value.lat, lng: value.lng };
+      setMarkerPosition((prev) =>
+        prev && prev.lat === pos.lat && prev.lng === pos.lng ? prev : pos,
+      );
+      map?.panTo(pos);
+    } else if (!value) {
+      setMarkerPosition(null);
     }
   }, [value, map]);
+
+  // Fallback for legacy addresses saved without coordinates: forward-geocode the address string
+  React.useEffect(() => {
+    const rawAddress = value?.address;
+    const address = rawAddress?.trim();
+    if (!rawAddress || !address || hasValidCoordinates(value)) {
+      geocodedAddressRef.current = null;
+      return;
+    }
+
+    if (!geocoder || geocodedAddressRef.current === address) return;
+
+    let cancelled = false;
+
+    geocoder.geocode(
+      { address },
+      (
+        results: google.maps.GeocoderResult[] | null,
+        status: google.maps.GeocoderStatus,
+      ) => {
+        if (cancelled) return;
+        geocodedAddressRef.current = address;
+        const location = results?.[0]?.geometry?.location;
+        if (status === google.maps.GeocoderStatus.OK && location) {
+          const pos = {
+            lat: location.lat(),
+            lng: location.lng(),
+          };
+          setMarkerPosition(pos);
+          mapRef.current?.panTo(pos);
+          onChangeRef.current?.({
+            address: rawAddress,
+            placeId: results[0].place_id,
+            lat: pos.lat,
+            lng: pos.lng,
+          });
+        }
+      },
+    );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [value, geocoder]);
 
   const handleMapClick = React.useCallback(
     (e: MapMouseEvent) => {
@@ -531,6 +604,12 @@ function MapContent({
             }
           },
         );
+      } else {
+        onChange?.({
+          address: `${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`,
+          lat: pos.lat,
+          lng: pos.lng,
+        });
       }
     },
     [onChange],
@@ -538,8 +617,11 @@ function MapContent({
 
   const handleSearchSelect = React.useCallback(
     (location: LocationValue) => {
-      setMarkerPosition({ lat: location.lat, lng: location.lng });
-      map?.panTo({ lat: location.lat, lng: location.lng });
+      if (hasValidCoordinates(location)) {
+        const pos = { lat: location.lat, lng: location.lng };
+        setMarkerPosition(pos);
+        map?.panTo(pos);
+      }
       onChange?.(location);
     },
     [map, onChange],
@@ -549,7 +631,9 @@ function MapContent({
     <>
       <GoogleMap
         defaultCenter={
-          value ? { lat: value.lat, lng: value.lng } : defaultCenter
+          hasValidCoordinates(value)
+            ? { lat: value.lat, lng: value.lng }
+            : defaultCenter
         }
         defaultZoom={defaultZoom}
         gestureHandling="greedy"
@@ -634,10 +718,12 @@ function LocationMapModal({
   const [internalValue, setInternalValue] =
     React.useState<LocationValue | null>(value || null);
 
-  // Sync internal value when external value changes
+  // Sync internal value when external value changes or modal reopens
   React.useEffect(() => {
-    setInternalValue(value || null);
-  }, [value]);
+    if (open) {
+      setInternalValue(value || null);
+    }
+  }, [value, open]);
 
   const handleConfirm = () => {
     onChange?.(internalValue);
@@ -651,7 +737,10 @@ function LocationMapModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex h-[85vh] max-h-[700px] w-[95vw] max-w-3xl flex-col overflow-hidden p-0">
+      <DialogContent
+        onOpenAutoFocus={(e) => e.preventDefault()}
+        className="z-[52] flex h-[85vh] max-h-[700px] w-[95vw] max-w-3xl flex-col overflow-hidden p-0"
+      >
         <DialogHeader className="sr-only">
           <DialogTitle>Select Location</DialogTitle>
           <DialogDescription>
@@ -743,8 +832,10 @@ function LocationAutocompleteContent({
 }: Omit<LocationInputProps, 'onOpenMap'>) {
   const [query, setQuery] = React.useState(value?.address || '');
   const [isOpen, setIsOpen] = React.useState(false);
-  const { predictions, isLoading, getPlaceDetails } =
-    usePlacesAutocomplete(query);
+  const { predictions, isLoading, getPlaceDetails } = usePlacesAutocomplete(
+    query,
+    isOpen,
+  );
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   // Close dropdown when clicking outside
@@ -764,9 +855,7 @@ function LocationAutocompleteContent({
 
   // Sync query with external value
   React.useEffect(() => {
-    if (value?.address) {
-      setQuery(value.address);
-    }
+    setQuery(value?.address || '');
   }, [value?.address]);
 
   const handleSelect = async (prediction: PlacePrediction) => {
@@ -891,17 +980,13 @@ function LocationFallbackInput({
   const [address, setAddress] = React.useState(value?.address || '');
 
   React.useEffect(() => {
-    if (value?.address) {
-      setAddress(value.address);
-    }
+    setAddress(value?.address || '');
   }, [value?.address]);
 
   const handleBlur = () => {
     if (address.trim()) {
       onChange?.({
         address: address.trim(),
-        lat: 0,
-        lng: 0,
       });
     } else {
       onChange?.(null);

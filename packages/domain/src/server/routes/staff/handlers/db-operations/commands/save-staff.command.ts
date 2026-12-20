@@ -18,6 +18,8 @@ export const saveStaff = async (
       email: input.staffInfo.email,
       type: input.type,
       address: input.staffInfo.address,
+      lat: input.staffInfo.lat,
+      long: input.staffInfo.long,
       employmentType: input.staffInfo.type,
       ...(!!input.staffInfo.specialistId && {
         specialistsRecordId: input.staffInfo.specialistId,
