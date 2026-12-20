@@ -1,3 +1,4 @@
+import type { PeripheralSetUnitSummary } from '@/lib/peripheral-set-display';
 import type { ReservationStatus } from '@repo/domain/db';
 import type { ReservationOralHygieneHabitsFormType } from '@repo/schemas';
 
@@ -35,6 +36,7 @@ export interface PeripheralSet {
   name: string;
   description?: string;
   isActive: boolean;
+  assignedUnits?: PeripheralSetUnitSummary[];
 }
 
 export interface Reservation {
