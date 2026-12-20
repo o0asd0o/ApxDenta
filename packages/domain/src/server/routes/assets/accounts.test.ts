@@ -113,13 +113,20 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
       {
         label: 'Sent to',
         party: 'Stock',
+        targetType: 'account',
+        targetId: toAssetId,
         actor: 'Test owner',
         note: 'Supplies',
       },
     ]);
     expect(destination.account.currentAmount).toBe('0.90');
     expect(destination.activity).toMatchObject([
-      { label: 'Received from', party: 'Cash' },
+      {
+        label: 'Received from',
+        party: 'Cash',
+        targetType: 'account',
+        targetId: fromAssetId,
+      },
     ]);
     expect((await api.getAllAssets({})).data.total).toBe(1.1);
   });
