@@ -30,6 +30,7 @@ const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
   '/stocks/orders/$orderId': 'Stocks',
   '/treatments': 'Treatments',
   '/accounts': 'Accounts',
+  '/bills/$billId': 'Bill Details',
   '/dashboard': 'Dashboard',
   '/peripherals/inventory/new': 'Create Peripheral',
   '/peripherals/peripheral-sets/new': 'Create Peripheral Set',
@@ -44,10 +45,13 @@ export default function Header() {
   return (
     <header className="grid grid-cols-2 md:grid-cols-3 h-15 md:h-18 shrink-0 justify-center items-center gap-2 border-b px-6 py-2">
       <h1 className="text-2xl font-semibold whitespace-nowrap">
-        {Object.entries(ROUTE_LABEL_MAPPING).find(([_key]) => {
-          const key = _key.replace(/^\//g, '');
-          if (!key) return false;
-          return location.pathname.includes(key);
+        {Object.entries(ROUTE_LABEL_MAPPING).find(([route]) => {
+          const [base] = route.split('/$');
+          if (!base || base === '/') return false;
+          return (
+            location.pathname === base ||
+            location.pathname.startsWith(`${base}/`)
+          );
         })?.[1] || 'Unknown Page'}
       </h1>
       <SearchBox />

@@ -163,7 +163,13 @@ export default function Accounts() {
         <SaveAccount account={panel.account} onClose={close} />
       )}
       {panel?.kind === 'detail' && (
-        <AccountDetail id={panel.id} actions={actions} onClose={close} />
+        <AccountDetail
+          key={panel.id}
+          accounts={accounts}
+          id={panel.id}
+          actions={actions}
+          onClose={close}
+        />
       )}
       {panel?.kind === 'transfer' && (
         <TransferMoney

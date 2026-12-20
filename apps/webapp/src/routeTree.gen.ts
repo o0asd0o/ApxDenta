@@ -33,6 +33,7 @@ import { Route as ProtectedphysicalAssetPeripheralsIndexImport } from './routes/
 import { Route as ProtectedclinicTreatmentsIndexImport } from './routes/_protected/(clinic)/treatments/index'
 import { Route as ProtectedclinicStaffListIndexImport } from './routes/_protected/(clinic)/staff-list/index'
 import { Route as ProtectedphysicalAssetStocksNewImport } from './routes/_protected/(physical-asset)/stocks/new'
+import { Route as ProtectedfinanceBillsBillIdImport } from './routes/_protected/(finance)/bills.$billId'
 import { Route as ProtectedclinicTreatmentsTreatmentIdImport } from './routes/_protected/(clinic)/treatments/$treatmentId'
 import { Route as ProtectedclinicStaffListStaffIdImport } from './routes/_protected/(clinic)/staff-list/$staffId'
 import { Route as ProtectedphysicalAssetStocksOrdersNewImport } from './routes/_protected/(physical-asset)/stocks/orders/new'
@@ -182,6 +183,13 @@ const ProtectedphysicalAssetStocksNewRoute =
     id: '/new',
     path: '/new',
     getParentRoute: () => ProtectedphysicalAssetStocksRoute,
+  } as any)
+
+const ProtectedfinanceBillsBillIdRoute =
+  ProtectedfinanceBillsBillIdImport.update({
+    id: '/(finance)/bills/$billId',
+    path: '/bills/$billId',
+    getParentRoute: () => ProtectedLayoutRoute,
   } as any)
 
 const ProtectedclinicTreatmentsTreatmentIdRoute =
@@ -379,6 +387,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedclinicTreatmentsTreatmentIdImport
       parentRoute: typeof ProtectedLayoutImport
     }
+    '/_protected/(finance)/bills/$billId': {
+      id: '/_protected/(finance)/bills/$billId'
+      path: '/bills/$billId'
+      fullPath: '/bills/$billId'
+      preLoaderRoute: typeof ProtectedfinanceBillsBillIdImport
+      parentRoute: typeof ProtectedLayoutImport
+    }
     '/_protected/(physical-asset)/stocks/new': {
       id: '/_protected/(physical-asset)/stocks/new'
       path: '/new'
@@ -523,6 +538,7 @@ interface ProtectedLayoutRouteChildren {
   ProtectedphysicalAssetStocksRoute: typeof ProtectedphysicalAssetStocksRouteWithChildren
   ProtectedclinicStaffListStaffIdRoute: typeof ProtectedclinicStaffListStaffIdRoute
   ProtectedclinicTreatmentsTreatmentIdRoute: typeof ProtectedclinicTreatmentsTreatmentIdRoute
+  ProtectedfinanceBillsBillIdRoute: typeof ProtectedfinanceBillsBillIdRoute
   ProtectedclinicStaffListIndexRoute: typeof ProtectedclinicStaffListIndexRoute
   ProtectedclinicTreatmentsIndexRoute: typeof ProtectedclinicTreatmentsIndexRoute
 }
@@ -542,6 +558,7 @@ const ProtectedLayoutRouteChildren: ProtectedLayoutRouteChildren = {
   ProtectedclinicStaffListStaffIdRoute: ProtectedclinicStaffListStaffIdRoute,
   ProtectedclinicTreatmentsTreatmentIdRoute:
     ProtectedclinicTreatmentsTreatmentIdRoute,
+  ProtectedfinanceBillsBillIdRoute: ProtectedfinanceBillsBillIdRoute,
   ProtectedclinicStaffListIndexRoute: ProtectedclinicStaffListIndexRoute,
   ProtectedclinicTreatmentsIndexRoute: ProtectedclinicTreatmentsIndexRoute,
 }
@@ -570,6 +587,7 @@ export interface FileRoutesByFullPath {
   '/stocks': typeof ProtectedphysicalAssetStocksRouteWithChildren
   '/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
+  '/bills/$billId': typeof ProtectedfinanceBillsBillIdRoute
   '/stocks/new': typeof ProtectedphysicalAssetStocksNewRoute
   '/staff-list': typeof ProtectedclinicStaffListIndexRoute
   '/treatments': typeof ProtectedclinicTreatmentsIndexRoute
@@ -601,6 +619,7 @@ export interface FileRoutesByTo {
   '/sales': typeof ProtectedfinanceSalesRoute
   '/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
+  '/bills/$billId': typeof ProtectedfinanceBillsBillIdRoute
   '/stocks/new': typeof ProtectedphysicalAssetStocksNewRoute
   '/staff-list': typeof ProtectedclinicStaffListIndexRoute
   '/treatments': typeof ProtectedclinicTreatmentsIndexRoute
@@ -635,6 +654,7 @@ export interface FileRoutesById {
   '/_protected/(physical-asset)/stocks': typeof ProtectedphysicalAssetStocksRouteWithChildren
   '/_protected/(clinic)/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/_protected/(clinic)/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
+  '/_protected/(finance)/bills/$billId': typeof ProtectedfinanceBillsBillIdRoute
   '/_protected/(physical-asset)/stocks/new': typeof ProtectedphysicalAssetStocksNewRoute
   '/_protected/(clinic)/staff-list/': typeof ProtectedclinicStaffListIndexRoute
   '/_protected/(clinic)/treatments/': typeof ProtectedclinicTreatmentsIndexRoute
@@ -670,6 +690,7 @@ export interface FileRouteTypes {
     | '/stocks'
     | '/staff-list/$staffId'
     | '/treatments/$treatmentId'
+    | '/bills/$billId'
     | '/stocks/new'
     | '/staff-list'
     | '/treatments'
@@ -700,6 +721,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/staff-list/$staffId'
     | '/treatments/$treatmentId'
+    | '/bills/$billId'
     | '/stocks/new'
     | '/staff-list'
     | '/treatments'
@@ -732,6 +754,7 @@ export interface FileRouteTypes {
     | '/_protected/(physical-asset)/stocks'
     | '/_protected/(clinic)/staff-list/$staffId'
     | '/_protected/(clinic)/treatments/$treatmentId'
+    | '/_protected/(finance)/bills/$billId'
     | '/_protected/(physical-asset)/stocks/new'
     | '/_protected/(clinic)/staff-list/'
     | '/_protected/(clinic)/treatments/'
@@ -805,6 +828,7 @@ export const routeTree = rootRoute
         "/_protected/(physical-asset)/stocks",
         "/_protected/(clinic)/staff-list/$staffId",
         "/_protected/(clinic)/treatments/$treatmentId",
+        "/_protected/(finance)/bills/$billId",
         "/_protected/(clinic)/staff-list/",
         "/_protected/(clinic)/treatments/"
       ]
@@ -882,6 +906,10 @@ export const routeTree = rootRoute
     },
     "/_protected/(clinic)/treatments/$treatmentId": {
       "filePath": "_protected/(clinic)/treatments/$treatmentId.tsx",
+      "parent": "/_protected"
+    },
+    "/_protected/(finance)/bills/$billId": {
+      "filePath": "_protected/(finance)/bills.$billId.tsx",
       "parent": "/_protected"
     },
     "/_protected/(physical-asset)/stocks/new": {

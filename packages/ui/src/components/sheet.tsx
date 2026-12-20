@@ -1,9 +1,8 @@
 import * as SheetPrimitive from '@radix-ui/react-dialog';
-import { XIcon } from 'lucide-react';
 import type * as React from 'react';
 
 import { cn } from '@repo/ui/lib/utils';
-import { Button } from './button';
+import { ModalCloseButton } from './modal-close-button';
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />;
@@ -77,25 +76,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        {typeof onClose === 'function' && (
-          <Button
-            variant="ghost"
-            onClick={(e) => {
-              onClose();
-              e.stopPropagation();
-            }}
-            className="focus:bg-gray-200 p-1.5 rounded-full data-[state=open]:bg-secondary absolute top-3 right-5  opacity-70 transition-opacity hover:opacity-100 focus:outline-hidden disabled:pointer-events-none"
-          >
-            <XIcon className="size-6 text-gray-500" />
-            <span className="sr-only">Close</span>
-          </Button>
-        )}
-        {typeof onClose !== 'function' && (
-          <SheetPrimitive.Close className="focus:bg-gray-200 p-1.5 rounded-full data-[state=open]:bg-secondary absolute top-3 right-5  opacity-70 transition-opacity hover:opacity-100 focus:outline-hidden disabled:pointer-events-none">
-            <XIcon className="size-6 text-gray-500" />
-            <span className="sr-only">Close</span>
-          </SheetPrimitive.Close>
-        )}
+        <ModalCloseButton className="top-3 right-5" onClose={onClose} />
       </SheetPrimitive.Content>
     </SheetPortal>
   );

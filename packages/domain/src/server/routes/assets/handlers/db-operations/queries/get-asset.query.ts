@@ -57,6 +57,10 @@ export async function getAsset(
       't.createdAt',
       't.amount',
       't.note',
+      sql<'account' | 'bill'>`'account'::text`.as('targetType'),
+      sql<string>`case when src.id = ${id} then dest.id else src.id end`.as(
+        'targetId',
+      ),
       sql<string>`case when src.id = ${id} then 'Sent to' else 'Received from' end`.as(
         'label',
       ),
@@ -107,6 +111,8 @@ export async function getAsset(
       sql<Date>`coalesce(payment."createdAt",b."createdAt")`.as('createdAt'),
       sql<string>`b.amount::numeric`.as('amount'),
       sql<string | null>`null::text`.as('note'),
+      sql<'account' | 'bill'>`'bill'::text`.as('targetType'),
+      sql<string>`b.id::text`.as('targetId'),
       sql<string>`case when b."billType" = 'TREATMENT_FEE' then 'Treatment payment from' else 'Booking fee from' end`.as(
         'label',
       ),

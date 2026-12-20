@@ -31,6 +31,9 @@ and desktop, `h-14` bordered header with optional `headerAction`, scrollable
 body, and sticky bordered footer). Avoid hand-rolling feature-local `Sheet`
 wrappers.
 
+Shared sheets and dialogs use `ModalCloseButton` with a hover-only background. Darken the
+X for keyboard focus without a ring because Radix can focus Close on open.
+
 - For forms that own `useForm` at the same level as the sheet, pass `onSubmit`
   and `footer={<SheetFormActions ... />}` (`apps/webapp/src/components/dialog/SheetFormActions.tsx`)
   directly to `DialogDrawer`.

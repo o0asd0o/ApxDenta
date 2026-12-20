@@ -1,10 +1,10 @@
 'use client';
 
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { XIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { cn, focusRing } from '@repo/ui/lib/utils';
+import { cn } from '@repo/ui/lib/utils';
+import { ModalCloseButton } from './modal-close-button';
 
 function Dialog({
   ...props
@@ -63,15 +63,7 @@ function DialogContent({
         {...props}
       >
         {children}
-        <DialogPrimitive.Close
-          className={cn(
-            "focus:bg-gray-200 rounded-full p-2 transition duration-100 ring-offset-background data-[state=open]:bg-accent data-[state=open]:text-muted-foreground absolute top-4 right-4 opacity-70 hover:opacity-100 disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-            focusRing,
-          )}
-        >
-          <XIcon className="size-6" />
-          <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
+        <ModalCloseButton className="top-4 right-4" />
       </DialogPrimitive.Content>
     </DialogPortal>
   );
