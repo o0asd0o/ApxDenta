@@ -48,14 +48,20 @@ const inputSchema = z.object({
 export type UpdatePatientParams = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: UpdatePatientParams) => {
-  try {
-    const { patientId, ...updateData } = input;
-    await updatePatient(ctx.db, patientId, updateData);
-    return { status: 'SUCCESS' as const, data: null };
-  } catch (error) {
+  if (!ctx.organizationId)
+    throw errors.unauthorized('Missing organization context');
+  const { patientId, ...updateData } = input;
+  const updated = await updatePatient(
+    ctx.db,
+    ctx.organizationId,
+    patientId,
+    updateData,
+  ).catch((error) => {
     console.error('Error updating patient information:', error);
     throw errors.serverError();
-  }
+  });
+  if (!updated) throw errors.notFound('Patient');
+  return { status: 'SUCCESS' as const, data: null };
 };
 
 export { inputSchema, handler };

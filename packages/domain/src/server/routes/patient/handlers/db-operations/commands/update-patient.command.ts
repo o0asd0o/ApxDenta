@@ -5,6 +5,7 @@ type UpdateData = Omit<UpdatePatientParams['input'], 'patientId'>;
 
 export const updatePatient = async (
   db: DatabaseInstance,
+  organizationId: string,
   patientId: string,
   data: UpdateData,
 ) => {
@@ -39,9 +40,11 @@ export const updatePatient = async (
   if (data.lat !== undefined) updateValues.lat = data.lat;
   if (data.long !== undefined) updateValues.long = data.long;
 
-  await db
+  return db
     .updateTable('Patient')
     .set(updateValues)
     .where('id', '=', patientId)
-    .execute();
+    .where('organizationId', '=', organizationId)
+    .returning('id')
+    .executeTakeFirst();
 };

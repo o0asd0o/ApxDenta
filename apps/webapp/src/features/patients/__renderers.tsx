@@ -1,5 +1,6 @@
 import { Button, V2 } from '@repo/ui/components';
-import { EditIcon, MoreVertical, Trash2 } from 'lucide-react';
+import { useNavigate } from '@tanstack/react-router';
+import { EditIcon, Eye, MoreVertical, Trash2 } from 'lucide-react';
 import {
   useDeletePatientAction,
   useUpdatePatientAction,
@@ -11,6 +12,7 @@ export const RenderPatientActions = (actions: {
   name: string;
   original: PatientColumnType;
 }) => {
+  const navigate = useNavigate();
   const onShowUpdateModal = useUpdatePatientAction();
   const onShowDeleteModal = useDeletePatientAction();
 
@@ -27,6 +29,16 @@ export const RenderPatientActions = (actions: {
           <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
           <V2.DropdownMenuSeparator />
           <V2.DropdownMenuGroup>
+            <V2.DropdownMenuItem
+              onClick={() =>
+                navigate({
+                  to: '/patients/$patientId',
+                  params: { patientId: actions.patientId },
+                })
+              }
+            >
+              <Eye className="size-4" /> View Details
+            </V2.DropdownMenuItem>
             <V2.DropdownMenuItem
               onClick={() =>
                 onShowUpdateModal({

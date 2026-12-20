@@ -7,6 +7,9 @@ export const invalidatePatientsList = async (
 ) => {
   await Promise.all([
     queryClient.invalidateQueries({
+      queryKey: trpc.patients.getPatient.queryKey(),
+    }),
+    queryClient.invalidateQueries({
       queryKey: trpc.patients.getAllPatients.queryKey(),
     }),
     queryClient.invalidateQueries({

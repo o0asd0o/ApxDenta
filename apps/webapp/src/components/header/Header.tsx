@@ -18,6 +18,7 @@ const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
 
   // Protected
   '/patients': 'Patients',
+  '/patients/$patientId': 'Patients',
   '/reservations': 'Reservations',
   '/payment-methods': 'Payment Methods',
   '/peripherals': 'Peripherals',

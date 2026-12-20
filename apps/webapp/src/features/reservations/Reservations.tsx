@@ -4,6 +4,7 @@ import {
   Root,
   TabContent,
 } from '@/components/tabs/NavigationTabs';
+import { invalidatePatientsList } from '@/features/patients/__common/queries';
 import { useDeferredDisclosure } from '@/hooks/use-deferred-disclosure';
 import { useTRPC } from '@/lib/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -65,6 +66,11 @@ const Reservations: React.FC = () => {
   const [activeTab, setActiveTab] = useQueryState('tab', {
     defaultValue: 'calendar',
   });
+  const [patientId, setPatientId] = useQueryState('patientId');
+  const { data: selected, isPending: loadingPatient } = useQuery({
+    ...trpc.patients.getPatient.queryOptions({ patientId: patientId ?? '' }),
+    enabled: Boolean(patientId),
+  });
   const [viewMode, setViewMode] = useState<ViewMode>('Day');
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedDoctorId, setSelectedDoctorId] = useState('all');
@@ -85,9 +91,10 @@ const Reservations: React.FC = () => {
   const { data: staffList } = useQuery(
     trpc.staffs.getAllStaffs.queryOptions({ type: 'DOCTOR' }),
   );
-  const { data: patientList } = useQuery(
-    trpc.patients.getAllPatients.queryOptions({ isActive: true }),
-  );
+  const { data: patientList } = useQuery({
+    ...trpc.patients.getAllPatients.queryOptions({ isActive: true }),
+    enabled: !patientId,
+  });
   const { data: treatmentList, isLoading: treatmentsLoading } = useQuery({
     ...trpc.treatments.getReservationTreatmentOptions.queryOptions({
       staffId: waitlist.value?.doctor.id ?? '',
@@ -112,8 +119,12 @@ const Reservations: React.FC = () => {
   }, [staffList?.data]);
 
   const patientOptions = useMemo(() => {
+    if (patientId)
+      return selected?.data
+        ? [mapApiPatientToReservationPatient(selected.data)]
+        : [];
     return (patientList?.data ?? []).map(mapApiPatientToReservationPatient);
-  }, [patientList?.data]);
+  }, [patientList?.data, patientId, selected]);
 
   const treatmentOptions = useMemo(() => {
     const slotDoctorTreatmentIds = waitlist.value?.doctor.assignedTreatmentIds;
@@ -153,9 +164,15 @@ const Reservations: React.FC = () => {
   }, [peripheralSetList?.data, reservations, waitlist.value]);
 
   const invalidateReservations = async () => {
-    await queryClient.invalidateQueries({
-      queryKey: trpc.reservations.getAllReservations.queryKey(),
-    });
+    await Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: trpc.reservations.getAllReservations.queryKey(),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: trpc.patients.getPatientRecord.queryKey(),
+      }),
+      invalidatePatientsList(queryClient, trpc),
+    ]);
   };
 
   const { mutateAsync: createReservation, isPending: isCreatingReservation } =
@@ -229,6 +246,7 @@ const Reservations: React.FC = () => {
       peripheralSetId: input.peripheralSetId,
       note: input.note ?? null,
     });
+    if (patientId) void setPatientId(null);
   };
 
   const handleConfirmReschedule = async () => {
@@ -266,6 +284,28 @@ const Reservations: React.FC = () => {
           value="calendar"
           className="py-5 gap-5 flex flex-col flex-1 min-h-0 overflow-hidden"
         >
+          {patientId && (
+            <div className="flex items-center justify-between gap-2 rounded-md bg-primary/5 px-4 py-2 text-sm">
+              <span>
+                {loadingPatient ? (
+                  'Loading patient…'
+                ) : patientOptions[0] ? (
+                  <>
+                    Choose a time for <strong>{patientOptions[0].name}</strong>
+                  </>
+                ) : (
+                  'Patient unavailable'
+                )}
+              </span>
+              <button
+                type="button"
+                className="text-primary"
+                onClick={() => setPatientId(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          )}
           {/* Calendar header */}
           <CalendarHeader
             date={selectedDate}
@@ -282,7 +322,8 @@ const Reservations: React.FC = () => {
 
           {/* Calendar view */}
           <div className="flex-1 min-h-0 overflow-hidden">
-            {reservationsLoading ? (
+            {patientId &&
+            !patientOptions.length ? null : reservationsLoading ? (
               <div className="flex h-full items-center justify-center rounded-lg border bg-white text-sm font-medium text-gray-500">
                 Loading reservations...
               </div>
@@ -329,6 +370,7 @@ const Reservations: React.FC = () => {
                 slot={waitlist.value}
                 doctors={doctors}
                 patients={patientOptions}
+                initialPatient={patientId ? patientOptions[0] : undefined}
                 treatments={treatmentOptions}
                 peripheralSets={peripheralSetOptions}
                 reservations={reservations}

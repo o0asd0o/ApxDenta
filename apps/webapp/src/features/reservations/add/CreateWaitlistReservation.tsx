@@ -51,6 +51,7 @@ type Props = {
   slot: ReservationAddSlot;
   doctors: Doctor[];
   patients: Patient[];
+  initialPatient?: Patient;
   treatments: TreatmentOption[];
   peripheralSets: PeripheralSetOption[];
   reservations: Reservation[];
@@ -60,7 +61,10 @@ type Props = {
   isSaving?: boolean;
 };
 
-const getDefaultFormValues = (slot: ReservationAddSlot): FormFieldValues => ({
+const getDefaultFormValues = (
+  slot: ReservationAddSlot,
+  patient?: Patient,
+): FormFieldValues => ({
   doctorId: slot.doctor.id,
   date: getDateKey(slot.date),
   startTime: formatTimeValue(slot.startTime),
@@ -69,10 +73,12 @@ const getDefaultFormValues = (slot: ReservationAddSlot): FormFieldValues => ({
   peripheralSetId: '',
   note: '',
   attachedFiles: [],
-  patientId: '',
-  patientName: '',
-  email: '',
-  phoneNumber: '',
+  patientId: patient?.id ?? '',
+  patientName: patient?.name ?? '',
+  email: patient?.email ?? '',
+  phoneNumber: patient?.phoneNumber ?? '',
+  age: patient?.age,
+  gender: patient?.gender,
   lastDentalVisit: '',
   dentalCareStart: '',
   washTeethFrequency: '',
@@ -80,6 +86,7 @@ const getDefaultFormValues = (slot: ReservationAddSlot): FormFieldValues => ({
   changeToothBrushFrequency: '',
   usingMouthWash: true,
   usingDentalFloss: true,
+  ...patient?.oralHygieneHabits,
 });
 
 export const CreateWaitlistReservation: React.FC<Props> = ({
@@ -88,6 +95,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
   slot,
   doctors,
   patients,
+  initialPatient,
   treatments,
   peripheralSets,
   reservations,
@@ -104,12 +112,8 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
     resolver: zodResolver(
       stepper.current.schema as ZodType<FormFieldValues>,
     ) as Resolver<FormFieldValues>,
-    defaultValues: getDefaultFormValues(slot),
+    defaultValues: getDefaultFormValues(slot, initialPatient),
   });
-
-  React.useEffect(() => {
-    form.reset(getDefaultFormValues(slot));
-  }, [form, slot]);
 
   const startTimeValue = form.watch('startTime');
   const endTimeValue = form.watch('endTime');
@@ -320,7 +324,7 @@ export const CreateWaitlistReservation: React.FC<Props> = ({
 
     try {
       await onCreateReservation(input);
-      form.reset(getDefaultFormValues(slot));
+      form.reset(getDefaultFormValues(slot, initialPatient));
       setOpen(false);
       toast.success(`${input.patient.name} - successfully registered`, {
         description: '#RSVA001 is waiting for payment',

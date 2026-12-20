@@ -51,3 +51,7 @@ _Avoid_: Payment, sale
 **Payment Method**:
 A configured way an Organization accepts patient payments at billing (built-in `Cash`, clinic receiving `Bank Account`, or a future third-party gateway). Distinct from a `Clinic Account`: a Payment Method describes *how* a patient pays and may optionally link to a `Clinic Account` where collected funds settle.
 _Avoid_: Clinic account, payment channel, payout account
+
+**Odontogram**:
+A Patient’s dental chart showing individual teeth and their recorded conditions and Treatments.
+_Avoid_: Tooth map, dental diagram

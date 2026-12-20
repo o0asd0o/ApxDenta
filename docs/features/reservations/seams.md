@@ -108,3 +108,7 @@ determines whether a time slot is bookable; the doctor is a separate axis.
 - Invariants:
 - Extension points:
 - Avoid:
+
+## Booking from patient details
+
+`/reservations?patientId=…` loads the selected Patient independently of list pagination. Choosing a calendar slot prefills the waitlist form. Cancel on the calendar or successful creation clears the patient selection. Creation and rescheduling invalidate the patient record query.
