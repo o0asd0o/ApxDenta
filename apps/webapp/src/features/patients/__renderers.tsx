@@ -35,7 +35,6 @@ export const RenderPatientActions: React.FC<Props> = ({
         </V2.DropdownMenuTrigger>
         <V2.DropdownMenuContent className="min-w-46">
           <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
-          <V2.DropdownMenuSeparator />
           <V2.DropdownMenuGroup>
             <V2.DropdownMenuItem
               onClick={() =>
@@ -75,7 +74,6 @@ export const RenderPatientActions: React.FC<Props> = ({
               </span>
             </V2.DropdownMenuItem>
           </V2.DropdownMenuGroup>
-          <V2.DropdownMenuSeparator />
         </V2.DropdownMenuContent>
       </V2.DropdownMenu>
     </div>

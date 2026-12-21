@@ -29,21 +29,23 @@ const PopularTreatmentList: React.FC<Props> = ({ treatments, onSelect }) => {
           <button
             key={treatment.id}
             type="button"
-            className="flex items-center gap-3 rounded-md bg-gray-50 px-4 py-3 text-left transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 rounded-md bg-gray-50 px-4 py-3 text-left transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary xs:flex"
             onClick={() => onSelect(treatment.id)}
           >
-            <span className="h-6 w-1 rounded-full bg-primary" />
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-gray-900 max-w-[211px]">
+            <span className="row-span-2 h-6 w-1 shrink-0 rounded-full bg-primary" />
+            <span className="min-w-0 flex-1 wrap-anywhere text-sm font-semibold text-gray-900 xs:max-w-[211px] xs:truncate">
               {treatment.name}
             </span>
-            <span className="whitespace-nowrap text-sm text-gray-700">
-              {formatTreatmentDuration(treatment.duration)}
-            </span>
-            <span className="h-5 w-px bg-gray-200" />
-            <span className="whitespace-nowrap text-sm text-gray-400">
-              Start from{' '}
-              <span className="font-semibold text-gray-900">
-                {formatCurrency(treatment.pricePerDuration)}
+            <span className="col-start-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm xs:flex-nowrap">
+              <span className="whitespace-nowrap text-gray-700">
+                {formatTreatmentDuration(treatment.duration)}
+              </span>
+              <span className="hidden h-5 w-px shrink-0 bg-gray-200 xs:block" />
+              <span className="text-gray-400 xs:whitespace-nowrap">
+                Start from{' '}
+                <span className="font-semibold text-gray-900">
+                  {formatCurrency(treatment.pricePerDuration)}
+                </span>
               </span>
             </span>
           </button>

@@ -77,6 +77,7 @@ const CreateWaitlistReservation: React.FC<Props> = ({
         setOpen={setOpen}
         title="Add patient to waitlist"
         onSubmit={form.handleSubmit(onSubmit)}
+        bodyClassName="grid-cols-1 max-xs:px-4"
         footer={
           <SheetFormActions
             cancelLabel={stepper.isFirst ? 'Cancel' : 'Back'}
