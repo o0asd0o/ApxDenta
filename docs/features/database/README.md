@@ -12,6 +12,12 @@ Prisma schema, migrations, database client exports, and seed fixtures under `pac
 - `packages/domain/src/db/prisma/migrations/**`
 - `packages/domain/src/db/seeder-fixtures/**`
 
+## Production Migrations
+
+- Prisma schema and migration history are owned by `@repo/domain` (`packages/domain/src/db/prisma/schema.prisma`) and read `SERVER_POSTGRES_URL` from the process environment.
+- Use `bun run db:migrate:deploy` (which runs `prisma migrate deploy` in `packages/domain` without `.env.local`) for CI/Coolify deployments — never `prisma migrate dev`.
+- Use `bun run build:server:deploy` to run `prisma migrate deploy` as a pre-build step before building `@repo/server...` (requires `SERVER_POSTGRES_URL` to be available and reachable at build time), or `bun run start:server:deploy` to run migrations right before starting `@repo/server`.
+
 ## Reservation Conflict Boundary
 
 Reservations are scheduled against a `PeripheralSet` (a configured facility
