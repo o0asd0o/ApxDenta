@@ -280,6 +280,13 @@ export const mapApiReservationToReservation = (
 
 export const getDateKey = (date: Date) => date.toISOString().slice(0, 10);
 
+export const getWeekStart = (date: Date) => {
+  const monday = new Date(date);
+  monday.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+
+  return monday;
+};
+
 export const getDateAtTime = (date: Date, time: string) => {
   const [hour = '0', minute = '0'] = time.split(':');
   const nextDate = new Date(date);

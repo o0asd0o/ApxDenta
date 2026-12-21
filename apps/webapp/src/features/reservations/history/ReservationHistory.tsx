@@ -20,6 +20,7 @@ import {
 } from '../components/reservationFilters';
 import type { Doctor, Reservation } from '../components/types';
 import { historyColumns } from './__columns';
+import { historyDatePresets } from './__helpers';
 import HistorySummary from './HistorySummary';
 
 type Props = {
@@ -35,6 +36,7 @@ const ReservationHistory: React.FC<Props> = ({
   const [input, setInput] = useState('');
   const search = useDebouncedValue(input.trim(), 300);
   const [range, setRange] = useState<DateRange>();
+  const today = new Date();
   const [doctorId, setDoctorId] = useState('all');
   const [filters, setFilters] = useState<ReservationFilterType>({});
   const [filterOpen, setFilterOpen] = useState(false);
@@ -49,7 +51,7 @@ const ReservationHistory: React.FC<Props> = ({
       search: search || undefined,
       staffId: doctorId === 'all' ? undefined : doctorId,
       from: range?.from,
-      until: dayjs(range?.to ?? range?.from)
+      until: dayjs(range?.to ?? range?.from ?? today)
         .startOf('day')
         .add(1, 'day')
         .toDate(),
@@ -101,7 +103,8 @@ const ReservationHistory: React.FC<Props> = ({
           aria-label="Reservation date range"
           placeholder="All dates through today"
           className="sm:w-auto"
-          disabledDays={{ after: new Date() }}
+          disabledDays={{ after: today }}
+          presets={historyDatePresets(today)}
           value={range}
           onChange={(next) => {
             setRange(

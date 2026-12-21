@@ -52,7 +52,9 @@ procedures for `getAllReservations`, `getReservation`, `createReservation`, and
 Log History shows one current row per non-archived Reservation through today.
 It does not store prior edits. `getReservationHistory` filters scheduled
 starts from local midnight through the selected end date (exclusive next
-midnight). Calendar overlap rules stay separate. Status totals cover all
+midnight). Preset weeks start Monday like the calendar. Rolling ranges
+include today, and previous weeks and months cover the full calendar period.
+Calendar overlap rules stay separate. Status totals cover all
 filtered pages. Treatment choices include historical Treatments outside
 the current page. Invalidate both lists when a Reservation changes.
 

@@ -11,6 +11,7 @@ import { invalidateReservationLists } from './__common/queries';
 import {
   formatTimeValue,
   getDateAtTime,
+  getWeekStart,
   mapApiDoctorToReservationDoctor,
   mapApiPatientToReservationPatient,
   mapApiPeripheralSetToPeripheralSet,
@@ -31,22 +32,10 @@ import {
 import type { Reservation, ViewMode } from './components/types';
 
 const getCalendarQueryRange = (date: Date, viewMode: ViewMode) => {
-  const from = new Date(date);
+  const from = viewMode === 'Day' ? new Date(date) : getWeekStart(date);
   from.setHours(0, 0, 0, 0);
-
-  if (viewMode === 'Day') {
-    const to = new Date(from);
-    to.setDate(to.getDate() + 1);
-
-    return { from, to };
-  }
-
-  const day = from.getDay();
-  const diff = from.getDate() - day + (day === 0 ? -6 : 1);
-  from.setDate(diff);
-
   const to = new Date(from);
-  to.setDate(to.getDate() + 7);
+  to.setDate(to.getDate() + (viewMode === 'Day' ? 1 : 7));
 
   return { from, to };
 };
@@ -228,14 +217,10 @@ export const useReservationsCalendar = () => {
     }));
   }, [selectedDoctorId, filteredReservations, doctors]);
 
-  const weekStartDate = useMemo(() => {
-    const date = new Date(selectedDate);
-    const day = date.getDay();
-    const diff = date.getDate() - day + (day === 0 ? -6 : 1);
-    date.setDate(diff);
-
-    return date;
-  }, [selectedDate]);
+  const weekStartDate = useMemo(
+    () => getWeekStart(selectedDate),
+    [selectedDate],
+  );
 
   const showNoFilterResults =
     hasActiveFilters && filteredReservations.length === 0;
