@@ -76,6 +76,10 @@ _Avoid_: Medical Service, tooth finding
 The outcome of one Reservation, including each tooth or arch outcome, components and medicines used, and follow-up advice.
 _Avoid_: Medical Checkup, treatment plan, appointment note
 
+**Medical Record Draft**:
+One user's unfinished outcomes and Treatment Summary for a submitted Medical Checkup. Only the author can resume it.
+_Avoid_: Medical Checkup Draft, completed Medical Record
+
 **Treatment Summary**:
 The completed Treatments for one Reservation and the components and medicines used for each.
 _Avoid_: Treatment plan, bill

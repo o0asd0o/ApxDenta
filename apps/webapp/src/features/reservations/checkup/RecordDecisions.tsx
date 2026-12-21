@@ -3,22 +3,39 @@ import { Check, Clock3 } from 'lucide-react';
 import React from 'react';
 
 import ToothIcon from '@/assets/tooth';
-import { cn } from '@/lib/utils';
+import PillTabs from '@/components/PillTabs';
 
 import type { RecordGroup, RecordRow } from './record';
 
-type Props = { group: RecordGroup; update: (rows: RecordRow[]) => void };
+const choices = [
+  {
+    value: 'done',
+    label: (
+      <>
+        <Check /> Done
+      </>
+    ),
+  },
+  {
+    value: 'pending',
+    label: (
+      <>
+        <Clock3 /> Not Done
+      </>
+    ),
+  },
+];
+
+type Props = {
+  group: RecordGroup;
+  update: (row: RecordRow, timing?: 'blur') => void;
+};
 
 const RecordDecisions: React.FC<Props> = ({ group, update }) => {
-  const change = (index: number, fields: Partial<RecordRow>) =>
-    update(
-      group.rows.map((row, i) => (i === index ? { ...row, ...fields } : row)),
-    );
-
   return (
     <section className="rounded-xl bg-white px-4 py-3">
       <h3 className="pb-3 font-semibold text-base break-words">{group.name}</h3>
-      {group.rows.map((row, i) => {
+      {group.rows.map((row) => {
         const label = row.area === 'TOOTH' ? 'Tooth ' + row.badge : row.label;
 
         return (
@@ -37,28 +54,18 @@ const RecordDecisions: React.FC<Props> = ({ group, update }) => {
                 </span>
                 {row.label}
               </span>
-              <div className="inline-flex rounded-md border">
-                {[true, false].map((done) => (
-                  <button
-                    key={String(done)}
-                    type="button"
-                    aria-pressed={row.done === done}
-                    className={cn(
-                      'flex cursor-pointer items-center justify-center gap-1 rounded-md px-3 py-2 text-xs font-medium text-slate-500 hover:bg-slate-50',
-                      row.done === done &&
-                        (done
-                          ? 'bg-primary/5 text-primary ring-1 ring-primary'
-                          : 'bg-red-50 text-red-700 ring-1 ring-red-400'),
-                    )}
-                    onClick={() =>
-                      change(i, { done, reason: done ? '' : row.reason })
-                    }
-                  >
-                    {done ? <Check size={15} /> : <Clock3 size={14} />}
-                    {done ? 'Done' : 'Not Done'}
-                  </button>
-                ))}
-              </div>
+              <PillTabs
+                activationMode="manual"
+                ariaLabel={group.name + ' · ' + label}
+                className="rounded-full [&>button]:rounded-full [&>button]:text-xs [&>button]:text-slate-500 [&>button[data-state=active]]:text-primary"
+                tabs={choices}
+                selectedTab={
+                  row.done === undefined ? '' : row.done ? 'done' : 'pending'
+                }
+                onChangeTab={(value) =>
+                  update({ ...row, done: value === 'done', reason: '' })
+                }
+              />
             </div>
             {row.done === false && (
               <label className="grid gap-1 text-xs font-medium">
@@ -75,7 +82,7 @@ const RecordDecisions: React.FC<Props> = ({ group, update }) => {
                   placeholder="Type a reason…"
                   value={row.reason}
                   onChange={(event) =>
-                    change(i, { reason: event.target.value })
+                    update({ ...row, reason: event.target.value }, 'blur')
                   }
                 />
               </label>

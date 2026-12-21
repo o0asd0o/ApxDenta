@@ -1,12 +1,19 @@
 import type { AppRouter } from '@repo/domain/server';
 import {
   saveCheckupDraftSchema,
+  saveRecordDraftSchema,
   saveMedicalRecordSchema,
   finishReservationSchema,
   type SaveMedicalRecordInput,
 } from '@repo/schemas';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { createTRPCClient } from '@trpc/client';
 import { observable } from '@trpc/server/observable';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,6 +58,7 @@ const useDesktopViewport = () => {
 
 const data: CheckupData = {
   progress: undefined,
+  recordProgress: undefined,
   bills: [],
   reservation: {
     age: 30,
@@ -229,11 +237,15 @@ describe('reservation details', () => {
                   },
                 });
               else {
-                if (op.path === 'reservations.saveMedicalRecord') {
+                if (op.path === 'reservations.saveRecordDraft') {
+                  const { progress } = saveRecordDraftSchema.parse(op.input);
+                  detail = { ...detail, recordProgress: progress };
+                } else if (op.path === 'reservations.saveMedicalRecord') {
                   const saved = saveMedicalRecordSchema.parse(op.input);
                   writes.push(saved);
                   detail = {
                     ...detail,
+                    recordProgress: undefined,
                     editable: false,
                     current: {
                       ...current,
@@ -287,16 +299,51 @@ describe('reservation details', () => {
     expect(screen.getByText('Finish').hasAttribute('disabled')).toBe(true);
     fireEvent.click(add);
     await screen.findByText('Mandible');
-    expect(screen.getByText('Save Record').hasAttribute('disabled')).toBe(true);
-    fireEvent.click(screen.getAllByText('Done')[0]);
-    fireEvent.click(screen.getAllByText('Done')[1]);
-    fireEvent.click(screen.getAllByText('Not Done')[2]);
+    const drawer = screen.getByRole('dialog', { name: 'Add Medical Record' });
+    expect(screen.getByText('Next').hasAttribute('disabled')).toBe(true);
+    fireEvent.mouseDown(screen.getAllByRole('tab', { name: 'Done' })[0]);
+    await waitFor(() =>
+      expect(detail.recordProgress?.outcomes).toHaveLength(1),
+    );
+    fireEvent.mouseDown(screen.getAllByRole('tab', { name: 'Done' })[1]);
+    fireEvent.mouseDown(screen.getAllByRole('tab', { name: 'Not Done' })[2]);
+    await screen.findByText('Draft saved');
     fireEvent.change(screen.getByLabelText('Reason for Mandible'), {
       target: { value: 'Later' },
     });
-    fireEvent.click(screen.getByText('Save Record'));
-    await screen.findByText('Treatment Summary');
+    expect(detail.recordProgress?.outcomes[2].reason).toBe('');
+    fireEvent.blur(screen.getByLabelText('Reason for Mandible'));
+    await waitFor(() =>
+      expect(detail.recordProgress?.outcomes[2].reason).toBe('Later'),
+    );
+    fireEvent.click(screen.getByText('Next'));
+    const price = await screen.findByLabelText('Filling price');
+    expect(drawer.contains(price)).toBe(true);
+    expect(
+      screen
+        .getByRole('tab', { name: 'Treatment Summary' })
+        .getAttribute('aria-current'),
+    ).toBe('step');
     fireEvent.click(screen.getByRole('button', { name: 'Increase Composite' }));
+    fireEvent.change(price, { target: { value: '670.50' } });
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(writes).toHaveLength(0);
+    expect(screen.getByText('Finish').hasAttribute('disabled')).toBe(true);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Resume Medical Record' }),
+    );
+    await screen.findByDisplayValue('670.50');
+    await waitFor(() =>
+      expect(
+        detail.recordProgress?.summary.find(
+          (item) => item.treatmentId === 'filling',
+        )?.price,
+      ).toBe('670.50'),
+    );
+    fireEvent.click(screen.getByText('Previous'));
+    await screen.findByDisplayValue('Later');
+    fireEvent.click(screen.getByText('Next'));
+    await screen.findByDisplayValue('670.50');
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByText('Edit Medical Record');
     expect(writes[0].outcomes).toMatchObject([
@@ -305,6 +352,7 @@ describe('reservation details', () => {
       { area: 'MANDIBLE', done: false, reason: 'Later' },
     ]);
     expect(writes[0].summary[0].components).toEqual([{ id: 'c', quantity: 2 }]);
+    expect(writes[0].summary[0].price).toBe('670.50');
     fireEvent.click(screen.getByText('Finish'));
     fireEvent.click(await screen.findByText('Just Finish'));
     fireEvent.click(screen.getByRole('button', { name: 'Finish Treatment' }));

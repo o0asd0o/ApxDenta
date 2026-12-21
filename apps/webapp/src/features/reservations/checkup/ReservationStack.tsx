@@ -25,10 +25,25 @@ const ReservationStack: React.FC<Props> = ({ reservation, open, setOpen }) => {
   const setIndex = useCurrentIndexAction('set');
   const [panel, setPanel] = useState<RecordPanel>('checkup');
   const closePanel = () => setIndex(0);
-  const { record, finish } = useMedicalRecord(reservation.id, closePanel);
+
+  const { record, finish, recordDraft } = useMedicalRecord(
+    reservation.id,
+    closePanel,
+  );
 
   const { data, isError, refetch, isFetching, draft, update, save } =
     useReservationCheckup(reservation.id, closePanel);
+
+  const matchingVersion =
+    recordDraft.variables &&
+    data?.current?.id === recordDraft.variables.checkupId &&
+    data.current.updatedAt.getTime() ===
+      recordDraft.variables.expectedUpdatedAt.getTime();
+
+  const recordProgress =
+    matchingVersion && (recordDraft.isPending || recordDraft.isError)
+      ? recordDraft.variables.progress
+      : data?.recordProgress;
 
   return (
     <StackDialogDrawer
@@ -58,7 +73,7 @@ const ReservationStack: React.FC<Props> = ({ reservation, open, setOpen }) => {
           ) : data ? (
             <ReservationOverview
               reservation={reservation}
-              data={data}
+              data={{ ...data, recordProgress }}
               fetching={isFetching}
               saving={update.isPending}
               error={update.error?.message}
@@ -100,6 +115,9 @@ const ReservationStack: React.FC<Props> = ({ reservation, open, setOpen }) => {
               <MedicalRecordForm
                 reservationId={reservation.id}
                 checkup={data.current}
+                progress={recordProgress}
+                onSaveDraft={recordDraft.mutate}
+                draftStatus={matchingVersion ? recordDraft.status : 'idle'}
                 onCancel={closePanel}
                 onSave={record.mutate}
                 busy={record.isPending}
@@ -107,6 +125,7 @@ const ReservationStack: React.FC<Props> = ({ reservation, open, setOpen }) => {
               />
             ) : data?.current && panel === 'finish' ? (
               <FinishTreatment
+                hasDraft={!!recordProgress}
                 reservationId={reservation.id}
                 checkup={data.current}
                 treatments={data.treatments}

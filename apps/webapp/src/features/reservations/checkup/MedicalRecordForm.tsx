@@ -1,90 +1,130 @@
-import type { SaveMedicalRecordInput } from '@repo/schemas';
+import type {
+  RecordProgress,
+  SaveMedicalRecordInput,
+  SaveRecordDraftInput,
+} from '@repo/schemas';
 import { Button, SheetFooter } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
-import React, { useState } from 'react';
+import { ClipboardCheck, ClipboardList } from 'lucide-react';
+import React from 'react';
 
 import { DIALOG_DRAWER_FOOTER_CLASS } from '@/components/dialog/dialog-drawer-styles';
+import StepperComponent from '@/components/stepper/StepperComponent';
 import { useTRPC } from '@/lib/trpc';
 
-import { recordGroups, type SubmittedCheckup } from './record';
-import RecordDecisions from './RecordDecisions';
+import type { SubmittedCheckup } from './record';
+import RecordOutcomes from './RecordOutcomes';
 import TreatmentSummary from './TreatmentSummary';
+import { useRecordForm } from './useRecordForm';
+
+const steps = [
+  { id: 0 as const, label: 'Treatment Outcomes', icon: <ClipboardCheck /> },
+  { id: 1 as const, label: 'Treatment Summary', icon: <ClipboardList /> },
+];
 
 type Props = {
   reservationId: string;
   checkup: SubmittedCheckup;
   busy: boolean;
   error?: string;
+  progress?: RecordProgress;
+  draftStatus: 'idle' | 'pending' | 'success' | 'error';
+  onSaveDraft: (input: SaveRecordDraftInput) => void;
   onCancel: () => void;
   onSave: (input: SaveMedicalRecordInput) => void;
 };
 
-const MedicalRecordForm: React.FC<Props> = ({
-  reservationId,
-  checkup,
-  busy,
-  error,
-  onCancel,
-  onSave,
-}) => {
-  const [current] = useState(checkup);
-  const [groups, setGroups] = useState(() => recordGroups(current));
-  const [review, setReview] = useState(false);
+const MedicalRecordForm: React.FC<Props> = (props) => {
+  const { busy, error, onCancel, onSave, draftStatus, progress } = props;
   const trpc = useTRPC();
   const options = useQuery(trpc.reservations.getRecordOptions.queryOptions());
 
-  const incomplete = groups.some((g) =>
-    g.rows.some((r) => r.done === undefined),
-  );
+  const {
+    step,
+    groups,
+    completed,
+    incomplete,
+    invalidPrice,
+    changeOutcome,
+    changeUsage,
+    goTo,
+    flush,
+    persist,
+    editingText,
+    record,
+  } = useRecordForm({ ...props, options: options.data?.data });
 
-  const completed = groups.flatMap((group) => {
-    const rows = group.rows.filter((row) => row.done);
+  const review = step === 1;
+  const ready = !busy && !incomplete && !!options.data;
 
-    return rows.length ? [{ ...group, rows }] : [];
-  });
+  const saved =
+    progress && (draftStatus === 'success' || draftStatus === 'idle');
 
   return (
     <>
-      <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-slate-50 p-5 text-sm text-slate-800">
-        {(['Treatment service', 'Cosmetic service'] as const).map(
-          (label, i) => {
-            const section = groups.filter((g) => g.cosmetic === (i === 1));
-
-            if (!section.length) return null;
-
-            return (
-              <section key={label} className="space-y-2">
-                <h2 className="text-xs font-medium uppercase text-slate-500">
-                  {label}
-                </h2>
-                {section.map((group) => (
-                  <RecordDecisions
-                    key={group.treatmentId}
-                    group={group}
-                    update={(rows) =>
-                      setGroups(
-                        groups.map((g) => (g === group ? { ...g, rows } : g)),
-                      )
-                    }
-                  />
-                ))}
-              </section>
-            );
-          },
-        )}
-        {!groups.length && (
-          <p>
-            No treatments approved. Review and save the visit without completed
-            work.
-          </p>
-        )}
+      <div className="shrink-0 px-4 py-4 text-center [&_button[aria-current=step]]:my-1 [&_li]:max-w-none [&_li]:w-32 [&_li_span:first-of-type]:text-slate-500 [&_li_span]:text-[11px] [&_li_span]:leading-tight [&_nav]:px-0 sm:[&_nav]:px-5">
+        <StepperComponent
+          ariaLabel="Medical record steps"
+          stepper={{
+            current: steps[step],
+            all: steps,
+            goTo: (target) => {
+              if (!busy) goTo(target);
+            },
+          }}
+          form={{ trigger: async () => ready }}
+          currentIndex={step}
+          stepsLength={steps.length}
+        />
       </div>
-      <SheetFooter className={DIALOG_DRAWER_FOOTER_CLASS + ' flex-wrap'}>
-        {incomplete && (
-          <p className="w-full text-xs text-slate-500">
-            Choose Done or Not Done for each tooth and arch.
-          </p>
-        )}
+      <div
+        key={step}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50"
+      >
+        <fieldset
+          onBlur={flush}
+          disabled={busy}
+          className="min-w-0 space-y-4 p-4 text-sm text-slate-800 sm:p-5"
+        >
+          {review ? (
+            options.data ? (
+              <TreatmentSummary
+                groups={completed}
+                summary={record.summary}
+                options={options.data.data}
+                update={changeUsage}
+              />
+            ) : (
+              options.isPending && <output>Loading treatment supplies…</output>
+            )
+          ) : (
+            <RecordOutcomes groups={groups} changeOutcome={changeOutcome} />
+          )}
+        </fieldset>
+      </div>
+      <SheetFooter
+        className={DIALOG_DRAWER_FOOTER_CLASS + ' flex-wrap max-sm:px-4'}
+      >
+        <div className="flex min-h-4 w-full items-center justify-between gap-2 text-xs text-slate-500">
+          {incomplete && (
+            <p>Choose Done or Not Done for each tooth and arch.</p>
+          )}
+          {draftStatus === 'error' ? (
+            <p role="alert" className="shrink-0 text-red-600">
+              Draft not saved.{' '}
+              <button disabled={busy} className="underline" onClick={persist}>
+                Retry
+              </button>
+            </p>
+          ) : (
+            <output className="ml-auto shrink-0">
+              {!editingText &&
+                (draftStatus === 'pending'
+                  ? 'Saving…'
+                  : saved && 'Draft saved')}
+            </output>
+          )}
+        </div>
         {options.isError && (
           <p role="alert" className="w-full text-sm text-red-600">
             Could not load treatment supplies.{' '}
@@ -97,48 +137,38 @@ const MedicalRecordForm: React.FC<Props> = ({
             </button>
           </p>
         )}
+        {error && (
+          <p role="alert" className="w-full text-sm text-red-600">
+            {error}
+          </p>
+        )}
         <Button
-          className="flex-1"
-          variant="outline"
+          className="flex-1 px-1"
+          variant="ghost"
           disabled={busy}
           onClick={onCancel}
         >
           Cancel
         </Button>
+        {review && (
+          <Button
+            className="flex-1 px-2"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => goTo(0)}
+          >
+            Previous
+          </Button>
+        )}
         <Button
-          className="flex-1"
-          disabled={busy || incomplete || !options.data}
-          onClick={() => setReview(true)}
+          className="flex-1 px-2"
+          disabled={!ready || (review && invalidPrice)}
+          isLoading={busy}
+          onClick={() => (review ? onSave(record) : goTo(1))}
         >
-          Save Record
+          {review ? 'Save' : 'Next'}
         </Button>
       </SheetFooter>
-      {review && options.data && (
-        <TreatmentSummary
-          current={current}
-          groups={completed}
-          options={options.data.data}
-          busy={busy}
-          error={error}
-          onClose={() => setReview(false)}
-          onSave={(summary) =>
-            onSave({
-              reservationId,
-              checkupId: current.id,
-              expectedUpdatedAt: current.updatedAt,
-              outcomes: groups.flatMap((g) =>
-                g.rows.map(({ serviceId, area, done, reason }) => ({
-                  serviceId,
-                  area,
-                  done: done === true,
-                  reason,
-                })),
-              ),
-              summary,
-            })
-          }
-        />
-      )}
     </>
   );
 };

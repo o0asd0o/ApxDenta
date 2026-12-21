@@ -5,6 +5,7 @@ import React, { type Key } from 'react';
 import { cn } from '@/lib/utils';
 
 type Props<T> = {
+  ariaLabel?: string;
   form: { trigger: () => Promise<boolean> };
   stepper: {
     current: { id: T };
@@ -20,13 +21,16 @@ type Props<T> = {
 };
 
 const stepperComponent = <T,>({
+  ariaLabel = 'Checkout Steps',
   stepper,
   currentIndex,
   stepsLength,
   form,
 }: Props<T>) => {
+  const id = React.useId();
+
   return (
-    <nav aria-label="Checkout Steps" className="group px-7.5">
+    <nav aria-label={ariaLabel} className="group px-7.5">
       <ol
         className="flex items-center justify-between gap-2 relative"
         aria-orientation="horizontal"
@@ -41,6 +45,7 @@ const stepperComponent = <T,>({
                   <Button
                     type="button"
                     role="tab"
+                    aria-labelledby={id + index}
                     variant={
                       index < currentIndex
                         ? 'success'
@@ -76,7 +81,10 @@ const stepperComponent = <T,>({
                   <span className="text-[11px] text-gray-300 font-extrabold mt-1">
                     STEP {index + 1}
                   </span>
-                  <span className="text-xs font-medium  xs:whitespace-nowrap">
+                  <span
+                    id={id + index}
+                    className="text-xs font-medium  xs:whitespace-nowrap"
+                  >
                     {step.label}
                   </span>
                 </div>

@@ -56,6 +56,7 @@ model user {
   createdTransfers      AssetTransfer[]
   createdPaymentMethods PaymentMethod[]
   checkupDrafts         MedicalCheckupDraft[]
+  recordDrafts          MedicalRecordDraft[]
   recordedCheckups      MedicalCheckup[]
   invitation    invitation[]
   member        member[]
@@ -428,6 +429,17 @@ model MedicalCheckupDraft {
   @@id([reservationId, userId])
 }
 
+model MedicalRecordDraft {
+  checkupId      String
+  userId         String
+  organizationId String
+  progress       Json
+  checkup        MedicalCheckup @relation(fields: [checkupId], references: [id], onDelete: Cascade)
+  author         user           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([checkupId, userId])
+}
+
 model MedicalCheckup {
   id                 String               @id @default(dbgenerated("gen_random_uuid()"))
   createdAt          DateTime             @default(now())
@@ -450,6 +462,7 @@ model MedicalCheckup {
   recordedById       String?
   recordedBy         user?                @relation(fields: [recordedById], references: [id], onDelete: SetNull)
   record             Json?
+  recordDrafts       MedicalRecordDraft[]
   cosmeticServuces   CosmeticService[]
   patientRef         Patient?             @relation(fields: [patientRefId], references: [id])
   reservationRef     Reservation?         @relation(fields: [reservationId], references: [id])

@@ -4,6 +4,7 @@ import type { DatabaseInstance } from '@/db';
 import * as errors from '@/server/common/errors';
 
 import { getCheckupContext } from '../queries/get-medical-checkup.query';
+import { clearRecordDrafts } from './medical-record.command';
 
 export const saveMedicalCheckup = (
   db: DatabaseInstance,
@@ -50,6 +51,7 @@ export const saveMedicalCheckup = (
 
     if (current) {
       medicalCheckupId = current.id;
+      await clearRecordDrafts(trx, organizationId, current.id);
       await trx
         .updateTable('MedicalCheckup')
         .set({ ...fields, updatedAt: new Date() })

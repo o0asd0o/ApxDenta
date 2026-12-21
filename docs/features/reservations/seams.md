@@ -155,6 +155,10 @@ A submitted Medical Checkup supplies the approved services for a Medical Record.
 Registered and Doing Treatment visits can record outcomes from the scheduled
 start onward, including after the end time.
 Each approved tooth and arch needs a separate Done or Not Done decision.
+The Medical Record drawer moves from outcomes to Treatment Summary with Next.
+Both steps share a private Medical Record Draft. Text saves on blur or close.
+Choices, quantities and step changes save immediately. Reopening resumes
+the last step. A draft cannot complete work or unlock Finish.
 The Treatment Summary covers completed work only. Saving it locks the plan,
 clears drafts based on that plan, and prevents rescheduling.
 Staff can correct the record until Finish closes the Reservation. Follow-up

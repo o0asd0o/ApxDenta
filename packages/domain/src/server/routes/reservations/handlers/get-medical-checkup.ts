@@ -6,6 +6,7 @@ import type { HandlerType } from '@/server/types';
 import {
   getCheckupContext,
   getCheckupDraft,
+  getRecordDraft,
 } from './db-operations/queries/get-medical-checkup.query';
 
 const inputSchema = z.object({ reservationId: z.string().min(1) });
@@ -22,18 +23,32 @@ const handler = async ({ ctx, input }: Params) => {
     input.reservationId,
   );
 
-  const progress = data.editable
-    ? await getCheckupDraft(
-        ctx.db,
-        ctx.organizationId,
-        input.reservationId,
-        ctx.session.user.id,
-      )
-    : undefined;
+  const active =
+    data.reservation.status === 'PENDING' ||
+    data.reservation.status === 'ENCOUNTER';
+
+  const [progress, recordProgress] = await Promise.all([
+    data.editable
+      ? getCheckupDraft(
+          ctx.db,
+          ctx.organizationId,
+          input.reservationId,
+          ctx.session.user.id,
+        )
+      : undefined,
+    active && data.current
+      ? getRecordDraft(
+          ctx.db,
+          ctx.organizationId,
+          data.current.id,
+          ctx.session.user.id,
+        )
+      : undefined,
+  ]);
 
   return {
     status: 'SUCCESS' as const,
-    data: { ...data, progress },
+    data: { ...data, progress, recordProgress },
     count: 1,
     endCursor: null,
   };

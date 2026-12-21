@@ -25,7 +25,10 @@ export type RecordGroup = {
 
 export type RecordPanel = 'checkup' | 'record' | 'finish';
 
-export function recordGroups(current: SubmittedCheckup) {
+export function recordGroups(
+  current: SubmittedCheckup,
+  outcomes = current.record?.outcomes,
+) {
   const groups = new Map<string, RecordGroup>();
 
   const add = (
@@ -36,7 +39,7 @@ export function recordGroups(current: SubmittedCheckup) {
   ) => {
     if (!s.approved) return;
 
-    const existing = current.record?.outcomes.find(
+    const existing = outcomes?.find(
       (o) => o.serviceId === s.id && o.area === area,
     );
 

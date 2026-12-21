@@ -318,10 +318,27 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       cosmeticServices: [],
     };
 
+    if (!current) throw new Error('Missing submitted checkup');
+
+    const recordDraft = {
+      reservationId,
+      checkupId: current.id,
+      expectedUpdatedAt: current.updatedAt,
+      progress: { step: 0 as const, outcomes: [], summary: [] },
+    };
+
+    await api.saveRecordDraft(recordDraft);
+
     await api.saveCheckupDraft({
       ...draft,
       expectedUpdatedAt: edit.expectedUpdatedAt,
     });
+    expect((await api.getMedicalCheckup({ reservationId })).data).toMatchObject(
+      {
+        progress: draft.progress,
+        recordProgress: recordDraft.progress,
+      },
+    );
     expect(
       (await api.getMedicalCheckup({ reservationId })).data.current
         ?.bloodPressureMm,
@@ -340,6 +357,12 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
         ?.cosmeticServices,
     ).toHaveLength(1);
     expect((await api.saveMedicalCheckup(edit)).data.id).toBe(current?.id);
+    expect(
+      (await api.getMedicalCheckup({ reservationId })).data.recordProgress,
+    ).toBeUndefined();
+    await expect(api.saveRecordDraft(recordDraft)).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    });
     expect(
       (await api.getMedicalCheckup({ reservationId })).data.progress,
     ).toBeUndefined();
@@ -472,6 +495,45 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
 
     const record = { ...version, outcomes, summary };
     const bad = { code: 'BAD_REQUEST' };
+
+    const partial = {
+      ...version,
+      progress: {
+        step: 0 as const,
+        outcomes: outcomes.slice(0, 1),
+        summary: [],
+      },
+    };
+
+    await api.saveRecordDraft(partial);
+    expect((await api.getMedicalCheckup(visit)).data.recordProgress).toEqual(
+      partial.progress,
+    );
+    expect(
+      (await caller(org, crypto.randomUUID()).getMedicalCheckup(visit)).data
+        .recordProgress,
+    ).toBeUndefined();
+    await expect(
+      caller(crypto.randomUUID()).saveRecordDraft(partial),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      api.saveRecordDraft({
+        ...version,
+        progress: { ...partial.progress, step: 1 },
+      }),
+    ).rejects.toMatchObject(bad);
+
+    const progress = {
+      step: 1 as const,
+      outcomes,
+      summary: summary.map((s) => ({ ...s, price: '' })),
+    };
+
+    await api.saveRecordDraft({ ...version, progress });
+    expect((await api.getMedicalCheckup(visit)).data.recordProgress).toEqual(
+      progress,
+    );
+    expect((await read()).updatedAt).toEqual(initial.updatedAt);
     await expect(
       api.finishReservation({ ...version, advice: { action: 'FINISH' } }),
     ).rejects.toMatchObject(bad);
@@ -498,6 +560,10 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     ).rejects.toMatchObject(bad);
     expect((await read()).record).toBeNull();
     await api.saveMedicalRecord(record);
+    expect(
+      (await api.getMedicalCheckup(visit)).data.recordProgress,
+    ).toBeUndefined();
+    await expect(api.saveRecordDraft(partial)).rejects.toMatchObject(bad);
     const saved = await read();
     expect(saved.record).toEqual({ outcomes, summary });
     expect(saved.medicalServices.map((s) => s.status)).toEqual([
@@ -521,6 +587,10 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       }),
     ).rejects.toMatchObject(bad);
     const finish = { ...version, expectedUpdatedAt: saved.updatedAt };
+    await api.saveRecordDraft({ ...finish, progress });
+    expect((await api.getMedicalCheckup(visit)).data.recordProgress).toEqual(
+      progress,
+    );
     await expect(
       api.finishReservation({
         ...finish,
@@ -532,6 +602,16 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     const closed = (await api.getMedicalCheckup(visit)).data;
     expect(closed.current?.record?.advice).toEqual(advice);
     expect(closed.reservation.status).toBe('DONE');
+    expect(
+      await db
+        .selectFrom('MedicalRecordDraft')
+        .select('userId')
+        .where('checkupId', '=', initial.id)
+        .execute(),
+    ).toHaveLength(0);
+    await expect(
+      api.saveRecordDraft({ ...finish, progress }),
+    ).rejects.toMatchObject(bad);
     expect(closed.bills).toEqual([]);
     await expect(
       api.finishReservation({ ...finish, advice }),

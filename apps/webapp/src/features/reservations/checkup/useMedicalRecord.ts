@@ -8,8 +8,33 @@ export function useMedicalRecord(reservationId: string, close: () => void) {
   const trpc = useTRPC();
   const client = useQueryClient();
   const scope = { id: 'checkup:' + reservationId };
+  const key = trpc.reservations.getMedicalCheckup.queryKey({ reservationId });
+
+  const recordDraft = useMutation(
+    trpc.reservations.saveRecordDraft.mutationOptions({
+      scope,
+      gcTime: 1000,
+      networkMode: 'always',
+      onSuccess: (_, input) => {
+        toast.dismiss('record:' + reservationId);
+        client.setQueryData(key, (previous) =>
+          previous?.data.current?.id === input.checkupId &&
+          previous.data.current.updatedAt.getTime() ===
+            input.expectedUpdatedAt.getTime()
+            ? {
+                ...previous,
+                data: { ...previous.data, recordProgress: input.progress },
+              }
+            : previous,
+        );
+      },
+      onError: (error) =>
+        toast.error(error.message, { id: 'record:' + reservationId }),
+    }),
+  );
 
   const refresh = async (message: string) => {
+    recordDraft.reset();
     await Promise.all([
       invalidatePatientsList(client, trpc),
       client.invalidateQueries({
@@ -40,5 +65,5 @@ export function useMedicalRecord(reservationId: string, close: () => void) {
     }),
   );
 
-  return { record, finish };
+  return { record, finish, recordDraft };
 }

@@ -59,6 +59,12 @@ const MedicalCheckupStepContent: React.FC<Props> = ({
       {page === 4 && (
         <PlanAgreement data={data} draft={draft} update={update} />
       )}
+      {page === 5 && data.recordProgress && (
+        <p className="text-sm text-amber-800">
+          Saving this checkup replaces the treatment plan and clears your
+          medical record draft.
+        </p>
+      )}
       {page === 5 && <AgreementDocuments data={data} draft={draft} />}
     </>
   );
