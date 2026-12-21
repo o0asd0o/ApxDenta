@@ -24,13 +24,15 @@ type Props = {
 };
 
 const BasicInfoForm: React.FC<Props> = ({ form }) => {
+  const genderLabelId = React.useId();
+
   const [lat, long] = useWatch({
     control: form.control,
     name: ['lat', 'long'],
   });
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="@container flex flex-col gap-4">
       <FormField
         control={form.control}
         name="file"
@@ -50,12 +52,12 @@ const BasicInfoForm: React.FC<Props> = ({ form }) => {
 
       <BasicInfoNameFields form={form} />
 
-      <div className="flex gap-2">
+      <div className="grid gap-x-2 gap-y-4 @min-[21rem]:grid-cols-2">
         <FormField
           control={form.control}
           name="age"
           render={({ field }) => (
-            <FormItem className="flex flex-col w-full">
+            <FormItem className="flex min-w-0 flex-col">
               <FormLabel>Age</FormLabel>
               <FormControl>
                 <Input
@@ -78,25 +80,28 @@ const BasicInfoForm: React.FC<Props> = ({ form }) => {
           control={form.control}
           name="gender"
           render={({ field }) => (
-            <FormItem className="flex flex-col w-full">
-              <FormLabel>Gender</FormLabel>
+            <FormItem className="flex min-w-0 flex-col">
+              <FormLabel id={genderLabelId}>Gender</FormLabel>
               <FormControl>
                 <RadioCardGroup
+                  aria-labelledby={genderLabelId}
                   className="grid-cols-2 text-sm"
                   onValueChange={field.onChange}
                   defaultValue={field.value}
                 >
-                  <RadioCardItem value="MALE">
-                    <div className="flex items-center gap-3">
-                      <RadioCardIndicator />
-                      <span>Male</span>
-                    </div>
+                  <RadioCardItem
+                    className="flex items-center justify-center gap-1.5 whitespace-nowrap px-1.5"
+                    value="MALE"
+                  >
+                    <RadioCardIndicator />
+                    <span>Male</span>
                   </RadioCardItem>
-                  <RadioCardItem value="FEMALE">
-                    <div className="flex items-center gap-3">
-                      <RadioCardIndicator />
-                      <span>Female</span>
-                    </div>
+                  <RadioCardItem
+                    className="flex items-center justify-center gap-1.5 whitespace-nowrap px-1.5"
+                    value="FEMALE"
+                  >
+                    <RadioCardIndicator />
+                    <span>Female</span>
                   </RadioCardItem>
                 </RadioCardGroup>
               </FormControl>
