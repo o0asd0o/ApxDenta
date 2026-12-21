@@ -48,6 +48,8 @@ type ApiReservationPeripheralSet = {
 } | null;
 
 type ApiReservation = {
+  hasMedicalRecord?: boolean;
+  hasUnpaidBill?: boolean;
   id: string;
   startTime: Date | string;
   endTime: Date | string;
@@ -260,6 +262,8 @@ export const mapApiReservationToReservation = (
     endTime: new Date(reservation.endTime),
     duration: reservation.duration,
     status: reservation.status,
+    hasMedicalRecord: reservation.hasMedicalRecord,
+    hasUnpaidBill: reservation.hasUnpaidBill,
     note: reservation.note ?? undefined,
     doctor: mapApiDoctorToReservationDoctor(reservation.doctor),
     patient: {

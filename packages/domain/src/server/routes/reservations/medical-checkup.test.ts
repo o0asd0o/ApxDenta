@@ -384,4 +384,237 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       (await api.getMedicalCheckup({ reservationId: nextVisit })).data.editable,
     ).toBe(false);
   });
+
+  it('records each approved tooth and arch, rejects stale or foreign changes and finishes a past Registered visit once', async () => {
+    const id = crypto.randomUUID();
+    await db
+      .insertInto('Reservation')
+      .values({
+        id,
+        organizationId: org,
+        patientId,
+        staffId,
+        initialTreatmentId: filling,
+        startTime: new Date('2020-01-01T08:30Z'),
+        endTime: new Date('2020-01-01T09:00Z'),
+        duration: 30,
+        status: 'PENDING',
+      })
+      .execute();
+    const visit = { reservationId: id };
+
+    if (!input.medicalServices[0] || !input.cosmeticServices[0])
+      throw new Error('Missing services');
+    await api.saveMedicalCheckup({
+      ...input,
+      ...visit,
+      medicalServices: [
+        ...input.medicalServices,
+        { ...input.medicalServices[0], toothNumber: 17 },
+      ],
+      cosmeticServices: [
+        {
+          ...input.cosmeticServices[0],
+          mandible: true,
+          approved: true,
+          unapprovedReason: '',
+        },
+      ],
+    });
+
+    const read = async () => {
+      const { data } = await api.getMedicalCheckup(visit);
+
+      if (!data.current) throw new Error('Missing checkup');
+
+      return data.current;
+    };
+
+    const initial = await read();
+    const catalog = await api.getRecordOptions();
+    expect(catalog.data.prices).toContainEqual({ id: filling, price: 1 });
+
+    const version = {
+      ...visit,
+      checkupId: initial.id,
+      expectedUpdatedAt: initial.updatedAt,
+    };
+
+    const [first, second] = initial.medicalServices;
+
+    if (!first || !second || !initial.cosmeticServices[0])
+      throw new Error('Expected two teeth and both arches');
+    const arch = initial.cosmeticServices[0].id;
+
+    const outcomes = [
+      { serviceId: first.id, area: 'TOOTH' as const, done: true, reason: '' },
+      {
+        serviceId: second.id,
+        area: 'TOOTH' as const,
+        done: false,
+        reason: 'Later',
+      },
+      { serviceId: arch, area: 'MAXILLA' as const, done: true, reason: '' },
+      {
+        serviceId: arch,
+        area: 'MANDIBLE' as const,
+        done: false,
+        reason: 'Deferred',
+      },
+    ];
+
+    const summary = [filling, cleaning].map((treatmentId) => ({
+      treatmentId,
+      price: '1.00',
+      components: [],
+      medicines: [],
+    }));
+
+    const record = { ...version, outcomes, summary };
+    const bad = { code: 'BAD_REQUEST' };
+    await expect(
+      api.finishReservation({ ...version, advice: { action: 'FINISH' } }),
+    ).rejects.toMatchObject(bad);
+    await expect(
+      caller(crypto.randomUUID()).saveMedicalRecord(record),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      api.saveMedicalRecord({ ...record, outcomes: outcomes.slice(1) }),
+    ).rejects.toMatchObject(bad);
+    await expect(
+      api.saveMedicalRecord({
+        ...record,
+        outcomes: [...outcomes, ...outcomes],
+      }),
+    ).rejects.toMatchObject(bad);
+    await expect(
+      api.saveMedicalRecord({
+        ...record,
+        summary: summary.map((s) => ({
+          ...s,
+          medicines: [{ id: org, quantity: 1 }],
+        })),
+      }),
+    ).rejects.toMatchObject(bad);
+    expect((await read()).record).toBeNull();
+    await api.saveMedicalRecord(record);
+    const saved = await read();
+    expect(saved.record).toEqual({ outcomes, summary });
+    expect(saved.medicalServices.map((s) => s.status)).toEqual([
+      'DONE',
+      'PENDING',
+    ]);
+    expect(saved.recordedById).toBe(org);
+    await expect(api.saveMedicalRecord(record)).rejects.toMatchObject(bad);
+    await expect(
+      api.saveCheckupDraft({
+        ...draft,
+        ...visit,
+        expectedUpdatedAt: saved.updatedAt,
+      }),
+    ).rejects.toMatchObject(bad);
+    await expect(
+      api.saveMedicalCheckup({
+        ...input,
+        ...visit,
+        expectedUpdatedAt: saved.updatedAt,
+      }),
+    ).rejects.toMatchObject(bad);
+    const finish = { ...version, expectedUpdatedAt: saved.updatedAt };
+    await expect(
+      api.finishReservation({
+        ...finish,
+        advice: { action: 'SUGGEST', serviceIds: [first.id] },
+      }),
+    ).rejects.toMatchObject(bad);
+    const advice = { action: 'SUGGEST' as const, serviceIds: [second.id] };
+    await api.finishReservation({ ...finish, advice });
+    const closed = (await api.getMedicalCheckup(visit)).data;
+    expect(closed.current?.record?.advice).toEqual(advice);
+    expect(closed.reservation.status).toBe('DONE');
+    expect(closed.bills).toEqual([]);
+    await expect(
+      api.finishReservation({ ...finish, advice }),
+    ).rejects.toMatchObject(bad);
+    await expect(
+      api.saveMedicalRecord({
+        ...record,
+        expectedUpdatedAt: (await read()).updatedAt,
+      }),
+    ).rejects.toMatchObject(bad);
+  });
+
+  it('supports declined plans without marking services done and saves a recommendation', async () => {
+    const visit = { reservationId: crypto.randomUUID() };
+    await db
+      .insertInto('Reservation')
+      .values({
+        id: visit.reservationId,
+        organizationId: org,
+        patientId,
+        staffId,
+        initialTreatmentId: filling,
+        startTime: new Date(Date.now() + 86400000),
+        endTime: new Date(Date.now() + 90000000),
+        duration: 60,
+        status: 'ENCOUNTER',
+      })
+      .execute();
+    await api.saveMedicalCheckup({ ...input, ...visit, medicalServices: [] });
+
+    const {
+      data: { current },
+    } = await api.getMedicalCheckup(visit);
+
+    if (!current || !current.cosmeticServices[0])
+      throw new Error('Missing cosmetic service');
+
+    const record = {
+      ...visit,
+      checkupId: current.id,
+      expectedUpdatedAt: current.updatedAt,
+      outcomes: [],
+      summary: [],
+    };
+
+    await expect(api.saveMedicalRecord(record)).rejects.toThrow(
+      'has not started',
+    );
+    await db
+      .updateTable('Reservation')
+      .set({ startTime: now, endTime: new Date(now.getTime() + 3600000) })
+      .where('id', '=', visit.reservationId)
+      .execute();
+    await expect(
+      api.saveMedicalRecord({
+        ...record,
+        outcomes: [
+          {
+            serviceId: current.cosmeticServices[0].id,
+            area: 'MAXILLA',
+            done: true,
+            reason: '',
+          },
+        ],
+      }),
+    ).rejects.toThrow('approved treatments');
+    await api.saveMedicalRecord(record);
+    const saved = (await api.getMedicalCheckup(visit)).data;
+    expect(saved.editable).toBe(false);
+
+    if (!saved.current) throw new Error('Missing record');
+    await api.finishReservation({
+      ...visit,
+      checkupId: current.id,
+      expectedUpdatedAt: saved.current.updatedAt,
+      advice: { action: 'RECOMMEND', treatmentId: filling },
+    });
+    const finished = (await api.getMedicalCheckup(visit)).data;
+    expect(finished.current?.record).toMatchObject({
+      outcomes: [],
+      summary: [],
+      advice: { action: 'RECOMMEND', name: filling },
+    });
+    expect(finished.reservation.status).toBe('DONE');
+  });
 });

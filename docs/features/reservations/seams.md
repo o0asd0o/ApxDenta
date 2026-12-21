@@ -148,3 +148,15 @@ A new Reservation's checkup archives the Patient's prior latest checkup.
 Editing replaces pending services on the current checkup. Archived checkups,
 completed services and closed Reservations are read-only. Saving a plan
 does not complete treatment or change billing or Reservation status.
+
+## Medical Record and Finish
+
+A submitted Medical Checkup supplies the approved services for a Medical Record.
+Registered and Doing Treatment visits can record outcomes from the scheduled
+start onward, including after the end time.
+Each approved tooth and arch needs a separate Done or Not Done decision.
+The Treatment Summary covers completed work only. Saving it locks the plan,
+clears drafts based on that plan, and prevents rescheduling.
+Staff can correct the record until Finish closes the Reservation. Follow-up
+advice is recorded without scheduling another visit. Finish requires a saved
+record and leaves payments and stock quantities unchanged.

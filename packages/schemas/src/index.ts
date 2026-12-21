@@ -19,3 +19,5 @@ export * from './asset.schema';
 export * from './payment-method.schema';
 
 export * from './medical-checkup.schema';
+
+export * from './medical-record.schema';

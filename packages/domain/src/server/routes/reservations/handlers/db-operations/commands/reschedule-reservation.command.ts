@@ -19,6 +19,18 @@ export const rescheduleReservation = async ({
     .where('Reservation.id', '=', input.id)
     .where('Reservation.organizationId', '=', ctx.organizationId)
     .where('Reservation.isArchived', '=', false)
+    .where('Reservation.status', 'in', ['PENDING', 'ENCOUNTER'])
+    .where((eb) =>
+      eb.not(
+        eb.exists(
+          eb
+            .selectFrom('MedicalCheckup')
+            .select('id')
+            .whereRef('reservationId', '=', 'Reservation.id')
+            .where('recordedAt', 'is not', null),
+        ),
+      ),
+    )
     .returning('id')
     .executeTakeFirst();
 };

@@ -1,5 +1,10 @@
 import type { AppRouter } from '@repo/domain/server';
-import { saveCheckupDraftSchema } from '@repo/schemas';
+import {
+  saveCheckupDraftSchema,
+  saveMedicalRecordSchema,
+  finishReservationSchema,
+  type SaveMedicalRecordInput,
+} from '@repo/schemas';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createTRPCClient } from '@trpc/client';
@@ -140,8 +145,172 @@ describe('reservation details', () => {
     saving: false,
     resetError: vi.fn(),
     onUpdate: vi.fn(),
-    onCheckup: vi.fn(),
+    onOpenPanel: vi.fn(),
   };
+
+  it('allows a medical record after a registered visit with a submitted checkup and finishes after summary review', async () => {
+    const startTime = new Date('2020-01-01T08:30:00Z');
+    const endTime = new Date('2020-01-01T09:00:00Z');
+
+    if (!data.history) throw new Error('Missing fixture');
+
+    const current: NonNullable<CheckupData['current']> = {
+      ...data.history,
+      id: 'checkup',
+      status: 'LATEST',
+      reservationId: 'visit',
+      patientRefId: 'patient',
+      createdAt: startTime,
+      updatedAt: endTime,
+      record: null,
+      recordedAt: null,
+      recordedById: null,
+      bloodPressureMm: 120,
+      bloodPressureHg: 80,
+      medicalServices: [
+        {
+          id: 'tooth',
+          name: 'Filling',
+          treatmentId: 'filling',
+          approved: true,
+          status: 'PENDING',
+          toothNumber: 18,
+          toothConditionId: 'condition',
+          note: null,
+          unapprovedReason: null,
+        },
+      ],
+      cosmeticServices: [
+        {
+          id: 'arch',
+          name: 'Cleaning',
+          treatmentId: 'cleaning',
+          approved: true,
+          maxilla: true,
+          mandible: true,
+          condition: null,
+          unapprovedReason: null,
+        },
+      ],
+    };
+
+    let detail: CheckupData = {
+      ...data,
+      current,
+      reservation: { ...data.reservation, status: 'PENDING', startTime },
+    };
+
+    const writes: SaveMedicalRecordInput[] = [];
+    const client = new QueryClient();
+
+    const trpcClient = createTRPCClient<AppRouter>({
+      links: [
+        () =>
+          ({ op }) =>
+            observable((observer) => {
+              if (op.path === 'reservations.getMedicalCheckup')
+                observer.next({ result: { data: { data: detail } } });
+              else if (op.path === 'reservations.getRecordOptions')
+                observer.next({
+                  result: {
+                    data: {
+                      data: {
+                        prices: [
+                          { id: 'filling', price: 500 },
+                          { id: 'cleaning', price: 350 },
+                        ],
+                        components: [{ id: 'c', name: 'Composite' }],
+                        medicines: [],
+                        defaults: [
+                          { id: 'c', quantity: 1, treatmentId: 'filling' },
+                        ],
+                      },
+                    },
+                  },
+                });
+              else {
+                if (op.path === 'reservations.saveMedicalRecord') {
+                  const saved = saveMedicalRecordSchema.parse(op.input);
+                  writes.push(saved);
+                  detail = {
+                    ...detail,
+                    editable: false,
+                    current: {
+                      ...current,
+                      record: { outcomes: saved.outcomes, summary: [] },
+                      recordedAt: endTime,
+                    },
+                  };
+                } else {
+                  expect(op.path).toBe('reservations.finishReservation');
+                  expect(
+                    finishReservationSchema.parse(op.input).advice.action,
+                  ).toBe('FINISH');
+                  detail = {
+                    ...detail,
+                    reservation: { ...detail.reservation, status: 'DONE' },
+                  };
+                }
+
+                observer.next({
+                  result: { data: { data: { reservationId: 'visit' } } },
+                });
+              }
+
+              observer.complete();
+            }),
+      ],
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <TRPCProvider queryClient={client} trpcClient={trpcClient}>
+          <ReservationDetail
+            open
+            setOpen={vi.fn()}
+            reservation={{
+              ...reservation,
+              status: 'PENDING',
+              startTime,
+              endTime,
+            }}
+          />
+        </TRPCProvider>
+      </QueryClientProvider>,
+    );
+
+    const add = await screen.findByRole('button', {
+      name: 'Add Medical Record',
+    });
+
+    expect(add.hasAttribute('disabled')).toBe(false);
+    expect(screen.getByText('Finish').hasAttribute('disabled')).toBe(true);
+    fireEvent.click(add);
+    await screen.findByText('Mandible');
+    expect(screen.getByText('Save Record').hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getAllByText('Done')[0]);
+    fireEvent.click(screen.getAllByText('Done')[1]);
+    fireEvent.click(screen.getAllByText('Not Done')[2]);
+    fireEvent.change(screen.getByLabelText('Reason for Mandible'), {
+      target: { value: 'Later' },
+    });
+    fireEvent.click(screen.getByText('Save Record'));
+    await screen.findByText('Treatment Summary');
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Composite' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Edit Medical Record');
+    expect(writes[0].outcomes).toMatchObject([
+      { area: 'TOOTH', done: true },
+      { area: 'MAXILLA', done: true },
+      { area: 'MANDIBLE', done: false, reason: 'Later' },
+    ]);
+    expect(writes[0].summary[0].components).toEqual([{ id: 'c', quantity: 2 }]);
+    fireEvent.click(screen.getByText('Finish'));
+    fireEvent.click(await screen.findByText('Just Finish'));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish Treatment' }));
+    await screen.findByText('Finished');
+    expect(screen.queryByText('Edit Medical Record')).toBeNull();
+  });
 
   it('serializes slow saves and resumes the newest fields before and after a fresh query', async () => {
     const client = new QueryClient();
@@ -239,7 +408,7 @@ describe('reservation details', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Add Medical Checkup' }),
     );
-    expect(props.onCheckup).toHaveBeenCalledOnce();
+    expect(props.onOpenPanel).toHaveBeenCalledOnce();
     expect(
       screen.getByRole('button', { name: 'Finish' }).hasAttribute('disabled'),
     ).toBe(true);

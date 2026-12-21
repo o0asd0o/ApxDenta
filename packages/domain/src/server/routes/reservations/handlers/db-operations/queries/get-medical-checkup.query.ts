@@ -1,4 +1,8 @@
-import { checkupProgressSchema } from '@repo/schemas';
+import {
+  checkupProgressSchema,
+  medicalRecordSchema,
+  type MedicalRecordData,
+} from '@repo/schemas';
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
 
 import type {
@@ -41,14 +45,15 @@ type CheckupContext = {
   bills: Pick<Selectable<Bill>, 'id' | 'status'>[];
   dentist: { firstName: string; lastName: string };
   current:
-    | (Selectable<MedicalCheckup> & {
+    | (Omit<Selectable<MedicalCheckup>, 'record'> & {
+        record: MedicalRecordData | null;
         medicalServices: (Omit<
           Selectable<MedicalService>,
-          'id' | 'organizationId' | 'medicalCheckupId'
+          'organizationId' | 'medicalCheckupId'
         > & { name: string })[];
         cosmeticServices: (Omit<
           Selectable<CosmeticService>,
-          'id' | 'organizationId' | 'medicalCheckupId'
+          'organizationId' | 'medicalCheckupId'
         > & { name: string })[];
       })
     | undefined;
@@ -169,7 +174,7 @@ export async function getCheckupContext(
     .orderBy('createdAt', 'desc')
     .orderBy('id');
 
-  const current = await checkups
+  const saved = await checkups
     .where('reservationId', '=', reservationId)
     .selectAll()
     .select((eb) => [
@@ -181,6 +186,7 @@ export async function getCheckupContext(
           .where('MedicalService.organizationId', '=', organizationId)
           .where('Treatment.organizationId', '=', organizationId)
           .select([
+            'MedicalService.id',
             'toothNumber',
             'toothConditionId',
             'treatmentId',
@@ -200,6 +206,7 @@ export async function getCheckupContext(
           .where('CosmeticService.organizationId', '=', organizationId)
           .where('Treatment.organizationId', '=', organizationId)
           .select([
+            'CosmeticService.id',
             'condition',
             'maxilla',
             'mandible',
@@ -214,10 +221,16 @@ export async function getCheckupContext(
     ])
     .executeTakeFirst();
 
+  const current = saved && {
+    ...saved,
+    record: saved.record ? medicalRecordSchema.parse(saved.record) : null,
+  };
+
   const editable =
     (reservation.status === 'PENDING' || reservation.status === 'ENCOUNTER') &&
     (!current ||
       (current.status === 'LATEST' &&
+        !current.recordedAt &&
         current.medicalServices.every((s) => s.status === 'PENDING')));
 
   const history =

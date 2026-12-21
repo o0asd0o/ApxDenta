@@ -71,3 +71,11 @@ _Avoid_: Cosmetic Service, performed treatment
 **Cosmetic Service**:
 A proposed Treatment for the upper arch, lower arch or both.
 _Avoid_: Medical Service, tooth finding
+
+**Medical Record**:
+The outcome of one Reservation, including each tooth or arch outcome, components and medicines used, and follow-up advice.
+_Avoid_: Medical Checkup, treatment plan, appointment note
+
+**Treatment Summary**:
+The completed Treatments for one Reservation and the components and medicines used for each.
+_Avoid_: Treatment plan, bill

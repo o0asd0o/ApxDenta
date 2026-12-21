@@ -29,7 +29,7 @@ export function saveCheckupDraft(
       .selectFrom('MedicalCheckup')
       .where('reservationId', '=', reservationId)
       .where('patientRefId', '=', visit.patientId)
-      .select(['updatedAt', 'status'])
+      .select(['updatedAt', 'status', 'recordedAt'])
       .select((eb) =>
         eb
           .exists(
@@ -48,7 +48,10 @@ export function saveCheckupDraft(
 
     if (
       (visit.status !== 'PENDING' && visit.status !== 'ENCOUNTER') ||
-      (current && (current.status !== 'LATEST' || current.completed)) ||
+      (current &&
+        (current.status !== 'LATEST' ||
+          current.recordedAt ||
+          current.completed)) ||
       current?.updatedAt.getTime() !== expectedUpdatedAt?.getTime()
     ) {
       throw errors.invalid(

@@ -40,3 +40,4 @@ Update this file when schema invariants, migration strategy, model ownership, se
 
 - `ToothCondition` is a shared reference catalog keyed by code. The data migration supplies starter conditions without replacing existing codes. Scope checkups through the Patient and Reservation, and services through their Organization.
 - `MedicalCheckupDraft` stores partial progress separately from clinical history. Draft writes and Done serialize on the Reservation row. Done clears the visit's drafts in the same transaction as the checkup write.
+- The submitted checkup stores a versioned Medical Record snapshot. MedicalService status mirrors completed teeth. Each cosmetic arch has its own outcome.

@@ -91,7 +91,10 @@ const handler = async ({ input, ctx }: RescheduleReservationParams) => {
   });
 
   if (!updated) {
-    throw errors.notFound('Reservation');
+    throw errors.badRequest(
+      'reservationLocked',
+      'This reservation is closed or has a medical record.',
+    );
   }
 
   const data = await getReservationById({

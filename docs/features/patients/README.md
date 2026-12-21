@@ -26,3 +26,4 @@ Update this file when patient business rules, lifecycle states, schema contracts
 - A checkup can belong directly to the Patient or through a Reservation. When both references exist, they must agree. The latest checkup supplies current findings. Prior checkups remain part of the Odontogram timeline.
 - The Odontogram displays permanent teeth using two-digit FDI numbers. Unassigned and other tooth numbers remain accessible under Other records. Cosmetic services use arch information and approval status.
 - Next Treatment shows pending and in-progress Reservations until their end time, soonest first. Appointment History shows the remainder, newest first. Both omit archived Reservations.
+- Medical Record shows outcomes per tooth and per arch, including reasons for unfinished work. Approval is separate from completion.

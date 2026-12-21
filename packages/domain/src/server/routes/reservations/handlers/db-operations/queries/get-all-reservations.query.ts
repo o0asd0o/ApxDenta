@@ -20,6 +20,28 @@ export const getAllReservations = async ({
       'Reservation.note',
       'Reservation.peripheralSetId',
     ])
+    .select((eb) => [
+      eb
+        .exists(
+          eb
+            .selectFrom('MedicalCheckup')
+            .select('id')
+            .whereRef('reservationId', '=', 'Reservation.id')
+            .where('recordedAt', 'is not', null),
+        )
+        .$castTo<boolean>()
+        .as('hasMedicalRecord'),
+      eb
+        .exists(
+          eb
+            .selectFrom('Bill')
+            .select('id')
+            .whereRef('reservationId', '=', 'Reservation.id')
+            .where('status', '=', 'UNPAID'),
+        )
+        .$castTo<boolean>()
+        .as('hasUnpaidBill'),
+    ])
     .select((eb) =>
       jsonObjectFrom(
         eb
