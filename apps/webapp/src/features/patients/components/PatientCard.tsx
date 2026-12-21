@@ -1,30 +1,17 @@
-import * as V2 from '@repo/ui/components';
 import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-  Button,
   Card,
   Separator,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@repo/ui/components';
-import {
-  CalendarCheck,
-  EditIcon,
-  Mail,
-  MapPin,
-  MoreVertical,
-  Phone,
-  Stethoscope,
-  Trash2Icon,
-} from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { CalendarCheck, Mail, MapPin, Phone, Stethoscope } from 'lucide-react';
 import React from 'react';
-import {
-  useDeletePatientAction,
-  useUpdatePatientAction,
-} from '../__common/context/context';
+import { RenderPatientActions } from '../__renderers';
 import type { PatientColumnType } from '../__types';
 
 type Props = {
@@ -32,9 +19,6 @@ type Props = {
 };
 
 const PatientCard: React.FC<Props> = ({ patient }) => {
-  const onShowUpdateModal = useUpdatePatientAction();
-  const onShowDeleteModal = useDeletePatientAction();
-
   const initials = [patient.firstName?.[0], patient.lastName?.[0]]
     .filter(Boolean)
     .join('')
@@ -57,47 +41,11 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
 
       {/* Actions Menu */}
       <div className="absolute top-3 right-3 z-10">
-        <V2.DropdownMenu modal={false}>
-          <V2.DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-7 w-7 p-0">
-              <span className="sr-only">Open menu</span>
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-          </V2.DropdownMenuTrigger>
-          <V2.DropdownMenuContent align="end" className="min-w-40">
-            <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
-            <V2.DropdownMenuSeparator />
-            <V2.DropdownMenuGroup>
-              <V2.DropdownMenuItem
-                onClick={() =>
-                  onShowUpdateModal({
-                    patientId: patient.id,
-                    name: fullName,
-                  })
-                }
-              >
-                <span className="flex items-center gap-x-2">
-                  <EditIcon className="size-4 text-inherit" />
-                  <span>Edit Patient</span>
-                </span>
-              </V2.DropdownMenuItem>
-              <V2.DropdownMenuItem
-                onClick={() =>
-                  onShowDeleteModal({
-                    id: patient.id,
-                    name: fullName,
-                    avatar: patient.avatar?.url || null,
-                  })
-                }
-              >
-                <span className="flex items-center gap-x-2 text-red-500">
-                  <Trash2Icon className="size-4 text-inherit" />
-                  <span>Delete</span>
-                </span>
-              </V2.DropdownMenuItem>
-            </V2.DropdownMenuGroup>
-          </V2.DropdownMenuContent>
-        </V2.DropdownMenu>
+        <RenderPatientActions
+          patientId={patient.id}
+          name={fullName}
+          original={patient}
+        />
       </div>
 
       {/* Header with Avatar and Name */}
@@ -114,7 +62,13 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
 
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-base leading-tight truncate pr-2">
-            {fullName}
+            <Link
+              to="/patients/$patientId"
+              params={{ patientId: patient.id }}
+              className="hover:text-primary"
+            >
+              {fullName}
+            </Link>
           </h3>
           <div className="flex items-center gap-0 mt-1">
             <Tooltip>

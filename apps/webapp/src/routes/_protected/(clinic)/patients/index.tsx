@@ -2,7 +2,7 @@ import LoadingCard from '@/components/LoaderCard';
 import Patients from '@/features/patients/Patients';
 import { createFileRoute } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/_protected/(clinic)/patients')({
+export const Route = createFileRoute('/_protected/(clinic)/patients/')({
   component: Patients,
   loader: async ({ context }) => {
     if (context.trpc) {

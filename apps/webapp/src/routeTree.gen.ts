@@ -27,15 +27,16 @@ import { Route as ProtectedfinancePurchasesImport } from './routes/_protected/(f
 import { Route as ProtectedfinancePaymentMethodsImport } from './routes/_protected/(finance)/payment-methods'
 import { Route as ProtectedfinanceAccountsImport } from './routes/_protected/(finance)/accounts'
 import { Route as ProtectedclinicReservationsImport } from './routes/_protected/(clinic)/reservations'
-import { Route as ProtectedclinicPatientsImport } from './routes/_protected/(clinic)/patients'
 import { Route as ProtectedphysicalAssetStocksIndexImport } from './routes/_protected/(physical-asset)/stocks/index'
 import { Route as ProtectedphysicalAssetPeripheralsIndexImport } from './routes/_protected/(physical-asset)/peripherals/index'
 import { Route as ProtectedclinicTreatmentsIndexImport } from './routes/_protected/(clinic)/treatments/index'
 import { Route as ProtectedclinicStaffListIndexImport } from './routes/_protected/(clinic)/staff-list/index'
+import { Route as ProtectedclinicPatientsIndexImport } from './routes/_protected/(clinic)/patients/index'
 import { Route as ProtectedphysicalAssetStocksNewImport } from './routes/_protected/(physical-asset)/stocks/new'
 import { Route as ProtectedfinanceBillsBillIdImport } from './routes/_protected/(finance)/bills.$billId'
 import { Route as ProtectedclinicTreatmentsTreatmentIdImport } from './routes/_protected/(clinic)/treatments/$treatmentId'
 import { Route as ProtectedclinicStaffListStaffIdImport } from './routes/_protected/(clinic)/staff-list/$staffId'
+import { Route as ProtectedclinicPatientsPatientIdImport } from './routes/_protected/(clinic)/patients/$patientId'
 import { Route as ProtectedphysicalAssetStocksOrdersNewImport } from './routes/_protected/(physical-asset)/stocks/orders/new'
 import { Route as ProtectedphysicalAssetStocksOrdersOrderIdImport } from './routes/_protected/(physical-asset)/stocks/orders/$orderId'
 import { Route as ProtectedphysicalAssetPeripheralsPeripheralSetsNewImport } from './routes/_protected/(physical-asset)/peripherals/peripheral-sets/new'
@@ -144,12 +145,6 @@ const ProtectedclinicReservationsRoute =
     getParentRoute: () => ProtectedLayoutRoute,
   } as any)
 
-const ProtectedclinicPatientsRoute = ProtectedclinicPatientsImport.update({
-  id: '/(clinic)/patients',
-  path: '/patients',
-  getParentRoute: () => ProtectedLayoutRoute,
-} as any)
-
 const ProtectedphysicalAssetStocksIndexRoute =
   ProtectedphysicalAssetStocksIndexImport.update({
     id: '/',
@@ -178,6 +173,13 @@ const ProtectedclinicStaffListIndexRoute =
     getParentRoute: () => ProtectedLayoutRoute,
   } as any)
 
+const ProtectedclinicPatientsIndexRoute =
+  ProtectedclinicPatientsIndexImport.update({
+    id: '/(clinic)/patients/',
+    path: '/patients/',
+    getParentRoute: () => ProtectedLayoutRoute,
+  } as any)
+
 const ProtectedphysicalAssetStocksNewRoute =
   ProtectedphysicalAssetStocksNewImport.update({
     id: '/new',
@@ -203,6 +205,13 @@ const ProtectedclinicStaffListStaffIdRoute =
   ProtectedclinicStaffListStaffIdImport.update({
     id: '/(clinic)/staff-list/$staffId',
     path: '/staff-list/$staffId',
+    getParentRoute: () => ProtectedLayoutRoute,
+  } as any)
+
+const ProtectedclinicPatientsPatientIdRoute =
+  ProtectedclinicPatientsPatientIdImport.update({
+    id: '/(clinic)/patients/$patientId',
+    path: '/patients/$patientId',
     getParentRoute: () => ProtectedLayoutRoute,
   } as any)
 
@@ -317,13 +326,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDashboardImport
       parentRoute: typeof ProtectedLayoutImport
     }
-    '/_protected/(clinic)/patients': {
-      id: '/_protected/(clinic)/patients'
-      path: '/patients'
-      fullPath: '/patients'
-      preLoaderRoute: typeof ProtectedclinicPatientsImport
-      parentRoute: typeof ProtectedLayoutImport
-    }
     '/_protected/(clinic)/reservations': {
       id: '/_protected/(clinic)/reservations'
       path: '/reservations'
@@ -373,6 +375,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedphysicalAssetStocksImport
       parentRoute: typeof ProtectedLayoutImport
     }
+    '/_protected/(clinic)/patients/$patientId': {
+      id: '/_protected/(clinic)/patients/$patientId'
+      path: '/patients/$patientId'
+      fullPath: '/patients/$patientId'
+      preLoaderRoute: typeof ProtectedclinicPatientsPatientIdImport
+      parentRoute: typeof ProtectedLayoutImport
+    }
     '/_protected/(clinic)/staff-list/$staffId': {
       id: '/_protected/(clinic)/staff-list/$staffId'
       path: '/staff-list/$staffId'
@@ -400,6 +409,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/stocks/new'
       preLoaderRoute: typeof ProtectedphysicalAssetStocksNewImport
       parentRoute: typeof ProtectedphysicalAssetStocksImport
+    }
+    '/_protected/(clinic)/patients/': {
+      id: '/_protected/(clinic)/patients/'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof ProtectedclinicPatientsIndexImport
+      parentRoute: typeof ProtectedLayoutImport
     }
     '/_protected/(clinic)/staff-list/': {
       id: '/_protected/(clinic)/staff-list/'
@@ -528,7 +544,6 @@ const ProtectedphysicalAssetStocksRouteWithChildren =
 
 interface ProtectedLayoutRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
-  ProtectedclinicPatientsRoute: typeof ProtectedclinicPatientsRoute
   ProtectedclinicReservationsRoute: typeof ProtectedclinicReservationsRoute
   ProtectedfinanceAccountsRoute: typeof ProtectedfinanceAccountsRoute
   ProtectedfinancePaymentMethodsRoute: typeof ProtectedfinancePaymentMethodsRoute
@@ -536,16 +551,17 @@ interface ProtectedLayoutRouteChildren {
   ProtectedfinanceSalesRoute: typeof ProtectedfinanceSalesRoute
   ProtectedphysicalAssetPeripheralsRoute: typeof ProtectedphysicalAssetPeripheralsRouteWithChildren
   ProtectedphysicalAssetStocksRoute: typeof ProtectedphysicalAssetStocksRouteWithChildren
+  ProtectedclinicPatientsPatientIdRoute: typeof ProtectedclinicPatientsPatientIdRoute
   ProtectedclinicStaffListStaffIdRoute: typeof ProtectedclinicStaffListStaffIdRoute
   ProtectedclinicTreatmentsTreatmentIdRoute: typeof ProtectedclinicTreatmentsTreatmentIdRoute
   ProtectedfinanceBillsBillIdRoute: typeof ProtectedfinanceBillsBillIdRoute
+  ProtectedclinicPatientsIndexRoute: typeof ProtectedclinicPatientsIndexRoute
   ProtectedclinicStaffListIndexRoute: typeof ProtectedclinicStaffListIndexRoute
   ProtectedclinicTreatmentsIndexRoute: typeof ProtectedclinicTreatmentsIndexRoute
 }
 
 const ProtectedLayoutRouteChildren: ProtectedLayoutRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
-  ProtectedclinicPatientsRoute: ProtectedclinicPatientsRoute,
   ProtectedclinicReservationsRoute: ProtectedclinicReservationsRoute,
   ProtectedfinanceAccountsRoute: ProtectedfinanceAccountsRoute,
   ProtectedfinancePaymentMethodsRoute: ProtectedfinancePaymentMethodsRoute,
@@ -555,10 +571,12 @@ const ProtectedLayoutRouteChildren: ProtectedLayoutRouteChildren = {
     ProtectedphysicalAssetPeripheralsRouteWithChildren,
   ProtectedphysicalAssetStocksRoute:
     ProtectedphysicalAssetStocksRouteWithChildren,
+  ProtectedclinicPatientsPatientIdRoute: ProtectedclinicPatientsPatientIdRoute,
   ProtectedclinicStaffListStaffIdRoute: ProtectedclinicStaffListStaffIdRoute,
   ProtectedclinicTreatmentsTreatmentIdRoute:
     ProtectedclinicTreatmentsTreatmentIdRoute,
   ProtectedfinanceBillsBillIdRoute: ProtectedfinanceBillsBillIdRoute,
+  ProtectedclinicPatientsIndexRoute: ProtectedclinicPatientsIndexRoute,
   ProtectedclinicStaffListIndexRoute: ProtectedclinicStaffListIndexRoute,
   ProtectedclinicTreatmentsIndexRoute: ProtectedclinicTreatmentsIndexRoute,
 }
@@ -577,7 +595,6 @@ export interface FileRoutesByFullPath {
   '/verification-sent': typeof authVerificationSentRoute
   '/verify-email': typeof authVerifyEmailRoute
   '/dashboard': typeof ProtectedDashboardRoute
-  '/patients': typeof ProtectedclinicPatientsRoute
   '/reservations': typeof ProtectedclinicReservationsRoute
   '/accounts': typeof ProtectedfinanceAccountsRoute
   '/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
@@ -585,10 +602,12 @@ export interface FileRoutesByFullPath {
   '/sales': typeof ProtectedfinanceSalesRoute
   '/peripherals': typeof ProtectedphysicalAssetPeripheralsRouteWithChildren
   '/stocks': typeof ProtectedphysicalAssetStocksRouteWithChildren
+  '/patients/$patientId': typeof ProtectedclinicPatientsPatientIdRoute
   '/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
   '/bills/$billId': typeof ProtectedfinanceBillsBillIdRoute
   '/stocks/new': typeof ProtectedphysicalAssetStocksNewRoute
+  '/patients': typeof ProtectedclinicPatientsIndexRoute
   '/staff-list': typeof ProtectedclinicStaffListIndexRoute
   '/treatments': typeof ProtectedclinicTreatmentsIndexRoute
   '/peripherals/': typeof ProtectedphysicalAssetPeripheralsIndexRoute
@@ -611,16 +630,17 @@ export interface FileRoutesByTo {
   '/verification-sent': typeof authVerificationSentRoute
   '/verify-email': typeof authVerifyEmailRoute
   '/dashboard': typeof ProtectedDashboardRoute
-  '/patients': typeof ProtectedclinicPatientsRoute
   '/reservations': typeof ProtectedclinicReservationsRoute
   '/accounts': typeof ProtectedfinanceAccountsRoute
   '/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
   '/purchases': typeof ProtectedfinancePurchasesRoute
   '/sales': typeof ProtectedfinanceSalesRoute
+  '/patients/$patientId': typeof ProtectedclinicPatientsPatientIdRoute
   '/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
   '/bills/$billId': typeof ProtectedfinanceBillsBillIdRoute
   '/stocks/new': typeof ProtectedphysicalAssetStocksNewRoute
+  '/patients': typeof ProtectedclinicPatientsIndexRoute
   '/staff-list': typeof ProtectedclinicStaffListIndexRoute
   '/treatments': typeof ProtectedclinicTreatmentsIndexRoute
   '/peripherals': typeof ProtectedphysicalAssetPeripheralsIndexRoute
@@ -644,7 +664,6 @@ export interface FileRoutesById {
   '/(auth)/verification-sent': typeof authVerificationSentRoute
   '/(auth)/verify-email': typeof authVerifyEmailRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
-  '/_protected/(clinic)/patients': typeof ProtectedclinicPatientsRoute
   '/_protected/(clinic)/reservations': typeof ProtectedclinicReservationsRoute
   '/_protected/(finance)/accounts': typeof ProtectedfinanceAccountsRoute
   '/_protected/(finance)/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
@@ -652,10 +671,12 @@ export interface FileRoutesById {
   '/_protected/(finance)/sales': typeof ProtectedfinanceSalesRoute
   '/_protected/(physical-asset)/peripherals': typeof ProtectedphysicalAssetPeripheralsRouteWithChildren
   '/_protected/(physical-asset)/stocks': typeof ProtectedphysicalAssetStocksRouteWithChildren
+  '/_protected/(clinic)/patients/$patientId': typeof ProtectedclinicPatientsPatientIdRoute
   '/_protected/(clinic)/staff-list/$staffId': typeof ProtectedclinicStaffListStaffIdRoute
   '/_protected/(clinic)/treatments/$treatmentId': typeof ProtectedclinicTreatmentsTreatmentIdRoute
   '/_protected/(finance)/bills/$billId': typeof ProtectedfinanceBillsBillIdRoute
   '/_protected/(physical-asset)/stocks/new': typeof ProtectedphysicalAssetStocksNewRoute
+  '/_protected/(clinic)/patients/': typeof ProtectedclinicPatientsIndexRoute
   '/_protected/(clinic)/staff-list/': typeof ProtectedclinicStaffListIndexRoute
   '/_protected/(clinic)/treatments/': typeof ProtectedclinicTreatmentsIndexRoute
   '/_protected/(physical-asset)/peripherals/': typeof ProtectedphysicalAssetPeripheralsIndexRoute
@@ -680,7 +701,6 @@ export interface FileRouteTypes {
     | '/verification-sent'
     | '/verify-email'
     | '/dashboard'
-    | '/patients'
     | '/reservations'
     | '/accounts'
     | '/payment-methods'
@@ -688,10 +708,12 @@ export interface FileRouteTypes {
     | '/sales'
     | '/peripherals'
     | '/stocks'
+    | '/patients/$patientId'
     | '/staff-list/$staffId'
     | '/treatments/$treatmentId'
     | '/bills/$billId'
     | '/stocks/new'
+    | '/patients'
     | '/staff-list'
     | '/treatments'
     | '/peripherals/'
@@ -713,16 +735,17 @@ export interface FileRouteTypes {
     | '/verification-sent'
     | '/verify-email'
     | '/dashboard'
-    | '/patients'
     | '/reservations'
     | '/accounts'
     | '/payment-methods'
     | '/purchases'
     | '/sales'
+    | '/patients/$patientId'
     | '/staff-list/$staffId'
     | '/treatments/$treatmentId'
     | '/bills/$billId'
     | '/stocks/new'
+    | '/patients'
     | '/staff-list'
     | '/treatments'
     | '/peripherals'
@@ -744,7 +767,6 @@ export interface FileRouteTypes {
     | '/(auth)/verification-sent'
     | '/(auth)/verify-email'
     | '/_protected/dashboard'
-    | '/_protected/(clinic)/patients'
     | '/_protected/(clinic)/reservations'
     | '/_protected/(finance)/accounts'
     | '/_protected/(finance)/payment-methods'
@@ -752,10 +774,12 @@ export interface FileRouteTypes {
     | '/_protected/(finance)/sales'
     | '/_protected/(physical-asset)/peripherals'
     | '/_protected/(physical-asset)/stocks'
+    | '/_protected/(clinic)/patients/$patientId'
     | '/_protected/(clinic)/staff-list/$staffId'
     | '/_protected/(clinic)/treatments/$treatmentId'
     | '/_protected/(finance)/bills/$billId'
     | '/_protected/(physical-asset)/stocks/new'
+    | '/_protected/(clinic)/patients/'
     | '/_protected/(clinic)/staff-list/'
     | '/_protected/(clinic)/treatments/'
     | '/_protected/(physical-asset)/peripherals/'
@@ -818,7 +842,6 @@ export const routeTree = rootRoute
       "filePath": "_protected/layout.tsx",
       "children": [
         "/_protected/dashboard",
-        "/_protected/(clinic)/patients",
         "/_protected/(clinic)/reservations",
         "/_protected/(finance)/accounts",
         "/_protected/(finance)/payment-methods",
@@ -826,9 +849,11 @@ export const routeTree = rootRoute
         "/_protected/(finance)/sales",
         "/_protected/(physical-asset)/peripherals",
         "/_protected/(physical-asset)/stocks",
+        "/_protected/(clinic)/patients/$patientId",
         "/_protected/(clinic)/staff-list/$staffId",
         "/_protected/(clinic)/treatments/$treatmentId",
         "/_protected/(finance)/bills/$billId",
+        "/_protected/(clinic)/patients/",
         "/_protected/(clinic)/staff-list/",
         "/_protected/(clinic)/treatments/"
       ]
@@ -853,10 +878,6 @@ export const routeTree = rootRoute
     },
     "/_protected/dashboard": {
       "filePath": "_protected/dashboard.tsx",
-      "parent": "/_protected"
-    },
-    "/_protected/(clinic)/patients": {
-      "filePath": "_protected/(clinic)/patients.tsx",
       "parent": "/_protected"
     },
     "/_protected/(clinic)/reservations": {
@@ -900,6 +921,10 @@ export const routeTree = rootRoute
         "/_protected/(physical-asset)/stocks/orders/new"
       ]
     },
+    "/_protected/(clinic)/patients/$patientId": {
+      "filePath": "_protected/(clinic)/patients/$patientId.tsx",
+      "parent": "/_protected"
+    },
     "/_protected/(clinic)/staff-list/$staffId": {
       "filePath": "_protected/(clinic)/staff-list/$staffId.tsx",
       "parent": "/_protected"
@@ -915,6 +940,10 @@ export const routeTree = rootRoute
     "/_protected/(physical-asset)/stocks/new": {
       "filePath": "_protected/(physical-asset)/stocks/new.tsx",
       "parent": "/_protected/(physical-asset)/stocks"
+    },
+    "/_protected/(clinic)/patients/": {
+      "filePath": "_protected/(clinic)/patients/index.tsx",
+      "parent": "/_protected"
     },
     "/_protected/(clinic)/staff-list/": {
       "filePath": "_protected/(clinic)/staff-list/index.tsx",

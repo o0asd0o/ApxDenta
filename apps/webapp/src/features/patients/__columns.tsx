@@ -1,6 +1,7 @@
 'use client';
 import { PersonalInfo } from '@/components/PersonalInfo';
 import { Button, Checkbox } from '@repo/ui/components';
+import { Link } from '@tanstack/react-router';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { RenderPatientActions } from './__renderers';
@@ -50,11 +51,17 @@ export const getPatientColumns = (): ColumnDef<PatientColumnType>[] => [
     cell: ({ row }) => {
       const patient = row.original;
       return (
-        <PersonalInfo
-          id={patient.id}
-          profile={patient.avatar?.url || ''}
-          name={`${patient.firstName} ${patient.lastName}`}
-        />
+        <Link
+          to="/patients/$patientId"
+          params={{ patientId: patient.id }}
+          className="block hover:text-primary"
+        >
+          <PersonalInfo
+            id={patient.id}
+            profile={patient.avatar?.url || ''}
+            name={`${patient.firstName} ${patient.lastName}`}
+          />
+        </Link>
       );
     },
   },
