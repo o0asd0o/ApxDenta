@@ -3,13 +3,14 @@ import type React from 'react';
 import { useState } from 'react';
 
 import Tooth from '@/assets/tooth';
+import { getTooth } from '@/components/odontogram/teeth';
 import PillTabs from '@/components/PillTabs';
 import { cn } from '@/lib/utils';
 
 import type { Checkup } from '../__types';
 import Odontogram from './Odontogram';
+import { getCosmeticEntries, getMedicalEntries } from './serviceEntries';
 import ServiceTimeline from './ServiceTimeline';
-import { getCosmeticEntries, getMedicalEntries, getTooth } from './teeth';
 
 type Props = {
   checkups: Checkup[];

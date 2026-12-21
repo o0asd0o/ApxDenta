@@ -2,6 +2,16 @@
 
 ## Known Seams
 
+Pair `StepperComponent` with `StepperPanel` from
+`apps/webapp/src/components/stepper/` for form workflows. Pass the active page
+as `stepId`, including subpages that share a navigation indicator. Panels fade
+and move upward in both navigation directions and switch instantly with reduced
+motion enabled.
+
+The Patient page and Medical Checkup share `OdontogramChart` for permanent tooth
+geometry and styling. Each feature supplies its own status markers and tooth
+actions.
+
 Use `apps/webapp/src/components/SearchInput.tsx` for the header and inventory
 search fields. For a product picker, compose it with `cmdk` via
 `Command.Input asChild` so the shared input owns the search icon and focus

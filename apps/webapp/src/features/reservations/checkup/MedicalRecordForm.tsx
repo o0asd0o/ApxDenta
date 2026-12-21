@@ -10,6 +10,7 @@ import React from 'react';
 
 import { DIALOG_DRAWER_FOOTER_CLASS } from '@/components/dialog/dialog-drawer-styles';
 import StepperComponent from '@/components/stepper/StepperComponent';
+import StepperPanel from '@/components/stepper/StepperPanel';
 import { useTRPC } from '@/lib/trpc';
 
 import type { SubmittedCheckup } from './record';
@@ -77,8 +78,8 @@ const MedicalRecordForm: React.FC<Props> = (props) => {
           stepsLength={steps.length}
         />
       </div>
-      <div
-        key={step}
+      <StepperPanel
+        stepId={step}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50"
       >
         <fieldset
@@ -101,7 +102,7 @@ const MedicalRecordForm: React.FC<Props> = (props) => {
             <RecordOutcomes groups={groups} changeOutcome={changeOutcome} />
           )}
         </fieldset>
-      </div>
+      </StepperPanel>
       <SheetFooter
         className={DIALOG_DRAWER_FOOTER_CLASS + ' flex-wrap max-sm:px-4'}
       >

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { adjacentTooth, getTooth, teeth } from '@/components/odontogram/teeth';
+
 import { appointmentsForTab } from './__helpers';
 import type { Appointment } from './__types';
-import { adjacentTooth, getTooth, teeth } from './sub-pages/teeth';
 
 describe('permanent odontogram', () => {
   it('maps every FDI number once and preserves patient orientation', () => {

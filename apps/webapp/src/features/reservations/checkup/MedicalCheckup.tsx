@@ -7,6 +7,8 @@ import {
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
+import StepperPanel from '@/components/stepper/StepperPanel';
+
 import { initialDraft } from './__helpers';
 import type { CheckupData, Draft } from './__types';
 import MedicalCheckupFooter from './MedicalCheckupFooter';
@@ -142,23 +144,24 @@ const MedicalCheckup: React.FC<Props> = ({
           editingText={editingText}
           draftStatus={draftStatus}
         />
-        <fieldset
-          ref={body}
-          onBlur={flush}
-          key={page}
-          disabled={busy}
-          className="min-h-0 min-w-0 overflow-y-auto px-1 pb-5 space-y-4 max-sm:space-y-3 max-sm:pb-2 text-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-2 duration-200"
-        >
-          <MedicalCheckupStepContent
-            data={data}
-            draft={draft}
-            update={update}
-            page={page}
-            index={index}
-            goTo={goTo}
-            next={next}
-          />
-        </fieldset>
+        <StepperPanel stepId={page} className="flex min-h-0 min-w-0 flex-col">
+          <fieldset
+            ref={body}
+            onBlur={flush}
+            disabled={busy}
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto px-1 pb-5 space-y-4 max-sm:space-y-3 max-sm:pb-2 text-sm"
+          >
+            <MedicalCheckupStepContent
+              data={data}
+              draft={draft}
+              update={update}
+              page={page}
+              index={index}
+              goTo={goTo}
+              next={next}
+            />
+          </fieldset>
+        </StepperPanel>
       </div>
       <MedicalCheckupFooter
         draftStatus={draftStatus}
