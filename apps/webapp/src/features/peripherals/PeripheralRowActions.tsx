@@ -29,7 +29,6 @@ const PeripheralRowActions: React.FC<Props> = ({
         </V2.DropdownMenuTrigger>
         <V2.DropdownMenuContent className="min-w-46" align="end">
           <V2.DropdownMenuLabel>{label}</V2.DropdownMenuLabel>
-          <V2.DropdownMenuSeparator />
           <V2.DropdownMenuItem onClick={onView}>
             <Eye className="size-4" />
             View details

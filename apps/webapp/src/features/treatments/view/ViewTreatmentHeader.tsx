@@ -71,7 +71,6 @@ const ViewTreatmentHeader: React.FC<Props> = ({
           </V2.DropdownMenuTrigger>
           <V2.DropdownMenuContent className="min-w-36">
             <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
-            <V2.DropdownMenuSeparator />
             <V2.DropdownMenuGroup>
               {isMobile && (
                 <V2.DropdownMenuItem onClick={onEdit}>

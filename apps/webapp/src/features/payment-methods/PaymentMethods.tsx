@@ -11,7 +11,6 @@ import { useRefreshPaymentMethods } from './__common/queries';
 import type { PaymentMethodActions, PaymentMethodPanel } from './__types';
 import { BankAccountsList } from './components/BankAccountsList';
 import { CashMethodCard } from './components/CashMethodCard';
-import { PaymentMethodsSummary } from './components/PaymentMethodsSummary';
 import { DeleteBankAccount } from './DeleteBankAccount';
 import { SaveBankAccount } from './SaveBankAccount';
 import { SaveCashMethod } from './SaveCashMethod';
@@ -45,7 +44,6 @@ const PaymentMethods: React.FC = () => {
   if (query.isPending) {
     return (
       <div className="grid gap-6 p-6" aria-label="Loading payment methods">
-        <Skeleton className="h-20" />
         <Skeleton className="h-44" />
         <Skeleton className="h-44" />
       </div>
@@ -78,8 +76,7 @@ const PaymentMethods: React.FC = () => {
     );
   }
 
-  const { cash, bankAccounts, availableAccounts, summary, canManage } =
-    query.data.data;
+  const { cash, bankAccounts, availableAccounts, canManage } = query.data.data;
 
   const activeBanks = bankAccounts.filter((item) => item.isActive);
   const inactiveBanks = bankAccounts.filter((item) => !item.isActive);
@@ -112,13 +109,6 @@ const PaymentMethods: React.FC = () => {
           </Button>
         </div>
       )}
-
-      <PaymentMethodsSummary
-        activeCount={summary.activeCount}
-        bankAccountCount={summary.bankAccountCount}
-        linkedCount={summary.linkedCount}
-        enabledBankCount={activeBanks.length}
-      />
 
       <CashMethodCard
         cash={cash}

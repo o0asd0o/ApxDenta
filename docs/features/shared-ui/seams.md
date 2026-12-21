@@ -7,6 +7,9 @@ search fields. For a product picker, compose it with `cmdk` via
 `Command.Input asChild` so the shared input owns the search icon and focus
 styles while the command handles keyboard selection.
 
+Omit dividers below headings and after the last action in kebab menus on
+list rows and detail headers.
+
 Use `apps/webapp/src/components/SelectField.tsx` for single-select dropdowns in
 forms and filters (including Stocks and Peripherals). It renders a bordered,
 padded (`px-3 py-2`), full-width `SelectTrigger` with left-aligned icon/text
