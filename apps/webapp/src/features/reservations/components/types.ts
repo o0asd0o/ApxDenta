@@ -41,6 +41,8 @@ export interface PeripheralSet {
 }
 
 export interface Reservation {
+  hasMedicalRecord?: boolean;
+  hasUnpaidBill?: boolean;
   id: string;
   startTime: Date;
   endTime: Date;

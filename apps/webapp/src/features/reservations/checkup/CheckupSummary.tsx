@@ -2,6 +2,7 @@ import React from 'react';
 
 import { describeService, initialDraft } from './__helpers';
 import type { CheckupData } from './__types';
+import RecordSummary from './RecordSummary';
 
 type Props = { data: CheckupData };
 
@@ -40,6 +41,7 @@ const CheckupSummary: React.FC<Props> = ({ data }) => {
           <p>Other findings · {saved.othersNotListed}</p>
         )}
       </details>
+      {saved.record && <RecordSummary current={saved} />}
       <h3 className="font-semibold">Treatment plan</h3>
       {[...draft.medicalServices, ...draft.cosmeticServices].map((service) => {
         const { name, detail } = describeService(service, data);

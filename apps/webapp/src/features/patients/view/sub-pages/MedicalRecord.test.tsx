@@ -18,6 +18,7 @@ const service = {
 
 const checkup: Checkup = {
   id: 'current',
+  record: null,
   status: 'LATEST',
   createdAt: new Date(),
   updatedAt: new Date(),
@@ -93,4 +94,47 @@ it('allows keyboard selection even when there are no findings', () => {
     key: 'ArrowRight',
   });
   expect(screen.getByText('No medical records for tooth 21.')).toBeTruthy();
+});
+
+it('shows separate arch outcomes and the reason for unfinished work', () => {
+  render(
+    <MedicalRecord
+      checkups={[
+        {
+          ...checkup,
+          cosmetic: checkup.cosmetic.map((c) => ({
+            ...c,
+            mandible: true,
+            approved: true,
+            unapprovedReason: null,
+          })),
+          record: {
+            outcomes: [
+              {
+                serviceId: 'cosmetic',
+                area: 'MAXILLA',
+                done: true,
+                reason: '',
+              },
+              {
+                serviceId: 'cosmetic',
+                area: 'MANDIBLE',
+                done: false,
+                reason: 'Follow up',
+              },
+            ],
+            summary: [],
+          },
+        },
+      ]}
+    />,
+  );
+  fireEvent.mouseDown(screen.getByRole('tab', { name: 'Cosmetic' }), {
+    button: 0,
+  });
+  expect(screen.getByText('Maxilla')).toBeTruthy();
+  expect(screen.getByText('Mandible')).toBeTruthy();
+  expect(screen.getByText('Done')).toBeTruthy();
+  expect(screen.getByText('Not Done')).toBeTruthy();
+  expect(screen.getByText('Reason: Follow up')).toBeTruthy();
 });

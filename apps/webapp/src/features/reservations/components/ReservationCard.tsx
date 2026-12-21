@@ -54,9 +54,14 @@ const ReservationCard: React.FC<Props> = ({
 
   const visual = getReservationVisualMeta(visualState);
 
+  const locked =
+    !!reservation.hasMedicalRecord ||
+    (status !== 'PENDING' && status !== 'ENCOUNTER');
+
   const { attributes, isDragging, listeners, setNodeRef, transform } =
     useDraggable({
       id: `reservation:${reservation.id}`,
+      disabled: locked,
       data: { reservation },
     });
 
@@ -71,10 +76,11 @@ const ReservationCard: React.FC<Props> = ({
       ref={setNodeRef}
       onClick={() => onSelectReservation?.(reservation)}
       {...listeners}
-      {...attributes}
+      {...(locked ? undefined : attributes)}
       data-reservation-card
       className={cn(
         'absolute text-left left-1 right-1 z-10 rounded-xl border p-2 overflow-hidden cursor-grab touch-none transition-shadow hover:shadow-md active:cursor-grabbing',
+        locked && 'cursor-pointer active:cursor-pointer',
         isDragging && 'z-30 opacity-80 shadow-lg',
         visual.cardClassName,
       )}

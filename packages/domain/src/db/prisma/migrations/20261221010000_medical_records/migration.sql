@@ -1,0 +1,4 @@
+ALTER TABLE "MedicalCheckup"
+  ADD COLUMN "recordedAt" TIMESTAMP(3),
+  ADD COLUMN "recordedById" TEXT REFERENCES "user"("id") ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD COLUMN "record" JSONB;

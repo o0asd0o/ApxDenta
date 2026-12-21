@@ -9,6 +9,7 @@ import { initialDraft } from './__helpers';
 import type { CheckupData } from './__types';
 import { AgreementDocuments } from './AgreementDocuments';
 import { CheckupSummary } from './CheckupSummary';
+import type { RecordPanel } from './record';
 import { ReservationInfo } from './ReservationInfo';
 import ReservationOverviewEditDialog, {
   type ReservationEdit,
@@ -30,7 +31,7 @@ type Props = {
   error?: string;
   resetError: () => void;
   onUpdate: (values: ReservationEdit, done: () => void) => void;
-  onCheckup: (button: HTMLButtonElement) => void;
+  onOpenPanel: (button: HTMLButtonElement, panel: RecordPanel) => void;
 };
 
 const ReservationOverview: React.FC<Props> = ({
@@ -41,7 +42,7 @@ const ReservationOverview: React.FC<Props> = ({
   error,
   resetError,
   onUpdate,
-  onCheckup,
+  onOpenPanel,
 }) => {
   const [section, setSection] = useState(0);
   const [edit, setEdit] = useState<ReservationEdit>();
@@ -140,7 +141,10 @@ const ReservationOverview: React.FC<Props> = ({
           <ReservationOverviewFooter
             data={data}
             fetching={fetching}
-            onCheckup={onCheckup}
+            onOpenPanel={(button, panel) => {
+              if (panel === 'checkup' && !data.editable) setSection(1);
+              else onOpenPanel(button, panel);
+            }}
           />
         )}
       </div>

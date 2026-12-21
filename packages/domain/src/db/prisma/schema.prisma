@@ -56,6 +56,7 @@ model user {
   createdTransfers      AssetTransfer[]
   createdPaymentMethods PaymentMethod[]
   checkupDrafts         MedicalCheckupDraft[]
+  recordedCheckups      MedicalCheckup[]
   invitation    invitation[]
   member        member[]
   session       session[]
@@ -445,6 +446,10 @@ model MedicalCheckup {
   othersNotListed    String?
   reservationId      String?
   patientRefId       String?
+  recordedAt         DateTime?
+  recordedById       String?
+  recordedBy         user?                @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  record             Json?
   cosmeticServuces   CosmeticService[]
   patientRef         Patient?             @relation(fields: [patientRefId], references: [id])
   reservationRef     Reservation?         @relation(fields: [reservationId], references: [id])

@@ -71,6 +71,7 @@ export const getPatientRecord = async ({
           .select([
             'c.id',
             'c.status',
+            'c.record',
             'c.createdAt',
             'c.updatedAt',
             'c.bloodPressureMm',

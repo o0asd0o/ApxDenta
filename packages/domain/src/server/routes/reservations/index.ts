@@ -1,14 +1,26 @@
 import { protectedProcedure, router } from '../../trpc';
 import * as createReservation from './handlers/create-reservation';
+import * as finishReservation from './handlers/finish-reservation';
 import * as getAllReservations from './handlers/get-all-reservations';
 import * as getMedicalCheckup from './handlers/get-medical-checkup';
+import * as getRecordOptions from './handlers/get-record-options';
 import * as getReservation from './handlers/get-reservation';
 import * as rescheduleReservation from './handlers/reschedule-reservation';
 import * as saveCheckupDraft from './handlers/save-checkup-draft';
 import * as saveMedicalCheckup from './handlers/save-medical-checkup';
+import * as saveMedicalRecord from './handlers/save-medical-record';
 import * as updateReservationDetails from './handlers/update-reservation-details';
 
 const reservations = router({
+  getRecordOptions: protectedProcedure
+    .input(getRecordOptions.inputSchema)
+    .query(getRecordOptions.handler),
+  saveMedicalRecord: protectedProcedure
+    .input(saveMedicalRecord.inputSchema)
+    .mutation(saveMedicalRecord.handler),
+  finishReservation: protectedProcedure
+    .input(finishReservation.inputSchema)
+    .mutation(finishReservation.handler),
   saveCheckupDraft: protectedProcedure
     .input(saveCheckupDraft.inputSchema)
     .mutation(saveCheckupDraft.handler),

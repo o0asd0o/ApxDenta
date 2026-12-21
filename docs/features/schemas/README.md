@@ -27,3 +27,4 @@ Update this file when validation rules, schema ownership, cross-package schema c
 
 - `medical-checkup.schema.ts` validates the medical and oral steps and the final per-service decisions for a Reservation.
 - `checkupProgressSchema` accepts incomplete fields, including empty readings and undecided services. Only `medicalCheckupSchema` validates a final submission.
+- Medical Record validates a decision per approved tooth or arch and a Treatment Summary per completed Treatment. Save and Finish require the submitted checkup version.

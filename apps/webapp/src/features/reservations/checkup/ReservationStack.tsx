@@ -1,20 +1,18 @@
 import { Button } from '@repo/ui/components';
-import {
-  useIsMutating,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { StackDialogDrawer } from '@/components/dialog/stacked/StackDialogDrawer';
 import { useCurrentIndexAction } from '@/components/dialog/stacked/StackProvider';
-import { useTRPC } from '@/lib/trpc';
 
 import type { Reservation } from '../components/types';
+import FinishTreatment from './FinishTreatment';
 import { MedicalCheckup } from './MedicalCheckup';
+import MedicalRecordForm from './MedicalRecordForm';
+import type { RecordPanel } from './record';
 import { ReservationOverview } from './ReservationOverview';
+import { useMedicalRecord } from './useMedicalRecord';
+import { useReservationCheckup } from './useReservationCheckup';
 
 type Props = {
   reservation: Reservation;
@@ -23,95 +21,25 @@ type Props = {
 };
 
 const ReservationStack: React.FC<Props> = ({ reservation, open, setOpen }) => {
-  const checkupTrigger = useRef<HTMLButtonElement>(null);
+  const panelTrigger = useRef<HTMLButtonElement>(null);
   const setIndex = useCurrentIndexAction('set');
-  const trpc = useTRPC();
-  const client = useQueryClient();
-  const checkup = trpc.reservations.getMedicalCheckup;
-  const visit = { reservationId: reservation.id };
-  const key = checkup.queryKey(visit);
-  const scope = { id: `checkup:${reservation.id}` };
+  const [panel, setPanel] = useState<RecordPanel>('checkup');
+  const closePanel = () => setIndex(0);
+  const { record, finish } = useMedicalRecord(reservation.id, closePanel);
 
-  const writing = useIsMutating({
-    predicate: (mutation) => mutation.options.scope?.id === scope.id,
-  });
-
-  const {
-    data: response,
-    isError,
-    refetch,
-    isFetching,
-  } = useQuery(
-    checkup.queryOptions(visit, {
-      gcTime: 0,
-      refetchOnMount: 'always',
-      enabled: (query) => !!query.state.data || !writing,
-    }),
-  );
-
-  const data = response?.data;
-
-  const draft = useMutation(
-    trpc.reservations.saveCheckupDraft.mutationOptions({
-      scope,
-      gcTime: 1000,
-      networkMode: 'always',
-      onSuccess: (_, input) => {
-        toast.dismiss(scope.id);
-        client.setQueryData(key, (previous) =>
-          previous &&
-          previous.data.current?.updatedAt.getTime() ===
-            input.expectedUpdatedAt?.getTime()
-            ? {
-                ...previous,
-                data: { ...previous.data, progress: input.progress },
-              }
-            : previous,
-        );
-      },
-      onError: (error) => toast.error(error.message, { id: scope.id }),
-    }),
-  );
-
-  const refresh = () =>
-    client.invalidateQueries({ queryKey: checkup.queryKey() });
-
-  const update = useMutation(
-    trpc.reservations.updateReservationDetails.mutationOptions({
-      onSuccess: async () => {
-        await Promise.all([
-          refresh(),
-          client.invalidateQueries({
-            queryKey: trpc.reservations.getAllReservations.queryKey(),
-          }),
-        ]);
-      },
-    }),
-  );
-
-  const save = useMutation(
-    trpc.reservations.saveMedicalCheckup.mutationOptions({
-      scope,
-      onSuccess: async () => {
-        draft.reset();
-        await refresh();
-        setIndex(0);
-        toast.success('Medical checkup saved', {
-          position: 'top-left',
-          id: 'medical-checkup-saved',
-          duration: 2000,
-        });
-      },
-      onError: (error) =>
-        toast.error(error.message, { position: 'top-center' }),
-    }),
-  );
+  const { data, isError, refetch, isFetching, draft, update, save } =
+    useReservationCheckup(reservation.id, closePanel);
 
   return (
     <StackDialogDrawer
       open={open}
       setOpen={setOpen}
-      busy={save.isPending || update.isPending}
+      busy={
+        save.isPending ||
+        update.isPending ||
+        record.isPending ||
+        finish.isPending
+      }
       dismissTopOnly
       stacks={[
         {
@@ -141,8 +69,11 @@ const ReservationStack: React.FC<Props> = ({ reservation, open, setOpen }) => {
                   { onSuccess },
                 )
               }
-              onCheckup={(button) => {
-                checkupTrigger.current = button;
+              onOpenPanel={(button, next = 'checkup') => {
+                record.reset();
+                finish.reset();
+                setPanel(next);
+                panelTrigger.current = button;
                 toast.dismiss('medical-checkup-saved');
                 setIndex(1);
               }}
@@ -152,30 +83,57 @@ const ReservationStack: React.FC<Props> = ({ reservation, open, setOpen }) => {
           ),
         },
         {
-          id: 'checkup',
-          title: 'Medical Checkup',
+          id: panel,
+          title:
+            panel === 'record'
+              ? data?.current?.record
+                ? 'Edit Medical Record'
+                : 'Add Medical Record'
+              : panel === 'finish'
+                ? 'Finish Treatment'
+                : 'Medical Checkup',
           contentClassName: 'z-50',
-          returnFocusRef: checkupTrigger,
+          returnFocusRef: panelTrigger,
           rawBody: true,
-          component: data ? (
-            <MedicalCheckup
-              data={
-                (draft.isPending || draft.isError) &&
-                data.current?.updatedAt.getTime() ===
-                  draft.variables.expectedUpdatedAt?.getTime()
-                  ? { ...data, progress: draft.variables.progress }
-                  : data
-              }
-              reservationId={reservation.id}
-              busy={save.isPending}
-              onSaveDraft={draft.mutate}
-              draftStatus={draft.status}
-              onSave={save.mutate}
-              onCancel={() => setIndex(0)}
-            />
-          ) : (
-            <></>
-          ),
+          component:
+            data?.current && panel === 'record' ? (
+              <MedicalRecordForm
+                reservationId={reservation.id}
+                checkup={data.current}
+                onCancel={closePanel}
+                onSave={record.mutate}
+                busy={record.isPending}
+                error={record.error?.message}
+              />
+            ) : data?.current && panel === 'finish' ? (
+              <FinishTreatment
+                reservationId={reservation.id}
+                checkup={data.current}
+                treatments={data.treatments}
+                onCancel={closePanel}
+                onFinish={finish.mutate}
+                busy={finish.isPending}
+                error={finish.error?.message}
+              />
+            ) : data && panel === 'checkup' ? (
+              <MedicalCheckup
+                data={
+                  (draft.isPending || draft.isError) &&
+                  data.current?.updatedAt.getTime() ===
+                    draft.variables.expectedUpdatedAt?.getTime()
+                    ? { ...data, progress: draft.variables.progress }
+                    : data
+                }
+                reservationId={reservation.id}
+                busy={save.isPending}
+                onSaveDraft={draft.mutate}
+                draftStatus={draft.status}
+                onSave={save.mutate}
+                onCancel={() => setIndex(0)}
+              />
+            ) : (
+              <></>
+            ),
         },
       ]}
     />

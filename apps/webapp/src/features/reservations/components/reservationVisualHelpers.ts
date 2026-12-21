@@ -65,7 +65,7 @@ export const getReservationVisualState = (
 
   switch (reservation.status) {
     case 'DONE':
-      return 'paid';
+      return reservation.hasUnpaidBill ? 'unpaid' : 'paid';
     case 'ENCOUNTER':
       return 'inTreatment';
     case 'PENDING':

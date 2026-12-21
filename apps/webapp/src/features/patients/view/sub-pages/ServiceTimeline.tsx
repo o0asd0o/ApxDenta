@@ -63,9 +63,11 @@ const ServiceTimeline: React.FC<Props> = ({ entries }) => {
                   ) : (
                     <Hourglass className="size-3.5" />
                   )}
-                  {item.status === 'UNAPPROVED'
-                    ? 'Not approved'
-                    : item.status[0] + item.status.slice(1).toLowerCase()}
+                  {item.outcome?.done === false
+                    ? 'Not Done'
+                    : item.status === 'UNAPPROVED'
+                      ? 'Not approved'
+                      : item.status[0] + item.status.slice(1).toLowerCase()}
                 </span>
               </div>
               {'area' in item && item.area && (
@@ -76,9 +78,9 @@ const ServiceTimeline: React.FC<Props> = ({ entries }) => {
                 item.toothNumber !== null && (
                   <p className="mt-3">Tooth {item.toothNumber}</p>
                 )}
-              {item.unapprovedReason && (
+              {(item.outcome?.reason || item.unapprovedReason) && (
                 <p className="mt-3 border-l-2 border-primary pl-2 break-words">
-                  Reason: {item.unapprovedReason}
+                  Reason: {item.outcome?.reason || item.unapprovedReason}
                 </p>
               )}
               {'note' in item && item.note && (
