@@ -24,3 +24,6 @@ Load this context for auth, patient, staff, treatment, shared validation, or sch
 ## Update Triggers
 
 Update this file when validation rules, schema ownership, cross-package schema contracts, or exported schema surfaces change.
+
+- `medical-checkup.schema.ts` validates the medical and oral steps and the final per-service decisions for a Reservation.
+- `checkupProgressSchema` accepts incomplete fields, including empty readings and undecided services. Only `medicalCheckupSchema` validates a final submission.

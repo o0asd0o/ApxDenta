@@ -37,3 +37,6 @@ Load this context for database schema, migration, database client, seed fixture,
 ## Update Triggers
 
 Update this file when schema invariants, migration strategy, model ownership, seed data rules, or persistence boundaries change.
+
+- `ToothCondition` is a shared reference catalog keyed by code. The data migration supplies starter conditions without replacing existing codes. Scope checkups through the Patient and Reservation, and services through their Organization.
+- `MedicalCheckupDraft` stores partial progress separately from clinical history. Draft writes and Done serialize on the Reservation row. Done clears the visit's drafts in the same transaction as the checkup write.

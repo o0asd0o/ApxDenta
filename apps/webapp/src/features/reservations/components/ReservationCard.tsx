@@ -15,6 +15,7 @@ import { HOUR_HEIGHT } from './types';
 interface Props {
   reservation: Reservation;
   startHour: number;
+  onSelectReservation?: (reservation: Reservation) => void;
   visualStates?: ReservationVisualStateMap;
 }
 
@@ -37,6 +38,7 @@ const getDisplayHeight = (duration: number) => {
 const ReservationCard: React.FC<Props> = ({
   reservation,
   startHour,
+  onSelectReservation,
   visualStates,
 }) => {
   const { startTime, endTime, duration, status, patient, treatment } =
@@ -60,13 +62,15 @@ const ReservationCard: React.FC<Props> = ({
   const height = getDisplayHeight(duration);
 
   return (
-    <div
+    <button
+      type="button"
       ref={setNodeRef}
+      onClick={() => onSelectReservation?.(reservation)}
       {...listeners}
       {...attributes}
       data-reservation-card
       className={cn(
-        'absolute left-1 right-1 z-10 rounded-xl border p-2 overflow-hidden cursor-grab touch-none transition-shadow hover:shadow-md active:cursor-grabbing',
+        'absolute text-left left-1 right-1 z-10 rounded-xl border p-2 overflow-hidden cursor-grab touch-none transition-shadow hover:shadow-md active:cursor-grabbing',
         isDragging && 'z-30 opacity-80 shadow-lg',
         visual.cardClassName,
       )}
@@ -104,7 +108,7 @@ const ReservationCard: React.FC<Props> = ({
       >
         {treatment.name}
       </Badge>
-    </div>
+    </button>
   );
 };
 

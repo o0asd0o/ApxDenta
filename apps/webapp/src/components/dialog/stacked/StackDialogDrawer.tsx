@@ -29,12 +29,18 @@ type Props = {
     id: string;
     title: React.ReactNode;
     component: React.JSX.Element;
+    rawBody?: boolean;
+    contentClassName?: string;
+    headerClassName?: string;
+    returnFocusRef?: React.RefObject<HTMLElement | null>;
   }[];
   actionText?: React.ReactNode;
   disabledTooltip?: string;
   mobileIcon?: React.JSX.Element;
   footer?: React.JSX.Element;
   open?: boolean;
+  busy?: boolean;
+  dismissTopOnly?: boolean;
 
   setOpen?: (open: boolean) => void;
   onSubmit?: <T>(event: React.FormEvent<T>, currentIndex: number) => void;
@@ -42,6 +48,8 @@ type Props = {
 
 export const StackDialogDrawer: React.FC<Props> = ({
   open,
+  busy = false,
+  dismissTopOnly = false,
   setOpen,
   className,
   actionText,
@@ -62,6 +70,9 @@ export const StackDialogDrawer: React.FC<Props> = ({
     <Sheet
       open={open}
       onOpenChange={(open) => {
+        if (!open && busy) return;
+        if (!open && dismissTopOnly && currentIndex > 0)
+          return decrementIndex();
         setOpen?.(open);
         if (!open) setIndex(0);
       }}
@@ -102,47 +113,81 @@ export const StackDialogDrawer: React.FC<Props> = ({
       </SheetPortal>
       {stacks.map((stack, index) => {
         if (index > currentIndex) return null;
-        return (
+        const content = (
           <SheetContent
             side={index !== 0 ? 'none' : undefined}
             key={stack.id}
+            aria-describedby={undefined}
+            inert={dismissTopOnly && index < currentIndex}
+            onCloseAutoFocus={(event) => {
+              if (stack.returnFocusRef?.current) {
+                event.preventDefault();
+                stack.returnFocusRef.current.focus();
+              }
+            }}
             className={cn(
               DIALOG_DRAWER_CONTENT_CLASS,
-              'transition-transform duration-200 ease-out',
+              'transition-transform duration-200 ease-out motion-reduce:transition-none',
+              stack.contentClassName,
               currentIndex !== 0 && 'translate-x-[var(--translation)]',
             )}
             overlay={false}
             style={getStackTranslation(currentIndex, index, isMobile)}
             {...(currentIndex === index &&
               index !== 0 && {
-                onClose: decrementIndex,
+                onClose: () => {
+                  if (!busy) decrementIndex();
+                },
               })}
           >
-            <SheetHeader className={DIALOG_DRAWER_HEADER_CLASS}>
+            <SheetHeader
+              className={cn(DIALOG_DRAWER_HEADER_CLASS, stack.headerClassName)}
+            >
               <SheetTitle className="truncate text-lg">
                 {stack.title}
               </SheetTitle>
             </SheetHeader>
-            <Comp
-              className="flex min-h-0 flex-1 flex-col"
-              // @ts-ignore
-              onSubmit={(e) => onSubmit(e, currentIndex)}
-            >
-              <div
-                className={cn(
-                  'grid min-h-0 flex-1 content-start gap-4 overflow-y-auto py-4',
-                  !!footer && 'px-6',
-                )}
+            {stack.rawBody ? (
+              stack.component
+            ) : (
+              <Comp
+                className="flex min-h-0 flex-1 flex-col"
+                // @ts-ignore
+                onSubmit={(e) => onSubmit(e, currentIndex)}
               >
-                {stack.component}
-              </div>
-              {!!footer && (
-                <SheetFooter className={DIALOG_DRAWER_FOOTER_CLASS}>
-                  {footer}
-                </SheetFooter>
-              )}
-            </Comp>
+                <div
+                  className={cn(
+                    'grid min-h-0 flex-1 content-start gap-4 overflow-y-auto py-4',
+                    !!footer && 'px-6',
+                  )}
+                >
+                  {stack.component}
+                </div>
+                {!!footer && (
+                  <SheetFooter className={DIALOG_DRAWER_FOOTER_CLASS}>
+                    {footer}
+                  </SheetFooter>
+                )}
+              </Comp>
+            )}
           </SheetContent>
+        );
+        if (!dismissTopOnly || index === 0) return content;
+        // Give independently dismissible drawers their own Radix title and focus scope.
+        return (
+          <Sheet
+            key={stack.id}
+            open={open}
+            onOpenChange={(next) => {
+              if (!next && !busy) decrementIndex();
+            }}
+          >
+            {/* Radix scopes scroll to the overlay's own Sheet. Keep the parent backdrop visible. */}
+            <SheetPortal>
+              <SheetOverlay className="bg-transparent" />
+            </SheetPortal>
+            {content}
+          </Sheet>
         );
       })}
     </Sheet>

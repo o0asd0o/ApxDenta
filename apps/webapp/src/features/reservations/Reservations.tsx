@@ -13,6 +13,7 @@ import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { CreateWaitlistReservation } from './add/CreateWaitlistReservation';
 import { CreateWaitlistProvider } from './add/context/CreateWaitlistProvider';
+import { ReservationDetail } from './checkup/ReservationDetail';
 import CalendarHeader from './components/CalendarHeader';
 import DayView from './components/DayView';
 import RescheduleReservationDialog from './components/RescheduleReservationDialog';
@@ -76,6 +77,7 @@ const Reservations: React.FC = () => {
   const [selectedDoctorId, setSelectedDoctorId] = useState('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState<ReservationFilterType>({});
+  const detail = useDeferredDisclosure<Reservation>();
   const waitlist = useDeferredDisclosure<ReservationAddSlot>();
   const [rescheduleRequest, setRescheduleRequest] =
     useState<ReservationRescheduleRequest | null>(null);
@@ -339,6 +341,7 @@ const Reservations: React.FC = () => {
                 reservations={filteredReservations}
                 validationReservations={reservations}
                 onAddSlot={waitlist.show}
+                onSelectReservation={detail.show}
                 onRequestReschedule={setRescheduleRequest}
               />
             ) : (
@@ -348,10 +351,19 @@ const Reservations: React.FC = () => {
                 reservations={filteredReservations}
                 validationReservations={reservations}
                 onAddSlot={waitlist.show}
+                onSelectReservation={detail.show}
               />
             )}
           </div>
 
+          {detail.value && (
+            <ReservationDetail
+              key={detail.value.id}
+              reservation={detail.value}
+              open={detail.open}
+              setOpen={detail.setOpen}
+            />
+          )}
           <ReservationFilterDialog
             open={filterOpen}
             setOpen={setFilterOpen}

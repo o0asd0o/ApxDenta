@@ -4,6 +4,12 @@ Record reusable debugging lessons only. Do not log one-off command output or tra
 
 ## Notes
 
+- If a nested `StackDialogDrawer` shows a scrollbar but ignores wheel and
+  touch input, check that its Radix `Sheet` owns a `SheetOverlay`. The
+  parent overlay locks scrolling outside its own content, including nested
+  sheets rendered through a portal. A transparent nested overlay lets the
+  active drawer scroll without dimming the backdrop twice.
+
 - If a select shows a focus ring with a gray border, check its parent for
   descendant selectors targeting `button[role=combobox]`. Scope neutral
   borders to `not-focus` so they cannot override the shared focus border.
