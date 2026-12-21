@@ -112,3 +112,39 @@ determines whether a time slot is bookable; the doctor is a separate axis.
 ## Booking from patient details
 
 `/reservations?patientId=…` loads the selected Patient independently of list pagination. Choosing a calendar slot prefills the waitlist form. Cancel on the calendar or successful creation clears the patient selection. Creation and rescheduling invalidate the patient record query.
+
+## Medical Checkup
+
+Day and Week cards open the same drawer stack as Treatments. The reservation
+stays mounted behind the checkup. Cancel or closing the checkup returns to
+the reservation. Oral hygiene is a read-only dialog over the current draft.
+The detail query loads patient information, bills and medical data. Payment
+labels come from Bill rows, independent of the calendar card's color.
+`reservations.updateReservationDetails` can only edit the note and switch
+between Registered (PENDING) and Doing Treatment (ENCOUNTER). It checks
+the previous note and status to avoid overwriting another staff member's edit.
+
+A new checkup carries forward the Patient's latest
+illnesses, allergies and oral findings for review. Eligible pending tooth
+treatments from that checkup enter the new draft as recommendations. Each
+needs a fresh decision. On reopen, an unchanged tooth, condition, Treatment
+and note match the prior recommendation. Completed treatments stay in tooth
+history. Enter fresh blood pressure readings for each visit.
+
+Treatment Plan advances from Medical to Cosmetic. Plan Agreement advances
+from decisions to printable documents. Every service requires Approve or
+Not now. Reasons are optional. Print reads the draft. Only Done
+writes the checkup. No signature or completed treatment is inferred.
+
+The Medical Checkup Draft belongs to one user and Reservation. Text edits
+save on blur, choices and page changes save immediately, and closing keeps
+progress. Reopening resumes the draft, including unfinished tooth edits.
+The overview and patient history only use submitted data. Done invalidates
+all drafts based on the previous version for that Reservation.
+
+`reservations.saveMedicalCheckup` locks the Reservation and Patient, validates
+doctor-assigned Treatments by category, and saves both service types together.
+A new Reservation's checkup archives the Patient's prior latest checkup.
+Editing replaces pending services on the current checkup. Archived checkups,
+completed services and closed Reservations are read-only. Saving a plan
+does not complete treatment or change billing or Reservation status.

@@ -44,6 +44,7 @@ interface Props {
   doctors: Doctor[];
   reservations: Reservation[];
   validationReservations?: Reservation[];
+  onSelectReservation?: (reservation: Reservation) => void;
   onAddSlot?: (slot: ReservationAddSlot) => void;
   onRequestReschedule?: (request: ReservationRescheduleRequest) => void;
 }
@@ -54,6 +55,7 @@ const DayView: React.FC<Props> = ({
   reservations = mockReservations,
   validationReservations = reservations,
   onAddSlot,
+  onSelectReservation,
   onRequestReschedule,
 }) => {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -300,6 +302,7 @@ const DayView: React.FC<Props> = ({
                     <ReservationCard
                       key={reservation.id}
                       reservation={reservation}
+                      onSelectReservation={onSelectReservation}
                       startHour={startHour}
                       visualStates={mockReservationVisualStates}
                     />

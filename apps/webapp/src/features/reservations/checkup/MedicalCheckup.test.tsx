@@ -1,0 +1,565 @@
+// @vitest-environment jsdom
+import { TRPCProvider } from '@/lib/trpc';
+import type { AppRouter } from '@repo/domain/server';
+import { saveCheckupDraftSchema } from '@repo/schemas';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { createTRPCClient } from '@trpc/client';
+import { observable } from '@trpc/server/observable';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Reservation } from '../components/types';
+import { AgreementDocuments } from './AgreementDocuments';
+import { MedicalCheckup } from './MedicalCheckup';
+import { ReservationDetail } from './ReservationDetail';
+import { ReservationOverview } from './ReservationOverview';
+import { initialDraft } from './__helpers';
+import type { CheckupData } from './__types';
+
+vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
+vi.mock('@repo/ui/hooks/use-mobile', () => ({ useIsMobile: () => false }));
+const data: CheckupData = {
+  progress: undefined,
+  bills: [],
+  reservation: {
+    age: 30,
+    email: 'test@example.invalid',
+    gender: 'MALE',
+    phoneNumber: '000',
+    address: 'Sample',
+    note: null,
+    staffId: 'doctor',
+    startTime: new Date(),
+    patientId: 'patient',
+    status: 'ENCOUNTER',
+    firstName: 'Test',
+    lastName: 'Patient',
+    lastDentalVisit: 'A_YEAR_AGO',
+    dentalCareStart: 'TEENAGER',
+    washTeethFrequency: 'TWICE',
+    oralHygieneDuration: 'AROUND_1_MINUTE',
+    changeToothBrushFrequency: 'EVERY_YEAR',
+    usingMouthWash: false,
+    usingDentalFloss: true,
+  },
+  dentist: { firstName: 'Test', lastName: 'Doctor' },
+  toothHistory: [
+    {
+      id: 'item',
+      medicalCheckupId: 'prior',
+      toothNumber: 18,
+      toothConditionId: 'condition',
+      treatmentId: 'filling',
+      note: 'Review',
+      status: 'PENDING',
+      unapprovedReason: null,
+      firstName: 'Test',
+      lastName: 'Doctor',
+      startTime: new Date(),
+      name: 'Filling',
+    },
+  ],
+  editable: true,
+  current: undefined,
+  history: {
+    id: 'prior',
+    occlusi: 'NORMAL',
+    torusPalatinus: 'NO',
+    torusMandibularis: 'NO',
+    palatum: 'NO',
+    diastema: '',
+    anomalous: '',
+    othersNotListed: '',
+    allergies: ['Pollen'],
+    particularSickness: ['Heart disease'],
+  },
+  treatments: [
+    {
+      id: 'filling',
+      name: 'Filling',
+      category: 'MEDICAL_SERVICE',
+      visitType: 'SINGLE_VISIT',
+      visits: [],
+    },
+  ],
+  conditions: [{ id: 'condition', code: 'car', name: 'Caries' }],
+};
+
+afterEach(cleanup);
+
+describe('reservation details', () => {
+  const reservation: Reservation = {
+    id: 'visit',
+    status: 'ENCOUNTER',
+    startTime: new Date(),
+    endTime: new Date(),
+    duration: 60,
+    patient: { id: 'patient', name: 'Test Patient' },
+    doctor: {
+      ...data.dentist,
+      id: 'doctor',
+      position: 'Dentist',
+      todayAppointments: 1,
+      isAvailable: true,
+      assignedTreatmentIds: ['filling'],
+    },
+    treatment: { id: 'filling', name: 'Tooth filling' },
+  };
+  const props = {
+    reservation,
+    fetching: false,
+    saving: false,
+    resetError: vi.fn(),
+    onUpdate: vi.fn(),
+    onCheckup: vi.fn(),
+  };
+
+  it('serializes slow saves and resumes the newest fields before and after a fresh query', async () => {
+    const client = new QueryClient();
+    let release = () => {};
+    const slow = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const writes: string[] = [];
+    let progress: CheckupData['progress'];
+    const trpcClient = createTRPCClient<AppRouter>({
+      links: [
+        () =>
+          ({ op }) =>
+            observable((observer) => {
+              const send = (result: unknown) => {
+                observer.next({ result: { data: result } });
+                observer.complete();
+              };
+              if (op.path === 'reservations.getMedicalCheckup') {
+                send({ data: { ...data, progress } });
+                return;
+              }
+              expect(op.path).toBe('reservations.saveCheckupDraft');
+              const input = saveCheckupDraftSchema.parse(op.input);
+              writes.push(input.progress.fields.bloodPressureMm);
+              void slow.then(() => {
+                progress = input.progress;
+                send({ data: { reservationId: 'visit' } });
+              });
+            }),
+      ],
+    });
+    const open = () =>
+      render(
+        <QueryClientProvider client={client}>
+          <TRPCProvider queryClient={client} trpcClient={trpcClient}>
+            <ReservationDetail
+              reservation={reservation}
+              open
+              setOpen={vi.fn()}
+            />
+          </TRPCProvider>
+        </QueryClientProvider>,
+      );
+    const view = open();
+    fireEvent.click(await screen.findByText('Add Medical Checkup'));
+    const input = screen.getByLabelText('Systolic');
+    for (const value of ['12', '123']) {
+      fireEvent.change(input, { target: { value } });
+      fireEvent.blur(input);
+    }
+    await screen.findByText('Saving…');
+    expect(writes).toEqual(['12']);
+    fireEvent.click(screen.getByText('Cancel'));
+    fireEvent.click(screen.getByText('Add Medical Checkup'));
+    expect(screen.getByLabelText('Systolic').getAttribute('value')).toBe('123');
+    release();
+    await screen.findByText('Draft saved');
+    expect(writes).toEqual(['12', '123']);
+    view.unmount();
+    client.clear();
+    open();
+    fireEvent.click(await screen.findByText('Resume Medical Checkup'));
+    expect(screen.getByLabelText('Systolic').getAttribute('value')).toBe('123');
+  });
+
+  it('shows real bill status, patient details and checkup actions for the visit', () => {
+    render(
+      <ReservationOverview
+        {...props}
+        data={{
+          ...data,
+          bills: [
+            { id: 15, status: 'UNPAID' },
+            { id: 12, status: 'PAID' },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText('test@example.invalid')).toBeTruthy();
+    expect(screen.getByText('Bill #15')).toBeTruthy();
+    expect(
+      screen.getByRole('link', { name: 'Send Reminder' }).getAttribute('href'),
+    ).toContain('%2315');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Add Medical Checkup' }),
+    );
+    expect(props.onCheckup).toHaveBeenCalledOnce();
+    expect(
+      screen.getByRole('button', { name: 'Finish' }).hasAttribute('disabled'),
+    ).toBe(true);
+  });
+
+  it('keeps the note draft when changing status and submits only on save', async () => {
+    Element.prototype.scrollIntoView ??= vi.fn();
+    const onUpdate = vi.fn();
+    render(<ReservationOverview {...props} data={data} onUpdate={onUpdate} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit reservation' }));
+    fireEvent.change(screen.getByLabelText('Appointment note'), {
+      target: { value: 'Follow up' },
+    });
+    const status = screen.getByRole('combobox', { name: 'Status' });
+    expect(status.textContent).toBe('Doing Treatment');
+    fireEvent.keyDown(status, { key: 'Enter' });
+    const options = await screen.findAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual([
+      'Registered',
+      'Doing Treatment',
+    ]);
+    fireEvent.keyDown(options[0], { key: 'Enter' });
+    expect(status.textContent).toBe('Registered');
+    expect(onUpdate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(onUpdate).toHaveBeenCalledWith(
+      {
+        previousStatus: 'ENCOUNTER',
+        previousNote: null,
+        status: 'PENDING',
+        note: 'Follow up',
+      },
+      expect.any(Function),
+    );
+  });
+
+  it('keeps a closed appointment read-only without inventing a bill', () => {
+    render(
+      <ReservationOverview
+        {...props}
+        data={{
+          ...data,
+          editable: false,
+          reservation: { ...data.reservation, status: 'DONE' },
+        }}
+      />,
+    );
+    expect(screen.getByText('No bill issued')).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: 'Edit reservation' }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Add Medical Checkup' }),
+    ).toBeNull();
+  });
+});
+
+describe('medical checkup drawer', () => {
+  it('saves incomplete readings on blur and choices immediately without blocking edits', () => {
+    const onSaveDraft = vi.fn();
+    const onSave = vi.fn();
+    const { unmount } = render(
+      <MedicalCheckup
+        data={data}
+        reservationId="visit"
+        busy={false}
+        onSaveDraft={onSaveDraft}
+        draftStatus="pending"
+        onSave={onSave}
+        onCancel={vi.fn()}
+      />,
+    );
+    const reading = screen.getByLabelText('Systolic');
+    fireEvent.change(reading, { target: { value: '12' } });
+    expect(onSaveDraft).not.toHaveBeenCalled();
+    fireEvent.blur(reading);
+    expect(onSaveDraft).toHaveBeenCalledTimes(1);
+    expect(onSaveDraft.mock.calls[0][0]).toMatchObject({
+      reservationId: 'visit',
+      expectedUpdatedAt: null,
+      progress: {
+        page: 0,
+        fields: { bloodPressureMm: '12', bloodPressureHg: '' },
+      },
+    });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Heart disease' }));
+    expect(
+      onSaveDraft.mock.lastCall?.[0].progress.fields.particularSickness,
+    ).toEqual([]);
+    const other = screen.getByLabelText('Other allergies');
+    fireEvent.change(other, { target: { value: 'Dust' } });
+    fireEvent.blur(other);
+    expect(onSaveDraft.mock.lastCall?.[0].progress.fields.allergies).toEqual([
+      'Pollen',
+      'Dust',
+    ]);
+    fireEvent.change(reading, { target: { value: '123' } });
+    unmount();
+    expect(onSaveDraft.mock.lastCall?.[0].progress.fields.bloodPressureMm).toBe(
+      '123',
+    );
+    expect(onSaveDraft.mock.calls[0][0].progress.fields.bloodPressureMm).toBe(
+      '12',
+    );
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('resumes the saved page, saves radio changes immediately and retries the latest text', () => {
+    const onSaveDraft = vi.fn();
+    const progress = {
+      page: 3,
+      fields: { ...initialDraft(data), othersNotListed: 'Review' },
+    };
+    render(
+      <MedicalCheckup
+        data={{ ...data, progress }}
+        reservationId="visit"
+        busy={false}
+        onSaveDraft={onSaveDraft}
+        draftStatus="error"
+        onSave={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    const text = screen.getByPlaceholderText('Other findings (optional)');
+    expect(text.textContent).toBe('Review');
+    expect(onSaveDraft).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('radio', { name: 'Cross bite' }));
+    expect(onSaveDraft.mock.lastCall?.[0].progress).toMatchObject({
+      page: 3,
+      fields: { occlusi: 'CROSS' },
+    });
+    fireEvent.change(text, { target: { value: 'Recheck' } });
+    expect(onSaveDraft).toHaveBeenCalledTimes(1);
+    fireEvent.blur(text);
+    fireEvent.click(screen.getByText('Retry'));
+    expect(onSaveDraft).toHaveBeenCalledTimes(3);
+    expect(onSaveDraft.mock.lastCall?.[0].progress.fields.othersNotListed).toBe(
+      'Recheck',
+    );
+    fireEvent.click(screen.getByText('Previous'));
+    expect(onSaveDraft.mock.lastCall?.[0].progress.page).toBe(2);
+  });
+
+  it('keeps partial tooth edits separate from the plan and restores them on reopen', async () => {
+    const onSaveDraft = vi.fn();
+    const props = {
+      reservationId: 'visit',
+      busy: false,
+      onSaveDraft,
+      onSave: vi.fn(),
+      onCancel: vi.fn(),
+    };
+    const progress = { page: 1, fields: initialDraft(data) };
+    const view = render(
+      <MedicalCheckup {...props} data={{ ...data, progress }} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Tooth 11,/ }));
+    const note = await screen.findByLabelText('Tooth note');
+    fireEvent.change(note, { target: { value: 'Check surface' } });
+    expect(onSaveDraft).not.toHaveBeenCalled();
+    fireEvent.blur(note);
+    const saved = onSaveDraft.mock.lastCall?.[0].progress;
+    expect(saved.fields.toothEdits).toMatchObject([
+      { toothNumber: 11, note: 'Check surface' },
+    ]);
+    expect(saved.fields.medicalServices).toEqual(
+      progress.fields.medicalServices,
+    );
+    view.unmount();
+    render(<MedicalCheckup {...props} data={{ ...data, progress: saved }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tooth 11' }));
+    expect((await screen.findByLabelText('Tooth note')).textContent).toBe(
+      'Check surface',
+    );
+    fireEvent.click(screen.getByText('Discard edit'));
+    expect(onSaveDraft.mock.lastCall?.[0].progress.fields.toothEdits).toEqual(
+      [],
+    );
+  });
+
+  it('persists incomplete cosmetic rows, checkbox changes and notes on blur', () => {
+    const onSaveDraft = vi.fn();
+    const progress = { page: 2, fields: initialDraft(data) };
+    render(
+      <MedicalCheckup
+        data={{
+          ...data,
+          progress,
+          treatments: [{ ...data.treatments[0], category: 'COSMETIC_SERVICE' }],
+        }}
+        reservationId="visit"
+        busy={false}
+        onSaveDraft={onSaveDraft}
+        onSave={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByText('Add Cosmetic Treatment'));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Maxilla/ }));
+    const input = screen.getByLabelText('Cosmetic condition');
+    fireEvent.change(input, { target: { value: 'Review' } });
+    expect(onSaveDraft).toHaveBeenCalledTimes(2);
+    fireEvent.blur(input);
+    expect(
+      onSaveDraft.mock.lastCall?.[0].progress.fields.cosmeticServices,
+    ).toMatchObject([{ maxilla: true, treatmentId: '', condition: 'Review' }]);
+  });
+
+  it('opens hygiene answers in a separate dialog and preserves entered readings on close', async () => {
+    render(
+      <MedicalCheckup
+        data={data}
+        reservationId="visit"
+        busy={false}
+        onSave={vi.fn()}
+        onSaveDraft={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Systolic'), {
+      target: { value: '118' },
+    });
+    expect(screen.queryByText('Last dental visit')).toBeNull();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'View Oral Hygiene Habits' }),
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Oral Hygiene Habits' });
+    expect(dialog.textContent).toContain('About a year ago');
+    expect(dialog.textContent).toContain('MouthwashNo');
+    expect(dialog.textContent).toContain('Dental flossYes');
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Last dental visit')).toBeNull();
+    expect(screen.getByLabelText('Systolic').getAttribute('value')).toBe('118');
+  });
+
+  it('prefills history without assuming a current reading or saving on cancel', async () => {
+    const onSave = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <MedicalCheckup
+        data={data}
+        reservationId="visit"
+        busy={false}
+        onSave={onSave}
+        onSaveDraft={vi.fn()}
+        onCancel={onCancel}
+      />,
+    );
+    expect(
+      screen
+        .getByRole('checkbox', { name: 'Pollen' })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
+    expect(
+      screen
+        .getByRole('checkbox', { name: 'Heart disease' })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
+    expect(screen.getByLabelText('Systolic').getAttribute('value')).toBe('');
+    fireEvent.click(screen.getByText('Next'));
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'blood pressure',
+    );
+    fireEvent.click(screen.getByText('Cancel'));
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('requires fresh decisions for prior pending teeth and saves only after documents', async () => {
+    const onSave = vi.fn();
+    const onSaveDraft = vi.fn();
+    render(
+      <MedicalCheckup
+        data={data}
+        reservationId="visit"
+        busy={false}
+        onSave={onSave}
+        onSaveDraft={onSaveDraft}
+        onCancel={vi.fn()}
+      />,
+    );
+    const next = () => fireEvent.click(screen.getByText('Next'));
+    fireEvent.change(screen.getByLabelText('Systolic'), {
+      target: { value: '130' },
+    });
+    fireEvent.change(screen.getByLabelText('Diastolic'), {
+      target: { value: '80' },
+    });
+    next();
+    await screen.findByRole('button', { name: /Tooth 18, .*recommended/ });
+    next();
+    await screen.findByText('Cosmetic service');
+    next();
+    await screen.findByText('Occlusion');
+    next();
+    await screen.findByText('Not now');
+    next();
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'each treatment',
+    );
+    fireEvent.click(screen.getByText('Not now'));
+    const service = () =>
+      onSaveDraft.mock.lastCall?.[0].progress.fields.medicalServices[0];
+    expect(service().approved).toBe(false);
+    const reason = screen.getByLabelText('Other reason');
+    fireEvent.change(reason, { target: { value: 'Later' } });
+    expect(service().unapprovedReason).toBe('');
+    fireEvent.blur(reason);
+    expect(service().unapprovedReason).toBe('Later');
+    next();
+    await screen.findByText('Agreement documents');
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Previous'));
+    fireEvent.click(await screen.findByText('Approve'));
+    next();
+    fireEvent.click(await screen.findByText('Done'));
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    expect(onSave.mock.calls[0][0].medicalServices).toEqual([
+      {
+        toothNumber: 18,
+        toothConditionId: 'condition',
+        treatmentId: 'filling',
+        note: 'Review',
+        approved: true,
+        unapprovedReason: '',
+      },
+    ]);
+  });
+
+  it('prints only matching decisions and treats note content as plain text', () => {
+    const draft = initialDraft(data);
+    const plan = draft.medicalServices[0];
+    draft.medicalServices = [
+      { ...plan, approved: true, note: '<b>Review</b>' },
+      {
+        ...plan,
+        toothNumber: 34,
+        approved: false,
+        unapprovedReason: 'Not enough time',
+      },
+    ];
+    render(<AgreementDocuments data={data} draft={draft} />);
+    const frame = screen.getByTitle('Print preview') as HTMLIFrameElement;
+    const print = vi
+      .spyOn(frame.contentWindow as Window, 'print')
+      .mockImplementation(() => {});
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Print Informed Consent' }),
+    );
+    const body = frame.contentDocument?.body;
+    expect(body?.textContent).toContain('Tooth 18');
+    expect(body?.textContent).toContain('<b>Review</b>');
+    expect(body?.textContent).not.toContain('Tooth 34');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Print Informed Refusal' }),
+    );
+    expect(body?.textContent).toContain('Tooth 34');
+    expect(body?.textContent).toContain('Not enough time');
+    expect(body?.textContent).not.toContain('Tooth 18');
+    expect(print).toHaveBeenCalledTimes(2);
+  });
+});

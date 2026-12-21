@@ -1,0 +1,371 @@
+import { createDb } from '@/db';
+import type { TrpcContextSession } from '@/server/types';
+import type { MedicalCheckupInput, SaveCheckupDraftInput } from '@repo/schemas';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import reservations from './index';
+
+const databaseUrl = process.env.CHECKUP_TEST_DATABASE_URL;
+describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
+  const db = createDb({ databaseUrl: databaseUrl ?? '' });
+  const org = crypto.randomUUID();
+  const patientId = crypto.randomUUID();
+  const staffId = crypto.randomUUID();
+  const filling = crypto.randomUUID();
+  const cleaning = crypto.randomUUID();
+  const reservationId = crypto.randomUUID();
+  const nextVisit = crypto.randomUUID();
+  const now = new Date();
+  const caller = (organizationId: string, userId = org) =>
+    reservations.createCaller({
+      db,
+      organizationId,
+      session: { user: { id: userId } } as TrpcContextSession['session'],
+    });
+  const api = caller(org);
+  const input: MedicalCheckupInput = {
+    reservationId,
+    expectedUpdatedAt: null,
+    bloodPressureMm: 118,
+    bloodPressureHg: 76,
+    particularSickness: [],
+    allergies: ['Pollen'],
+    occlusi: 'NORMAL',
+    torusPalatinus: 'NO',
+    torusMandibularis: 'NO',
+    palatum: 'NO',
+    diastema: '',
+    anomalous: '',
+    othersNotListed: '',
+    medicalServices: [
+      {
+        toothNumber: 18,
+        toothConditionId: org,
+        treatmentId: filling,
+        approved: true,
+        unapprovedReason: '',
+        note: 'Review',
+      },
+    ],
+    cosmeticServices: [
+      {
+        maxilla: true,
+        mandible: false,
+        treatmentId: cleaning,
+        approved: false,
+        unapprovedReason: 'Deferred',
+        condition: '',
+      },
+    ],
+  };
+  const draft: SaveCheckupDraftInput = {
+    reservationId,
+    expectedUpdatedAt: null,
+    progress: {
+      page: 0,
+      fields: {
+        bloodPressureMm: '12',
+        bloodPressureHg: '',
+        particularSickness: [],
+        allergies: ['Dust'],
+        occlusi: '',
+        torusPalatinus: '',
+        torusMandibularis: '',
+        palatum: '',
+        diastema: '',
+        anomalous: '',
+        othersNotListed: '',
+        medicalServices: [],
+        cosmeticServices: [],
+      },
+    },
+  };
+  beforeAll(async () => {
+    await db
+      .insertInto('user')
+      .values({
+        id: org,
+        email: `${org}@example.invalid`,
+        name: 'Author',
+        emailVerified: true,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .execute();
+    await db
+      .insertInto('organization')
+      .values({ id: org, name: org, slug: org, createdAt: now, slogan: '' })
+      .execute();
+    await db
+      .insertInto('Patient')
+      .values({
+        id: patientId,
+        organizationId: org,
+        firstName: 'Test',
+        lastName: 'Patient',
+        address: '',
+        age: 30,
+        email: `${org}@example.invalid`,
+        gender: 'MALE',
+        phoneNumber: '',
+        dentalCareStart: 'TEENAGER',
+        lastDentalVisit: 'A_YEAR_AGO',
+        oralHygieneDuration: 'AROUND_1_MINUTE',
+        washTeethFrequency: 'TWICE',
+        changeToothBrushFrequency: 'EVERY_3_MONTHS',
+      })
+      .execute();
+    await db
+      .insertInto('Staff')
+      .values({
+        id: staffId,
+        organizationId: org,
+        type: 'DOCTOR',
+        contactNumber: '',
+        employmentType: 'FULL_TIME',
+        firstName: 'Test',
+        lastName: 'Doctor',
+        position: 'Dentist',
+      })
+      .execute();
+    await db
+      .insertInto('ToothCondition')
+      .values({ id: org, name: 'Test', code: org })
+      .execute();
+    for (const id of [filling, cleaning]) {
+      await db
+        .insertInto('Treatment')
+        .values({
+          id,
+          organizationId: org,
+          name: id,
+          category: id === filling ? 'MEDICAL_SERVICE' : 'COSMETIC_SERVICE',
+          duration: 1,
+          pricePerDuration: 1,
+          visitType: 'SINGLE_VISIT',
+        })
+        .execute();
+      await db
+        .insertInto('_StaffAssignedTreatment')
+        .values({ A: staffId, B: id })
+        .execute();
+    }
+    for (const id of [reservationId, nextVisit]) {
+      await db
+        .insertInto('Reservation')
+        .values({
+          id,
+          organizationId: org,
+          patientId,
+          staffId,
+          initialTreatmentId: filling,
+          startTime: now,
+          endTime: new Date(now.getTime() + 3600000),
+          duration: 60,
+          status: 'ENCOUNTER',
+        })
+        .execute();
+    }
+  });
+  afterAll(async () => {
+    await db
+      .deleteFrom('MedicalService')
+      .where('organizationId', '=', org)
+      .execute();
+    await db
+      .deleteFrom('CosmeticService')
+      .where('organizationId', '=', org)
+      .execute();
+    await db
+      .deleteFrom('MedicalCheckup')
+      .where('patientRefId', '=', patientId)
+      .execute();
+    await db
+      .deleteFrom('Reservation')
+      .where('organizationId', '=', org)
+      .execute();
+    await db
+      .deleteFrom('_StaffAssignedTreatment')
+      .where('A', '=', staffId)
+      .execute();
+    await db
+      .deleteFrom('Treatment')
+      .where('organizationId', '=', org)
+      .execute();
+    await db.deleteFrom('ToothCondition').where('id', '=', org).execute();
+    await db.deleteFrom('Staff').where('id', '=', staffId).execute();
+    await db.deleteFrom('Patient').where('id', '=', patientId).execute();
+    await db.deleteFrom('organization').where('id', '=', org).execute();
+    await db.deleteFrom('user').where('id', '=', org).execute();
+    await db.destroy();
+  });
+
+  it('loads patient details and restricts note and status edits to the current active reservation', async () => {
+    const input = {
+      reservationId,
+      previousStatus: 'ENCOUNTER',
+      status: 'PENDING',
+      previousNote: null,
+      note: 'Review',
+    } as const;
+    const { data } = await api.getMedicalCheckup({ reservationId });
+    expect(data.reservation).toMatchObject({
+      age: 30,
+      gender: 'MALE',
+      email: `${org}@example.invalid`,
+    });
+    expect(data.bills).toEqual([]);
+    await expect(
+      caller(crypto.randomUUID()).updateReservationDetails(input),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await api.updateReservationDetails(input);
+    expect(
+      (await api.getMedicalCheckup({ reservationId })).data.reservation,
+    ).toMatchObject({ note: 'Review', status: 'PENDING' });
+    await expect(
+      api.updateReservationDetails({ ...input, previousStatus: 'PENDING' }),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await api.updateReservationDetails({
+      ...input,
+      previousStatus: 'PENDING',
+      status: 'ENCOUNTER',
+      previousNote: 'Review',
+      note: '',
+    });
+  });
+
+  it('denies cross-organization reads and writes', async () => {
+    const other = caller(crypto.randomUUID());
+    await expect(
+      other.getMedicalCheckup({ reservationId }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(other.saveMedicalCheckup(input)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    await expect(other.saveCheckupDraft(draft)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+  });
+
+  it('resumes private, incomplete progress without changing history or other visits', async () => {
+    await api.saveCheckupDraft(draft);
+    const reloaded = await api.getMedicalCheckup({ reservationId });
+    expect(reloaded.data.progress).toEqual(draft.progress);
+    expect(reloaded.data.current).toBeUndefined();
+    expect(
+      (
+        await caller(org, crypto.randomUUID()).getMedicalCheckup({
+          reservationId,
+        })
+      ).data.progress,
+    ).toBeUndefined();
+    const next = await api.getMedicalCheckup({ reservationId: nextVisit });
+    expect(next.data.progress).toBeUndefined();
+    expect(next.data.history).toBeUndefined();
+    const progress = { ...draft.progress, page: 2 };
+    await api.saveCheckupDraft({ ...draft, progress });
+    expect(
+      (await api.getMedicalCheckup({ reservationId })).data.progress,
+    ).toEqual(progress);
+    await expect(
+      api.saveMedicalCheckup({
+        ...input,
+        medicalServices: [],
+        cosmeticServices: [],
+      }),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    expect(
+      (await api.getMedicalCheckup({ reservationId })).data.progress,
+    ).toEqual(progress);
+  });
+
+  it('serializes first saves, edits pending plans, and retains history across visits', async () => {
+    const saves = await Promise.allSettled([
+      api.saveMedicalCheckup(input),
+      api.saveMedicalCheckup(input),
+    ]);
+    expect(saves.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
+    const {
+      data: { current, progress },
+    } = await api.getMedicalCheckup({ reservationId });
+    expect(progress).toBeUndefined();
+    await expect(api.saveCheckupDraft(draft)).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    });
+    expect(current?.medicalServices).toMatchObject([
+      { toothNumber: 18, approved: true, status: 'PENDING' },
+    ]);
+    expect(current?.cosmeticServices).toMatchObject([
+      { maxilla: true, approved: false, unapprovedReason: 'Deferred' },
+    ]);
+    const edit = {
+      ...input,
+      expectedUpdatedAt: current?.updatedAt ?? null,
+      cosmeticServices: [],
+    };
+    await api.saveCheckupDraft({
+      ...draft,
+      expectedUpdatedAt: edit.expectedUpdatedAt,
+    });
+    expect(
+      (await api.getMedicalCheckup({ reservationId })).data.current
+        ?.bloodPressureMm,
+    ).toBe(118);
+    await expect(
+      api.saveMedicalCheckup({
+        ...edit,
+        medicalServices: input.medicalServices.map((s) => ({
+          ...s,
+          treatmentId: cleaning,
+        })),
+      }),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    expect(
+      (await api.getMedicalCheckup({ reservationId })).data.current
+        ?.cosmeticServices,
+    ).toHaveLength(1);
+    expect((await api.saveMedicalCheckup(edit)).data.id).toBe(current?.id);
+    expect(
+      (await api.getMedicalCheckup({ reservationId })).data.progress,
+    ).toBeUndefined();
+    expect(
+      (await api.getMedicalCheckup({ reservationId })).data.current
+        ?.cosmeticServices,
+    ).toHaveLength(0);
+    await expect(api.saveMedicalCheckup(edit)).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+    });
+    const previous = await api.getMedicalCheckup({ reservationId: nextVisit });
+    expect(previous.data.history?.allergies).toEqual(['Pollen']);
+    expect(previous.data.toothHistory).toMatchObject([
+      {
+        toothNumber: 18,
+        toothConditionId: org,
+        name: filling,
+        status: 'PENDING',
+        note: 'Review',
+      },
+    ]);
+    expect(previous.data.current).toBeUndefined();
+    await api.saveMedicalCheckup({ ...input, reservationId: nextVisit });
+    const reopened = await api.getMedicalCheckup({ reservationId: nextVisit });
+    expect(reopened.data.history?.id).toBe(current?.id);
+    expect(reopened.data.toothHistory).toHaveLength(1);
+    const archived = await api.getMedicalCheckup({ reservationId });
+    expect(archived.data.editable).toBe(false);
+    expect(archived.data.current?.status).toBe('ARCHIVED');
+    await expect(
+      api.saveCheckupDraft({
+        ...draft,
+        expectedUpdatedAt: archived.data.current?.updatedAt ?? null,
+      }),
+    ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+    await db
+      .updateTable('MedicalService')
+      .set({ status: 'DONE' })
+      .where('organizationId', '=', org)
+      .execute();
+    expect(
+      (await api.getMedicalCheckup({ reservationId: nextVisit })).data.editable,
+    ).toBe(false);
+  });
+});

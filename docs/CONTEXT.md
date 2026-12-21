@@ -55,3 +55,19 @@ _Avoid_: Clinic account, payment channel, payout account
 **Odontogram**:
 A Patient’s dental chart showing individual teeth and their recorded conditions and Treatments.
 _Avoid_: Tooth map, dental diagram
+
+**Medical Checkup**:
+A Patient's medical history, oral findings and proposed Treatments with the Patient's decisions for one Reservation.
+_Avoid_: Medical record, completed treatment
+
+**Medical Checkup Draft**:
+One user's unfinished Medical Checkup for a Reservation. It stays private to the author until they submit the checkup.
+_Avoid_: Medical history, completed checkup
+
+**Medical Service**:
+A proposed Treatment for a specific tooth and its condition.
+_Avoid_: Cosmetic Service, performed treatment
+
+**Cosmetic Service**:
+A proposed Treatment for the upper arch, lower arch or both.
+_Avoid_: Medical Service, tooth finding

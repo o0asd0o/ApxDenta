@@ -16,7 +16,7 @@ type Props = {
   form: UseFormReturn<OralHygieneHabitsFormValues>;
 };
 
-const answerOptions = {
+export const answerOptions = {
   lastDentalVisit: [
     ['LESS_THAN_3_MONTHS', '< 3 months ago'],
     ['LESS_THAN_6_MONTHS', '< 6 months ago'],

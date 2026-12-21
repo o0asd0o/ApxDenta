@@ -46,7 +46,10 @@ X for keyboard focus without a ring because Radix can focus Close on open.
 - `StackDialogDrawer` shares the same shell, header, and footer classes from
   `apps/webapp/src/components/dialog/dialog-drawer-styles.ts` and renders its
   `SheetOverlay` inside `SheetPortal` so the backdrop never traps inside a page
-  stacking context.
+  stacking context. Set `dismissTopOnly` to give each nested drawer its
+  own focus scope and return to the previous drawer on Escape or backdrop
+  click. A stack entry can supply a `returnFocusRef` and use `rawBody` when
+  its component owns scrolling and footer actions.
 - For conditionally-mounted sheets (where the parent unmounts the sheet on
   `onClose`), use `useSheetDismiss` (`apps/webapp/src/components/dialog/use-sheet-dismiss.ts`)
   and spread `drawerProps` onto `DialogDrawer` so the sheet stays mounted while

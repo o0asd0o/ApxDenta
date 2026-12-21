@@ -30,6 +30,7 @@ interface Props {
   doctors: Doctor[];
   reservations: Reservation[];
   validationReservations?: Reservation[];
+  onSelectReservation?: (reservation: Reservation) => void;
   onAddSlot?: (slot: ReservationAddSlot) => void;
 }
 
@@ -52,8 +53,9 @@ const formatTime = (date: Date) => {
 
 const WeekReservationCard: React.FC<{
   reservation: Reservation;
+  onSelectReservation?: (reservation: Reservation) => void;
   visualStates?: ReservationVisualStateMap;
-}> = ({ reservation, visualStates }) => {
+}> = ({ reservation, visualStates, onSelectReservation }) => {
   const visualState = getReservationDisplayVisualState(
     reservation,
     visualStates,
@@ -61,9 +63,12 @@ const WeekReservationCard: React.FC<{
   const visual = getReservationVisualMeta(visualState);
 
   return (
-    <div
+    <button
+      type="button"
+      data-reservation-card
+      onClick={() => onSelectReservation?.(reservation)}
       className={cn(
-        'rounded-lg border p-2 text-xs cursor-pointer hover:shadow-sm transition-shadow',
+        'w-full text-left rounded-lg border p-2 text-xs cursor-pointer hover:shadow-sm transition-shadow',
         visual.cardClassName,
       )}
     >
@@ -95,7 +100,7 @@ const WeekReservationCard: React.FC<{
       >
         {reservation.treatment.name}
       </Badge>
-    </div>
+    </button>
   );
 };
 
@@ -105,6 +110,7 @@ const WeekView: React.FC<Props> = ({
   reservations = mockReservations,
   validationReservations = reservations,
   onAddSlot,
+  onSelectReservation,
 }) => {
   // Generate 7 days starting from startDate
   const weekDays = Array.from({ length: 7 }, (_, i) => {
@@ -294,6 +300,7 @@ const WeekView: React.FC<Props> = ({
                           <WeekReservationCard
                             key={reservation.id}
                             reservation={reservation}
+                            onSelectReservation={onSelectReservation}
                             visualStates={mockReservationVisualStates}
                           />
                         ))}
