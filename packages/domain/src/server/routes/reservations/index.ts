@@ -5,6 +5,7 @@ import * as getAllReservations from './handlers/get-all-reservations';
 import * as getMedicalCheckup from './handlers/get-medical-checkup';
 import * as getRecordOptions from './handlers/get-record-options';
 import * as getReservation from './handlers/get-reservation';
+import * as getReservationHistory from './handlers/get-reservation-history';
 import * as rescheduleReservation from './handlers/reschedule-reservation';
 import * as saveCheckupDraft from './handlers/save-checkup-draft';
 import * as saveMedicalCheckup from './handlers/save-medical-checkup';
@@ -43,6 +44,9 @@ const reservations = router({
   getAllReservations: protectedProcedure
     .input(getAllReservations.inputSchema)
     .query(getAllReservations.handler),
+  getReservationHistory: protectedProcedure
+    .input(getReservationHistory.inputSchema)
+    .query(getReservationHistory.handler),
   getReservation: protectedProcedure
     .input(getReservation.inputSchema)
     .query(getReservation.handler),

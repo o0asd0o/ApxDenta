@@ -8,6 +8,8 @@ import { toast } from 'sonner';
 
 import { useTRPC } from '@/lib/trpc';
 
+import { invalidateReservationLists } from '../__common/queries';
+
 export function useReservationCheckup(
   reservationId: string,
   close: () => void,
@@ -68,9 +70,7 @@ export function useReservationCheckup(
       onSuccess: async () => {
         await Promise.all([
           refresh(),
-          client.invalidateQueries({
-            queryKey: trpc.reservations.getAllReservations.queryKey(),
-          }),
+          invalidateReservationLists(client, trpc),
         ]);
       },
     }),

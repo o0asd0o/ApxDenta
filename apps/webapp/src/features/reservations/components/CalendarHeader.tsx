@@ -1,19 +1,10 @@
-import {
-  Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Tabs,
-  TabsList,
-  TabsTrigger,
-} from '@repo/ui/components';
-import { Calendar, ChevronLeft, ChevronRight, Stethoscope } from 'lucide-react';
+import { Button, Tabs, TabsList, TabsTrigger } from '@repo/ui/components';
+import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import React from 'react';
 
 import FilterButton from '@/components/FilterButton';
 
+import DentistFilter from './DentistFilter';
 import type { Doctor, ViewMode } from './types';
 
 type Props = {
@@ -120,23 +111,11 @@ const CalendarHeader: React.FC<Props> = ({
           </TabsList>
         </Tabs>
 
-        <Select value={selectedDoctorId} onValueChange={onDoctorChange}>
-          <SelectTrigger
-            className="h-9 w-[180px] text-sm"
-            icon={<Stethoscope className="size-4 shrink-0 text-gray-500" />}
-          >
-            <SelectValue placeholder="All Dentists" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Dentists</SelectItem>
-            {doctors.map((doctor) => (
-              <SelectItem key={doctor.id} value={doctor.id}>
-                Drg {doctor.firstName} {doctor.lastName}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
+        <DentistFilter
+          doctors={doctors}
+          selectedDoctorId={selectedDoctorId}
+          onDoctorChange={onDoctorChange}
+        />
         <FilterButton onClick={onFilterClick} hasFilters={hasFilters} />
       </div>
     </div>

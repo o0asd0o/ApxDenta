@@ -47,6 +47,15 @@ procedures for `getAllReservations`, `getReservation`, `createReservation`, and
   reservations may share the same staff (or use different staff) as long as
   they target different peripheral sets.
 
+### Log History
+
+Log History shows one current row per non-archived Reservation through today.
+It does not store prior edits. `getReservationHistory` filters scheduled
+starts from local midnight through the selected end date (exclusive next
+midnight). Calendar overlap rules stay separate. Status totals cover all
+filtered pages. Treatment choices include historical Treatments outside
+the current page. Invalidate both lists when a Reservation changes.
+
 ### Add Form Schema Boundary
 
 Reservation add-flow Zod schemas and inferred form-value types live in

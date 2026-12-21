@@ -4,6 +4,8 @@ import { toast } from 'sonner';
 import { invalidatePatientsList } from '@/features/patients/__common/queries';
 import { useTRPC } from '@/lib/trpc';
 
+import { invalidateReservationLists } from '../__common/queries';
+
 export function useMedicalRecord(reservationId: string, close: () => void) {
   const trpc = useTRPC();
   const client = useQueryClient();
@@ -40,9 +42,7 @@ export function useMedicalRecord(reservationId: string, close: () => void) {
       client.invalidateQueries({
         queryKey: trpc.reservations.getMedicalCheckup.queryKey(),
       }),
-      client.invalidateQueries({
-        queryKey: trpc.reservations.getAllReservations.queryKey(),
-      }),
+      invalidateReservationLists(client, trpc),
       client.invalidateQueries({
         queryKey: trpc.patients.getPatientRecord.queryKey(),
       }),

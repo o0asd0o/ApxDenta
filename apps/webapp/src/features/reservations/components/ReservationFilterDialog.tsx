@@ -2,6 +2,7 @@ import {
   Button,
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -26,13 +27,13 @@ import {
 } from './reservationFilterDialogHelpers';
 import type { ReservationFilterType } from './reservationFilters';
 import ToggleGroup from './ToggleGroup';
-import type { Reservation } from './types';
+import type { Treatment } from './types';
 
 type Props = {
   open: boolean;
   setOpen: (open: boolean) => void;
   defaultFilters: ReservationFilterType;
-  reservations: Reservation[];
+  treatments: Treatment[];
   applyFilters: (filters: ReservationFilterType) => void;
 };
 
@@ -40,7 +41,7 @@ const ReservationFilterDialog: React.FC<Props> = ({
   open,
   setOpen,
   defaultFilters,
-  reservations,
+  treatments,
   applyFilters,
 }) => {
   const [filters, setFilters] = useState<ReservationFilterType>(defaultFilters);
@@ -50,20 +51,19 @@ const ReservationFilterDialog: React.FC<Props> = ({
   }, [open, defaultFilters]);
 
   const treatmentOptions = useMemo(() => {
-    const treatments = new Map<string, string>();
+    const names = new Map(treatments.map(({ id, name }) => [id, name]));
 
-    for (const reservation of reservations) {
-      treatments.set(reservation.treatment.id, reservation.treatment.name);
-    }
-
-    return Array.from(treatments, ([value, label]) => ({ value, label }));
-  }, [reservations]);
+    return Array.from(names, ([value, label]) => ({ value, label }));
+  }, [treatments]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader className="mb-3">
-          <DialogTitle>Filter Reservations By:</DialogTitle>
+          <DialogTitle>Filter Reservations</DialogTitle>
+          <DialogDescription className="sr-only">
+            Choose statuses, treatments, time of day or reservations with notes.
+          </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-6">
           <FilterSection

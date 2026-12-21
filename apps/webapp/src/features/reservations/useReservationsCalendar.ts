@@ -7,6 +7,7 @@ import { invalidatePatientsList } from '@/features/patients/__common/queries';
 import { useDeferredDisclosure } from '@/hooks/use-deferred-disclosure';
 import { useTRPC } from '@/lib/trpc';
 
+import { invalidateReservationLists } from './__common/queries';
 import {
   formatTimeValue,
   getDateAtTime,
@@ -58,11 +59,12 @@ export const useReservationsCalendar = () => {
     defaultValue: 'calendar',
   });
 
+  const calendarActive = activeTab === 'calendar';
   const [patientId, setPatientId] = useQueryState('patientId');
 
   const { data: selected, isPending: loadingPatient } = useQuery({
     ...trpc.patients.getPatient.queryOptions({ patientId: patientId ?? '' }),
-    enabled: Boolean(patientId),
+    enabled: calendarActive && Boolean(patientId),
   });
 
   const [viewMode, setViewMode] = useState<ViewMode>('Day');
@@ -81,7 +83,9 @@ export const useReservationsCalendar = () => {
   );
 
   const { data: reservationList, isLoading: reservationsLoading } = useQuery(
-    trpc.reservations.getAllReservations.queryOptions(reservationRange),
+    trpc.reservations.getAllReservations.queryOptions(reservationRange, {
+      enabled: calendarActive,
+    }),
   );
 
   const { data: staffList } = useQuery(
@@ -90,7 +94,7 @@ export const useReservationsCalendar = () => {
 
   const { data: patientList } = useQuery({
     ...trpc.patients.getAllPatients.queryOptions({ isActive: true }),
-    enabled: !patientId,
+    enabled: calendarActive && !patientId,
   });
 
   const { data: treatmentList, isLoading: treatmentsLoading } = useQuery({
@@ -167,9 +171,7 @@ export const useReservationsCalendar = () => {
 
   const invalidateReservations = async () => {
     await Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: trpc.reservations.getAllReservations.queryKey(),
-      }),
+      invalidateReservationLists(queryClient, trpc),
       queryClient.invalidateQueries({
         queryKey: trpc.patients.getPatientRecord.queryKey(),
       }),
