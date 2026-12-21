@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import {
   buildCreatePayload,
   buildDraftUnits,
@@ -89,6 +90,7 @@ describe('Add unit sheet', () => {
   it('rejects reserved identifiers regardless of case or whitespace at the identifier field', () => {
     const result = schema.safeParse({ units: [{ identifier: ' DRL-002 ' }] });
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(result.error.issues[0]?.path).toEqual(['units', 0, 'identifier']);
     }
@@ -118,6 +120,7 @@ describe('findDuplicateIdentifierIndices', () => {
       { identifier: 'B' },
       { identifier: 'c' },
     ]);
+
     expect(result).toHaveLength(2);
     expect(result.map((r) => r.index)).toEqual([1, 2]);
   });
@@ -231,11 +234,14 @@ describe('peripheralProductFormSchema', () => {
         { identifier: 'a', serialNumber: '', barcode: '', peripheralSetId: '' },
       ],
     });
+
     expect(result.success).toBe(false);
+
     if (!result.success) {
       const duplicateIssue = result.error.issues.find((i) =>
         i.message.toLowerCase().includes('duplicate'),
       );
+
       expect(duplicateIssue).toBeDefined();
       expect(duplicateIssue?.path).toEqual(['units', 1, 'identifier']);
     }
@@ -246,6 +252,7 @@ describe('peripheralProductFormSchema', () => {
       ...validCreateFormValues,
       vendorId: 'not-a-uuid',
     });
+
     expect(result.success).toBe(false);
   });
 
@@ -254,6 +261,7 @@ describe('peripheralProductFormSchema', () => {
       ...validCreateFormValues,
       quantity: 0,
     });
+
     expect(result.success).toBe(false);
   });
 
@@ -262,6 +270,7 @@ describe('peripheralProductFormSchema', () => {
       ...validCreateFormValues,
       units: [],
     });
+
     expect(result.success).toBe(false);
   });
 
@@ -290,11 +299,14 @@ describe('peripheralProductFormSchema', () => {
         },
       ],
     });
+
     expect(result.success).toBe(false);
+
     if (!result.success) {
       const quantityIssue = result.error.issues.find(
         (i) => i.path[0] === 'quantity',
       );
+
       expect(quantityIssue).toBeDefined();
       expect(quantityIssue?.message).toMatch(/cannot drop below 2/);
     }
@@ -319,6 +331,7 @@ describe('peripheralProductFormSchema', () => {
         },
       ],
     });
+
     expect(result.success).toBe(true);
   });
 });
@@ -350,6 +363,7 @@ describe('peripheralProductEditFormSchema', () => {
         },
       ],
     });
+
     expect(result.success).toBe(true);
   });
 
@@ -373,6 +387,7 @@ describe('peripheralProductEditFormSchema', () => {
         },
       ],
     });
+
     expect(result.success).toBe(true);
   });
 
@@ -381,6 +396,7 @@ describe('peripheralProductEditFormSchema', () => {
       ...validCreateFormValues,
       quantity: 0,
     });
+
     expect(result.success).toBe(false);
   });
 
@@ -419,11 +435,14 @@ describe('peripheralProductEditFormSchema', () => {
         },
       ],
     });
+
     expect(result.success).toBe(false);
+
     if (!result.success) {
       const quantityIssue = result.error.issues.find(
         (i) => i.path[0] === 'quantity',
       );
+
       expect(quantityIssue).toBeDefined();
       expect(quantityIssue?.message).toMatch(/cannot drop below 4/);
     }
@@ -449,6 +468,7 @@ describe('peripheralProductEditFormSchema', () => {
         },
       ],
     });
+
     expect(result.success).toBe(false);
   });
 });
@@ -466,6 +486,7 @@ describe('buildCreatePayload', () => {
       },
       'photo',
     );
+
     expect(payload).toMatchObject({
       series: 'A12',
       tags: 'chair',
@@ -486,6 +507,7 @@ describe('buildCreatePayload', () => {
       },
       null,
     );
+
     expect(payload.units).toHaveLength(3);
     expect(payload.units[0]?.lifecycleStatus).toBe('ACTIVE');
     expect(payload.barcode).toBeUndefined();
@@ -525,6 +547,7 @@ describe('buildCreatePayload', () => {
       },
       null,
     );
+
     expect(payload.units).toHaveLength(3);
     expect(payload.units[0]?.peripheralSetId).toBe(
       'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',
@@ -554,6 +577,7 @@ describe('buildEditPayload', () => {
       },
       null,
     );
+
     expect(payload.units.map((unit) => unit.lifecycleStatus)).toEqual([
       'DRAFT',
       'ACTIVE',
@@ -583,6 +607,7 @@ describe('buildEditPayload', () => {
       },
       'file-uuid',
     );
+
     expect(payload.units).toHaveLength(2);
     expect(payload.units?.[0]?.id).toBe('unit-uuid-1');
     expect(payload.units?.[0]?.peripheralSetId).toBe(
@@ -607,6 +632,7 @@ describe('buildEditPayload', () => {
       },
       null,
     );
+
     expect(payload.units?.[0]?.id).toBeUndefined();
   });
 });

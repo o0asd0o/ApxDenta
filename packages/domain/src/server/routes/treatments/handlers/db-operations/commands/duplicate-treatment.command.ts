@@ -1,4 +1,5 @@
 import { GET_DETAULT_DATES } from '@/server/utils/helpers';
+
 import type { DuplicateTreatmentParams } from '../../duplicate-treatment';
 
 export const duplicateTreatment = async ({
@@ -7,7 +8,6 @@ export const duplicateTreatment = async ({
 }: DuplicateTreatmentParams) => {
   const db = ctx.db;
 
-  // Get the original treatment with its components and visits
   const original = await db
     .selectFrom('Treatment')
     .selectAll()
@@ -15,21 +15,18 @@ export const duplicateTreatment = async ({
     .where('organizationId', '=', ctx.organizationId)
     .executeTakeFirstOrThrow();
 
-  // Get components
   const components = await db
     .selectFrom('TreatmentComponent')
     .selectAll()
     .where('treatmentId', '=', input.treatmentId)
     .execute();
 
-  // Get visits
   const visits = await db
     .selectFrom('TreatmentVisit')
     .selectAll()
     .where('treatmentId', '=', input.treatmentId)
     .execute();
 
-  // Create duplicate treatment with "(Copy)" suffix
   const duplicated = await db
     .insertInto('Treatment')
     .values({
@@ -41,13 +38,12 @@ export const duplicateTreatment = async ({
       visitType: original.visitType,
       organizationId: ctx.organizationId,
       unit: original.unit,
-      status: 'SAMPLE', // Duplicated treatments start as SAMPLE
+      status: 'SAMPLE',
       ...GET_DETAULT_DATES(),
     })
     .returning('id')
     .executeTakeFirstOrThrow();
 
-  // Duplicate components
   if (components.length > 0) {
     await db
       .insertInto('TreatmentComponent')
@@ -64,7 +60,6 @@ export const duplicateTreatment = async ({
       .execute();
   }
 
-  // Duplicate visits
   if (visits.length > 0) {
     await db
       .insertInto('TreatmentVisit')

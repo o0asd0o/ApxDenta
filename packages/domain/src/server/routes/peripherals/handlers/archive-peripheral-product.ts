@@ -1,7 +1,9 @@
+import { peripheralProductArchiveSchema } from '@repo/schemas';
+import type { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { peripheralProductArchiveSchema } from '@repo/schemas';
-import { z } from 'zod';
+
 import { archivePeripheralProduct } from './db-operations/commands/archive-peripheral-product.command';
 
 const inputSchema = peripheralProductArchiveSchema;
@@ -26,9 +28,10 @@ const handler = async ({ ctx, input }: ArchivePeripheralProductParams) => {
     if (error instanceof Error && 'code' in error) {
       throw error;
     }
+
     console.error('Error archiving peripheral product:', error);
     throw errors.serverError('Failed to archive peripheral product');
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

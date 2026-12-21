@@ -1,6 +1,5 @@
 import z from 'zod';
 
-// Basic Information Schema (Step 1)
 export const patientBasicInfoSchema = z.object({
   file: z
     .string()
@@ -32,7 +31,6 @@ export const patientBasicInfoSchema = z.object({
   }),
 });
 
-// Oral Hygiene Schema (Step 2)
 export const patientOralHygieneSchema = z.object({
   dentalCareStart: z.enum(['TEENAGER', 'ABOUT_20', 'ABOUT_30', 'AFTER_30'], {
     required_error: 'Dental care start is required',
@@ -74,13 +72,14 @@ export const patientOralHygieneSchema = z.object({
   }),
 });
 
-// Combined schema for full patient form
 export const patientSchema = patientBasicInfoSchema.merge(
   patientOralHygieneSchema,
 );
 
 export type PatientBasicInfoFormType = z.infer<typeof patientBasicInfoSchema>;
+
 export type PatientOralHygieneFormType = z.infer<
   typeof patientOralHygieneSchema
 >;
+
 export type PatientFormType = z.infer<typeof patientSchema>;

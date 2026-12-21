@@ -1,10 +1,14 @@
+import { FilePlus, ImageIcon, Trash2 } from 'lucide-react';
+import type React from 'react';
+import { useRef, useState } from 'react';
+
 import { useUploadFile } from '@/hooks/upload/useUploadFile';
 import { cn } from '@/lib/utils';
-import { FilePlus, ImageIcon, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
+
 import { assetFileUrl } from './asset-file-url';
 
 export type AssetFile = { id: string; url: string; name?: string };
+
 type Props = {
   initial?: AssetFile | null;
   onChange: (id: string | null) => void;
@@ -13,28 +17,33 @@ type Props = {
   document?: boolean;
 };
 
-export function AssetUpload({
+export const AssetUpload: React.FC<Props> = ({
   initial,
   onChange,
   onUploading,
   disabled,
   document = false,
-}: Props) {
+}: Props) => {
   const [upload, isUploading] = useUploadFile();
   const [file, setFile] = useState(initial);
   const [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const label = document ? 'attachment' : 'photo';
+
   const accept = document
     ? 'image/png,image/jpeg,application/pdf'
     : 'image/png,image/jpeg';
+
   async function select(next: File) {
     if (!accept.split(',').includes(next.type)) {
       setError(document ? 'Choose a JPG, PNG or PDF.' : 'Choose a JPG or PNG.');
+
       return;
     }
+
     setError('');
     onUploading(true);
+
     try {
       const result = await upload({ file: next });
       setFile({ id: result.id, url: result.fileUrl, name: result.fileName });
@@ -45,7 +54,9 @@ export function AssetUpload({
       onUploading(false);
     }
   }
+
   const Icon = document ? FilePlus : ImageIcon;
+
   return (
     <div className="flex min-w-0 flex-col items-start gap-2">
       <button
@@ -93,6 +104,7 @@ export function AssetUpload({
         onChange={(event) => {
           const next = event.target.files?.[0];
           event.target.value = '';
+
           if (next) void select(next);
         }}
       />
@@ -128,4 +140,6 @@ export function AssetUpload({
       )}
     </div>
   );
-}
+};
+
+export default AssetUpload;

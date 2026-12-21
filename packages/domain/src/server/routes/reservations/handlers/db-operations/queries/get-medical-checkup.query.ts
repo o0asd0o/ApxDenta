@@ -1,3 +1,6 @@
+import { checkupProgressSchema } from '@repo/schemas';
+import { jsonArrayFrom } from 'kysely/helpers/postgres';
+
 import type {
   Bill,
   CosmeticService,
@@ -12,8 +15,6 @@ import type {
   TreatmentVisit,
 } from '@/db';
 import * as errors from '@/server/common/errors';
-import { checkupProgressSchema } from '@repo/schemas';
-import { jsonArrayFrom } from 'kysely/helpers/postgres';
 
 type CheckupContext = {
   reservation: Pick<
@@ -103,6 +104,7 @@ export async function getCheckupDraft(
     .where('reservationId', '=', reservationId)
     .where('userId', '=', userId)
     .executeTakeFirst();
+
   return row && checkupProgressSchema.parse(row.progress);
 }
 
@@ -144,9 +146,10 @@ export async function getCheckupContext(
       'Patient.usingMouthWash',
       'Patient.usingDentalFloss',
     ]);
-  // Serialize saves across reservations for the same patient.
+
   if (lock) query = query.forUpdate(['Patient', 'Reservation']);
   const row = await query.executeTakeFirst();
+
   if (!row) throw errors.notFound('Reservation');
   const { dentistFirstName, dentistLastName, ...reservation } = row;
   const dentist = { firstName: dentistFirstName, lastName: dentistLastName };
@@ -165,6 +168,7 @@ export async function getCheckupContext(
     .where('patientRefId', '=', reservation.patientId)
     .orderBy('createdAt', 'desc')
     .orderBy('id');
+
   const current = await checkups
     .where('reservationId', '=', reservationId)
     .selectAll()
@@ -215,6 +219,7 @@ export async function getCheckupContext(
     (!current ||
       (current.status === 'LATEST' &&
         current.medicalServices.every((s) => s.status === 'PENDING')));
+
   const history =
     lock || !editable
       ? undefined
@@ -244,6 +249,7 @@ export async function getCheckupContext(
             'othersNotListed',
           ])
           .executeTakeFirst();
+
   const toothHistory =
     lock || !editable
       ? []
@@ -292,6 +298,7 @@ export async function getCheckupContext(
           .orderBy('checkup.createdAt', 'desc')
           .orderBy('service.id')
           .execute();
+
   const treatments = await db
     .selectFrom('Treatment')
     .innerJoin(
@@ -322,11 +329,13 @@ export async function getCheckupContext(
     )
     .orderBy('name')
     .execute();
+
   const conditions = await db
     .selectFrom('ToothCondition')
     .select(['id', 'code', 'name'])
     .orderBy('name')
     .execute();
+
   return {
     reservation,
     bills,

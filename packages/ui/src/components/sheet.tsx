@@ -1,142 +1,19 @@
-import * as SheetPrimitive from '@radix-ui/react-dialog';
-import type * as React from 'react';
+export { SheetClose } from './sheet-close';
 
-import { cn } from '@repo/ui/lib/utils';
-import { ModalCloseButton } from './modal-close-button';
+export { SheetContent } from './sheet-content';
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
-}
+export { SheetDescription } from './sheet-description';
 
-function SheetTrigger({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
-  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />;
-}
+export { SheetFooter } from './sheet-footer';
 
-function SheetClose({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Close>) {
-  return <SheetPrimitive.Close data-slot="sheet-close" {...props} />;
-}
+export { SheetHeader } from './sheet-header';
 
-function SheetPortal({
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Portal>) {
-  return <SheetPrimitive.Portal data-slot="sheet-portal" {...props} />;
-}
+export { SheetOverlay } from './sheet-overlay';
 
-function SheetOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Overlay>) {
-  return (
-    <SheetPrimitive.Overlay
-      data-slot="sheet-overlay"
-      className={cn(
-        'data-[state=open]:animate-[enter_0.18s_ease-out] data-[state=closed]:animate-[exit_0.15s_ease-in_forwards] data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:pointer-events-none! fixed inset-0 z-50 bg-black/50',
-        className,
-      )}
-      {...props}
-    />
-  );
-}
+export { SheetPortal } from './sheet-portal';
 
-function SheetContent({
-  className,
-  children,
-  side = 'right',
-  overlay = true,
-  onClose,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Content> & {
-  side?: 'top' | 'right' | 'bottom' | 'left' | 'none';
-  overlay?: boolean;
-  onClose?: () => void;
-}) {
-  return (
-    <SheetPortal>
-      {overlay && <SheetOverlay />}
-      <SheetPrimitive.Content
-        data-slot="sheet-content"
-        className={cn(
-          'bg-background fixed! data-[state=open]:animate-[enter_0.2s_ease-out] data-[state=closed]:animate-[exit_0.15s_ease-in_forwards] z-[51] flex flex-col gap-4 shadow-lg',
-          side === 'right' &&
-            'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
-          side === 'left' &&
-            'data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm',
-          side === 'top' &&
-            'data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b',
-          side === 'bottom' &&
-            'data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t',
-          side === 'none' &&
-            'data-[state=closed]:fade-out data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left data-[state=open]:fade-in data-[state=open]:animate-[enter_0.25s_ease-out] inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm',
-          className,
-        )}
-        {...props}
-      >
-        {children}
-        <ModalCloseButton className="top-3 right-5" onClose={onClose} />
-      </SheetPrimitive.Content>
-    </SheetPortal>
-  );
-}
+export { Sheet } from './sheet-root';
 
-function SheetHeader({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="sheet-header"
-      className={cn('flex flex-col gap-1.5 p-4', className)}
-      {...props}
-    />
-  );
-}
+export { SheetTitle } from './sheet-title';
 
-function SheetFooter({ className, ...props }: React.ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="sheet-footer"
-      className={cn('mt-auto flex gap-2 p-4', className)}
-      {...props}
-    />
-  );
-}
-
-function SheetTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Title>) {
-  return (
-    <SheetPrimitive.Title
-      data-slot="sheet-title"
-      className={cn('text-foreground font-bold', className)}
-      {...props}
-    />
-  );
-}
-
-function SheetDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof SheetPrimitive.Description>) {
-  return (
-    <SheetPrimitive.Description
-      data-slot="sheet-description"
-      className={cn('text-muted-foreground text-sm', className)}
-      {...props}
-    />
-  );
-}
-
-export {
-  Sheet,
-  SheetTrigger,
-  SheetClose,
-  SheetPortal,
-  SheetContent,
-  SheetHeader,
-  SheetFooter,
-  SheetTitle,
-  SheetDescription,
-  SheetOverlay,
-};
+export { SheetTrigger } from './sheet-trigger';

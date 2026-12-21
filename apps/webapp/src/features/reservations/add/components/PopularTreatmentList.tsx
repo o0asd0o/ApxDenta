@@ -1,4 +1,5 @@
 import React from 'react';
+
 import { formatTreatmentDuration } from '../../components/__helpers';
 import type { TreatmentOption } from '../../components/__types';
 

@@ -1,4 +1,3 @@
-import type { PaginationState } from '@/components/__types';
 import type {
   Treatment,
   TreatmentStatus,
@@ -6,6 +5,8 @@ import type {
 } from '@repo/domain/db';
 import type { SortingState } from '@tanstack/react-table';
 import type React from 'react';
+
+import type { PaginationState } from '@/components/__types';
 
 export type TreatmentColumnType = Omit<
   Treatment,

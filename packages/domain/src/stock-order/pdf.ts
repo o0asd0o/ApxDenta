@@ -1,6 +1,7 @@
 import pdfMake from 'pdfmake/build/pdfmake';
 import fonts from 'pdfmake/build/vfs_fonts';
 import type { TDocumentDefinitions } from 'pdfmake/interfaces';
+
 import {
   calculateStockOrderLineTotal,
   calculateStockOrderTotals,
@@ -22,8 +23,8 @@ export function renderStockOrderPdf(
   const { subtotal } = calculateStockOrderTotals(items);
   const muted = '#57647A';
   const total = formatStockCurrency(subtotal);
+
   const document: TDocumentDefinitions = {
-    // Stable metadata keeps retries of the same email attachment identical.
     info: {
       title: `Stock order ${orderNumber}`,
       creationDate: new Date(order.createdAt),

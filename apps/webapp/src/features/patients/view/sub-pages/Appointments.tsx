@@ -1,9 +1,12 @@
-import { APPOINTMENT_STATUS_COLORS } from '@/features/staff/view/sub-pages/__helpers';
-import { formatDate } from '@/lib/utils';
 import { Badge, Input } from '@repo/ui/components';
 import { Link } from '@tanstack/react-router';
 import { CalendarDays } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
+
+import { APPOINTMENT_STATUS_COLORS } from '@/features/staff/view/sub-pages/__helpers';
+import { formatDate } from '@/lib/utils';
+
 import { appointmentsForTab } from '../__helpers';
 import type { Appointment } from '../__types';
 
@@ -11,6 +14,7 @@ const time = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric',
   minute: '2-digit',
 });
+
 const statusLabels = {
   PENDING: 'Pending',
   DONE: 'Done',
@@ -19,17 +23,21 @@ const statusLabels = {
   NO_SHOW: 'No show',
 };
 
-export default function Appointments({
-  reservations,
-  upcoming,
-}: { reservations: Appointment[]; upcoming: boolean }) {
+type Props = {
+  reservations: Appointment[];
+  upcoming: boolean;
+};
+
+const Appointments: React.FC<Props> = ({ reservations, upcoming }) => {
   const [search, setSearch] = useState('');
   const appointments = appointmentsForTab(reservations, upcoming, Date.now());
+
   const filtered = appointments.filter((r) =>
     `${r.treatment} ${r.firstName} ${r.lastName} ${statusLabels[r.status]}`
       .toLowerCase()
       .includes(search.trim().toLowerCase()),
   );
+
   return (
     <section className="py-4 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -102,4 +110,6 @@ export default function Appointments({
       )}
     </section>
   );
-}
+};
+
+export default Appointments;

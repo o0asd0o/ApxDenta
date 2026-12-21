@@ -1,5 +1,7 @@
-import { Combobox } from '@/components/Combobox';
 import React from 'react';
+
+import { Combobox } from '@/components/Combobox';
+
 import { formatTreatmentDuration } from '../../components/__helpers';
 import type { TreatmentOption } from '../../components/__types';
 

@@ -1,14 +1,17 @@
-import type { PaginationState } from '@/components/__types';
-import { AssetSummary } from '@/components/inventory/AssetSummary';
-import { InventoryToolbar } from '@/components/inventory/InventoryToolbar';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { useTRPC } from '@/lib/trpc';
 import { Button } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type { SortingState } from '@tanstack/react-table';
 import { Plus } from 'lucide-react';
+import type React from 'react';
 import { useEffect, useState } from 'react';
+
+import type { PaginationState } from '@/components/__types';
+import { AssetSummary } from '@/components/inventory/AssetSummary';
+import { InventoryToolbar } from '@/components/inventory/InventoryToolbar';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useTRPC } from '@/lib/trpc';
+
 import { PeripheralActionsProvider } from '../__common/context/PeripheralActionsProvider';
 import ArchiveMultiplePeripheralSets from '../archive/ArchiveMultiplePeripheralSets';
 import ArchivePeripheralSet from '../archive/ArchivePeripheralSet';
@@ -17,12 +20,14 @@ import { FilterPeripheralSetsDialog } from './FilterPeripheralSetsDialog';
 import PeripheralSetListLayout from './PeripheralSetListLayout';
 import { PeripheralsTabShell } from './PeripheralsTabShell';
 
-export default function PeripheralSets() {
+const PeripheralSets: React.FC = () => {
   const trpc = useTRPC();
+
   const [pagination, setPagination] = useState<PaginationState>({
     current: 1,
     pageSize: 10,
   });
+
   const [input, setInput] = useState('');
   const search = useDebouncedValue(input.trim(), 300);
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -30,6 +35,7 @@ export default function PeripheralSets() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [viewId, setViewId] = useState<string>();
   const sort = sorting[0];
+
   const { data, isLoading, isError } = useQuery(
     trpc.peripherals.getManagedPeripheralSets.queryOptions({
       search,
@@ -44,6 +50,7 @@ export default function PeripheralSets() {
         : undefined,
     }),
   );
+
   const count = data?.count ?? 0;
   const withUnits = data?.summary?.withUnits ?? 0;
   const rows = data?.data ?? [];
@@ -51,6 +58,7 @@ export default function PeripheralSets() {
   useEffect(() => {
     if (!data) return;
     const lastPage = Math.max(1, Math.ceil(data.count / pagination.pageSize));
+
     if (pagination.current > lastPage)
       setPagination((prev) => ({ ...prev, current: lastPage }));
   }, [data, pagination.current, pagination.pageSize]);
@@ -130,4 +138,6 @@ export default function PeripheralSets() {
       </PeripheralsTabShell>
     </PeripheralActionsProvider>
   );
-}
+};
+
+export default PeripheralSets;

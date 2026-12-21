@@ -14,6 +14,7 @@ import {
 import { produce } from 'immer';
 import { CalendarSearch, Star } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+
 import type { TreatmentFilterType } from '../__types';
 
 type Props = {
@@ -31,7 +32,6 @@ const FilterTreatmentDialog: React.FC<Props> = ({
 }) => {
   const [filters, setFilters] = useState<TreatmentFilterType>(defaultFilters);
 
-  // set local filters on mount
   useEffect(() => {
     if (open) setFilters(defaultFilters);
   }, [open, defaultFilters]);
@@ -164,7 +164,6 @@ const FilterTreatmentDialog: React.FC<Props> = ({
           </Button>
           <Button
             onClick={() => {
-              // You can add your filter logic here, e.g., refetch with filters
               applyFilters(filters);
               setOpen(false);
             }}

@@ -1,15 +1,14 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { XIcon } from 'lucide-react';
-
 import { cn } from '@repo/ui/lib/utils';
+import { XIcon } from 'lucide-react';
+import type * as React from 'react';
 
-export function ModalCloseButton({
-  className,
-  onClose,
-}: {
+type Props = {
   className: string;
   onClose?: () => void;
-}) {
+};
+
+export const ModalCloseButton: React.FC<Props> = ({ className, onClose }) => {
   return (
     <DialogPrimitive.Close
       className={cn(
@@ -19,7 +18,6 @@ export function ModalCloseButton({
       onClick={
         onClose &&
         ((event) => {
-          // A nested sheet steps back instead of dismissing the entire dialog.
           event.preventDefault();
           event.stopPropagation();
           onClose();
@@ -30,4 +28,4 @@ export function ModalCloseButton({
       <span className="sr-only">Close</span>
     </DialogPrimitive.Close>
   );
-}
+};

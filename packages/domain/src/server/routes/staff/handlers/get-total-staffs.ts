@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { getAllStaffCount } from './db-operations/queries/get-staff-count.query';
 
 const inputSchema = z.object({
@@ -21,4 +23,4 @@ const handler = async ({ input, ctx }: GetAllStaffsProps) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

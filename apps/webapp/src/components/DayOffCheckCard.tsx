@@ -1,8 +1,9 @@
-import { cn } from '@/lib/utils';
 import { Checkbox, Label } from '@repo/ui/components';
 import dayjs from 'dayjs';
 import { RefreshCw } from 'lucide-react';
 import React from 'react';
+
+import { cn } from '@/lib/utils';
 
 type Props = {
   checked: boolean;
@@ -16,6 +17,7 @@ type Props = {
     isDefault?: boolean | null;
   };
 };
+
 const DayOffCheckCard: React.FC<Props> = ({
   checked,
   onCheckedChange,
@@ -23,6 +25,7 @@ const DayOffCheckCard: React.FC<Props> = ({
 }) => {
   const fromDate = dayjs(item.from).format('DD MMM YYYY');
   const toDate = dayjs(item.to).format('DD MMM YYYY');
+
   return (
     <Label
       key={item.id}

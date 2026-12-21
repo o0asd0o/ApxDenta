@@ -1,5 +1,3 @@
-import { CollapsibeSelection } from '@/components/CollapsibeSelection';
-import { useTRPC } from '@/lib/trpc';
 import type { AssignedServicesFormType } from '@repo/schemas';
 import {
   FormControl,
@@ -11,12 +9,16 @@ import { useQuery } from '@tanstack/react-query';
 import React, { useMemo } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
+import { CollapsibeSelection } from '@/components/CollapsibeSelection';
+import { useTRPC } from '@/lib/trpc';
+
 type Props = {
   form: UseFormReturn<AssignedServicesFormType>;
 };
 
 export const AssignedServicesForm: React.FC<Props> = ({ form }) => {
   const trpc = useTRPC();
+
   const { data: allTreatments } = useQuery(
     trpc.treatments.getAllTreatments.queryOptions({
       status: 'ACTIVE',
@@ -26,6 +28,7 @@ export const AssignedServicesForm: React.FC<Props> = ({ form }) => {
 
   const { medical, cosmetics } = useMemo(() => {
     const list = allTreatments?.data || [];
+
     return {
       medical: list.filter((item) => item.category === 'MEDICAL_SERVICE'),
       cosmetics: list.filter((item) => item.category === 'COSMETIC_SERVICE'),
@@ -51,6 +54,7 @@ export const AssignedServicesForm: React.FC<Props> = ({ form }) => {
                   const currentSelections = (field.value || []).slice(0);
 
                   const selectionsAdded = [...currentSelections, name];
+
                   const selectionsFiltered = currentSelections.filter(
                     (item) => item !== name,
                   );
@@ -83,6 +87,7 @@ export const AssignedServicesForm: React.FC<Props> = ({ form }) => {
                 }))}
                 onSelect={(name, selected) => {
                   const currentSelections = (field.value || []).slice(0);
+
                   const newSelections = selected
                     ? [...currentSelections, name]
                     : currentSelections.filter((item) => item !== name);
@@ -99,3 +104,5 @@ export const AssignedServicesForm: React.FC<Props> = ({ form }) => {
     </div>
   );
 };
+
+export default AssignedServicesForm;

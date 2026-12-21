@@ -46,6 +46,7 @@ const MultipleVisitTrigger: React.FC<Props> = ({ onClick, form }) => {
               form.resetField('visits');
               form.resetField('price');
               form.resetField('duration');
+
               if (form.getValues('category')) {
                 form.setValue('components', [
                   { id: '', quantity: 1, free: false, freeUpTo: 0 },

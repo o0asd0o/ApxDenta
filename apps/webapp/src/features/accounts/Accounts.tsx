@@ -1,27 +1,32 @@
-import { useTRPC } from '@/lib/trpc';
 import { Button, Skeleton } from '@repo/ui/components';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, Banknote, Boxes, Plus, Wallet } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { SaveAccount } from './SaveAccount';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { useRefreshAccounts } from './__common/queries';
 import type { AccountActions, AccountPanel } from './__types';
 import { AccountDetail } from './components/AccountDetail';
 import AccountsList from './components/AccountsList';
 import StatCard from './components/StatCard';
+import { SaveAccount } from './SaveAccount';
 import { TransferMoney } from './transfer/TransferMoney';
 
-export default function Accounts() {
+const Accounts: React.FC = () => {
   const trpc = useTRPC();
   const [panel, setPanel] = useState<AccountPanel>();
   const close = () => setPanel(undefined);
   const refresh = useRefreshAccounts();
+
   const query = useQuery({
     ...trpc.assets.getAllAssets.queryOptions({}),
     gcTime: 0,
     refetchOnWindowFocus: true,
   });
+
   const change = useMutation(
     trpc.assets.setAssetActive.mutationOptions({
       onSuccess: async (_, input) => {
@@ -35,6 +40,7 @@ export default function Accounts() {
       },
     }),
   );
+
   if (query.isPending)
     return (
       <div className="grid gap-6 p-6" aria-label="Loading accounts">
@@ -42,6 +48,7 @@ export default function Accounts() {
         <Skeleton className="h-44" />
       </div>
     );
+
   if (
     !query.data ||
     query.error?.data?.code === 'FORBIDDEN' ||
@@ -61,6 +68,7 @@ export default function Accounts() {
         )}
       </div>
     );
+
   const {
     accounts,
     liquid,
@@ -70,8 +78,10 @@ export default function Accounts() {
     canCreate,
     canUpdate,
   } = query.data.data;
+
   const active = accounts.filter((a) => a.isActive);
   const inactive = accounts.filter((a) => !a.isActive);
+
   const actions: AccountActions = {
     open: setPanel,
     canUpdate,
@@ -180,4 +190,6 @@ export default function Accounts() {
       )}
     </div>
   );
-}
+};
+
+export default Accounts;

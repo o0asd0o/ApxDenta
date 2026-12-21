@@ -1,7 +1,37 @@
+import { z } from 'zod';
+
+export type PaymentGatewayConfigValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | readonly PaymentGatewayConfigValue[]
+  | { readonly [key: string]: PaymentGatewayConfigValue };
+
+export const paymentGatewayConfigValueSchema: z.ZodType<PaymentGatewayConfigValue> =
+  z.lazy(() =>
+    z.union([
+      z.string(),
+      z.number(),
+      z.boolean(),
+      z.null(),
+      z.array(paymentGatewayConfigValueSchema),
+      z.record(z.string(), paymentGatewayConfigValueSchema),
+    ]),
+  );
+
+export const paymentGatewayConfigSchema = z.record(
+  z.string(),
+  paymentGatewayConfigValueSchema,
+);
+
+export type PaymentGatewayConfig = Record<string, PaymentGatewayConfigValue>;
+
 export type PaymentGatewayContext = {
   organizationId: string;
   currency: string;
-  config: Record<string, unknown>;
+  config: PaymentGatewayConfig;
 };
 
 export type CreatePaymentIntentInput = {
@@ -34,7 +64,7 @@ export interface PaymentGatewayAdapter {
   readonly code: string;
   readonly displayName: string;
   readonly supportedCurrencies: readonly string[];
-  validateConfig(raw: unknown): Record<string, unknown>;
+  validateConfig(raw: PaymentGatewayConfigValue): PaymentGatewayConfig;
   testConnection(
     ctx: PaymentGatewayContext,
   ): Promise<{ ok: boolean; message?: string }>;

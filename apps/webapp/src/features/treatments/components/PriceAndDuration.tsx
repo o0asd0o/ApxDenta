@@ -1,4 +1,3 @@
-import { useTRPC } from '@/lib/trpc';
 import type { TreatmentFormType } from '@repo/schemas';
 import {
   FormControl,
@@ -14,6 +13,9 @@ import { noop } from 'lodash';
 import { InfoIcon } from 'lucide-react';
 import React, { useMemo } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import { useTRPC } from '@/lib/trpc';
+
 import EstimatedHoursField from './EstimatedHoursField';
 
 type Props = {
@@ -25,6 +27,7 @@ const PriceAndDuration: React.FC<Props> = ({ form }) => {
   const visits = form.watch('visits');
 
   const isMulitVisit = (visits?.length || 0) > 0;
+
   const { data: configuredVisitTreaments } = useQuery({
     ...trpc.treatments.getAllTreatments.queryOptions({
       status: 'ACTIVE',

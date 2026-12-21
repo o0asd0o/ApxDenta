@@ -1,6 +1,8 @@
+import type { Transaction } from 'kysely';
+
 import type { DB, DatabaseInstance } from '@/db';
 import { badRequest, notFound } from '@/server/common/errors';
-import type { Transaction } from 'kysely';
+
 import type { UpdatePeripheralSetParams } from '../../update-peripheral-set';
 import { assignPeripheralUnitToSet } from './assign-peripheral-unit-to-set.command';
 
@@ -46,6 +48,7 @@ export const updatePeripheralSet = async (
   }
 
   const desiredUnitIds = [...new Set(params.unitIds)];
+
   const desiredUnits = desiredUnitIds.length
     ? await db
         .selectFrom('PeripheralUnit')
@@ -66,6 +69,7 @@ export const updatePeripheralSet = async (
   }
 
   const inactiveUnit = desiredUnits.find((unit) => !unit.isActive);
+
   if (inactiveUnit) {
     throw badRequest(
       'PERIPHERAL_UNIT_INACTIVE',
@@ -76,6 +80,7 @@ export const updatePeripheralSet = async (
   const conflictingUnit = desiredUnits.find(
     (unit) => unit.peripheralSetId && unit.peripheralSetId !== params.id,
   );
+
   if (conflictingUnit) {
     throw badRequest(
       'PERIPHERAL_UNIT_ALREADY_ASSIGNED',

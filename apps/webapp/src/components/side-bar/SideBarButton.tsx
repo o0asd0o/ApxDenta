@@ -1,6 +1,7 @@
 import { SidebarMenuButton, useSidebar } from '@repo/ui/components';
 import { Link } from '@tanstack/react-router';
 import type React from 'react';
+
 import type { MenuBase, MenuItem } from '../__types';
 
 type Props = {
@@ -8,9 +9,11 @@ type Props = {
   pathname: string;
   onClick?: () => void;
 };
+
 export const SideBarButton: React.FC<Props> = ({ item, pathname, onClick }) => {
   const { state } = useSidebar();
   const _item = item as MenuItem & MenuBase;
+
   return (
     <SidebarMenuButton
       asChild
@@ -26,3 +29,5 @@ export const SideBarButton: React.FC<Props> = ({ item, pathname, onClick }) => {
     </SidebarMenuButton>
   );
 };
+
+export default SideBarButton;

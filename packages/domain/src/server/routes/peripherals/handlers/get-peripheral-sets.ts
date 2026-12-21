@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { getPeripheralSets } from './db-operations/queries/get-peripheral-sets.query';
 
 const inputSchema = z.object({
@@ -17,4 +19,4 @@ const handler = async (params: GetPeripheralSetsParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

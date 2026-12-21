@@ -1,7 +1,9 @@
-import * as errors from '@/server/common/errors';
-import type { HandlerType } from '@/server/types';
 import { createStockSchema } from '@repo/schemas';
 import type { z } from 'zod';
+
+import * as errors from '@/server/common/errors';
+import type { HandlerType } from '@/server/types';
+
 import { insertStock } from './db-operations/commands/insert-stock.command';
 import { getStock } from './db-operations/queries/get-stock.query';
 
@@ -31,12 +33,7 @@ const handler = async ({ ctx, input }: CreateStockParams) => {
       data: row,
     };
   } catch (error) {
-    if (
-      error &&
-      typeof error === 'object' &&
-      'code' in error &&
-      error.code === '23505'
-    ) {
+    if (error instanceof Error && 'code' in error && error.code === '23505') {
       throw errors.alreadyExists('Stock');
     }
 
@@ -49,4 +46,4 @@ const handler = async ({ ctx, input }: CreateStockParams) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

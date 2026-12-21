@@ -19,7 +19,9 @@ export const formatPeripheralUnitLabel = (
   const identifier = unit.identifier.trim();
 
   if (!identifier) return name;
+
   if (!name) return identifier;
+
   if (name.toLowerCase().includes(identifier.toLowerCase())) {
     return name;
   }
@@ -29,6 +31,7 @@ export const formatPeripheralUnitLabel = (
 
 export const formatPeripheralSetUnitCount = (count: number): string => {
   if (count === 0) return 'No units';
+
   return count === 1 ? '1 unit' : `${count} units`;
 };
 
@@ -51,15 +54,19 @@ export const formatPeripheralSetSubtitle = (
   const description = set.description?.trim();
 
   let base: string;
+
   if (units.length > 0) {
     const visibleUnits = units
       .slice(0, maxUnits)
       .map(formatPeripheralUnitLabel);
+
     const remaining = units.length - visibleUnits.length;
+
     const unitPreview =
       remaining > 0
         ? `${visibleUnits.join(', ')} +${remaining} more`
         : visibleUnits.join(', ');
+
     base = `${formatPeripheralSetUnitCount(units.length)} · ${unitPreview}`;
   } else if (description) {
     base = `No units assigned · ${description}`;
@@ -84,6 +91,7 @@ export const formatPeripheralSetTriggerMeta = (
   if (units.length > 0) {
     parts.push(formatPeripheralSetUnitCount(units.length));
   }
+
   if (options?.showShortId) {
     parts.push(formatPeripheralSetShortId(set.id));
   }
@@ -106,6 +114,7 @@ export const getAmbiguousPeripheralSetIds = (
     ].join('\u0000');
 
     const ids = groups.get(key);
+
     if (ids) {
       ids.push(set.id);
     } else {
@@ -114,6 +123,7 @@ export const getAmbiguousPeripheralSetIds = (
   }
 
   const ambiguous = new Set<string>();
+
   for (const ids of groups.values()) {
     if (ids.length > 1) {
       for (const id of ids) {
@@ -130,6 +140,7 @@ export const getPeripheralSetSearchKeywords = (
   options?: { includeShortId?: boolean },
 ): string[] => {
   const units = set.assignedUnits ?? [];
+
   const rawKeywords = [
     set.name,
     set.description ?? '',
@@ -145,10 +156,13 @@ export const getPeripheralSetSearchKeywords = (
 
   const seen = new Set<string>();
   const keywords: string[] = [];
+
   for (const raw of rawKeywords) {
     const trimmed = raw.trim();
+
     if (!trimmed) continue;
     const normalized = trimmed.toLowerCase();
+
     if (seen.has(normalized)) continue;
     seen.add(normalized);
     keywords.push(trimmed);

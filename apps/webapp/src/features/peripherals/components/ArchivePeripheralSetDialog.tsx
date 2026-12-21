@@ -7,7 +7,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@repo/ui/components';
+import type React from 'react';
+
 import type { PeripheralSetColumnType } from '../__set-types';
+
 type Props = {
   open: boolean;
   loading: boolean;
@@ -16,14 +19,15 @@ type Props = {
   sets: PeripheralSetColumnType[];
 };
 
-export default function ArchivePeripheralSetDialog({
+const ArchivePeripheralSetDialog: React.FC<Props> = ({
   open,
   loading,
   setOpen,
   onArchive,
   sets,
-}: Props) {
+}) => {
   const multiple = sets.length > 1;
+
   return (
     <Dialog
       open={open}
@@ -80,4 +84,6 @@ export default function ArchivePeripheralSetDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};
+
+export default ArchivePeripheralSetDialog;

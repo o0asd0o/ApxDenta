@@ -1,9 +1,13 @@
-import { formatDate } from '@/lib/utils';
 import { FileText } from 'lucide-react';
+import type React from 'react';
+
+import { formatDate } from '@/lib/utils';
+
 import type { Patient, PatientRecord } from '../__types';
 
 const sentenceCase = (value: string) =>
   value.slice(0, 1) + value.slice(1).toLowerCase();
+
 const answers = {
   LESS_THAN_3_MONTHS: 'Less than 3 months ago',
   LESS_THAN_6_MONTHS: 'Less than 6 months ago',
@@ -28,12 +32,15 @@ const answers = {
   AS_OCCUR: 'As needed',
 };
 
-export default function PatientInformation({
-  patient,
-  record,
-}: { patient: Patient; record: PatientRecord }) {
+type Props = {
+  patient: Patient;
+  record: PatientRecord;
+};
+
+const PatientInformation: React.FC<Props> = ({ patient, record }) => {
   const checkup = record.checkups.find((item) => item.status === 'LATEST');
   const attachments = record.reservations.flatMap((r) => r.attachments);
+
   const sections = [
     {
       title: 'Basic Information',
@@ -89,6 +96,7 @@ export default function PatientInformation({
       },
     },
   ];
+
   return (
     <div className="divide-y text-sm [&_h3]:border-l-2 [&_h3]:border-black [&_h3]:pl-2 [&_h3]:font-semibold [&_h3]:uppercase">
       {sections.map(({ title, date, fields }) => (
@@ -136,6 +144,7 @@ export default function PatientInformation({
           <div className="flex flex-wrap gap-3">
             {attachments.map((file) => {
               const url = `${import.meta.env.VITE_PUBLIC_CDN_URL}${file.url}`;
+
               return (
                 <a
                   className="w-40 overflow-hidden rounded-md border hover:border-primary"
@@ -166,4 +175,6 @@ export default function PatientInformation({
       </section>
     </div>
   );
-}
+};
+
+export default PatientInformation;

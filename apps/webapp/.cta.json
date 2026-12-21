@@ -9,9 +9,5 @@
   "git": true,
   "variableValues": {},
   "version": 1,
-  "existingAddOns": [
-    "tanstack-query",
-    "table",
-    "shadcn"
-  ]
+  "existingAddOns": ["tanstack-query", "table", "shadcn"]
 }

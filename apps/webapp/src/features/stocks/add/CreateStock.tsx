@@ -1,27 +1,22 @@
 'use client';
 
-import { PageFormActions } from '@/components/PageFormActions';
-import { SelectField } from '@/components/SelectField';
-import { AssetUpload } from '@/components/inventory/AssetUpload';
-import { useTRPC } from '@/lib/trpc';
 import {
   type StockCategory,
   type StockStatus,
   createStockSchema,
 } from '@repo/schemas';
-import { Input, Label } from '@repo/ui/components';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { type FC, type FormEvent, useState } from 'react';
+import React, { type FormEvent, useState } from 'react';
 import { toast } from 'sonner';
-import {
-  STOCK_CATEGORY_OPTIONS,
-  STOCK_STATUS_OPTIONS,
-  formatStockCurrency,
-} from '../__helpers';
-import { StockQuantityStepper } from '../components/StockQuantityStepper';
 
-const CreateStock: FC = () => {
+import { AssetUpload } from '@/components/inventory/AssetUpload';
+import { PageFormActions } from '@/components/PageFormActions';
+import { useTRPC } from '@/lib/trpc';
+
+import CreateStockDetails from './CreateStockDetails';
+
+const CreateStock: React.FC = () => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -42,6 +37,7 @@ const CreateStock: FC = () => {
   const { data: vendorsData } = useQuery(
     trpc.stocks.getStockVendors.queryOptions({ search: '' }),
   );
+
   const vendors = vendorsData?.data ?? [];
 
   const createStockMutation = useMutation(
@@ -64,8 +60,10 @@ const CreateStock: FC = () => {
   );
 
   const isSubmitting = createStockMutation.isPending;
+
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+
     if (uploading || isSubmitting) return;
     setErrors({});
 
@@ -82,17 +80,36 @@ const CreateStock: FC = () => {
     };
 
     const result = createStockSchema.safeParse(payload);
+
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
+
       for (const issue of result.error.issues) {
         const path = issue.path.join('.');
         fieldErrors[path] = issue.message;
       }
+
       setErrors(fieldErrors);
+
       return;
     }
 
     createStockMutation.mutate(result.data);
+  };
+
+  const handleQuantityChange = (next: number) => {
+    setQuantity(next);
+
+    if (!next) setStatus('OUT_OF_STOCK');
+    else if (!quantity) setStatus('IN_STOCK');
+  };
+
+  const handleToggleVendor = (vendorId: string, checked: boolean) => {
+    if (checked) {
+      setVendorIds((prev) => [...prev, vendorId]);
+    } else {
+      setVendorIds((prev) => prev.filter((id) => id !== vendorId));
+    }
   };
 
   return (
@@ -108,151 +125,26 @@ const CreateStock: FC = () => {
         onUploading={setUploading}
         disabled={isSubmitting}
       />
-      <div className="min-w-0 space-y-6 rounded-lg border p-6 [&_input]:border-border">
-        <h2 className="font-semibold">Product Details</h2>
-        <div className="grid gap-5 sm:grid-cols-2 [&>div:nth-last-child(-n+2)]:sm:col-span-2">
-          <div className="space-y-2">
-            <Label htmlFor="name">Name *</Label>
-            <Input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter stock item name"
-            />
-            {errors.name && (
-              <p className="text-sm text-destructive">{errors.name}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="category">Category *</Label>
-            <SelectField
-              id="category"
-              value={category}
-              onValueChange={(v) => setCategory(v as StockCategory)}
-              placeholder="Select category"
-              hasError={Boolean(errors.category)}
-              options={STOCK_CATEGORY_OPTIONS}
-            />
-            {errors.category && (
-              <p className="text-sm text-destructive">{errors.category}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="sku">SKU *</Label>
-            <Input
-              id="sku"
-              value={sku}
-              onChange={(e) => setSku(e.target.value)}
-              placeholder="Enter SKU code"
-            />
-            {errors.sku && (
-              <p className="text-sm text-destructive">{errors.sku}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label>Quantity *</Label>
-            <div>
-              <StockQuantityStepper
-                value={quantity}
-                min={0}
-                onChange={(next) => {
-                  setQuantity(next);
-                  if (!next) setStatus('OUT_OF_STOCK');
-                  else if (!quantity) setStatus('IN_STOCK');
-                }}
-                unitLabel={unit || undefined}
-              />
-            </div>
-            {errors.quantity && (
-              <p className="text-sm text-destructive">{errors.quantity}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="status">Status *</Label>
-            <SelectField
-              id="status"
-              value={status}
-              onValueChange={(v) => setStatus(v as StockStatus)}
-              placeholder="Select status"
-              hasError={Boolean(errors.status)}
-              options={STOCK_STATUS_OPTIONS}
-            />
-            {errors.status && (
-              <p className="text-sm text-destructive">{errors.status}</p>
-            )}
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="unit">Unit</Label>
-              <Input
-                id="unit"
-                value={unit}
-                onChange={(e) => setUnit(e.target.value)}
-                placeholder="e.g., pcs, ml, mg"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="unitPrice">Unit Price *</Label>
-              <Input
-                id="unitPrice"
-                type="number"
-                min={0}
-                step={0.01}
-                value={unitPrice}
-                onChange={(e) => setUnitPrice(Number(e.target.value))}
-                placeholder="0.00"
-              />
-              {errors.unitPrice && (
-                <p className="text-sm text-destructive">{errors.unitPrice}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Vendors</Label>
-            <div className="flex flex-wrap gap-2">
-              {vendors.map(
-                (vendor: {
-                  id: string;
-                  name: string;
-                  shortName: string | null;
-                }) => (
-                  <label
-                    key={vendor.id}
-                    className="flex items-center gap-2 text-sm"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={vendorIds.includes(vendor.id)}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setVendorIds((prev) => [...prev, vendor.id]);
-                        } else {
-                          setVendorIds((prev) =>
-                            prev.filter((id) => id !== vendor.id),
-                          );
-                        }
-                      }}
-                      className="rounded"
-                    />
-                    {vendor.shortName || vendor.name}
-                  </label>
-                ),
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-between border-t pt-5 font-semibold">
-          <span>Asset value</span>
-          {formatStockCurrency(quantity * unitPrice)}
-        </div>
-      </div>
+      <CreateStockDetails
+        name={name}
+        category={category}
+        sku={sku}
+        quantity={quantity}
+        status={status}
+        unit={unit}
+        unitPrice={unitPrice}
+        errors={errors}
+        vendors={vendors}
+        vendorIds={vendorIds}
+        onNameChange={setName}
+        onCategoryChange={setCategory}
+        onSkuChange={setSku}
+        onQuantityChange={handleQuantityChange}
+        onStatusChange={setStatus}
+        onUnitChange={setUnit}
+        onUnitPriceChange={setUnitPrice}
+        onToggleVendor={handleToggleVendor}
+      />
       <PageFormActions
         className="col-[1/-1] row-start-4 md:row-start-1"
         cancel={{ asChild: true, children: <Link to="/stocks">Cancel</Link> }}
@@ -261,4 +153,5 @@ const CreateStock: FC = () => {
     </form>
   );
 };
+
 export default CreateStock;

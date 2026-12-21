@@ -10,7 +10,6 @@ export const renderStars = (rating: number) => {
     <div className="flex items-center gap-1">
       {[...Array(fullStars)].map((_, i) => (
         <Star
-          // biome-ignore lint: index used only for key generation
           key={`full-star-${rating}-${i}`}
           className="size-4 fill-yellow-500 text-yellow-500"
         />
@@ -28,7 +27,6 @@ export const renderStars = (rating: number) => {
       )}
       {[...Array(emptyStars)].map((_, i) => (
         <Star
-          // biome-ignore lint: index used only for key generation
           key={`empty-star-${rating}-${i}`}
           className="size-4 fill-gray-300 text-gray-300"
         />

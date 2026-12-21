@@ -1,7 +1,3 @@
-import { PATIENT_STATUS_COLORS } from '@/features/staff/view/sub-pages/__helpers';
-import { useTRPC } from '@/lib/trpc';
-import { getInitials } from '@/lib/utils';
-import { Route } from '@/routes/_protected/(clinic)/patients/$patientId';
 import {
   Avatar,
   AvatarFallback,
@@ -24,6 +20,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { CalendarPlus, Pencil } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
+import type React from 'react';
+
+import { PATIENT_STATUS_COLORS } from '@/features/staff/view/sub-pages/__helpers';
+import { useTRPC } from '@/lib/trpc';
+import { getInitials } from '@/lib/utils';
+import { Route } from '@/routes/_protected/(clinic)/patients/$patientId';
+
 import { useUpdatePatientAction } from '../__common/context/context';
 import Appointments from './sub-pages/Appointments';
 import MedicalRecord from './sub-pages/MedicalRecord';
@@ -38,21 +41,25 @@ const labels = {
   medical: 'Medical Record',
 };
 
-export default function ViewPatient() {
+const ViewPatient: React.FC = () => {
   const params = Route.useParams();
   const trpc = useTRPC();
   const edit = useUpdatePatientAction();
+
   const [tab, setTab] = useQueryState(
     'tab',
     parseAsStringLiteral(tabs).withDefault('information'),
   );
+
   const { data } = useQuery(trpc.patients.getPatient.queryOptions(params));
   const patient = data?.data;
+
   const record = useQuery({
     ...trpc.patients.getPatientRecord.queryOptions(params),
     enabled: Boolean(patient),
     refetchOnMount: true,
   });
+
   if (!patient)
     return (
       <div className="p-5">
@@ -63,6 +70,7 @@ export default function ViewPatient() {
       </div>
     );
   const name = `${patient.firstName} ${patient.lastName}`;
+
   return (
     <div key={patient.id} className="min-w-0">
       <Breadcrumb className="px-5 py-3 border-b">
@@ -180,4 +188,6 @@ export default function ViewPatient() {
       </Tabs>
     </div>
   );
-}
+};
+
+export default ViewPatient;

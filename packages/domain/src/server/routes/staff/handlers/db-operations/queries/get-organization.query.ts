@@ -1,6 +1,5 @@
 import type { DatabaseInstance } from '@/db';
 
-// TODO: Move this to a more general folder
 export const getOrganizationById = async (
   db: DatabaseInstance,
   organizationId: string,

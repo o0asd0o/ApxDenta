@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { tieStaffToAccount } from './db-operations/commands/tie-staff-to-account.command';
 
 const inputSchema = z.object({
@@ -19,6 +21,7 @@ const handler = async ({ input, ctx }: Params) => {
       input.userId,
       input.invitationId,
     );
+
     return { status: 'SUCCESS' as const, data: null };
   } catch (error) {
     console.error('Error tying staff to account:', error);
@@ -26,4 +29,4 @@ const handler = async ({ input, ctx }: Params) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

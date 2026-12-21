@@ -1,4 +1,5 @@
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
+
 import type { GetPatientParams } from '../../get-patient';
 
 export const getPatientRecord = async ({
@@ -51,7 +52,6 @@ export const getPatientRecord = async ({
               .onRef('d.id', '=', 'r.staffId')
               .onRef('d.organizationId', '=', 'r.organizationId'),
           )
-          // Both references are optional. When present they must agree.
           .where((eb) =>
             eb.or([
               eb.and([

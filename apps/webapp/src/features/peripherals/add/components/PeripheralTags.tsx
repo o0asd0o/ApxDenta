@@ -7,8 +7,10 @@ import {
   Input,
 } from '@repo/ui/components';
 import { CornerDownLeft, Tag, X } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
 import type { ControllerRenderProps } from 'react-hook-form';
+
 import {
   PERIPHERAL_TAGS_MAX,
   type PeripheralProductFormValues,
@@ -21,15 +23,18 @@ type Props = {
 
 function splitTags(value: string) {
   const tags = new Map<string, string>();
+
   for (const part of value.split(',')) {
     const tag = part.trim();
     const key = tag.toLowerCase();
+
     if (tag && !tags.has(key)) tags.set(key, tag);
   }
+
   return [...tags.values()];
 }
 
-export function PeripheralTags({ field, disabled }: Props) {
+export const PeripheralTags: React.FC<Props> = ({ field, disabled }) => {
   const [draft, setDraft] = useState('');
   const tags = splitTags(field.value ?? '');
   const next = splitTags([...tags, draft].join(','));
@@ -38,6 +43,7 @@ export function PeripheralTags({ field, disabled }: Props) {
 
   function add() {
     if (tooLong) return;
+
     if (next.length > tags.length) field.onChange(value);
     setDraft('');
   }
@@ -114,4 +120,6 @@ export function PeripheralTags({ field, disabled }: Props) {
       <FormMessage />
     </FormItem>
   );
-}
+};
+
+export default PeripheralTags;

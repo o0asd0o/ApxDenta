@@ -1,9 +1,11 @@
-import { cn } from '@/lib/utils';
 import { useSidebar } from '@repo/ui/components';
 import type React from 'react';
 
+import { cn } from '@/lib/utils';
+
 export const SideBarLogo: React.FC = () => {
   const { state, isMobile } = useSidebar();
+
   return (
     <div
       className={cn(
@@ -20,3 +22,5 @@ export const SideBarLogo: React.FC = () => {
     </div>
   );
 };
+
+export default SideBarLogo;

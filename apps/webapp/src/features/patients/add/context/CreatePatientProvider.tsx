@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+
 import type { PatientFormValuesType } from '../__types';
 import { CreatePatientContext, createPatientFormStepper } from './context';
 
@@ -26,3 +27,5 @@ export const CreatePatientProvider: React.FC<Props> = ({ children }) => {
     </CreatePatientContext.Provider>
   );
 };
+
+export default CreatePatientProvider;

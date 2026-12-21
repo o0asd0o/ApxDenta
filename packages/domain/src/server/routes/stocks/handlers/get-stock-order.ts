@@ -1,7 +1,9 @@
-import * as errors from '@/server/common/errors';
-import type { HandlerType } from '@/server/types';
 import { getStockOrderSchema } from '@repo/schemas';
 import type { z } from 'zod';
+
+import * as errors from '@/server/common/errors';
+import type { HandlerType } from '@/server/types';
+
 import { getStockOrder } from './db-operations/queries/get-stock-order.query';
 
 const inputSchema = getStockOrderSchema;
@@ -33,4 +35,4 @@ const handler = async ({ ctx, input }: GetStockOrderParams) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

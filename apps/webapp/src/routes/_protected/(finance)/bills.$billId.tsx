@@ -7,6 +7,7 @@ export const Route = createFileRoute('/_protected/(finance)/bills/$billId')({
 
 function BillDetails() {
   const { billId } = Route.useParams();
+
   return (
     <main className="flex flex-col items-center gap-3 px-6 py-20 text-center text-[#233248]">
       <ReceiptText aria-hidden className="size-10 text-slate-400" />

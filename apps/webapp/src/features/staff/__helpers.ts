@@ -1,7 +1,8 @@
-import type { DayOffType } from '@/components/AddOffDay';
-import { slugify } from '@/lib/utils';
 import type { StaffStatus, WorkingDay } from '@repo/domain/db';
 import type { DayOffsFormType, StaffInfoFormType } from '@repo/schemas';
+
+import type { DayOffType } from '@/components/AddOffDay';
+import { slugify } from '@/lib/utils';
 
 export const extractSpecialistIdFromValue = (staffInfo?: StaffInfoFormType) => {
   return staffInfo?.specialistId.split('--')[0] as string;

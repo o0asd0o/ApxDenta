@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import {
   getTreatmentRatingSummary,
   getTreatmentRatings,
@@ -32,4 +34,4 @@ const handler = async ({ input, ctx }: Params) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

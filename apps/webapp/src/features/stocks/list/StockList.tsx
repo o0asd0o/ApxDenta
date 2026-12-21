@@ -1,9 +1,17 @@
 'use client';
 
-import Paginate from '@/components/Paginate';
+import { Button } from '@repo/ui/components';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from '@tanstack/react-router';
+import type { SortingState } from '@tanstack/react-table';
+import { debounce } from 'lodash';
+import { Plus } from 'lucide-react';
+import React, { useCallback, useState } from 'react';
+
 import type { PaginationState } from '@/components/__types';
 import { DataTable } from '@/components/data-table/DataTable';
 import { InventoryToolbar } from '@/components/inventory/InventoryToolbar';
+import Paginate from '@/components/Paginate';
 import {
   List,
   ListItem,
@@ -11,21 +19,14 @@ import {
   TabContent,
 } from '@/components/tabs/NavigationTabs';
 import { useTRPC } from '@/lib/trpc';
-import { toast } from 'sonner';
-import StockOrders from './StockOrders';
 
-import { Button, V2 } from '@repo/ui/components';
-import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
-import type { SortingState } from '@tanstack/react-table';
-import { debounce } from 'lodash';
-import { MoreVertical, Plus } from 'lucide-react';
-import React, { useCallback, useState } from 'react';
 import { getStockColumns } from '../__columns';
 import type { StockListFilterType } from '../__types';
 import StockSummaryMetrics from '../components/StockSummaryMetrics';
 import FilterStocksDialog from './FilterStocksDialog';
 import StockListLoaderItem from './StockListLoaderItem';
+import StockListRowActions from './StockListRowActions';
+import StockOrders from './StockOrders';
 
 const ORDERABLE_FIELDS = [
   'name',
@@ -52,6 +53,7 @@ const StockList: React.FC = () => {
     current: 1,
     pageSize: 10,
   });
+
   const [filters, setFilters] = useState<StockListFilterType>({});
   const [searchInput, setSearchInput] = useState<string>('');
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -65,28 +67,29 @@ const StockList: React.FC = () => {
     [],
   );
 
-  const {
-    data: stocksData,
-    isLoading,
-    isError,
-  } = useQuery(
-    trpc.stocks.getStocks.queryOptions({
-      search: filters.search,
-      categoryIn: filters.categoryIn,
-      statusIn: filters.statusIn,
-      vendorId: filters.vendorId,
-      perPage: pagination.pageSize,
-      page: pagination.current,
-      ...(sorting.length > 0 && isOrderableField(sorting[0]?.id ?? '')
-        ? {
-            orderBy: {
-              field: sorting[0]?.id as (typeof ORDERABLE_FIELDS)[number],
-              direction: sorting[0]?.desc ? 'desc' : 'asc',
-            },
-          }
-        : {}),
-    }),
-  );
+  const sort = sorting[0];
+  const orderByField = sort && isOrderableField(sort.id) ? sort.id : null;
+
+  const queryInput = {
+    search: filters.search,
+    categoryIn: filters.categoryIn,
+    statusIn: filters.statusIn,
+    vendorId: filters.vendorId,
+    perPage: pagination.pageSize,
+    page: pagination.current,
+  };
+
+  const stocksQueryOptions = orderByField
+    ? trpc.stocks.getStocks.queryOptions({
+        ...queryInput,
+        orderBy: {
+          field: orderByField,
+          direction: sort?.desc ? ('desc' as const) : ('asc' as const),
+        },
+      })
+    : trpc.stocks.getStocks.queryOptions(queryInput);
+
+  const { data: stocksData, isLoading, isError } = useQuery(stocksQueryOptions);
 
   return (
     <div className="flex min-w-0 flex-col">
@@ -143,43 +146,13 @@ const StockList: React.FC = () => {
             loading={isLoading}
             columns={getStockColumns({
               renderActions: (stock) => (
-                <V2.DropdownMenu modal={false}>
-                  <V2.DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className="size-8 p-0 text-grayish-blue"
-                      aria-label={`Actions for ${stock.name}`}
-                    >
-                      <MoreVertical className="size-4" />
-                    </Button>
-                  </V2.DropdownMenuTrigger>
-                  <V2.DropdownMenuContent align="end">
-                    <V2.DropdownMenuItem
-                      onClick={() => {
-                        navigator.clipboard.writeText(stock.sku).then(
-                          () => toast.success('SKU copied'),
-                          () => toast.error('Unable to copy SKU'),
-                        );
-                      }}
-                    >
-                      Copy SKU
-                    </V2.DropdownMenuItem>
-                    {stock.vendors.map((vendor) => (
-                      <V2.DropdownMenuItem
-                        key={vendor.id}
-                        onClick={() => {
-                          setFilters((prev) => ({
-                            ...prev,
-                            vendorId: vendor.id,
-                          }));
-                          setPagination((prev) => ({ ...prev, current: 1 }));
-                        }}
-                      >
-                        Filter by {vendor.name}
-                      </V2.DropdownMenuItem>
-                    ))}
-                  </V2.DropdownMenuContent>
-                </V2.DropdownMenu>
+                <StockListRowActions
+                  stock={stock}
+                  onFilterVendor={(vendorId) => {
+                    setFilters((prev) => ({ ...prev, vendorId }));
+                    setPagination((prev) => ({ ...prev, current: 1 }));
+                  }}
+                />
               ),
             })}
             LoaderRow={StockListLoaderItem}

@@ -1,4 +1,3 @@
-import { SelectField } from '@/components/SelectField';
 import {
   FormControl,
   FormField,
@@ -6,16 +5,19 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  Textarea,
 } from '@repo/ui/components';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import { SelectField } from '@/components/SelectField';
+
 import { PERIPHERAL_CATEGORY_LABELS } from '../../__helpers';
 import type {
   PeripheralProductEditFormValues,
   PeripheralProductFormValues,
 } from '../form-schema';
 import { InitialUnitFields } from './InitialUnitFields';
+import ProductDescriptionField from './ProductDescriptionField';
 
 const CATEGORY_OPTIONS = (
   Object.keys(PERIPHERAL_CATEGORY_LABELS) as Array<
@@ -33,13 +35,7 @@ type Props = {
   showInitialUnit?: boolean;
 };
 
-export const ProductDetailsSection: React.FC<Props> = ({
-  form,
-  showInitialUnit,
-}) => {
-  const descriptionValue = form.watch('description') ?? '';
-  const descriptionLength = descriptionValue.length;
-
+const ProductDetailsSection: React.FC<Props> = ({ form, showInitialUnit }) => {
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2">
@@ -178,29 +174,11 @@ export const ProductDetailsSection: React.FC<Props> = ({
         {showInitialUnit && <InitialUnitFields form={form} />}
       </div>
 
-      <FormField
-        control={form.control}
-        name="description"
-        render={({ field }) => (
-          <FormItem>
-            <div className="flex items-center justify-between">
-              <FormLabel className="text-xs font-medium">Description</FormLabel>
-              <span className="text-[11px] tabular-nums text-muted-foreground">
-                {descriptionLength} / 500
-              </span>
-            </div>
-            <FormControl>
-              <Textarea
-                placeholder="Enter a description"
-                rows={4}
-                maxLength={500}
-                {...field}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <ProductDescriptionField form={form} />
     </div>
   );
 };
+
+export default ProductDetailsSection;
+
+export { ProductDetailsSection };

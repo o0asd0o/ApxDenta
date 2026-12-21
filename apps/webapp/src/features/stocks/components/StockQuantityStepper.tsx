@@ -1,14 +1,18 @@
-import { cn } from '@/lib/utils';
 import { Button, Input } from '@repo/ui/components';
 import { Minus, Plus } from 'lucide-react';
 import React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import type { StockQuantityStepperProps } from '../__types';
+
+type Props = StockQuantityStepperProps;
 
 const clampValue = (value: number, min: number, max: number) => {
   return Math.min(max, Math.max(min, value));
 };
 
-export const StockQuantityStepper: React.FC<StockQuantityStepperProps> = ({
+export const StockQuantityStepper: React.FC<Props> = ({
   value,
   min = 0,
   max = 99_999,
@@ -103,3 +107,5 @@ export const StockQuantityStepper: React.FC<StockQuantityStepperProps> = ({
     </div>
   );
 };
+
+export default StockQuantityStepper;

@@ -1,11 +1,12 @@
 import type React from 'react';
 import { createContext, useContextSelector } from 'use-context-selector';
+
 import {
+  type PeripheralActionMode,
   isPeripheralArchiveMode,
   isPeripheralMultiArchiveMode,
   isPeripheralUpdateMode,
   isPeripheralViewMode,
-  type PeripheralActionMode,
 } from './modes';
 
 type PeripheralActionContextValue = {

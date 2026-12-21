@@ -1,12 +1,19 @@
-import { useTRPC } from '@/lib/trpc';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type React from 'react';
 import { toast } from 'sonner';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { useArchivePeripheralVisibility } from '../__common/context/context';
 import { invalidatePeripheralSetActivityQueries } from '../__common/queries';
 import type { PeripheralSetColumnType } from '../__set-types';
 import ArchivePeripheralSetDialog from '../components/ArchivePeripheralSetDialog';
 
-function ArchivePeripheralSet({ rows }: { rows: PeripheralSetColumnType[] }) {
+type Props = {
+  rows: PeripheralSetColumnType[];
+};
+
+const ArchivePeripheralSet: React.FC<Props> = ({ rows }) => {
   const queryClient = useQueryClient();
   const [open, setOpen, ids, callback, mode] = useArchivePeripheralVisibility();
 
@@ -38,6 +45,6 @@ function ArchivePeripheralSet({ rows }: { rows: PeripheralSetColumnType[] }) {
       sets={rows.filter((row) => row.id === setId)}
     />
   );
-}
+};
 
 export default ArchivePeripheralSet;

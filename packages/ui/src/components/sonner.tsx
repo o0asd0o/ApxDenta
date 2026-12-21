@@ -2,7 +2,9 @@ import { useTheme } from 'next-themes';
 import type React from 'react';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
-const Toaster = ({ ...props }: ToasterProps) => {
+type Props = ToasterProps;
+
+const Toaster: React.FC<Props> = ({ ...props }) => {
   const { theme = 'system' } = useTheme();
 
   return (

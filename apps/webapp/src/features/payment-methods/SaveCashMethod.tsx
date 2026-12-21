@@ -1,8 +1,11 @@
+import { useMutation } from '@tanstack/react-query';
+import type React from 'react';
+import { toast } from 'sonner';
+
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
-import { useMutation } from '@tanstack/react-query';
-import { toast } from 'sonner';
+
 import { useRefreshPaymentMethods } from './__common/queries';
 import type { AvailableClinicAccount, CashPaymentMethod } from './__types';
 import { CashMethodForm } from './components/CashMethodForm';
@@ -13,7 +16,11 @@ type Props = {
   onClose: () => void;
 };
 
-export function SaveCashMethod({ cash, availableAccounts, onClose }: Props) {
+export const SaveCashMethod: React.FC<Props> = ({
+  cash,
+  availableAccounts,
+  onClose,
+}) => {
   const trpc = useTRPC();
   const refresh = useRefreshPaymentMethods();
   const { dismiss, drawerProps } = useSheetDismiss(onClose);
@@ -48,4 +55,6 @@ export function SaveCashMethod({ cash, availableAccounts, onClose }: Props) {
       />
     </DialogDrawer>
   );
-}
+};
+
+export default SaveCashMethod;

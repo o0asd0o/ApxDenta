@@ -1,7 +1,9 @@
-import { useTRPC } from '@/lib/trpc';
-import { queryClient } from '@/providers/Root';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
+import { queryClient } from '@/providers/Root';
+
 import { useDeleteModalVisibility } from '../__common/context/context';
 import { invalidatePatientsList } from '../__common/queries';
 import DeletePatientDialog from './DeletePatientDialog';

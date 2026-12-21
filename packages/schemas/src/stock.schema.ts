@@ -158,6 +158,7 @@ export const createStockOrderSchema = z
           message: 'Duplicate order item is not allowed',
           path: ['items', index],
         });
+
         return;
       }
 
@@ -189,6 +190,7 @@ export const sendStockOrderSchema = getStockOrderSchema
       .refine((zone) => {
         try {
           new Intl.DateTimeFormat('en', { timeZone: zone });
+
           return true;
         } catch {
           return false;
@@ -220,15 +222,27 @@ export const stockOrderListFiltersSchema = z.object({
 });
 
 export type StockCategory = z.infer<typeof stockCategorySchema>;
+
 export type StockStatus = z.infer<typeof stockStatusSchema>;
+
 export type StockOrderStatus = z.infer<typeof stockOrderStatusSchema>;
+
 export type StockListFilters = z.infer<typeof stockListFiltersSchema>;
+
 export type CreateStock = z.infer<typeof createStockSchema>;
+
 export type StockOrderItemInput = z.infer<typeof stockOrderItemInputSchema>;
+
 export type CreateStockOrder = z.infer<typeof createStockOrderSchema>;
+
 export type GetStockOrder = z.infer<typeof getStockOrderSchema>;
+
 export type ReviewStockOrder = z.infer<typeof reviewStockOrderSchema>;
+
 export type MarkStockOrderSent = z.infer<typeof markStockOrderSentSchema>;
+
 export type SendStockOrder = z.infer<typeof sendStockOrderSchema>;
+
 export type CancelStockOrder = z.infer<typeof cancelStockOrderSchema>;
+
 export type StockOrderListFilters = z.infer<typeof stockOrderListFiltersSchema>;

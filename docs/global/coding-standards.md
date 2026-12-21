@@ -4,6 +4,18 @@ These standards describe how feature pages should be organized and coded in ApxD
 
 Server-side standards live in `docs/global/server-coding-standards.md`. Load that document for `apps/server/**`, `packages/domain/src/server/**`, and other server-facing route, handler, query, command, validation, pagination, or error-handling work.
 
+## Lint Baseline
+
+Oxlint is the only linter and Oxfmt is the only formatter. `bun lint` runs `oxlint -c oxlint.config.mts apps packages` (general correctness plus the vendored `anti-slop` and first-party `apxdenta` policy rules) and `oxfmt --check`. Every policy rule is an `error`, and the `lint-staged` pre-commit hook runs both tools on staged files. Run `bun lint:fix` to apply the safe autofixes before committing.
+
+## Component Rules
+
+- One component per file. Split additional components into their own files.
+- Declare every component as `const Name: React.FC<Props> = (props) => {}` with a local `type Props = { ... }` (a `type` alias, never an `interface`). Omit the type argument only when the component takes no props.
+- Application files export the component as `export default Name;` at the bottom of the file. Files in `packages/ui` use named exports and never default-export.
+- Keep a component file within 200 lines; extract child components, hooks, and helpers instead of growing it.
+- No comments. Code must carry its own intent through naming and structure. Tool directives (`oxlint-disable`, `@ts-expect-error`, `/// <reference>`) are the only allowed comments.
+
 ## Staff-Style Feature Pattern
 
 Use this pattern for record-management features with list, card, detail, create, update, filter, archive, and related sub-page flows.

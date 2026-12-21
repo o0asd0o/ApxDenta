@@ -1,4 +1,5 @@
 import { sql } from 'kysely';
+
 import type { Access } from './get-access.query';
 
 export async function getAllAssets({
@@ -48,11 +49,14 @@ export async function getAllAssets({
       ])
       .executeTakeFirstOrThrow(),
   ]);
+
   const liquidCents = accounts.reduce(
     (sum, account) => sum + Math.round(Number(account.currentAmount) * 100),
     0,
   );
+
   const physicalCents = Math.round(Number(inventory.stock) * 100);
+
   return {
     accounts,
     canCreate,

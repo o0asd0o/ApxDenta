@@ -1,11 +1,9 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
 import type { AvailableClinicAccount } from '../__types';
 import { BankAccountForm } from './BankAccountForm';
-
-vi.mock('@/hooks/upload/useUploadFile', () => ({
-  useUploadFile: () => [vi.fn(), false] as const,
-}));
 
 const availableAccounts: AvailableClinicAccount[] = [
   {
@@ -20,18 +18,22 @@ const availableAccounts: AvailableClinicAccount[] = [
 describe('BankAccountForm', () => {
   it('validates required bank fields and submits trimmed payload', async () => {
     const onSave = vi.fn();
+    const queryClient = new QueryClient();
     render(
-      <BankAccountForm
-        availableAccounts={availableAccounts}
-        busy={false}
-        onSave={onSave}
-        onClose={vi.fn()}
-      />,
+      <QueryClientProvider client={queryClient}>
+        <BankAccountForm
+          availableAccounts={availableAccounts}
+          busy={false}
+          onSave={onSave}
+          onClose={vi.fn()}
+        />
+      </QueryClientProvider>,
     );
 
     const submit = screen.getByRole('button', {
       name: 'Add bank account',
     }) as HTMLButtonElement;
+
     fireEvent.click(submit);
 
     await waitFor(() => {

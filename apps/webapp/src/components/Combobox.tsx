@@ -1,8 +1,3 @@
-import { defaultFilter } from 'cmdk';
-import { Check, ChevronDown } from 'lucide-react';
-import * as React from 'react';
-
-import { cn } from '@/lib/utils';
 import {
   Button,
   Command,
@@ -16,6 +11,11 @@ import {
   PopoverTrigger,
 } from '@repo/ui/components';
 import { focusInput } from '@repo/ui/lib/utils';
+import { defaultFilter } from 'cmdk';
+import { Check, ChevronDown } from 'lucide-react';
+import * as React from 'react';
+
+import { cn } from '@/lib/utils';
 
 type ComboboxItem<T extends string> = {
   value: T;
@@ -50,10 +50,11 @@ const filterComboboxItem = (
   if (keywords && keywords.length > 0) {
     return defaultFilter(keywords.join(' '), search);
   }
+
   return defaultFilter(value, search);
 };
 
-export function Combobox<T extends string>(props: Props<T>) {
+const combobox = <T extends string>(props: Props<T>) => {
   const [open, setOpen] = React.useState(false);
   const [value, setValue] = React.useState(props.value);
 
@@ -144,4 +145,8 @@ export function Combobox<T extends string>(props: Props<T>) {
       </PopoverContent>
     </Popover>
   );
-}
+};
+
+export const Combobox = combobox;
+
+export default Combobox;

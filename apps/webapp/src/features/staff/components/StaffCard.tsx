@@ -1,4 +1,3 @@
-import { EMPLOYMENT_TYPE_BADGES } from '@/constants/badges';
 import {
   Avatar,
   AvatarFallback,
@@ -17,12 +16,16 @@ import {
   PhoneCall,
 } from 'lucide-react';
 import React from 'react';
+
+import { EMPLOYMENT_TYPE_BADGES } from '@/constants/badges';
+
 import { RenderStaffActions, renderWorkingDays } from '../__renderers';
 import type { StaffColumnType } from '../__types';
 
 type Props = {
   staff: StaffColumnType;
 };
+
 const StaffCard: React.FC<Props> = ({ staff }) => {
   const initials = [staff.firstName?.[0], staff.lastName?.[0]]
     .filter(Boolean)
@@ -31,10 +34,8 @@ const StaffCard: React.FC<Props> = ({ staff }) => {
 
   return (
     <Card className="relative overflow-hidden bg-white border border-gray-200 hover:shadow-lg hover:border-gray-300 transition-all duration-200 py-0 gap-2">
-      {/* Decorative line header */}
       <div className="h-1.5 bg-gray-200" />
 
-      {/* Header with Avatar and Name */}
       <div className="flex items-center gap-3 p-4 pb-3">
         <Avatar className="size-14 ring-2 ring-offset-2 ring-primary-100">
           <AvatarImage
@@ -83,7 +84,6 @@ const StaffCard: React.FC<Props> = ({ staff }) => {
           </div>
         </div>
 
-        {/* Action Menu */}
         <div className="absolute top-4 right-3">
           <RenderStaffActions
             name={`${staff.firstName} ${staff.lastName}`}
@@ -95,9 +95,7 @@ const StaffCard: React.FC<Props> = ({ staff }) => {
 
       <Separator />
 
-      {/* Content Section */}
       <div className="p-4 pt-3 space-y-3">
-        {/* Employment Type */}
         <div className="flex gap-2 items-center">
           <span className="text-xs text-gray-600 uppercase font-semibold inline-flex items-center gap-1">
             <IdCard className="size-3.5 text-gray-400" />
@@ -105,7 +103,6 @@ const StaffCard: React.FC<Props> = ({ staff }) => {
           {EMPLOYMENT_TYPE_BADGES[staff.employmentType]}
         </div>
 
-        {/* Assigned Services */}
         {staff.assignedServices && staff.assignedServices.length > 0 && (
           <div className="flex gap-2 items-baseline">
             <div className="text-xs text-gray-600 uppercase font-semibold inline-flex items-center gap-1 relative top-0.5">
@@ -150,7 +147,6 @@ const StaffCard: React.FC<Props> = ({ staff }) => {
 
         <Separator />
 
-        {/* Work Schedule */}
         <div className="grid grid-cols-1 gap-3">
           <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2.5 border border-gray-100">
             <div className="flex items-center gap-1.5 text-[10px] text-gray-500 uppercase font-semibold mb-1">

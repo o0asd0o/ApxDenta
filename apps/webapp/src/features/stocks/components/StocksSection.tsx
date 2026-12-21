@@ -1,8 +1,12 @@
-import { cn } from '@/lib/utils';
 import type React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import type { StocksSectionProps } from '../__types';
 
-export const StocksSection: React.FC<StocksSectionProps> = ({
+type Props = StocksSectionProps;
+
+export const StocksSection: React.FC<Props> = ({
   eyebrow,
   title,
   description,
@@ -33,10 +37,14 @@ export const StocksSection: React.FC<StocksSectionProps> = ({
           </div>
         </div>
 
-        {action ? <div className="flex flex-wrap items-center gap-3">{action}</div> : null}
+        {action ? (
+          <div className="flex flex-wrap items-center gap-3">{action}</div>
+        ) : null}
       </div>
 
       {children}
     </section>
   );
 };
+
+export default StocksSection;

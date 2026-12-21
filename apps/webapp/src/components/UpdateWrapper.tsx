@@ -1,10 +1,11 @@
-import { SheetFormActions } from '@/components/dialog/SheetFormActions';
-import { DIALOG_DRAWER_FOOTER_CLASS } from '@/components/dialog/dialog-drawer-styles';
 import { Form, Loader, SheetFooter } from '@repo/ui/components';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-client';
 import type React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import { DIALOG_DRAWER_FOOTER_CLASS } from '@/components/dialog/dialog-drawer-styles';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 
 type Props<T extends {}> = {
   isLoading: boolean;
@@ -13,12 +14,12 @@ type Props<T extends {}> = {
   children: React.ReactNode;
 };
 
-function UpdateWrapper<T extends {}>({
+const updateWrapper = <T extends {}>({
   isLoading,
   form,
   onSubmit,
   children,
-}: Props<T>) {
+}: Props<T>) => {
   if (form.formState.isLoading) {
     return (
       <Loader className="[&>svg]:size-[50px] [&>svg]:text-gray-300 h-full" />
@@ -53,6 +54,8 @@ function UpdateWrapper<T extends {}>({
       </form>
     </Form>
   );
-}
+};
+
+const UpdateWrapper = updateWrapper;
 
 export default UpdateWrapper;

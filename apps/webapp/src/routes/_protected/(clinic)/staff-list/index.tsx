@@ -1,7 +1,7 @@
-// import { StaffList } from '@/features/staff/StaffList';
-import LoadingCard from '@/components/LoaderCard';
 import { createFileRoute } from '@tanstack/react-router';
 import React from 'react';
+
+import LoadingCard from '@/components/LoaderCard';
 
 const StaffList = React.lazy(() => import('@/features/staff/StaffList'));
 

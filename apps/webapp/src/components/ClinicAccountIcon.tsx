@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils';
 import { type AssetDetails, assetColors, assetIcons } from '@repo/schemas';
 import {
   Hospital,
@@ -10,6 +9,9 @@ import {
   Wallet,
   Wrench,
 } from 'lucide-react';
+import type React from 'react';
+
+import { cn } from '@/lib/utils';
 
 export const CLINIC_ACCOUNT_COLORS = {
   slate: { backgroundColor: '#8792a9', color: '#333f60' },
@@ -49,9 +51,14 @@ type Props = {
   className?: string;
 };
 
-export function ClinicAccountIcon({ account, muted, className }: Props) {
+export const ClinicAccountIcon: React.FC<Props> = ({
+  account,
+  muted,
+  className,
+}) => {
   const color = assetColors.find((c) => c === account.color) ?? 'mint';
   const icon = assetIcons.find((i) => i === account.icon) ?? 'cash';
+
   const SymbolIcon =
     icon in symbols ? symbols[icon as keyof typeof symbols] : null;
 
@@ -132,4 +139,6 @@ export function ClinicAccountIcon({ account, muted, className }: Props) {
       )}
     </span>
   );
-}
+};
+
+export default ClinicAccountIcon;

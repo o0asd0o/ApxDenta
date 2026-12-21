@@ -1,4 +1,5 @@
 import { protectedProcedure, router } from '@/server/trpc';
+
 import * as archivePeripheralProduct from './handlers/archive-peripheral-product';
 import * as archivePeripheralProducts from './handlers/archive-peripheral-products';
 import * as archivePeripheralSet from './handlers/archive-peripheral-set';
@@ -22,7 +23,6 @@ import * as updatePeripheralProduct from './handlers/update-peripheral-product';
 import * as updatePeripheralSet from './handlers/update-peripheral-set';
 
 const peripherals = router({
-  // ---- Queries ---------------------------------------------------------
   getPeripheralProducts: protectedProcedure
     .input(getPeripheralProducts.inputSchema)
     .query(getPeripheralProducts.handler),
@@ -51,7 +51,6 @@ const peripherals = router({
     .input(getManagedPeripheralSet.inputSchema)
     .query(getManagedPeripheralSet.handler),
 
-  // ---- Inventory product mutations ------------------------------------
   createPeripheralProduct: protectedProcedure
     .input(createPeripheralProduct.inputSchema)
     .mutation(createPeripheralProduct.handler),
@@ -77,7 +76,6 @@ const peripherals = router({
     .input(archivePeripheralSets.inputSchema)
     .mutation(archivePeripheralSets.handler),
 
-  // ---- Inventory unit mutations ---------------------------------------
   archivePeripheralUnit: protectedProcedure
     .input(archivePeripheralUnit.inputSchema)
     .mutation(archivePeripheralUnit.handler),

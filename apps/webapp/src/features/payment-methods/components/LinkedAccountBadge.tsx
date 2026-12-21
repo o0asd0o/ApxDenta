@@ -1,5 +1,8 @@
-import { cn } from '@/lib/utils';
 import { AlertTriangle, Landmark } from 'lucide-react';
+import type React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import type { LinkedClinicAccount } from '../__types';
 
 type Props = {
@@ -7,7 +10,7 @@ type Props = {
   muted?: boolean;
 };
 
-export function LinkedAccountBadge({ account, muted }: Props) {
+export const LinkedAccountBadge: React.FC<Props> = ({ account, muted }) => {
   if (!account) {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
@@ -47,4 +50,6 @@ export function LinkedAccountBadge({ account, muted }: Props) {
       <span className="truncate">{account.name}</span>
     </span>
   );
-}
+};
+
+export default LinkedAccountBadge;

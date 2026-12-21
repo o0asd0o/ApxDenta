@@ -8,12 +8,12 @@ type Props<T> = {
   onChangeTab: (value: T) => void;
 };
 
-function PillTabs<T extends string>({
+const pillTabs = <T extends string>({
   selectedTab,
   defaultSelectedTab,
   onChangeTab,
   tabs,
-}: Props<T>) {
+}: Props<T>) => {
   return (
     <Tabs
       defaultValue={defaultSelectedTab}
@@ -29,6 +29,8 @@ function PillTabs<T extends string>({
       </TabsList>
     </Tabs>
   );
-}
+};
+
+const PillTabs = pillTabs;
 
 export default PillTabs;

@@ -1,32 +1,19 @@
-// Tremor Label [v0.0.2]
-
 import * as LabelPrimitives from '@radix-ui/react-label';
+import { cn } from '@repo/ui/lib/utils';
 import React from 'react';
 
-import { cn } from '@repo/ui/lib/utils';
-
-interface LabelProps
-  extends React.ComponentPropsWithoutRef<typeof LabelPrimitives.Root> {
+type Props = React.ComponentPropsWithoutRef<typeof LabelPrimitives.Root> & {
   disabled?: boolean;
-}
-
-function Label({
-  className,
-  disabled,
-  ref,
-  ...props
-}: LabelProps & {
   ref?: React.Ref<React.ElementRef<typeof LabelPrimitives.Root>>;
-}) {
+};
+
+const Label: React.FC<Props> = ({ className, disabled, ref, ...props }) => {
   return (
     <LabelPrimitives.Root
       ref={ref}
       className={cn(
-        // base
         'text-sm leading-none',
-        // text color
         'text-gray-900 dark:text-gray-50',
-        // disabled
         {
           'text-gray-400 dark:text-gray-600': disabled,
         },
@@ -37,7 +24,7 @@ function Label({
       {...props}
     />
   );
-}
+};
 
 Label.displayName = 'Label';
 

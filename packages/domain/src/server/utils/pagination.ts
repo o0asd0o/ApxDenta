@@ -38,6 +38,7 @@ export async function executeWithOffsetPagination<O, DB, TB extends keyof DB>(
 
   const hasNextPage =
     items.length > 0 ? items.length > opts.perPage : undefined;
+
   const hasPrevPage = items.length > 0 ? opts.page > 1 : undefined;
 
   if (items.length > opts.perPage) {

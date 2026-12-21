@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+
 import type { TreatmentColumnType } from '../../__types';
 import { UpdateTreatmentContext } from './context';
 
@@ -78,3 +79,5 @@ export const TreatmentActionsProvider: React.FC<Props> = ({ children }) => {
     </UpdateTreatmentContext.Provider>
   );
 };
+
+export default TreatmentActionsProvider;

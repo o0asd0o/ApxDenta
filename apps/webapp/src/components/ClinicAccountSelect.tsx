@@ -1,10 +1,11 @@
+import { Landmark } from 'lucide-react';
+import type React from 'react';
+
 import {
   type ClinicAccountAppearance,
   ClinicAccountIcon,
 } from '@/components/ClinicAccountIcon';
 import { SelectField, type SelectFieldOption } from '@/components/SelectField';
-import { Landmark } from 'lucide-react';
-import type React from 'react';
 
 export type ClinicAccountOption = ClinicAccountAppearance & {
   id: string;
@@ -43,7 +44,7 @@ const defaultPrefixIcon = (
   </span>
 );
 
-export function ClinicAccountSelect({
+export const ClinicAccountSelect: React.FC<Props> = ({
   value,
   onValueChange,
   accounts,
@@ -51,7 +52,7 @@ export function ClinicAccountSelect({
   unlinkedOption,
   placeholder = 'Select clinic account',
   ...selectProps
-}: Props) {
+}: Props) => {
   const options: SelectFieldOption[] = [];
 
   if (unlinkedOption) {
@@ -105,4 +106,6 @@ export function ClinicAccountSelect({
       icon={defaultPrefixIcon}
     />
   );
-}
+};
+
+export default ClinicAccountSelect;

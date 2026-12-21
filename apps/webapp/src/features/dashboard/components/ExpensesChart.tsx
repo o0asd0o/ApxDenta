@@ -48,7 +48,6 @@ const ExpensesChart: React.FC = () => {
       </CardHeader>
       <CardContent className="space-y-4 px-0 @container">
         <div className="flex flex-col @[300px]:flex-row items-center gap-4">
-          {/* Donut Chart */}
           <div className="relative w-[140px] h-[140px] shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -62,13 +61,7 @@ const ExpensesChart: React.FC = () => {
                   dataKey="value"
                 >
                   {expenseData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${
-                        // biome-ignore lint: index used only for key generation
-                        index
-                      }`}
-                      fill={entry.color}
-                    />
+                    <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
               </PieChart>
@@ -81,7 +74,6 @@ const ExpensesChart: React.FC = () => {
             </div>
           </div>
 
-          {/* Legend */}
           <div className="w-full @[300px]:flex-1 space-y-1.5">
             {expenseData.map((item) => (
               <div
@@ -101,7 +93,6 @@ const ExpensesChart: React.FC = () => {
           </div>
         </div>
 
-        {/* Top Expenses */}
         <div className="pt-2 border-t">
           <p className="text-xs text-gray-500 uppercase font-semibold mb-3">
             Top Expense

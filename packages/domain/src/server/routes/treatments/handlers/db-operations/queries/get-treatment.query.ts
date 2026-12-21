@@ -1,5 +1,7 @@
-import type { DatabaseInstance } from '@/db';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
+
+import type { DatabaseInstance } from '@/db';
+
 import { getAverageDuration } from './get-all-treatments.query';
 
 export const getTreatmentById = async (

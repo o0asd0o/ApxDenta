@@ -1,6 +1,8 @@
+import type { WorkingHoursFormType } from '@repo/schemas';
+
 import type { DatabaseInstance, WorkingDay } from '@/db';
 import { GET_DETAULT_DATES } from '@/server/utils/helpers';
-import type { WorkingHoursFormType } from '@repo/schemas';
+
 import {
   getFormattedWorkScheduleByDay,
   getWorkScheduleByDayFromWorkingHours,
@@ -16,6 +18,7 @@ export const updateStaffWorkSchedules = async (
     workingHours as WorkingHoursFormType,
     staffId,
   );
+
   const schedules = getFormattedWorkScheduleByDay(workScheduleByDay);
 
   db.transaction().execute(async (tx) => {

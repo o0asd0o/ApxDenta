@@ -1,9 +1,11 @@
+import { z } from 'zod';
+
 import {
   cursorPaginationInput,
   offsetPaginationInput,
 } from '@/server/common/schemas';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { getAllPatients } from './db-operations/queries/get-all-patients.query';
 
 const inputSchema = z
@@ -11,7 +13,6 @@ const inputSchema = z
     isActive: z.boolean().optional(),
     search: z.string().optional(),
     excludeTotalCount: z.boolean().default(false),
-    // sort
     orderBy: z
       .object({
         field: z.enum(['firstName', 'createdAt', 'email']),
@@ -37,4 +38,4 @@ const handler = async (context: GetAllPatientsProps) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

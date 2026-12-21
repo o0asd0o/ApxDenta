@@ -35,14 +35,13 @@ export const LoaderV2: React.FC<{ components?: string[] }> = ({
         <p className="font-['Poppins']">loading</p>
         <div className="overflow-hidden relative ml-1.5">
           <div className="words-container">
-            {components.map((component, index) => (
+            {components.map((component) => (
               <span key={`${component}`} className="word">
                 {component}
               </span>
             ))}
           </div>
 
-          {/* Gradient overlay */}
           <div
             className="absolute inset-0 z-20 pointer-events-none"
             style={{
@@ -57,7 +56,6 @@ export const LoaderV2: React.FC<{ components?: string[] }> = ({
         </div>
       </div>
 
-      {/* Scoped styles */}
       <style>{`
         .loader-wrapper .words-container {
           animation: spin-words 4s infinite;
@@ -84,5 +82,3 @@ export const LoaderV2: React.FC<{ components?: string[] }> = ({
     </div>
   );
 };
-
-export default Loader;

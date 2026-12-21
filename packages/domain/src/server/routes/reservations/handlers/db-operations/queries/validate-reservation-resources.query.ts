@@ -78,11 +78,6 @@ export const getSchedulableStaff = async ({
     .executeTakeFirst();
 };
 
-/**
- * Returns the active peripheral sets compatible with a treatment.
- * Used by the reschedule handler to validate that a peripheral set is still
- * available for the new time window.
- */
 export const getCompatiblePeripheralSet = async ({
   db,
   organizationId,
@@ -107,12 +102,6 @@ export const getCompatiblePeripheralSet = async ({
     .executeTakeFirst();
 };
 
-/**
- * Conflict check is now at the peripheral-set level, not the staff level.
- * Two reservations may share the same staff (or different staff) as long as
- * they target different peripheral sets. The check uses a half-open range
- * [startTime, endTime) so back-to-back reservations are allowed.
- */
 export const hasReservationOverlap = async ({
   db,
   organizationId,

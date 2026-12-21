@@ -1,4 +1,3 @@
-import { useTRPC } from '@/lib/trpc';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form } from '@repo/ui/components';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -6,6 +5,9 @@ import { useRouter } from '@tanstack/react-router';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { invalidatePeripheralUnitMutationQueries } from '../__common/queries';
 import { LeftColumnPanel } from './components/LeftColumnPanel';
 import { PeripheralFormLayout } from './components/PeripheralFormLayout';
@@ -49,6 +51,7 @@ export const InventoryProductForm: React.FC<Props> = ({
   const sku = form.watch('sku');
   React.useEffect(() => {
     const [draft] = buildDraftUnits(sku, 1);
+
     if (draft) form.setValue('units.0.identifier', draft.identifier);
   }, [sku, form]);
 
@@ -71,11 +74,13 @@ export const InventoryProductForm: React.FC<Props> = ({
   const handleSubmit = form.handleSubmit(async (values) => {
     try {
       if (uploading) return;
+
       if (mode === 'create') {
         const payload = buildCreatePayload(values, fileId);
         const created = await createProduct(payload);
         const productId = created?.data?.id;
         toast.success('Peripheral product created successfully');
+
         if (onAfterSave) {
           onAfterSave();
         } else if (productId) {
@@ -92,6 +97,7 @@ export const InventoryProductForm: React.FC<Props> = ({
         error instanceof Error
           ? error.message
           : 'Failed to save peripheral product.';
+
       toast.error(message);
     }
   });
@@ -141,3 +147,5 @@ export const InventoryProductForm: React.FC<Props> = ({
     </Form>
   );
 };
+
+export default InventoryProductForm;

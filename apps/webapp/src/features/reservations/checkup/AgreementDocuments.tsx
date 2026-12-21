@@ -1,6 +1,7 @@
 import { Button } from '@repo/ui/components';
 import { FileCheck2, FileX2, Printer } from 'lucide-react';
-import { useRef } from 'react';
+import React, { useRef } from 'react';
+
 import { describeService } from './__helpers';
 import type { ArchPlan, CheckupData, Draft, ToothPlan } from './__types';
 
@@ -11,23 +12,27 @@ function printSummary(
   services: (ToothPlan | ArchPlan)[],
 ) {
   const doc = frame.contentDocument;
+
   if (!doc) return;
   const { reservation, dentist } = data;
   doc.title = title;
   doc.body.replaceChildren();
   doc.body.style.cssText =
     'font: 12pt/1.5 sans-serif; margin: 2rem; overflow-wrap:anywhere; white-space:pre-wrap;';
+
   const line = (tag: string, text: string) => {
     const node = doc.createElement(tag);
     node.textContent = text;
     doc.body.append(node);
   };
+
   line('h1', title);
   line('p', 'Medical Checkup · Unsigned treatment decision summary');
   line(
     'p',
     `Patient · ${reservation.firstName} ${reservation.lastName}\nDentist · Dr. ${dentist.firstName} ${dentist.lastName}\nVisit · ${reservation.startTime.toLocaleDateString('en-US', { dateStyle: 'long' })}`,
   );
+
   for (const service of services) {
     const { name, detail } = describeService(service, data);
     line('h3', name ?? 'Treatment');
@@ -39,6 +44,7 @@ function printSummary(
         : ['Not now', service.unapprovedReason].filter(Boolean).join(' · '),
     );
   }
+
   line(
     'p',
     '\nPatient signature ________________________  Date __________\n\nDentist signature ________________________  Date __________',
@@ -46,19 +52,27 @@ function printSummary(
   frame.contentWindow?.print();
 }
 
-export function AgreementDocuments({
+type Props = {
+  data: CheckupData;
+  draft: Draft;
+  saved?: boolean;
+};
+
+const AgreementDocuments: React.FC<Props> = ({
   data,
   draft,
   saved = false,
-}: { data: CheckupData; draft: Draft; saved?: boolean }) {
+}) => {
   const frame = useRef<HTMLIFrameElement>(null);
   const all = [...draft.medicalServices, ...draft.cosmeticServices];
+
   return (
     <>
       <h2 className="font-bold text-center text-lg">Agreement documents</h2>
       {[true, false].map((approved) => {
         const services = all.filter((s) => s.approved === approved);
         const title = approved ? 'Informed Consent' : 'Informed Refusal';
+
         return (
           <div
             key={title}
@@ -105,4 +119,8 @@ export function AgreementDocuments({
       />
     </>
   );
-}
+};
+
+export { AgreementDocuments };
+
+export default AgreementDocuments;

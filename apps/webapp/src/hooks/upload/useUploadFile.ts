@@ -26,7 +26,7 @@ export const useUploadFile = () => {
   >({
     mutationFn: async ({ file }) => {
       const fileFormData = new FormData();
-      fileFormData.append('file', file as unknown as File);
+      fileFormData.append('file', file);
 
       const upload = await axios.post<UploadFileResponse>(
         `${import.meta.env.VITE_PUBLIC_SERVER_URL}/trpc/files.uploadFile`,

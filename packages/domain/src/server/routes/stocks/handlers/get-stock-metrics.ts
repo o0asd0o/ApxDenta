@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { getStockMetrics } from './db-operations/queries/get-stock-metrics.query';
 
 const inputSchema = z.object({});
@@ -18,4 +20,4 @@ const handler = async ({ ctx }: GetStockMetricsParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

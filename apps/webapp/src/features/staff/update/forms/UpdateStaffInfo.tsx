@@ -1,14 +1,16 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { type StaffInfoFormType, staffInfoSchema } from '@repo/schemas';
+import { useMutation } from '@tanstack/react-query';
+import React from 'react';
+import { type UseFormReturn, useForm } from 'react-hook-form';
+
 import UpdateWrapper from '@/components/UpdateWrapper';
 import { useUploadFile } from '@/hooks/upload/useUploadFile';
 import objectStorage from '@/lib/object-storage';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { extractFileIdFromUrl } from '@/lib/utils';
 import { queryClient } from '@/providers/Root';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { type StaffInfoFormType, staffInfoSchema } from '@repo/schemas';
-import { useMutation } from '@tanstack/react-query';
-import React from 'react';
-import { type UseFormReturn, useForm } from 'react-hook-form';
+
 import { useUpdateStaffId } from '../../__common/context/context';
 import { invalidateStaffList } from '../../__common/queries';
 import { StaffInfoForm } from '../../add/forms/StaffInfoForm';
@@ -17,6 +19,7 @@ type Props = {
   onSubmitted: () => void;
   type: 'DOCTOR' | 'STAFF';
 };
+
 const UpdateStaffInfo: React.FC<Props> = ({ onSubmitted, type }) => {
   const [processingFile, setProcessingFile] = React.useState<boolean>(false);
 
@@ -32,6 +35,7 @@ const UpdateStaffInfo: React.FC<Props> = ({ onSubmitted, type }) => {
     resolver: zodResolver(staffInfoSchema.partial()),
     defaultValues: async () => {
       const cache = objectStorage.getItem(`UpdateStaffInfo:${staffId}`);
+
       if (cache) return cache;
 
       const staff = await directTrpc.staffs.getStaff.query({
@@ -84,6 +88,7 @@ const UpdateStaffInfo: React.FC<Props> = ({ onSubmitted, type }) => {
 
         if (includeIfDirty('file')) {
           setProcessingFile(true);
+
           const oldAvatarUrl = extractFileIdFromUrl(
             defaultValues?.file as string,
           );

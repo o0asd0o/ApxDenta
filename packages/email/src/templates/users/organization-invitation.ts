@@ -18,7 +18,7 @@ export const organizationInvitation = ({
   role = 'team member',
 }: OrganizationInvitationProps) => {
   return templateShell(
-    /*html*/ `
+    `
       <div style="padding:1.35rem;padding-bottom:0;">
         <img
           src="https://d1o0iervdpova7.cloudfront.net/apx-denta-string-only.png"

@@ -1,5 +1,6 @@
 import type { StaffAccountConfirmationProps } from '@/templates/staff/staff-account-confirmation';
 import type { ForgotPasswordProps } from '@/templates/users/forgot-password';
+
 import { renderEmail as renderEmailFn, templateMap } from './render-email';
 import type { EmailVerificationProps } from './templates/users/email-verification';
 
@@ -10,7 +11,9 @@ type TemplateMap = {
 };
 
 type EmailTemplate = keyof TemplateMap;
+
 type EmailTemplateProps<T extends EmailTemplate> = TemplateMap[T];
+
 type RenderEmail = <T extends keyof TemplateMap>(
   template: T,
   props: TemplateMap[T],
@@ -30,4 +33,5 @@ const getSubject = (template: keyof TemplateMap): string => {
 };
 
 export { getSubject, renderEmail, templateMap };
+
 export type { EmailTemplate, EmailTemplateProps };

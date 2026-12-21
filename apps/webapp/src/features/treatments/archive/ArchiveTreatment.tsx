@@ -1,7 +1,9 @@
-import { useTRPC } from '@/lib/trpc';
-import { queryClient } from '@/providers/Root';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
+import { queryClient } from '@/providers/Root';
+
 import { useArchiveModalVisibility } from '../__common/context/context';
 import { invalidateTreatmentList } from '../__common/queries';
 import ArchiveTreatmentDialog from '../components/ArchiveTreatmentDialog';

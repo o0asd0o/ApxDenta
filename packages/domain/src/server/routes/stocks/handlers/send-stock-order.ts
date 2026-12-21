@@ -1,3 +1,5 @@
+import { type SendStockOrder, sendStockOrderSchema } from '@repo/schemas';
+
 import * as errors from '@/server/common/errors';
 import mailer from '@/server/common/lib/mailer';
 import type { HandlerType } from '@/server/types';
@@ -8,7 +10,7 @@ import {
   formatStockCurrency,
   formatStockOrderDate,
 } from '@/stock-order';
-import { type SendStockOrder, sendStockOrderSchema } from '@repo/schemas';
+
 import { updateStockOrderStatus } from './db-operations/commands/update-stock-order-status.command';
 import { getStockOrder } from './db-operations/queries/get-stock-order.query';
 
@@ -16,24 +18,27 @@ export const inputSchema = sendStockOrderSchema;
 
 export const handler = async ({ ctx, input }: HandlerType<SendStockOrder>) => {
   const { organizationId } = ctx;
+
   if (!organizationId) throw errors.forbidden();
 
-  // Serialize confirmations and cancellations. A resend must explicitly
-  // acknowledge the previous sentAt, even when two tabs opened the same order.
   return ctx.db.transaction().execute(async (trx) => {
     const order = await getStockOrder(trx, {
       id: input.id,
       organizationId,
       forUpdate: true,
     });
+
     if (!order) throw errors.notFound('StockOrder', { id: input.id });
+
     if (order.status === 'CANCELLED') {
       throw errors.badRequest(
         'orderCancelled',
         'Cancelled orders cannot be emailed.',
       );
     }
+
     const previousSend = order.sentAt?.toISOString() ?? null;
+
     if (previousSend !== input.expectedSentAt) {
       throw errors.badRequest(
         'orderAlreadySent',
@@ -42,6 +47,7 @@ export const handler = async ({ ctx, input }: HandlerType<SendStockOrder>) => {
     }
 
     const recipient = order.vendor?.email?.trim();
+
     if (!recipient || recipient !== input.expectedEmail) {
       throw errors.badRequest(
         'vendorEmailChanged',
@@ -54,10 +60,13 @@ export const handler = async ({ ctx, input }: HandlerType<SendStockOrder>) => {
       .select('name')
       .where('id', '=', organizationId)
       .executeTakeFirstOrThrow();
+
     const pdf = await createStockOrderPdf(order, input.timeZone);
+
     const total = formatStockCurrency(
       calculateStockOrderTotals(order.items).subtotal,
     );
+
     await mailer.sendPdf({
       to: recipient,
       subject: `Stock order ${order.orderNumber}`,
@@ -87,8 +96,10 @@ export const handler = async ({ ctx, input }: HandlerType<SendStockOrder>) => {
       organizationId,
       patch: { status: 'SENT', sentAt: new Date() },
     });
+
     if (!updated)
       throw errors.serverError('Unable to update the order status.');
+
     return { status: 'SUCCESS' as const, data: updated };
   });
 };

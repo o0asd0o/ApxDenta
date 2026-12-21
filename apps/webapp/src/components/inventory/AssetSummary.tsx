@@ -1,5 +1,7 @@
-import { cn } from '@/lib/utils';
 import { Armchair, CircleDollarSign } from 'lucide-react';
+import type React from 'react';
+
+import { cn } from '@/lib/utils';
 
 type Props = {
   kind?: 'products' | 'sets';
@@ -10,23 +12,25 @@ type Props = {
   error: boolean;
 };
 
-export function AssetSummary({
+export const AssetSummary: React.FC<Props> = ({
   kind = 'products',
   value,
   count,
   segments,
   loading,
   error,
-}: Props) {
+}: Props) => {
   const sets = kind === 'sets';
   const Icon = sets ? Armchair : CircleDollarSign;
   const noun = sets ? 'set' : 'product';
+
   if (error)
     return (
       <p role="alert" className="px-6 py-10 text-sm text-destructive">
         Unable to load {sets ? 'set' : 'inventory'} totals.
       </p>
     );
+
   return (
     <section
       aria-label={sets ? 'Peripheral set summary' : 'Inventory summary'}
@@ -85,4 +89,6 @@ export function AssetSummary({
       </div>
     </section>
   );
-}
+};
+
+export default AssetSummary;

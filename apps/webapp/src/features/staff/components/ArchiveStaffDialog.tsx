@@ -8,15 +8,15 @@ import {
 } from '@repo/ui/components';
 import React from 'react';
 
-interface ArchiveStaffDialogProps {
+type Props = {
   open: boolean;
   loading: boolean;
   setOpen: (open: boolean) => void;
   onArchive: () => void;
   doctorName?: string;
-}
+};
 
-const ArchiveStaffDialog: React.FC<ArchiveStaffDialogProps> = ({
+const ArchiveStaffDialog: React.FC<Props> = ({
   open,
   loading,
   setOpen,

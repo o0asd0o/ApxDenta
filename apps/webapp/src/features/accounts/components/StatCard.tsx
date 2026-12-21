@@ -1,8 +1,11 @@
+import type React from 'react';
 import type { ReactNode } from 'react';
+
 import { money } from '../__helpers';
 
 type Props = { title: string; value: number; icon: ReactNode; pesos?: number };
-export default function StatCard({ title, value, icon, pesos }: Props) {
+
+const StatCard: React.FC<Props> = ({ title, value, icon, pesos }) => {
   return (
     <div className="flex items-start gap-3 @min-[42rem]:px-5 @min-[42rem]:first:pl-0">
       <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500">
@@ -32,4 +35,6 @@ export default function StatCard({ title, value, icon, pesos }: Props) {
       </div>
     </div>
   );
-}
+};
+
+export default StatCard;

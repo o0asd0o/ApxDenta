@@ -1,7 +1,9 @@
 import { cn } from '@repo/ui/lib/utils';
 import type React from 'react';
 
-function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
+type Props = React.ComponentProps<'div'>;
+
+const Skeleton: React.FC<Props> = ({ className, ...props }) => {
   return (
     <div
       data-slot="skeleton"
@@ -9,6 +11,6 @@ function Skeleton({ className, ...props }: React.ComponentProps<'div'>) {
       {...props}
     />
   );
-}
+};
 
 export { Skeleton };

@@ -1,16 +1,21 @@
-import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@repo/ui/components';
 import type React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import type { StocksSectionCardProps } from '../__types';
 
-const TONE_CLASSNAMES: Record<NonNullable<StocksSectionCardProps['tone']>, string> = {
+type Props = StocksSectionCardProps;
+
+const TONE_CLASSNAMES: Record<NonNullable<Props['tone']>, string> = {
   default: 'border-primary-100/80 bg-white/92 shadow-sm',
   muted: 'border-border bg-muted/20 shadow-sm',
   accent: 'border-primary-100 bg-primary-50/40 shadow-sm',
-  spotlight: 'border-primary-100 bg-linear-to-br from-white via-primary-50/35 to-white shadow-sm',
+  spotlight:
+    'border-primary-100 bg-linear-to-br from-white via-primary-50/35 to-white shadow-sm',
 };
 
-export const StocksSectionCard: React.FC<StocksSectionCardProps> = ({
+export const StocksSectionCard: React.FC<Props> = ({
   title,
   description,
   action,
@@ -22,7 +27,11 @@ export const StocksSectionCard: React.FC<StocksSectionCardProps> = ({
 }) => {
   return (
     <Card
-      className={cn('overflow-hidden rounded-[28px] py-0', TONE_CLASSNAMES[tone], className)}
+      className={cn(
+        'overflow-hidden rounded-[28px] py-0',
+        TONE_CLASSNAMES[tone],
+        className,
+      )}
       {...props}
     >
       <CardContent className={cn('p-5 md:p-6', contentClassName)}>
@@ -42,7 +51,9 @@ export const StocksSectionCard: React.FC<StocksSectionCardProps> = ({
             </div>
 
             {action ? (
-              <div className="flex shrink-0 flex-wrap items-center gap-3">{action}</div>
+              <div className="flex shrink-0 flex-wrap items-center gap-3">
+                {action}
+              </div>
             ) : null}
           </div>
         ) : null}
@@ -52,3 +63,5 @@ export const StocksSectionCard: React.FC<StocksSectionCardProps> = ({
     </Card>
   );
 };
+
+export default StocksSectionCard;

@@ -13,6 +13,7 @@ type Props = {
 
 const FreeDiscount: React.FC<Props> = ({ value, onChange }) => {
   const [localValue, setLocalValue] = React.useState<Value | undefined>(value);
+
   return (
     <div className="flex gap-2 items-center h-9.5">
       <RadioGroup

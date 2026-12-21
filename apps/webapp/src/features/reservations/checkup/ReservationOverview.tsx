@@ -1,37 +1,20 @@
-import { SelectField } from '@/components/SelectField';
+import { Button } from '@repo/ui/components';
+import { FilePlus, Hospital, Monitor, Notebook, Pencil } from 'lucide-react';
+import React, { useState } from 'react';
+
 import { cn } from '@/lib/utils';
-import {
-  Button,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogTitle,
-  Textarea,
-} from '@repo/ui/components';
-import {
-  CheckCircle2,
-  ChevronDown,
-  ClipboardPlus,
-  FilePlus,
-  Hospital,
-  Info,
-  Monitor,
-  Notebook,
-  NotebookPen,
-  Pencil,
-  StickyNote,
-} from 'lucide-react';
-import { useState } from 'react';
-import {
-  ReservationStatusPill,
-  getWorkflowStatusVisual,
-} from '../components/reservationVisuals';
+
 import type { Reservation } from '../components/types';
+import { initialDraft } from './__helpers';
+import type { CheckupData } from './__types';
 import { AgreementDocuments } from './AgreementDocuments';
 import { CheckupSummary } from './CheckupSummary';
 import { ReservationInfo } from './ReservationInfo';
-import { initialDraft } from './__helpers';
-import type { CheckupData } from './__types';
+import ReservationOverviewEditDialog, {
+  type ReservationEdit,
+} from './ReservationOverviewEditDialog';
+import { ReservationOverviewFooter } from './ReservationOverviewFooter';
+import { ReservationOverviewPatientCard } from './ReservationOverviewPatientCard';
 
 const sections = [
   { label: 'Appointment', icon: Hospital },
@@ -39,19 +22,6 @@ const sections = [
   { label: 'Agreement documents', icon: FilePlus },
 ] as const;
 
-const activeStatuses = ['PENDING', 'ENCOUNTER'] as const;
-const statusOptions = activeStatuses.map((value) => ({
-  value,
-  label: getWorkflowStatusVisual(value).label,
-}));
-
-type ActiveStatus = (typeof activeStatuses)[number];
-type Edit = {
-  previousStatus: ActiveStatus;
-  previousNote: string | null;
-  status: ActiveStatus;
-  note: string;
-};
 type Props = {
   reservation: Reservation;
   data: CheckupData;
@@ -59,11 +29,11 @@ type Props = {
   saving: boolean;
   error?: string;
   resetError: () => void;
-  onUpdate: (values: Edit, done: () => void) => void;
+  onUpdate: (values: ReservationEdit, done: () => void) => void;
   onCheckup: (button: HTMLButtonElement) => void;
 };
 
-export function ReservationOverview({
+const ReservationOverview: React.FC<Props> = ({
   reservation,
   data,
   fetching,
@@ -72,11 +42,12 @@ export function ReservationOverview({
   resetError,
   onUpdate,
   onCheckup,
-}: Props) {
+}) => {
   const [section, setSection] = useState(0);
-  const [edit, setEdit] = useState<Edit>();
-  const { firstName, lastName, status, note } = data.reservation;
+  const [edit, setEdit] = useState<ReservationEdit>();
+  const { status, note } = data.reservation;
   const active = status === 'PENDING' || status === 'ENCOUNTER';
+
   const openEditor = () => {
     if (!active) return;
     resetError();
@@ -87,7 +58,7 @@ export function ReservationOverview({
       note: note ?? '',
     });
   };
-  const name = `${firstName} ${lastName}`;
+
   return (
     <div className="flex min-h-0 flex-1 bg-slate-50 text-sm text-slate-800 max-sm:flex-col">
       <nav
@@ -138,52 +109,11 @@ export function ReservationOverview({
           className="flex-1 overflow-y-auto pb-4 [overflow-wrap:anywhere]"
           key={section}
         >
-          <div className="mx-4 sm:mx-6 rounded-lg border border-gray-200">
-            <div className="flex flex-wrap items-center gap-2 px-3 py-3 sm:gap-3 sm:p-4">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-fuchsia-400 text-base font-semibold text-white uppercase">
-                {firstName[0]}
-                {lastName[0]}
-              </span>
-              <div className="min-w-28 flex-1">
-                <div className="text-[11px] text-slate-500">Patient name</div>
-                <h2 className="font-semibold text-base sm:text-lg">{name}</h2>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-[11px] text-slate-500">Status</span>
-                {active ? (
-                  <button
-                    type="button"
-                    className="flex items-center gap-1 rounded-md border px-2 py-1 hover:bg-slate-50"
-                    aria-label="Edit reservation status"
-                    onClick={openEditor}
-                  >
-                    <ReservationStatusPill
-                      status={status}
-                      className="text-xs ring-0 bg-transparent"
-                    />
-                    <ChevronDown size={14} />
-                  </button>
-                ) : (
-                  <ReservationStatusPill status={status} className="text-xs" />
-                )}
-              </div>
-            </div>
-            <div className="flex items-center gap-2 border-t bg-gray-50/60 px-3 py-2 sm:px-4 sm:py-3 text-xs text-slate-500">
-              <StickyNote className="size-[17px] shrink-0" />
-              <span className="whitespace-pre-wrap">
-                {note || 'No appointment note'}
-              </span>
-              {active && (
-                <button
-                  type="button"
-                  onClick={openEditor}
-                  className="ml-auto py-1 font-medium text-primary hover:underline"
-                >
-                  {note ? 'Edit' : 'Add note'}
-                </button>
-              )}
-            </div>
-          </div>
+          <ReservationOverviewPatientCard
+            data={data}
+            active={active}
+            onEdit={openEditor}
+          />
           {section === 0 ? (
             <ReservationInfo reservation={reservation} data={data} />
           ) : (
@@ -207,106 +137,25 @@ export function ReservationOverview({
           )}
         </div>
         {active && (
-          <footer className="space-y-2.5 border-t px-4 py-3 sm:px-6 shadow-[0_-4px_12px_rgb(0_0_0/0.03)]">
-            <div className="grid grid-cols-2 gap-2.5">
-              <Button
-                variant={data.current ? 'success' : 'secondary'}
-                disabled={fetching || !data.editable}
-                className={cn(
-                  'gap-2 min-h-10 px-1 max-sm:text-xs whitespace-normal leading-tight',
-                  !data.current && 'border-dashed border-primary',
-                )}
-                onClick={(event) => onCheckup(event.currentTarget)}
-              >
-                <ClipboardPlus className="size-[18px] shrink-0 max-sm:hidden" />
-                {data.progress
-                  ? 'Resume Medical Checkup'
-                  : data.current
-                    ? 'Edit Medical Checkup'
-                    : 'Add Medical Checkup'}
-                {data.current && (
-                  <CheckCircle2 className="size-4 shrink-0 max-sm:hidden" />
-                )}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled
-                className="gap-2 min-h-10 px-1 max-sm:text-xs whitespace-normal leading-tight border-dashed border-primary-300"
-              >
-                <NotebookPen className="size-[18px] shrink-0 max-sm:hidden" />{' '}
-                Add Medical Record
-              </Button>
-            </div>
-            <Button
-              disabled
-              className="min-h-10 w-full disabled:bg-gray-200 disabled:text-gray-500"
-            >
-              Finish
-            </Button>
-            <p className="flex items-center justify-center gap-2 text-center text-xs text-slate-500">
-              <Info className="size-4 shrink-0" />{' '}
-              {data.current
-                ? 'A medical record is required to finish treatment.'
-                : 'Add a medical checkup and medical record to finish treatment.'}
-            </p>
-          </footer>
+          <ReservationOverviewFooter
+            data={data}
+            fetching={fetching}
+            onCheckup={onCheckup}
+          />
         )}
       </div>
-      <Dialog
-        open={!!edit}
-        onOpenChange={(open) => {
-          if (!open && !saving) setEdit(undefined);
-        }}
-      >
-        {edit && (
-          <DialogContent
-            aria-describedby={undefined}
-            className="max-h-[90dvh] overflow-y-auto rounded-2xl"
-          >
-            <DialogTitle>Edit reservation</DialogTitle>
-            <div className="grid gap-2">
-              <label htmlFor="reservation-status">Status</label>
-              <SelectField
-                id="reservation-status"
-                value={edit.status}
-                options={statusOptions}
-                onValueChange={(status) => setEdit({ ...edit, status })}
-              />
-            </div>
-            <label htmlFor="reservation-note" className="grid gap-2">
-              Appointment note
-              <Textarea
-                id="reservation-note"
-                maxLength={200}
-                rows={3}
-                value={edit.note}
-                onChange={(e) => setEdit({ ...edit, note: e.target.value })}
-              />
-            </label>
-            {error && (
-              <p role="alert" className="text-red-600">
-                {error}
-              </p>
-            )}
-            <DialogFooter>
-              <Button
-                disabled={saving}
-                variant="ghost"
-                onClick={() => setEdit(undefined)}
-              >
-                Cancel
-              </Button>
-              <Button
-                disabled={saving}
-                isLoading={saving}
-                onClick={() => onUpdate(edit, () => setEdit(undefined))}
-              >
-                Save changes
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        )}
-      </Dialog>
+      <ReservationOverviewEditDialog
+        edit={edit}
+        saving={saving}
+        error={error}
+        onClose={() => setEdit(undefined)}
+        onChange={(next) => setEdit(next)}
+        onUpdate={onUpdate}
+      />
     </div>
   );
-}
+};
+
+export { ReservationOverview };
+
+export default ReservationOverview;

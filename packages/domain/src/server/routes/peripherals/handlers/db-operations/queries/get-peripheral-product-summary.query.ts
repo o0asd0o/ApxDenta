@@ -1,5 +1,6 @@
 import { getPeripheralDisplayStatus } from '@repo/schemas';
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
+
 import type { GetPeripheralProductSummaryParams } from '../../get-peripheral-product-summary';
 import {
   type PeripheralProductFilterInput,

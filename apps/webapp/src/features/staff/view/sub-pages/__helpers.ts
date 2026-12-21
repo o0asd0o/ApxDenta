@@ -1,6 +1,5 @@
 import type { PatientStatus, ReservationStatus } from '@repo/domain/db';
 
-// Re-export common helpers from lib
 export { formatDate, getInitials } from '@/lib/utils';
 
 export const PATIENT_STATUS_COLORS: Record<PatientStatus, string> = {

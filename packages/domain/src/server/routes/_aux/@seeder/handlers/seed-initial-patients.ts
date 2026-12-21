@@ -1,6 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { faker } from '@faker-js/faker';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
 
 const inputSchema = z.object({
   count: z.number().min(1).max(50).default(10),
@@ -16,7 +17,6 @@ const handler = async ({ input, ctx }: Params) => {
   const createdReviewIds: string[] = [];
   const createdRatingIds: string[] = [];
 
-  // Get available treatments for reviews/ratings
   const treatments = await ctx.db
     .selectFrom('Treatment')
     .select('id')
@@ -34,7 +34,6 @@ const handler = async ({ input, ctx }: Params) => {
     const email = faker.internet.email({ firstName, lastName }).toLowerCase();
     const phoneNumber = `+639${faker.string.numeric(9)}`;
 
-    // Create patient with comprehensive dental profile
     const patient = await ctx.db
       .insertInto('Patient')
       .values({
@@ -47,7 +46,6 @@ const handler = async ({ input, ctx }: Params) => {
         gender: gender === 'male' ? 'MALE' : 'FEMALE',
         status: faker.helpers.arrayElement(['ACTIVE', 'NEW'] as const),
 
-        // Dental care habits
         dentalCareStart: faker.helpers.arrayElement([
           'TEENAGER',
           'ABOUT_20',
@@ -88,7 +86,6 @@ const handler = async ({ input, ctx }: Params) => {
 
     createdPatientIds.push(patient.id);
 
-    // Generate reviews and ratings if enabled
     if (generateReviews && treatments.length > 0) {
       const reviewCount = faker.number.int({ min: 0, max: reviewsPerPatient });
 
@@ -98,8 +95,8 @@ const handler = async ({ input, ctx }: Params) => {
       );
 
       for (const treatment of selectedTreatments) {
-        // Create rating
         const rate = faker.number.float({ min: 1, max: 5, fractionDigits: 1 });
+
         const rating = await ctx.db
           .insertInto('Rating')
           .values({
@@ -124,7 +121,6 @@ const handler = async ({ input, ctx }: Params) => {
 
         createdRatingIds.push(rating.id);
 
-        // Create review (70% chance)
         if (faker.datatype.boolean({ probability: 0.7 })) {
           const positiveReviews = [
             'The treatment was excellent. The dentist was very professional and explained everything clearly.',
@@ -182,4 +178,4 @@ const handler = async ({ input, ctx }: Params) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

@@ -1,7 +1,3 @@
-import UpdateWrapper from '@/components/UpdateWrapper';
-import objectStorage from '@/lib/object-storage';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { queryClient } from '@/providers/Root';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   type AssignedServicesFormType,
@@ -10,6 +6,12 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
+
+import UpdateWrapper from '@/components/UpdateWrapper';
+import objectStorage from '@/lib/object-storage';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { queryClient } from '@/providers/Root';
+
 import { useUpdateStaffId } from '../../__common/context/context';
 import { invalidateStaffList } from '../../__common/queries';
 import { AssignedServicesForm } from '../../add/forms/AssignedServicesForm';
@@ -27,6 +29,7 @@ const UpdateStaffServices: React.FC<Props> = ({ onSubmitted }) => {
     resolver: zodResolver(assignedServicesSchema.partial()),
     defaultValues: async () => {
       const cache = objectStorage.getItem(`UpdateAssignServices:${staffId}`);
+
       if (cache) return cache;
 
       const staffServices = await directTrpc.staffs.getStaffServices.query({

@@ -1,6 +1,8 @@
-import type { HandlerType } from '@/server/types';
 import { updateCashPaymentMethodSchema } from '@repo/schemas';
 import type { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { updateCashPaymentMethodCommand } from './db-operations/commands/save-payment-method.command';
 import { getPaymentMethodAccess } from './db-operations/queries/get-access.query';
 
@@ -13,6 +15,7 @@ export type UpdateCashPaymentMethodProps = HandlerType<
 const handler = async ({ ctx, input }: UpdateCashPaymentMethodProps) => {
   const access = await getPaymentMethodAccess(ctx, 'manage');
   const data = await updateCashPaymentMethodCommand(access, input);
+
   return {
     status: 'SUCCESS' as const,
     data,

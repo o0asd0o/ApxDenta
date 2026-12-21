@@ -1,5 +1,6 @@
-import { UnderDevelopmentSVG } from '@/assets/under-development';
 import React from 'react';
+
+import { UnderDevelopmentSVG } from '@/assets/under-development';
 
 const UnderDevelopment: React.FC = () => {
   return (

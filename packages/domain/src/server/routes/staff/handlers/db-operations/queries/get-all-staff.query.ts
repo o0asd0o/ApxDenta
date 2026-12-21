@@ -1,5 +1,7 @@
-import { executeWithOffsetPagination } from '@/server/utils/pagination';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
+
+import { executeWithOffsetPagination } from '@/server/utils/pagination';
+
 import type { GetAllStaffsProps } from '../../get-all-staffs';
 
 export const getAllStaff = async (context: GetAllStaffsProps) => {
@@ -59,6 +61,7 @@ export const getAllStaff = async (context: GetAllStaffsProps) => {
   if (input.search) {
     query = query.where((eb) => {
       const search = input.search?.toLowerCase();
+
       return eb.or([
         eb(db.fn('lower', ['firstName']), 'like', `%${search}%`),
         eb(db.fn('lower', ['lastName']), 'like', `%${search}%`),

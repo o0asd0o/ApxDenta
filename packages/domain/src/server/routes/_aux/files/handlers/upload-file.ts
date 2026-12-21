@@ -1,36 +1,32 @@
+import { z } from 'zod';
+
+import { badRequest } from '@/server/common/errors';
 import s3Client from '@/server/common/lib/s3-client';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
 
 const inputSchema = z.instanceof(FormData);
 
 type Params = HandlerType<z.infer<typeof inputSchema>>;
 
-type FormDataType = Partial<{
-  file: File;
-  name: string;
-  type: string;
-  size: number;
-}>;
-
 const handler = async ({ input, ctx }: Params) => {
-  const formData = {} as Record<string, FormDataType>;
+  const files: Record<string, File> = {};
+
   for (const [key, value] of input.entries()) {
-    if ((value as unknown) instanceof File) {
-      const file = value as unknown as File;
-      formData[key] = {
-        name: file.name,
-        type: file.type,
-        size: file.size,
-        file: file,
-      };
+    const entry: unknown = value;
+
+    if (entry instanceof File) {
+      files[key] = entry;
     }
   }
 
-  const name = formData?.file?.name as string;
-  const mimetype = formData?.file?.type as string;
-  const fileSize = formData?.file?.size as number;
-  const arrayBuffer = await (formData?.file?.file as File).arrayBuffer();
+  const uploadedFile = files.file;
+
+  if (!uploadedFile) {
+    throw badRequest('fileRequired', 'No file found in the form data');
+  }
+
+  const { name, type: mimetype, size: fileSize } = uploadedFile;
+  const arrayBuffer = await uploadedFile.arrayBuffer();
 
   const buffer = Buffer.from(arrayBuffer);
 
@@ -55,4 +51,4 @@ const handler = async ({ input, ctx }: Params) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

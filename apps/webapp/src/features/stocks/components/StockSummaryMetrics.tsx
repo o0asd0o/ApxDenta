@@ -1,14 +1,20 @@
+import { useQuery } from '@tanstack/react-query';
+import type React from 'react';
+
 import { AssetSummary } from '@/components/inventory/AssetSummary';
 import { useTRPC } from '@/lib/trpc';
-import { useQuery } from '@tanstack/react-query';
+
 import { formatWholeStockCurrency } from '../__helpers';
 
-export default function StockSummaryMetrics() {
+const StockSummaryMetrics: React.FC = () => {
   const trpc = useTRPC();
+
   const { data, isLoading, isError } = useQuery(
     trpc.stocks.getStockMetrics.queryOptions({}),
   );
+
   const metrics = data?.data;
+
   return (
     <AssetSummary
       value={formatWholeStockCurrency(metrics?.totalInventoryValue ?? 0)}
@@ -34,4 +40,6 @@ export default function StockSummaryMetrics() {
       ]}
     />
   );
-}
+};
+
+export default StockSummaryMetrics;

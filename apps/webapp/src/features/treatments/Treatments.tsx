@@ -1,12 +1,14 @@
-import FilterButton from '@/components/FilterButton';
-import type { PaginationState } from '@/components/__types';
-import useLayoutState from '@/hooks/use-layout-state';
 import type { TreatmentVisitType } from '@repo/domain/db';
 import { Input, Separator } from '@repo/ui/components';
 import type { SortingState } from '@tanstack/react-table';
 import { debounce } from 'lodash';
 import { Stethoscope } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
+
+import type { PaginationState } from '@/components/__types';
+import FilterButton from '@/components/FilterButton';
+import useLayoutState from '@/hooks/use-layout-state';
+
 import { TreatmentActionsProvider } from './__common/context/TreatmentActionsProvider';
 import ArchiveMultipleTreatment from './archive/ArchiveMultipleTreatment';
 import ArchiveTreatment from './archive/ArchiveTreatment';
@@ -24,6 +26,7 @@ type Props = {
 const Treatments: React.FC<Props> = ({ status }) => {
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
   const [searchInput, setSearchInput] = useState<string>('');
+
   const [filters, setFilters] = useState<{
     search?: string;
     type?: TreatmentVisitType | 'ALL';
@@ -43,6 +46,7 @@ const Treatments: React.FC<Props> = ({ status }) => {
     }, 300),
     [],
   );
+
   const [layoutTab, setLayoutTab] = useLayoutState();
 
   return (

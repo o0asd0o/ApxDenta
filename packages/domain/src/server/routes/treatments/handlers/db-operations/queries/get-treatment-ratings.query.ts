@@ -50,7 +50,6 @@ export const getTreatmentRatingSummary = async (
     .where('Rating.treatmentId', '=', treatmentId)
     .executeTakeFirst();
 
-  // Get rating distribution
   const distribution = await db
     .selectFrom('Rating')
     .select((eb) => [

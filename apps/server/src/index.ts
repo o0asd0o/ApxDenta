@@ -4,6 +4,7 @@ import { showRoutes } from 'hono/dev';
 import { logger } from 'hono/logger';
 import { prettyJSON } from 'hono/pretty-json';
 import { requestId } from 'hono/request-id';
+
 import type { AppType } from './__types';
 import { api, auth } from './domains';
 import { env } from './env';

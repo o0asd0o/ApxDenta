@@ -7,6 +7,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@repo/ui/components';
+import type React from 'react';
+
 import type { BankAccountPaymentMethod } from '../__types';
 
 type Props = {
@@ -16,12 +18,12 @@ type Props = {
   onClose: () => void;
 };
 
-export function DeleteBankAccountDialog({
+export const DeleteBankAccountDialog: React.FC<Props> = ({
   account,
   busy,
   onConfirm,
   onClose,
-}: Props) {
+}) => {
   return (
     <Dialog
       open
@@ -65,4 +67,6 @@ export function DeleteBankAccountDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};
+
+export default DeleteBankAccountDialog;

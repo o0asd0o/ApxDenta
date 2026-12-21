@@ -7,6 +7,7 @@ function pendingRecommendations({
 }: CheckupData): ToothPlan[] {
   if (!history) return [];
   const pending = new Map<number, ToothPlan>();
+
   for (const s of toothHistory) {
     if (
       s.medicalCheckupId !== history.id ||
@@ -15,6 +16,7 @@ function pendingRecommendations({
       pending.has(s.toothNumber)
     )
       continue;
+
     if (
       !treatments.some(
         (t) => t.id === s.treatmentId && t.category === 'MEDICAL_SERVICE',
@@ -30,6 +32,7 @@ function pendingRecommendations({
       unapprovedReason: '',
     });
   }
+
   return [...pending.values()];
 }
 
@@ -37,6 +40,7 @@ export function initialDraft(data: CheckupData): Draft {
   const { current, history } = data;
   const previous = current ?? history;
   const recommendations = pendingRecommendations(data);
+
   return {
     bloodPressureMm: current?.bloodPressureMm.toString() ?? '',
     bloodPressureHg: current?.bloodPressureHg.toString() ?? '',
@@ -95,6 +99,7 @@ export function describeService(
     data.current?.cosmeticServices.find(
       (t) => t.treatmentId === service.treatmentId,
     )?.name;
+
   const detail =
     'toothNumber' in service
       ? [
@@ -103,6 +108,7 @@ export function describeService(
           service.note,
         ]
       : [archLabel(service), service.condition];
+
   return { name, detail: detail.filter(Boolean).join(' · ') };
 }
 

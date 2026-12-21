@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { rescheduleReservation } from './db-operations/commands/reschedule-reservation.command';
 import { getReservationById } from './db-operations/queries/get-reservation.query';
 import {
@@ -101,4 +103,4 @@ const handler = async ({ input, ctx }: RescheduleReservationParams) => {
   return { status: 'SUCCESS' as const, data, id: updated.id };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

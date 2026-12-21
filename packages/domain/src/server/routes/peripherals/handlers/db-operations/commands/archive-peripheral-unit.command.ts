@@ -2,10 +2,6 @@ import type { DatabaseInstance } from '@/db';
 
 type AnyDb = DatabaseInstance;
 
-/**
- * Archives (deactivates) a single peripheral unit. Assignments and history
- * are preserved; the unit just stops showing in default active lists.
- */
 export const archivePeripheralUnit = async (
   db: AnyDb,
   params: { id: string; organizationId: string },
@@ -19,10 +15,6 @@ export const archivePeripheralUnit = async (
     .executeTakeFirst();
 };
 
-/**
- * Archives a batch of peripheral units. The unit row is the only side
- * effect; assignments are preserved.
- */
 export const archivePeripheralUnits = async (
   db: AnyDb,
   params: { ids: string[]; organizationId: string },
@@ -30,6 +22,7 @@ export const archivePeripheralUnits = async (
   if (params.ids.length === 0) {
     return [];
   }
+
   return db
     .updateTable('PeripheralUnit')
     .set({ isActive: false, updatedAt: new Date() })

@@ -5,16 +5,13 @@
   "private": true,
   "scripts": {
     "ui:add": "bunx shadcn@latest add",
-    "lint": "biome check .",
     "lib_dev": "tsup --watch",
     "build": "tsup",
     "build:dev": "tsup",
-    "lint:fix": "biome check . --apply",
     "clean": "rm -rf .turbo && rm -rf node_modules"
   },
   "license": "MIT",
   "devDependencies": {
-    "@biomejs/biome": "1.8.3",
     "@repo/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "^4.1.8",
     "@types/google.maps": "^3.58.1",

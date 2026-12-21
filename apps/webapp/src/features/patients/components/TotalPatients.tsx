@@ -1,6 +1,7 @@
-import { useTRPC } from '@/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import type React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
 
 type Props = {
   isActive: boolean;
@@ -8,6 +9,7 @@ type Props = {
 
 const TotalPatients: React.FC<Props> = ({ isActive }) => {
   const trpc = useTRPC();
+
   const { data } = useQuery(
     trpc.patients.getTotalPatients.queryOptions({
       isActive,

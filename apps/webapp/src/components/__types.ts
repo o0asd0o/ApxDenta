@@ -1,6 +1,7 @@
-import type { FileRoutesByTo } from '@/routeTree.gen';
 import type { LucideProps } from 'lucide-react';
 import type React from 'react';
+
+import type { FileRoutesByTo } from '@/routeTree.gen';
 
 export type TRoutes = keyof FileRoutesByTo;
 

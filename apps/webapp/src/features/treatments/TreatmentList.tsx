@@ -1,10 +1,12 @@
+import React, { useState } from 'react';
+
 import {
   List,
   ListItem,
   Root,
   TabContent,
 } from '@/components/tabs/NavigationTabs';
-import React, { useState } from 'react';
+
 import Treatments from './Treatments';
 
 const TreatmentList: React.FC = () => {

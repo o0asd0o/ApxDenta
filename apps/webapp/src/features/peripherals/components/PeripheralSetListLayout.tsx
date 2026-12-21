@@ -1,8 +1,11 @@
-import Paginate from '@/components/Paginate';
+import type { SortingState } from '@tanstack/react-table';
+import type React from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+
 import type { PaginationState } from '@/components/__types';
 import { DataTable } from '@/components/data-table/DataTable';
-import type { SortingState } from '@tanstack/react-table';
-import type { Dispatch, SetStateAction } from 'react';
+import Paginate from '@/components/Paginate';
+
 import {
   useShowArchiveMultipleSetsAction,
   useShowArchiveSetAction,
@@ -22,7 +25,8 @@ type Props = {
   setSorting: Dispatch<SetStateAction<SortingState>>;
   onShowView: (id: string) => void;
 };
-function PeripheralSetListLayout({
+
+const PeripheralSetListLayout: React.FC<Props> = ({
   rows,
   count,
   loading,
@@ -32,9 +36,10 @@ function PeripheralSetListLayout({
   sorting,
   setSorting,
   onShowView,
-}: Props) {
+}) => {
   const onShowArchiveSet = useShowArchiveSetAction();
   const onShowArchiveMultipleSets = useShowArchiveMultipleSetsAction();
+
   return (
     <div className="flex flex-col gap-4 flex-1 overflow-auto">
       <div>
@@ -56,10 +61,13 @@ function PeripheralSetListLayout({
           loaderCount={pagination.pageSize}
           onDeleteItems={async (items, callback) => {
             const ids = items.map((item) => item.id);
+
             if (ids.length === 0) {
               callback();
+
               return;
             }
+
             onShowArchiveMultipleSets(ids, callback);
           }}
         />
@@ -72,6 +80,6 @@ function PeripheralSetListLayout({
       )}
     </div>
   );
-}
+};
 
 export default PeripheralSetListLayout;

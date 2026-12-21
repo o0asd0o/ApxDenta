@@ -14,7 +14,9 @@ db-operations/
 ## Naming Conventions
 
 ### Queries (Read Operations)
+
 Files that **retrieve** data from the database:
+
 - Pattern: `{operation}-{entity}.query.ts`
 - Examples:
   - `get-treatment.query.ts`
@@ -22,14 +24,18 @@ Files that **retrieve** data from the database:
   - `get-total-treatments.query.ts`
 
 ### Commands (Write Operations)
+
 Files that **modify** data in the database:
+
 - Pattern: `{operation}-{entity}.command.ts`
 - Examples:
   - `create-treatment.command.ts`
   - `archive-treatments.command.ts`
 
 ### Shared Utilities
+
 Cross-cutting concerns and utilities:
+
 - Pattern: `{ClassName}.class.ts` or `{utility-name}.ts`
 - Place shared helper functions or classes here
 
@@ -44,13 +50,12 @@ Cross-cutting concerns and utilities:
 ## Usage Examples
 
 ```typescript
-// Query imports
-import { getTreatmentById } from './db-operations/queries/get-treatment.query';
-import { getAllTreatments } from './db-operations/queries/get-all-treatments.query';
-
+import { archiveTreatmentsById } from './db-operations/commands/archive-treatments.command';
 // Command imports
 import { createTreatment } from './db-operations/commands/create-treatment.command';
-import { archiveTreatmentsById } from './db-operations/commands/archive-treatments.command';
+import { getAllTreatments } from './db-operations/queries/get-all-treatments.query';
+// Query imports
+import { getTreatmentById } from './db-operations/queries/get-treatment.query';
 
 // Shared imports (if any)
 // import { TreatmentHelper } from './db-operations/_shared/TreatmentHelper.class';

@@ -1,5 +1,7 @@
-import { type DatabaseInstance, createDb } from '@/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { type DatabaseInstance, createDb } from '@/db';
+
 import { archivePeripheralProducts } from '../handlers/db-operations/commands/archive-peripheral-product.command';
 import { archivePeripheralUnits } from '../handlers/db-operations/commands/archive-peripheral-unit.command';
 import { assignPeripheralUnitToSet } from '../handlers/db-operations/commands/assign-peripheral-unit-to-set.command';
@@ -14,31 +16,24 @@ import {
 } from '../handlers/db-operations/queries/get-peripheral-products.query';
 import { inputSchema as updatePeripheralProductInputSchema } from '../handlers/update-peripheral-product';
 
-// ----------------------------------------------------------------
-// Test fixtures
-// ----------------------------------------------------------------
-
-// Use the first organization that owns peripherals in the dev DB.
 const ORG_ID = 'D4iZ2zI7oIJO5Xdc4RQeNo1I4f6o0bbv';
 const VENDOR_ID = '91e2e17b-6c2d-4158-837e-e3e8a6646341';
 const ROOM_ID = '33c669d2-9cd5-4710-a587-38a94f242948';
 const STAFF_ID = '20dd937c-c11f-4f69-b73d-77933c82f246';
 
-// All test products are created with this SKU prefix so cleanup is trivial.
 const TEST_SKU_PREFIX = 'TEST-INV-T3-';
 const TEST_UNIT_PREFIX = 'TEST-UNIT-';
 
-// A unique run id keeps parallel runs from colliding on identifier uniques.
 const RUN_ID = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
 
 let db: DatabaseInstance;
 
-// Test data bookkeeping — cleaned up in afterAll.
 const createdProductIds: string[] = [];
 const createdSetIds: string[] = [];
 const createdUnitIds: string[] = [];
 
 const dbUrl = process.env.SERVER_POSTGRES_URL;
+
 if (!dbUrl) {
   throw new Error(
     'SERVER_POSTGRES_URL is not set. Run tests with `bun run test` from packages/domain so dotenv-cli loads .env.local.',
@@ -75,6 +70,7 @@ const buildProductPayload = (
 function fixture<T>(value: T | undefined): T {
   if (value === undefined)
     throw new Error('Expected an inventory fixture to exist');
+
   return value;
 }
 
@@ -88,7 +84,9 @@ const makeInactiveSet = async () => {
     })
     .returningAll()
     .executeTakeFirstOrThrow();
+
   createdSetIds.push(created.id);
+
   return created;
 };
 
@@ -102,7 +100,9 @@ const makeActiveSet = async () => {
     })
     .returningAll()
     .executeTakeFirstOrThrow();
+
   createdSetIds.push(created.id);
+
   return created;
 };
 
@@ -117,14 +117,17 @@ const createProductForTest = async (
       organizationId: ORG_ID,
     });
   });
+
   createdProductIds.push(created.id);
-  // Track units too so we can clean up via cascade or directly.
+
   const units = await db
     .selectFrom('PeripheralUnit')
     .selectAll()
     .where('PeripheralUnit.peripheralId', '=', created.id)
     .execute();
+
   for (const u of units) createdUnitIds.push(u.id);
+
   return { product: created, units };
 };
 
@@ -133,38 +136,35 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
-  // Cleanup in FK-safe order: units first, then products, then sets.
   if (createdUnitIds.length > 0) {
     await db
       .deleteFrom('PeripheralUnit')
       .where('PeripheralUnit.id', 'in', createdUnitIds)
       .execute();
   }
+
   if (createdProductIds.length > 0) {
     await db
       .deleteFrom('Peripheral')
       .where('Peripheral.id', 'in', createdProductIds)
       .execute();
   }
+
   if (createdSetIds.length > 0) {
     await db
       .deleteFrom('PeripheralSet')
       .where('PeripheralSet.id', 'in', createdSetIds)
       .execute();
   }
+
   await db.destroy();
 });
-
-// ----------------------------------------------------------------
-// Tests
-// ----------------------------------------------------------------
 
 describe('getPeripheralProducts (list)', () => {
   it('returns aggregate totalUnits / assignedUnits / unassignedUnits / displayStatus / assetValue', async () => {
     const { product, units } = await createProductForTest('agg', 3);
     const activeSet = await makeActiveSet();
 
-    // Assign the first unit to the set.
     await assignPeripheralUnitToSet(db, {
       unitId: fixture(units[0]).id,
       peripheralSetId: activeSet.id,
@@ -187,6 +187,7 @@ describe('getPeripheralProducts (list)', () => {
     const row = decoratePeripheralProductList(result.items).find(
       (r) => r.id === product.id,
     );
+
     expect(row).toBeDefined();
     expect(row?.totalUnits).toBe(3);
     expect(row?.assignedUnits).toBe(1);
@@ -196,6 +197,7 @@ describe('getPeripheralProducts (list)', () => {
     expect(row?.unassignedUnits).toBe(2);
     expect(row?.displayStatus).toBe('USED');
     expect(row?.assetValue).toBe(250 * 3);
+
     for (const field of ['status', 'assignTo', 'assetValue'] as const) {
       const sorted = await getPeripheralProducts({
         ctx: { db, session: null, organizationId: ORG_ID },
@@ -207,6 +209,7 @@ describe('getPeripheralProducts (list)', () => {
           excludeTotalCount: false,
         },
       });
+
       expect(sorted.items[0]?.id).toBe(product.id);
     }
   });
@@ -224,8 +227,11 @@ describe('getPeripheralProducts (list)', () => {
       )
       .returningAll()
       .execute();
+
     const [photo, invoice] = files;
+
     if (!photo || !invoice) throw new Error('Missing file fixture');
+
     try {
       const product = await db.transaction().execute((trx) =>
         insertPeripheralProduct(trx, {
@@ -240,6 +246,7 @@ describe('getPeripheralProducts (list)', () => {
           attachmentId: invoice.id,
         }),
       );
+
       createdProductIds.push(product.id);
       const key = { id: product.id, organizationId: ORG_ID };
       const detail = await getPeripheralProduct(db, key);
@@ -279,7 +286,6 @@ describe('getPeripheralProducts (list)', () => {
   it('excludes inactive products by default (isActive=false products are not returned)', async () => {
     const { product } = await createProductForTest('archive-default', 2);
 
-    // Archive the product directly to make it inactive.
     await db
       .updateTable('Peripheral')
       .set({ isActive: false })
@@ -297,14 +303,12 @@ describe('getPeripheralProducts (list)', () => {
 
   it('filters by statusIn (only products with a matching unit lifecycleStatus are returned)', async () => {
     const { product, units } = await createProductForTest('statusin', 1);
-    // Demote the only unit to DRAFT.
     await db
       .updateTable('PeripheralUnit')
       .set({ lifecycleStatus: 'DRAFT' })
       .where('PeripheralUnit.id', '=', fixture(units[0]).id)
       .execute();
 
-    // Filter by ACTIVE — this product has no ACTIVE unit, so it must NOT match.
     const activeOnly = await getPeripheralProducts({
       ctx: { db, session: null, organizationId: ORG_ID },
       input: {
@@ -314,9 +318,9 @@ describe('getPeripheralProducts (list)', () => {
         statusIn: ['ACTIVE'],
       },
     });
+
     expect(activeOnly.items.map((r) => r.id)).not.toContain(product.id);
 
-    // Filter by DRAFT — now this product matches.
     const draftOnly = await getPeripheralProducts({
       ctx: { db, session: null, organizationId: ORG_ID },
       input: {
@@ -326,6 +330,7 @@ describe('getPeripheralProducts (list)', () => {
         statusIn: ['DRAFT'],
       },
     });
+
     expect(draftOnly.items.map((r) => r.id)).toContain(product.id);
   });
 });
@@ -355,6 +360,7 @@ describe('getPeripheralProductSummary', () => {
 
     expect(usedUnit).toBeDefined();
     expect(draftUnit).toBeDefined();
+
     if (!usedUnit || !draftUnit) {
       throw new Error('Expected summary status products to create units');
     }
@@ -386,6 +392,7 @@ describe('getPeripheralProductSummary', () => {
       category: 'MAIN_EQUIPMENT',
       price: 100,
     });
+
     const draft = await createProductForTest(
       'summary-filter-support-draft',
       1,
@@ -394,9 +401,11 @@ describe('getPeripheralProductSummary', () => {
         price: 500,
       },
     );
+
     const draftUnit = draft.units[0];
 
     expect(draftUnit).toBeDefined();
+
     if (!draftUnit) {
       throw new Error('Expected summary filter product to create a unit');
     }
@@ -414,6 +423,7 @@ describe('getPeripheralProductSummary', () => {
         category: 'MAIN_EQUIPMENT',
       },
     });
+
     const draftSummary = await getPeripheralProductSummary({
       ctx: { db, session: null, organizationId: ORG_ID },
       input: {
@@ -440,6 +450,7 @@ describe('getPeripheralProductSummary', () => {
       ctx: { db, session: null, organizationId: ORG_ID },
       input: { search: `${RUN_ID}-summary-inactive` },
     });
+
     const emptySummary = await getPeripheralProductSummary({
       ctx: { db, session: null, organizationId: ORG_ID },
       input: { search: `missing-${RUN_ID}` },
@@ -459,17 +470,19 @@ describe('getPeripheralProductSummary', () => {
 describe('getPeripheralProduct (detail)', () => {
   it('returns the product with its units, decorated aggregates, and per-unit displayStatus', async () => {
     const { product, units } = await createProductForTest('detail', 2);
+
     const row = await getPeripheralProduct(db, {
       id: product.id,
       organizationId: ORG_ID,
     });
+
     expect(row).toBeDefined();
     const decorated = fixture(decoratePeripheralProductList([fixture(row)])[0]);
     expect(decorated.totalUnits).toBe(2);
     expect(decorated.unassignedUnits).toBe(2);
     expect(decorated.displayStatus).toBe('NOT_USED');
     expect(decorated.assetValue).toBe(250 * 2);
-    // Per-unit display status is DRAFT-derived from lifecycleStatus, NOT_USED here.
+
     for (const u of units) {
       const found = decorated.units.find((x) => x.id === u.id);
       expect(found).toBeDefined();
@@ -485,6 +498,7 @@ describe('insertPeripheralProduct (create)', () => {
         organizationId: ORG_ID,
       });
     });
+
     createdProductIds.push(result.id);
 
     const units = await db
@@ -492,6 +506,7 @@ describe('insertPeripheralProduct (create)', () => {
       .selectAll()
       .where('PeripheralUnit.peripheralId', '=', result.id)
       .execute();
+
     for (const u of units) createdUnitIds.push(u.id);
 
     expect(units).toHaveLength(4);
@@ -503,6 +518,7 @@ describe('insertPeripheralProduct (create)', () => {
   it('persists per-unit peripheralSetId when one is supplied (create-with-assignment)', async () => {
     const set = await makeActiveSet();
     const base = buildProductPayload('create-assign', 3);
+
     const result = await db.transaction().execute(async (trx) => {
       return insertPeripheralProduct(trx, {
         ...base,
@@ -513,6 +529,7 @@ describe('insertPeripheralProduct (create)', () => {
         })),
       });
     });
+
     createdProductIds.push(result.id);
 
     const units = await db
@@ -521,6 +538,7 @@ describe('insertPeripheralProduct (create)', () => {
       .where('PeripheralUnit.peripheralId', '=', result.id)
       .orderBy('PeripheralUnit.createdAt', 'asc')
       .execute();
+
     for (const u of units) createdUnitIds.push(u.id);
 
     expect(units).toHaveLength(3);
@@ -547,12 +565,12 @@ describe('insertPeripheralProduct (create)', () => {
       causeData: { code: 'PERIPHERAL_SET_INACTIVE' },
     });
 
-    // No product should have been created (transactional rollback).
     const stray = await db
       .selectFrom('Peripheral')
       .selectAll()
       .where('Peripheral.sku', '=', base.sku)
       .execute();
+
     expect(stray).toHaveLength(0);
   });
 
@@ -578,6 +596,7 @@ describe('insertPeripheralProduct (create)', () => {
       .selectAll()
       .where('Peripheral.sku', '=', base.sku)
       .execute();
+
     expect(stray).toHaveLength(0);
   });
 });
@@ -589,6 +608,7 @@ describe('updatePeripheralProduct (update)', () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(result.error.issues).toEqual(
         expect.arrayContaining([expect.objectContaining({ path: ['id'] })]),
@@ -610,12 +630,12 @@ describe('updatePeripheralProduct (update)', () => {
 
     expect(updated.name).toBe('Renamed Test Peripheral');
 
-    // Units should be the same set.
     const after = await db
       .selectFrom('PeripheralUnit')
       .selectAll()
       .where('PeripheralUnit.peripheralId', '=', product.id)
       .execute();
+
     expect(after.map((u) => u.id).sort()).toEqual(beforeIds);
   });
 
@@ -643,9 +663,9 @@ describe('updatePeripheralProduct (update)', () => {
       .selectAll()
       .where('PeripheralUnit.peripheralId', '=', product.id)
       .execute();
+
     for (const u of after) createdUnitIds.push(u.id);
 
-    // No destructive replace: ids are preserved.
     expect(after.map((u) => u.id).sort()).toEqual(originalIds);
     expect(after.map((u) => u.identifier).sort()).toEqual([
       `${TEST_UNIT_PREFIX}${RUN_ID}-upd-rename-A`,
@@ -686,6 +706,7 @@ describe('updatePeripheralProduct (update)', () => {
       .where('PeripheralUnit.peripheralId', '=', product.id)
       .orderBy('PeripheralUnit.createdAt', 'asc')
       .execute();
+
     for (const u of after) createdUnitIds.push(u.id);
 
     const kept = after.find((u) => u.id === keepId);
@@ -693,7 +714,6 @@ describe('updatePeripheralProduct (update)', () => {
     expect(kept?.isActive).toBe(true);
     expect(kept?.lifecycleStatus).toBe('ACTIVE');
 
-    // Removed units are soft-archived, never hard-deleted.
     for (const removedId of removedIds) {
       const row = after.find((u) => u.id === removedId);
       expect(row).toBeDefined();
@@ -704,7 +724,9 @@ describe('updatePeripheralProduct (update)', () => {
     const newRows = after.filter((u) =>
       u.identifier.startsWith(`${TEST_UNIT_PREFIX}${RUN_ID}-upd-diff-new-`),
     );
+
     expect(newRows).toHaveLength(2);
+
     for (const row of newRows) {
       expect(row.isActive).toBe(true);
       expect(row.lifecycleStatus).toBe('ACTIVE');
@@ -716,6 +738,7 @@ describe('updatePeripheralProduct (update)', () => {
       'upd-inactive-set',
       1,
     );
+
     const inactiveSet = await makeInactiveSet();
 
     await expect(
@@ -742,6 +765,7 @@ describe('updatePeripheralProduct (update)', () => {
       .selectAll()
       .where('PeripheralUnit.id', '=', fixture(units[0]).id)
       .executeTakeFirstOrThrow();
+
     expect(after.peripheralSetId).toBeNull();
     expect(after.identifier).toBe(fixture(units[0]).identifier);
   });
@@ -756,6 +780,7 @@ describe('archivePeripheralProduct (archive)', () => {
       ids: [product.id],
       organizationId: ORG_ID,
     });
+
     expect(updated).toHaveLength(1);
     expect(updated[0]?.isActive).toBe(false);
 
@@ -764,6 +789,7 @@ describe('archivePeripheralProduct (archive)', () => {
       .selectAll()
       .where('PeripheralUnit.peripheralId', '=', product.id)
       .execute();
+
     expect(unitsAfter.map((u) => u.id).sort()).toEqual(beforeUnitIds);
   });
 
@@ -775,6 +801,7 @@ describe('archivePeripheralProduct (archive)', () => {
       ids: [a.product.id, b.product.id],
       organizationId: ORG_ID,
     });
+
     expect(updated).toHaveLength(2);
     expect(updated.every((u) => u.isActive === false)).toBe(true);
   });
@@ -784,10 +811,12 @@ describe('archivePeripheralUnit (unit archive)', () => {
   it('archives a single unit (does NOT remove it)', async () => {
     const { units } = await createProductForTest('unit-arc-single', 1);
     const target = fixture(units[0]);
+
     const updated = await archivePeripheralUnits(db, {
       ids: [target.id],
       organizationId: ORG_ID,
     });
+
     expect(updated).toHaveLength(1);
     expect(updated[0]?.isActive).toBe(false);
 
@@ -796,16 +825,19 @@ describe('archivePeripheralUnit (unit archive)', () => {
       .selectAll()
       .where('PeripheralUnit.id', '=', target.id)
       .executeTakeFirstOrThrow();
+
     expect(after.isActive).toBe(false);
   });
 
   it('archives multiple units in one call (batch)', async () => {
     const { units } = await createProductForTest('unit-arc-batch', 3);
     const ids = units.map((u) => u.id);
+
     const updated = await archivePeripheralUnits(db, {
       ids,
       organizationId: ORG_ID,
     });
+
     expect(updated).toHaveLength(3);
     expect(updated.every((u) => u.isActive === false)).toBe(true);
   });
@@ -844,12 +876,13 @@ describe('assignPeripheralUnitToSet (assign)', () => {
     ).rejects.toMatchObject({
       causeData: { code: 'PERIPHERAL_SET_INACTIVE' },
     });
-    // The unit should NOT have been assigned.
+
     const after = await db
       .selectFrom('PeripheralUnit')
       .selectAll()
       .where('PeripheralUnit.id', '=', target.id)
       .executeTakeFirstOrThrow();
+
     expect(after.peripheralSetId).toBeNull();
   });
 
@@ -858,7 +891,6 @@ describe('assignPeripheralUnitToSet (assign)', () => {
     const target = fixture(units[0]);
     const set = await makeActiveSet();
 
-    // Deactivate the unit first.
     await archivePeripheralUnits(db, {
       ids: [target.id],
       organizationId: ORG_ID,
@@ -883,7 +915,6 @@ describe('assignPeripheralUnitToSet (assign)', () => {
     const setA = await makeActiveSet();
     const setB = await makeActiveSet();
 
-    // First assignment succeeds.
     await db.transaction().execute(async (trx) => {
       return assignPeripheralUnitToSet(trx, {
         unitId: target.id,
@@ -892,7 +923,6 @@ describe('assignPeripheralUnitToSet (assign)', () => {
       });
     });
 
-    // Second assignment to a different set must fail.
     await expect(
       db.transaction().execute(async (trx) => {
         return assignPeripheralUnitToSet(trx, {
@@ -905,12 +935,12 @@ describe('assignPeripheralUnitToSet (assign)', () => {
       causeData: { code: 'PERIPHERAL_UNIT_ALREADY_ASSIGNED' },
     });
 
-    // The unit must still be on the first set (not partially moved).
     const after = await db
       .selectFrom('PeripheralUnit')
       .selectAll()
       .where('PeripheralUnit.id', '=', target.id)
       .executeTakeFirstOrThrow();
+
     expect(after.peripheralSetId).toBe(setA.id);
   });
 });
@@ -921,7 +951,6 @@ describe('unassignPeripheralUnit (unassign)', () => {
     const target = fixture(units[0]);
     const set = await makeActiveSet();
 
-    // Assign first.
     await db.transaction().execute(async (trx) => {
       return assignPeripheralUnitToSet(trx, {
         unitId: target.id,
@@ -930,7 +959,6 @@ describe('unassignPeripheralUnit (unassign)', () => {
       });
     });
 
-    // Then unassign.
     const updated = await unassignPeripheralUnit(db, {
       unitId: target.id,
       organizationId: ORG_ID,
@@ -940,12 +968,12 @@ describe('unassignPeripheralUnit (unassign)', () => {
     expect(updated.isActive).toBe(true);
     expect(updated.lifecycleStatus).toBe('ACTIVE');
 
-    // Verify in DB directly.
     const after = await db
       .selectFrom('PeripheralUnit')
       .selectAll()
       .where('PeripheralUnit.id', '=', target.id)
       .executeTakeFirstOrThrow();
+
     expect(after.peripheralSetId).toBeNull();
     expect(after.isActive).toBe(true);
   });
@@ -974,6 +1002,7 @@ describe('mixed assigned/unassigned units (aggregate)', () => {
     const row = decoratePeripheralProductList(result.items).find(
       (r) => r.id === product.id,
     );
+
     expect(row).toBeDefined();
     expect(row?.totalUnits).toBe(4);
     expect(row?.assignedUnits).toBe(2);
@@ -1006,6 +1035,7 @@ describe('mixed assigned/unassigned units (aggregate)', () => {
     const row = decoratePeripheralProductList(result.items).find(
       (r) => r.id === product.id,
     );
+
     expect(row).toBeDefined();
     expect(row?.totalUnits).toBe(2);
     expect(row?.assignedUnits).toBe(0);
@@ -1032,6 +1062,7 @@ describe('product with only DRAFT / archived units (zero active units)', () => {
       id: product.id,
       organizationId: ORG_ID,
     });
+
     expect(row).toBeDefined();
     const decorated = fixture(decoratePeripheralProductList([fixture(row)])[0]);
     expect(decorated.totalUnits).toBe(2);
@@ -1052,6 +1083,7 @@ describe('product with only DRAFT / archived units (zero active units)', () => {
       id: product.id,
       organizationId: ORG_ID,
     });
+
     expect(row).toBeDefined();
     const decorated = fixture(decoratePeripheralProductList([fixture(row)])[0]);
     expect(decorated.totalUnits).toBe(2);
@@ -1088,6 +1120,7 @@ describe('PeripheralUnit unique constraint (DB-level duplicate identifier)', () 
       .where('PeripheralUnit.identifier', '=', dupIdentifier)
       .where('PeripheralUnit.peripheralId', '=', product.id)
       .execute();
+
     expect(survivors).toHaveLength(1);
   });
 
@@ -1128,6 +1161,7 @@ describe('PeripheralUnit unique constraint (DB-level duplicate identifier)', () 
       .selectAll()
       .where('PeripheralUnit.identifier', '=', sharedIdentifier)
       .execute();
+
     expect(all).toHaveLength(2);
 
     for (const u of all) createdUnitIds.push(u.id);
@@ -1159,6 +1193,7 @@ describe('archive leaves assignments intact (deactivate-only semantics)', () => 
       .selectAll()
       .where('PeripheralUnit.peripheralId', '=', product.id)
       .execute();
+
     expect(after.every((u) => u.peripheralSetId === set.id)).toBe(true);
   });
 });

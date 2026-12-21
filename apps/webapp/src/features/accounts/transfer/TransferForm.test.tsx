@@ -6,6 +6,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import type { Account } from '../__types';
 import { TransferForm } from './TransferForm';
 
@@ -44,6 +45,7 @@ describe('TransferForm', () => {
     );
 
     const amountInput = screen.getByLabelText('Amount');
+
     const submit = screen.getByRole('button', {
       name: 'Transfer',
     }) as HTMLButtonElement;

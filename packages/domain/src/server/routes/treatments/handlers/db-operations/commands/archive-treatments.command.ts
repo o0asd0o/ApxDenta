@@ -5,5 +5,6 @@ export const archiveTreatmentsByIds = async (
   treatmentIds: string[],
 ) => {
   const qb = db.updateTable('Treatment').set({ isArchived: true });
+
   return qb.where('id', 'in', treatmentIds).execute();
 };

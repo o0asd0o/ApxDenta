@@ -1,13 +1,15 @@
-import UpdateWrapper from '@/components/UpdateWrapper';
-import objectStorage from '@/lib/object-storage';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { queryClient } from '@/providers/Root';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type WorkingHoursFormType, workingHoursSchema } from '@repo/schemas';
 import { useMutation } from '@tanstack/react-query';
 import { produce } from 'immer';
 import React from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
+
+import UpdateWrapper from '@/components/UpdateWrapper';
+import objectStorage from '@/lib/object-storage';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { queryClient } from '@/providers/Root';
+
 import { useUpdateStaffId } from '../../__common/context/context';
 import { invalidateStaffList } from '../../__common/queries';
 import { WorkingHoursForm } from '../../add/forms/WorkingHoursForm';
@@ -15,6 +17,7 @@ import { WorkingHoursForm } from '../../add/forms/WorkingHoursForm';
 type Props = {
   onSubmitted: () => void;
 };
+
 const UpdateWorkingHours: React.FC<Props> = ({ onSubmitted }) => {
   const directTrpc = useTRPCClient();
   const staffId = useUpdateStaffId();
@@ -24,6 +27,7 @@ const UpdateWorkingHours: React.FC<Props> = ({ onSubmitted }) => {
     resolver: zodResolver(workingHoursSchema.partial()),
     defaultValues: async () => {
       const cache = objectStorage.getItem(`UpdateWorkingHours:${staffId}`);
+
       if (cache) return cache;
 
       const { data: staffWorkingHours } =
@@ -33,22 +37,19 @@ const UpdateWorkingHours: React.FC<Props> = ({ onSubmitted }) => {
 
       const workSchedules = staffWorkingHours.workSchedules;
 
-      const defaultValues = workSchedules.reduce(
-        (acc, current) => {
-          const splitStart = String(current.from).split(':');
-          const start = splitStart[0] + splitStart[1];
-          const splitEnd = String(current.to).split(':');
-          const end = splitEnd[0] + splitEnd[1];
+      const defaultValues = workSchedules.reduce((acc, current) => {
+        const splitStart = String(current.from).split(':');
+        const start = splitStart[0] + splitStart[1];
+        const splitEnd = String(current.to).split(':');
+        const end = splitEnd[0] + splitEnd[1];
 
-          return produce(acc, (draft) => {
-            draft[current.day.toLowerCase() as keyof WorkingHoursFormType] = {
-              startTime: current.from ? Number(start) : undefined,
-              endTime: current.to ? Number(end) : undefined,
-            } as WorkingHoursFormType[keyof WorkingHoursFormType];
-          });
-        },
-        {} as Partial<WorkingHoursFormType>,
-      );
+        return produce(acc, (draft) => {
+          draft[current.day.toLowerCase() as keyof WorkingHoursFormType] = {
+            startTime: current.from ? Number(start) : undefined,
+            endTime: current.to ? Number(end) : undefined,
+          } as WorkingHoursFormType[keyof WorkingHoursFormType];
+        });
+      }, {} as Partial<WorkingHoursFormType>);
 
       objectStorage.setItem(`UpdateWorkingHours:${staffId}`, defaultValues);
 

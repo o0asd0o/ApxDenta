@@ -1,5 +1,6 @@
 import type { DatabaseInstance } from '@/db';
 import { GET_DETAULT_DATES } from '@/server/utils/helpers';
+
 import type { UpdateTreatmentParams } from '../../update-treatment';
 
 export const updateTreatment = async ({
@@ -7,7 +8,6 @@ export const updateTreatment = async ({
   input,
 }: UpdateTreatmentParams) => {
   return await ctx.db.transaction().execute(async (trx) => {
-    // Update the treatment record
     const updated = await trx
       .updateTable('Treatment')
       .set({
@@ -26,49 +26,39 @@ export const updateTreatment = async ({
       .returning('id')
       .executeTakeFirstOrThrow();
 
-    // Smart diff and update components and visits within transaction
     await Promise.all([updateComponents(trx, input), updateVisits(trx, input)]);
 
     return updated;
   });
 };
 
-// AUXILIARY FUNCTIONS
-
-/**
- * Smart update for treatment components
- * - Deletes components that are no longer in the input
- * - Updates existing components if values changed
- * - Inserts new components
- */
 const updateComponents = async (
   trx: DatabaseInstance,
   input: UpdateTreatmentParams['input'],
 ) => {
   const newComponents = input.components || [];
 
-  // Fetch existing components
   const existingComponents = await trx
     .selectFrom('TreatmentComponent')
     .where('TreatmentComponent.treatmentId', '=', input.id)
     .selectAll()
     .execute();
 
-  // Identify components to delete (exist in DB but not in input)
   const newComponentIds = newComponents.map((item) => item.id).filter(Boolean);
+
   const toDeleteIds = existingComponents.reduce((accu, current) => {
     if (!newComponentIds.includes(current.id)) accu.push(current.id);
+
     return accu;
   }, [] as string[]);
 
-  // Identify components to update (exist in both, check if values changed)
   const toUpdate = newComponents.filter((newComp) => {
     const existing = existingComponents.find(
       (e) => e.medicalComponentId === newComp.medicalComponentId,
     );
+
     if (!existing) return false;
 
-    // Check if any values changed
     return (
       existing.quantity !== newComp.quantity ||
       existing.free !== (newComp.free ?? null) ||
@@ -76,7 +66,6 @@ const updateComponents = async (
     );
   });
 
-  // Identify components to insert (in input but not in DB)
   const toInsert = newComponents.filter(
     (newComp) =>
       !existingComponents.some(
@@ -87,7 +76,6 @@ const updateComponents = async (
 
   const promises = [];
 
-  // Delete removed components
   if (toDeleteIds.length > 0) {
     promises.push(
       trx
@@ -97,11 +85,11 @@ const updateComponents = async (
     );
   }
 
-  // Update changed components
   for (const component of toUpdate) {
     const existing = existingComponents.find(
       (e) => e.medicalComponentId === component.medicalComponentId,
     );
+
     if (existing) {
       promises.push(
         trx
@@ -118,7 +106,6 @@ const updateComponents = async (
     }
   }
 
-  // Insert new components
   if (toInsert.length > 0) {
     promises.push(
       trx
@@ -146,7 +133,6 @@ const updateVisits = async (
 ) => {
   const newVisits = input.visits || [];
 
-  // Fetch existing visits
   const existingVisits = await trx
     .selectFrom('TreatmentVisit')
     .where('TreatmentVisit.treatmentId', '=', input.id)
@@ -155,18 +141,19 @@ const updateVisits = async (
     .execute();
 
   const newVisitsIds = newVisits.map((v) => v.id).filter(Boolean);
+
   const toDeleteIds = existingVisits.reduce((accu, current) => {
     if (!newVisitsIds.includes(current.id)) accu.push(current.id);
+
     return accu;
   }, [] as string[]);
 
-  // Identify visits to update (exist in both, check if values changed)
   const toUpdateItems = newVisits
     .map((newVisit, index) => {
       const existing = existingVisits.find((e) => e.sequence === index + 1);
+
       if (!existing) return null;
 
-      // Check if any values changed
       const hasChanges =
         existing.visitTreatmentId !== newVisit.treatmentId ||
         existing.gracePeriod !== (newVisit.gracePeriod ?? null) ||
@@ -176,18 +163,17 @@ const updateVisits = async (
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
 
-  // Identify visits to insert (new sequence numbers)
   const toInsert = newVisits
     .map((newVisit, index) => {
       const sequence = index + 1;
       const exists = existingVisits.some((e) => e.sequence === sequence);
+
       return exists ? null : { newVisit, sequence };
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
 
   const promises = [];
 
-  // Delete removed visits
   if (toDeleteIds.length > 0) {
     promises.push(
       trx
@@ -197,7 +183,6 @@ const updateVisits = async (
     );
   }
 
-  // Update changed visits
   for (const { newVisit, existing } of toUpdateItems) {
     promises.push(
       trx
@@ -212,7 +197,6 @@ const updateVisits = async (
     );
   }
 
-  // Insert new visits
   if (toInsert.length > 0) {
     promises.push(
       trx

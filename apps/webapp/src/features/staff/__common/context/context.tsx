@@ -1,5 +1,6 @@
 import type React from 'react';
 import { createContext, useContextSelector } from 'use-context-selector';
+
 import type { StaffColumnType } from '../../__types';
 
 export const UpdateStaffContext = createContext<{
@@ -13,10 +14,7 @@ export const UpdateStaffContext = createContext<{
   callback?: () => void;
   staffsForArchive: StaffColumnType[];
 
-  onShowUpdateModal: (param: {
-    staffId: string;
-    name: string;
-  }) => void;
+  onShowUpdateModal: (param: { staffId: string; name: string }) => void;
   onShowArchiveModal: (params: StaffColumnType, callback?: () => void) => void;
   onShowArchiveMultipleModal: (
     params: StaffColumnType[],

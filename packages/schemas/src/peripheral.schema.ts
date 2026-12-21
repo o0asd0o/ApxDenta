@@ -1,9 +1,5 @@
 import { z } from 'zod';
 
-// ----------------------------------------------------------------
-// PeripheralUnit schemas
-// ----------------------------------------------------------------
-
 export const peripheralUnitIdentifierSchema = z
   .string()
   .trim()
@@ -21,16 +17,6 @@ export const peripheralUnitLifecycleStatusSchema = z.enum([
 ]);
 
 export const peripheralUnitInputSchema = z.object({
-  /**
-   * Optional primary key. When present (edit path) the unit is upserted
-   * by id; the server preserves the original row, identifier, and any
-   * other fields the form does not surface. When absent (create path)
-   * the server inserts a new unit row with a generated id.
-   *
-   * A non-empty value must be a UUID; an empty string is treated as
-   * "no id" by the create path so the routed create form can submit
-   * the same array shape as the routed edit form.
-   */
   id: z.string().uuid({ message: 'Unit ID must be a valid UUID' }).optional(),
   identifier: peripheralUnitIdentifierSchema,
   serialNumber: z.string().trim().optional(),
@@ -38,22 +24,12 @@ export const peripheralUnitInputSchema = z.object({
   lifecycleStatus: peripheralUnitLifecycleStatusSchema
     .optional()
     .default('DRAFT'),
-  /**
-   * Optional assignment to a PeripheralSet id. When set, the create/update
-   * command validates the set is active and org-scoped before persisting
-   * the assignment. Falsy values (empty string, null, undefined) leave
-   * the unit unassigned.
-   */
   peripheralSetId: z
     .string()
     .uuid({ message: 'PeripheralSet ID must be a valid UUID' })
     .optional()
     .nullable(),
 });
-
-// ----------------------------------------------------------------
-// PeripheralProduct schemas
-// ----------------------------------------------------------------
 
 const productDetails = {
   series: z.string().trim().max(128).nullish(),
@@ -92,6 +68,7 @@ export const peripheralProductCreateSchema = z
   .superRefine((data, ctx) => {
     const identifiers = data.units.map((u) => u.identifier);
     const seen = new Set<string>();
+
     for (const id of identifiers) {
       if (seen.has(id)) {
         ctx.addIssue({
@@ -101,6 +78,7 @@ export const peripheralProductCreateSchema = z
         });
         break;
       }
+
       seen.add(id);
     }
   });
@@ -146,6 +124,7 @@ export const peripheralProductUpdateSchema = z
     if (data.units && data.units.length > 0) {
       const identifiers = data.units.map((u) => u.identifier);
       const seen = new Set<string>();
+
       for (const id of identifiers) {
         if (seen.has(id)) {
           ctx.addIssue({
@@ -155,6 +134,7 @@ export const peripheralProductUpdateSchema = z
           });
           break;
         }
+
         seen.add(id);
       }
     }
@@ -192,10 +172,6 @@ export const peripheralProductArchiveManySchema = z.object({
     .min(1, 'At least one ID is required'),
 });
 
-// ----------------------------------------------------------------
-// PeripheralUnit archive schemas
-// ----------------------------------------------------------------
-
 export const peripheralUnitArchiveSchema = z.object({
   id: z.string().uuid({ message: 'ID must be a valid UUID' }),
 });
@@ -205,10 +181,6 @@ export const peripheralUnitArchiveManySchema = z.object({
     .array(z.string().uuid({ message: 'Each ID must be a valid UUID' }))
     .min(1, 'At least one ID is required'),
 });
-
-// ----------------------------------------------------------------
-// PeripheralUnit assignment schemas
-// ----------------------------------------------------------------
 
 export const peripheralUnitAssignmentSchema = z.object({
   unitId: z.string().uuid({ message: 'Unit ID must be a valid UUID' }),
@@ -220,10 +192,6 @@ export const peripheralUnitAssignmentSchema = z.object({
 export const peripheralUnitUnassignmentSchema = z.object({
   unitId: z.string().uuid({ message: 'Unit ID must be a valid UUID' }),
 });
-
-// ----------------------------------------------------------------
-// PeripheralSet schemas
-// ----------------------------------------------------------------
 
 export const peripheralSetCreateSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
@@ -264,46 +232,58 @@ export const peripheralSetArchiveManySchema = z.object({
     .min(1, 'At least one ID is required'),
 });
 
-// ----------------------------------------------------------------
-// Inferred types
-// ----------------------------------------------------------------
-
 export type PeripheralUnitIdentifier = z.infer<
   typeof peripheralUnitIdentifierSchema
 >;
+
 export type PeripheralUnitLifecycleStatus = z.infer<
   typeof peripheralUnitLifecycleStatusSchema
 >;
+
 export type PeripheralUnitInput = z.infer<typeof peripheralUnitInputSchema>;
+
 export type PeripheralProductCreate = z.infer<
   typeof peripheralProductCreateSchema
 >;
+
 export type PeripheralProductUpdate = z.infer<
   typeof peripheralProductUpdateSchema
 >;
+
 export type PeripheralProductFilters = z.infer<
   typeof peripheralProductFiltersSchema
 >;
+
 export type PeripheralProductArchive = z.infer<
   typeof peripheralProductArchiveSchema
 >;
+
 export type PeripheralProductArchiveMany = z.infer<
   typeof peripheralProductArchiveManySchema
 >;
+
 export type PeripheralUnitArchive = z.infer<typeof peripheralUnitArchiveSchema>;
+
 export type PeripheralUnitArchiveMany = z.infer<
   typeof peripheralUnitArchiveManySchema
 >;
+
 export type PeripheralUnitAssignment = z.infer<
   typeof peripheralUnitAssignmentSchema
 >;
+
 export type PeripheralUnitUnassignment = z.infer<
   typeof peripheralUnitUnassignmentSchema
 >;
+
 export type PeripheralSetCreate = z.infer<typeof peripheralSetCreateSchema>;
+
 export type PeripheralSetUpdate = z.infer<typeof peripheralSetUpdateSchema>;
+
 export type PeripheralSetFilters = z.infer<typeof peripheralSetFiltersSchema>;
+
 export type PeripheralSetArchive = z.infer<typeof peripheralSetArchiveSchema>;
+
 export type PeripheralSetArchiveMany = z.infer<
   typeof peripheralSetArchiveManySchema
 >;

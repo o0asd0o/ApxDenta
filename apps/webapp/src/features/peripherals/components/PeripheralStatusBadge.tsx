@@ -1,5 +1,7 @@
-import { cn } from '@/lib/utils';
 import type { PeripheralUnitDisplayStatus } from '@repo/schemas';
+import type React from 'react';
+
+import { cn } from '@/lib/utils';
 
 const statuses = {
   ACTIVE: { label: 'Active', text: 'text-teal-600', dot: 'bg-[#10c4c5]' },
@@ -9,10 +11,13 @@ const statuses = {
   ARCHIVED: { label: 'Archived', text: 'text-gray-500', dot: 'bg-gray-400' },
 };
 
-export function PeripheralStatusBadge({
-  status,
-}: { status: PeripheralUnitDisplayStatus | 'ACTIVE' }) {
+type Props = {
+  status: PeripheralUnitDisplayStatus | 'ACTIVE';
+};
+
+export const PeripheralStatusBadge: React.FC<Props> = ({ status }) => {
   const { label, text, dot } = statuses[status];
+
   return (
     <span
       className={cn(
@@ -24,4 +29,6 @@ export function PeripheralStatusBadge({
       {label}
     </span>
   );
-}
+};
+
+export default PeripheralStatusBadge;

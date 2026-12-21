@@ -1,15 +1,18 @@
+import { useQueryState } from 'nuqs';
+import type React from 'react';
+
 import {
   List,
   ListItem,
   Root,
   TabContent,
 } from '@/components/tabs/NavigationTabs';
-import { useQueryState } from 'nuqs';
-import type React from 'react';
+
 import Staffs from './Staffs';
 
 const StaffList: React.FC = () => {
   const [tab, setTab] = useQueryState('tab', { defaultValue: 'doctor' });
+
   return (
     <div className="h-full flex flex-col">
       <Root defaultValue={tab} onChangeTab={setTab}>

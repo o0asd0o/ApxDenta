@@ -1,7 +1,9 @@
-import TimeSelector from '@/components/TimeSelector';
 import { FormField, FormItem, FormMessage } from '@repo/ui/components';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import TimeSelector from '@/components/TimeSelector';
+
 import type { TreatmentAndDentistFormValues } from '../../components/__types';
 
 type Props = {
@@ -19,8 +21,10 @@ const formatDisplayDate = (date: Date) => {
     day: '2-digit',
     year: 'numeric',
   }).formatToParts(date);
+
   const getDatePart = (type: Intl.DateTimeFormatPartTypes) =>
     dateParts.find((part) => part.type === type)?.value ?? '';
+
   const weekday = getDatePart('weekday').slice(0, 3);
   const month = getDatePart('month');
   const day = String(Number(getDatePart('day')));
@@ -33,6 +37,7 @@ const timeStringToSelectorValue = (value?: string) => {
   if (!value) return undefined;
 
   const [hour = '0', minute = '0'] = value.split(':');
+
   return Number(hour) * 100 + Number(minute);
 };
 

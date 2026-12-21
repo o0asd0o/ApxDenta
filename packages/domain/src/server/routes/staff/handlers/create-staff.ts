@@ -1,5 +1,3 @@
-import * as errors from '@/server/common/errors';
-import type { HandlerType } from '@/server/types';
 import {
   additionalDaysOffSchema,
   assignedServicesSchema,
@@ -8,6 +6,10 @@ import {
   workingHoursSchema,
 } from '@repo/schemas';
 import { z } from 'zod';
+
+import * as errors from '@/server/common/errors';
+import type { HandlerType } from '@/server/types';
+
 import { sendStaffConfirmationEmail } from './__helpers';
 import { StaffDbAfterSaveActions } from './db-operations/_shared/StaffAfterSaveActions.class';
 import { saveStaff } from './db-operations/commands/save-staff.command';
@@ -54,13 +56,9 @@ const handler = async ({ input, ctx }: CreateStaffParams) => {
         }
 
         const [invite] = await Promise.all([
-          /** INVITATION */
           staffDbAfterCreate.createInvitation({ input, ctx }),
-          /** ASSIGNED TREATMENTS (M2M) */
           staffDbAfterCreate.saveStaffAssignedServices(input.assignedServices),
-          /** WORK SCHEDULES */
           staffDbAfterCreate.saveStaffWorkSchedules(input.workingHours),
-          /** DAY OFFS M2M */
           staffDbAfterCreate.saveStaffDayOffs(dayOffs),
         ]);
 
@@ -81,4 +79,4 @@ const handler = async ({ input, ctx }: CreateStaffParams) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

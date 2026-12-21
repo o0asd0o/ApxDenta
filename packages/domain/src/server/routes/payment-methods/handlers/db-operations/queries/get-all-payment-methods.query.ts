@@ -1,5 +1,6 @@
-import { parseCashPresets } from '@repo/schemas';
+import { parseCashPresets, storedCashPresetsInputSchema } from '@repo/schemas';
 import { sql } from 'kysely';
+
 import { paymentGatewayRegistry } from '../../../providers/registry';
 import { ensureCashPaymentMethod } from '../commands/ensure-cash-payment-method.command';
 import type { PaymentMethodAccess } from './get-access.query';
@@ -120,13 +121,19 @@ export async function getAllPaymentMethodsQuery(access: PaymentMethodAccess) {
       : null;
 
     if (row.kind === 'CASH') {
+      const storedCashPresets = storedCashPresetsInputSchema.safeParse(
+        row.cashPresets,
+      );
+
       cash = {
         id: row.id,
         kind: 'CASH',
         name: row.name,
         isActive: true,
         currency: row.currency,
-        cashPresets: parseCashPresets(row.cashPresets),
+        cashPresets: parseCashPresets(
+          storedCashPresets.success ? storedCashPresets.data : null,
+        ),
         assetId: row.assetId,
         linkedAccount,
         createdAt: row.createdAt,
@@ -169,6 +176,7 @@ export async function getAllPaymentMethodsQuery(access: PaymentMethodAccess) {
   }
 
   const activeBankCount = bankAccounts.filter((item) => item.isActive).length;
+
   const linkedCount =
     (cash.linkedAccount ? 1 : 0) +
     bankAccounts.filter((item) => item.linkedAccount !== null).length;

@@ -1,9 +1,3 @@
-import UpdateWrapper from '@/components/UpdateWrapper';
-import { useUploadFile } from '@/hooks/upload/useUploadFile';
-import objectStorage from '@/lib/object-storage';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { extractFileIdFromUrl } from '@/lib/utils';
-import { queryClient } from '@/providers/Root';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   type PatientBasicInfoFormType,
@@ -12,6 +6,14 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
+
+import UpdateWrapper from '@/components/UpdateWrapper';
+import { useUploadFile } from '@/hooks/upload/useUploadFile';
+import objectStorage from '@/lib/object-storage';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { extractFileIdFromUrl } from '@/lib/utils';
+import { queryClient } from '@/providers/Root';
+
 import { useUpdatePatientId } from '../../__common/context/context';
 import { invalidatePatientsList } from '../../__common/queries';
 import BasicInfoForm from '../../add/forms/BasicInfoForm';
@@ -35,6 +37,7 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
     resolver: zodResolver(patientBasicInfoSchema.partial()),
     defaultValues: async () => {
       const cache = objectStorage.getItem(`UpdateBasicInfo:${patientId}`);
+
       if (cache) return cache;
 
       const patient = await directTrpc.patients.getPatient.query({
@@ -42,6 +45,7 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
       });
 
       const data = patient.data;
+
       if (!data) return {};
 
       const defaultValues = {
@@ -111,7 +115,6 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
             const [response] = await Promise.all(promises);
             newAvatarId = (response as { id: string }).id;
           } else if (!values.file) {
-            // File was removed
             newAvatarId = null;
           }
 

@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import * as errors from '@/server/common/errors';
-import type { HandlerType } from '@/server/types';
+
 import { createStockOrderSchema } from '@repo/schemas';
 import type { z } from 'zod';
+
+import * as errors from '@/server/common/errors';
+import type { HandlerType } from '@/server/types';
+
 import { insertStockOrder } from './db-operations/commands/insert-stock-order.command';
 import { getStockOrder } from './db-operations/queries/get-stock-order.query';
 
@@ -13,13 +16,12 @@ export type CreateStockOrderParams = HandlerType<z.infer<typeof inputSchema>>;
 const buildOrderNumber = () => {
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const suffix = randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
+
   return `STK-${date}-${suffix}`;
 };
 
-const isOrderNumberConflict = (error: unknown) => {
+const isOrderNumberConflict = (error: Error) => {
   return (
-    !!error &&
-    typeof error === 'object' &&
     'code' in error &&
     error.code === '23505' &&
     'constraint' in error &&
@@ -45,7 +47,11 @@ const handler = async ({ ctx, input }: CreateStockOrderParams) => {
         createdId = created.id;
         break;
       } catch (error) {
-        if (attempt === 0 && isOrderNumberConflict(error)) {
+        if (
+          attempt === 0 &&
+          error instanceof Error &&
+          isOrderNumberConflict(error)
+        ) {
           continue;
         }
 
@@ -80,4 +86,4 @@ const handler = async ({ ctx, input }: CreateStockOrderParams) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

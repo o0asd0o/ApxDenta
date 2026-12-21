@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { createTreatment } from './db-operations/commands/create-treatment.command';
 
 const inputSchema = z.object({
@@ -42,4 +44,4 @@ const handler = async ({ input, ctx }: CreateTreatmentParams) => {
   return { status: 'SUCCESS' as const, id: created.id };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

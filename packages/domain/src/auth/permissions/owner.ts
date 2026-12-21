@@ -1,4 +1,5 @@
 import { ownerAc } from 'better-auth/plugins/organization/access';
+
 import { accessControl } from './__common';
 
 export const owner = accessControl.newRole({

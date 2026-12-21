@@ -1,6 +1,4 @@
-import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { transferAssetSchema } from '@repo/schemas';
 import {
   Form,
   FormControl,
@@ -11,35 +9,19 @@ import {
   Input,
 } from '@repo/ui/components';
 import { ChevronDown } from 'lucide-react';
+import type React from 'react';
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+
+import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
+
 import type { Account, TransferReview } from '../__types';
 import { AccountNote } from '../components/AccountNote';
 import { AccountSelect } from './AccountSelect';
-
-const createTransferFormSchema = (accounts: ReadonlyArray<Account>) =>
-  transferAssetSchema.superRefine((values, ctx) => {
-    const from = accounts.find((a) => a.id === values.fromAssetId);
-    const to = accounts.find((a) => a.id === values.toAssetId);
-    if (!from || !to) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['amount'],
-        message: 'Choose two active accounts.',
-      });
-      return;
-    }
-    if (Number(values.amount) > Number(from.currentAmount)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['amount'],
-        message: 'Insufficient funds in the source account.',
-      });
-    }
-  });
-
-type TransferFormValues = z.infer<typeof transferAssetSchema>;
+import {
+  type TransferFormValues,
+  createTransferFormSchema,
+} from './transferFormSchema';
 
 type Props = {
   accounts: Account[];
@@ -49,15 +31,16 @@ type Props = {
   draft?: TransferReview;
 };
 
-export function TransferForm({
+export const TransferForm: React.FC<Props> = ({
   accounts,
   fromId,
   onClose,
   onReview,
   draft,
-}: Props) {
+}) => {
   const [id] = useState(() => crypto.randomUUID());
   const defaultSource = draft?.from.id ?? fromId ?? accounts[0]?.id ?? '';
+
   const defaultTarget =
     draft?.to.id ?? accounts.find((a) => a.id !== defaultSource)?.id ?? '';
 
@@ -120,6 +103,7 @@ export function TransferForm({
                       shouldValidate: true,
                     });
                   }
+
                   field.onChange(next);
                   void form.trigger('amount');
                 }}
@@ -201,4 +185,6 @@ export function TransferForm({
       </SheetFormLayout>
     </Form>
   );
-}
+};
+
+export default TransferForm;

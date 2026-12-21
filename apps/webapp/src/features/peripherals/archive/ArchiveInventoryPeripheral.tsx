@@ -1,19 +1,20 @@
-import { useTRPC } from '@/lib/trpc';
-import { queryClient } from '@/providers/Root';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { toast } from 'sonner';
+
+import { useTRPC } from '@/lib/trpc';
+import { queryClient } from '@/providers/Root';
+
 import { useArchivePeripheralVisibility } from '../__common/context/context';
 import {
   invalidatePeripheralInventoryQueries,
   invalidatePeripheralSetActivityQueries,
 } from '../__common/queries';
-import ArchiveInventoryPeripheralDialog from '../components/ArchiveInventoryPeripheralDialog';
 import { usePeripheralInventoryItemLookup } from '../__common/use-peripheral-inventory-lookup';
+import ArchiveInventoryPeripheralDialog from '../components/ArchiveInventoryPeripheralDialog';
 
 const ArchiveInventoryPeripheral: React.FC = () => {
-  const [open, setOpen, ids, callback, mode] =
-    useArchivePeripheralVisibility();
+  const [open, setOpen, ids, callback, mode] = useArchivePeripheralVisibility();
 
   const trpc = useTRPC();
   const lookupName = usePeripheralInventoryItemLookup();
@@ -44,6 +45,7 @@ const ArchiveInventoryPeripheral: React.FC = () => {
         if (productId) {
           return mutateAsync({ id: productId });
         }
+
         return Promise.resolve();
       }}
       productName={productId ? lookupName(productId) : undefined}

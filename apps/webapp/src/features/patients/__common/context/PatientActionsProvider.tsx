@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+
 import type { PatientForDelete } from '../../__types';
 import { UpdatePatientContext } from './context';
 
@@ -73,3 +74,5 @@ export const PatientActionsProvider: React.FC<Props> = ({ children }) => {
     </UpdatePatientContext.Provider>
   );
 };
+
+export default PatientActionsProvider;

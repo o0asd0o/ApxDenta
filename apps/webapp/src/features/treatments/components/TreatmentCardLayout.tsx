@@ -1,18 +1,23 @@
-import { useTRPCClient } from '@/lib/trpc';
 import { Loader, Separator } from '@repo/ui/components';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import React from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
+
+import { useTRPCClient } from '@/lib/trpc';
+
 import type { LayoutProps } from '../__types';
 import TreatmentCard from './TreatmentCard';
 
-const TreatmentCardLayout: React.FC<LayoutProps> = ({
+type Props = LayoutProps;
+
+const TreatmentCardLayout: React.FC<Props> = ({
   filters,
   pagination,
   sorting,
   status,
 }) => {
   const trpc = useTRPCClient();
+
   const {
     data: treatmentList = { pages: [], pageParams: [] },
     isLoading,

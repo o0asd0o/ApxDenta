@@ -8,11 +8,14 @@ const context = createContext<{
   setStackCount?: React.Dispatch<React.SetStateAction<number>>;
 }>({ currentIndex: 0, setCurrentIndex: () => {}, stackCount: 0 });
 
-const StackProvider: React.FC<{
+type Props = {
   children?: React.JSX.Element;
   stackCount: number;
-}> = ({ children, stackCount }) => {
+};
+
+const StackProvider: React.FC<Props> = ({ children, stackCount }) => {
   const [currentIndex, setCurrentIndex] = React.useState(0);
+
   return (
     <context.Provider value={{ currentIndex, setCurrentIndex, stackCount }}>
       {children}
@@ -29,9 +32,10 @@ export const useCurrentIndexAction = (
   max?: number,
 ) => {
   const setCurrentIndex = useContextSelector(context, (v) => v.setCurrentIndex);
+
   return (value?: number) => {
     setCurrentIndex((prev) => {
-      if (action === 'set' && typeof value === 'number') return value;
+      if (action === 'set' && value !== undefined) return value;
 
       return action === 'increment'
         ? Math.min(max || 10, prev + 1)

@@ -81,10 +81,12 @@ export const additionalDaysOffSchema = z
   )
   .default([]);
 
-// types
-
 export type AssignedServicesFormType = z.infer<typeof assignedServicesSchema>;
+
 export type DayOffsFormType = z.infer<typeof dayOffsSchema>;
+
 export type StaffInfoFormType = z.infer<typeof staffInfoSchema>;
+
 export type WorkingHoursFormType = z.infer<typeof workingHoursSchema>;
+
 export type AdditionalDayOffType = z.infer<typeof additionalDaysOffSchema>;

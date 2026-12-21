@@ -1,4 +1,3 @@
-import { useTRPC } from '@/lib/trpc';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Form } from '@repo/ui/components';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -6,10 +5,14 @@ import { useRouter } from '@tanstack/react-router';
 import React from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { invalidatePeripheralUnitMutationQueries } from '../__common/queries';
 import { LeftColumnPanel } from './components/LeftColumnPanel';
 import { PeripheralFormLayout } from './components/PeripheralFormLayout';
 import { SectionHeading } from './components/SectionHeading';
+import { type ProductDetail, detailToFormValues } from './edit-form-helpers';
 import { buildEditPayload } from './form-helpers';
 import {
   type PeripheralProductEditFormValues,
@@ -20,38 +23,6 @@ import { EditUnitManagementSection } from './sections/EditUnitManagementSection'
 import { ProductDetailsSection } from './sections/ProductDetailsSection';
 import { PurchaseDetailsSection } from './sections/PurchaseDetailsSection';
 
-type DetailUnit = {
-  id: string;
-  identifier: string;
-  serialNumber: string | null;
-  barcode: string | null;
-  isActive: boolean;
-  lifecycleStatus: 'DRAFT' | 'ACTIVE' | 'ARCHIVED';
-  peripheralSetId: string | null;
-  assignedSet?: { name: string; isActive: boolean } | null;
-};
-
-type ProductDetail = {
-  id: string;
-  name: string;
-  category: 'MAIN_EQUIPMENT' | 'SUPPORT_EQUIPMENT' | 'DIAGNOSTIC_EQUIPMENT';
-  sku: string;
-  barcode: string | null;
-  weight: number;
-  purchaseDate: Date | null;
-  invoiceNumber: string | null;
-  price: number;
-  quantity: number;
-  vendorId: string;
-  series: string | null;
-  description: string | null;
-  tags: string | null;
-  file: { id: string; url: string } | null;
-  attachment: { id: string; url: string; name: string } | null;
-  fileId: string | null;
-  units: DetailUnit[];
-};
-
 type Props = {
   productId: string;
   detail: ProductDetail;
@@ -59,41 +30,7 @@ type Props = {
   onAfterSave?: () => void;
 };
 
-const detailToFormValues = (
-  detail: ProductDetail,
-): PeripheralProductEditFormValues => {
-  return {
-    name: detail.name,
-    category: detail.category,
-    series: detail.series ?? '',
-    sku: detail.sku,
-    barcode: detail.barcode ?? '',
-    weight: detail.weight,
-    description: detail.description ?? '',
-    purchaseDate: detail.purchaseDate
-      ? new Date(detail.purchaseDate).toISOString().slice(0, 10)
-      : new Date().toISOString().slice(0, 10),
-    invoiceNumber: detail.invoiceNumber ?? '',
-    price: detail.price,
-    quantity: detail.quantity,
-    vendorId: detail.vendorId,
-    tags: detail.tags ?? '',
-    attachmentId: detail.attachment?.id ?? null,
-    fileId: detail.fileId ?? '',
-    units: detail.units
-      .filter((unit) => unit.isActive && unit.lifecycleStatus !== 'ARCHIVED')
-      .map((unit) => ({
-        id: unit.id,
-        identifier: unit.identifier,
-        lifecycleStatus: unit.lifecycleStatus,
-        serialNumber: unit.serialNumber ?? '',
-        barcode: unit.barcode ?? '',
-        peripheralSetId: unit.peripheralSetId ?? '',
-      })),
-  };
-};
-
-export const EditInventoryProductForm: React.FC<Props> = ({
+const EditInventoryProductForm: React.FC<Props> = ({
   productId,
   detail,
   onCancel,
@@ -141,13 +78,15 @@ export const EditInventoryProductForm: React.FC<Props> = ({
     try {
       if (uploading) return;
       const { units, quantity, ...payload } = buildEditPayload(values, fileId);
-      await updateProduct({
-        id: productId,
-        ...payload,
-        ...(changedUnits ? { units, quantity } : {}),
-      });
+
+      const updateInput = changedUnits
+        ? { id: productId, ...payload, units, quantity }
+        : { id: productId, ...payload };
+
+      await updateProduct(updateInput);
 
       toast.success('Peripheral product updated successfully');
+
       if (onAfterSave) {
         onAfterSave();
       } else {
@@ -158,26 +97,30 @@ export const EditInventoryProductForm: React.FC<Props> = ({
         error instanceof Error
           ? error.message
           : 'Failed to update peripheral product.';
+
       toast.error(message);
     }
   });
 
   const handleRemoveRow = async (index: number) => {
     const existing = form.getValues('units');
+
     if (existing.length <= 1) {
       toast.error('At least one unit is required.');
+
       return;
     }
+
     const next = existing.filter((_, i) => i !== index);
     form.setValue('units', next, { shouldDirty: true });
     const removed = existing[index];
-    const removedAssigned =
-      removed &&
-      typeof removed.peripheralSetId === 'string' &&
-      removed.peripheralSetId.length > 0;
+
+    const removedAssigned = Boolean(removed?.peripheralSetId);
+
     if (!removed?.id || !removedAssigned) {
       form.setValue('quantity', next.length, { shouldDirty: true });
     }
+
     await form.trigger(['units', 'quantity']);
   };
 
@@ -234,3 +177,7 @@ export const EditInventoryProductForm: React.FC<Props> = ({
     </Form>
   );
 };
+
+export default EditInventoryProductForm;
+
+export { EditInventoryProductForm };

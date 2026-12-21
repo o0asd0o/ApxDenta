@@ -1,4 +1,3 @@
-import TreatmentsInput from '@/components/TreatmentsInput';
 import type { TreatmentFormType } from '@repo/schemas';
 import {
   Button,
@@ -11,11 +10,15 @@ import {
 import { ArrowDown, ArrowUp, PlusIcon, X } from 'lucide-react';
 import React from 'react';
 import { type UseFormReturn, useFieldArray } from 'react-hook-form';
+
+import TreatmentsInput from '@/components/TreatmentsInput';
+
 import SingleTreatmentDetails from '../../components/SingleTreatmentDetails';
 
 type Props = {
   form: UseFormReturn<TreatmentFormType>;
 };
+
 const MultipleVisitForm: React.FC<Props> = ({ form }) => {
   const { fields, append, remove, move } = useFieldArray({
     control: form.control,

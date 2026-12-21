@@ -19,6 +19,7 @@ export async function getPaymentMethodAccess(
   if (!organizationId || !session) throw errors.forbidden();
 
   const userId = session.user.id;
+
   const member = await db
     .selectFrom('member')
     .leftJoin('account', 'account.userId', 'member.userId')
@@ -39,6 +40,7 @@ export async function getPaymentMethodAccess(
     .executeTakeFirst();
 
   const financePermissions = member && permissions.get(member.role);
+
   if (
     !member ||
     !financePermissions ||
@@ -50,6 +52,7 @@ export async function getPaymentMethodAccess(
   }
 
   const canManage = MANAGER_ROLES.has(member.role);
+
   if (action === 'manage' && !canManage) {
     throw errors.forbidden();
   }

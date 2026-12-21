@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { FormEvent } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import {
   AddManualProductSheet,
   getManualOrderLineKey,
@@ -28,6 +29,7 @@ describe('AddManualProductSheet', () => {
     const nameInput = screen.getByLabelText(
       'Product name *',
     ) as HTMLInputElement;
+
     expect(nameInput.value).toBe('Dental Gauze');
 
     fireEvent.click(screen.getByRole('button', { name: 'Add product' }));

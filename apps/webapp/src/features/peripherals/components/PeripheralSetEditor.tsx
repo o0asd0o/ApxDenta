@@ -1,8 +1,3 @@
-import { DialogDrawer } from '@/components/dialog/DialogDrawer';
-import { SheetFormActions } from '@/components/dialog/SheetFormActions';
-import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
-import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { peripheralSetCreateSchema } from '@repo/schemas';
 import {
@@ -16,9 +11,16 @@ import {
   Textarea,
 } from '@repo/ui/components';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
+import { useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
+
 import { invalidatePeripheralSetActivityQueries } from '../__common/queries';
 import type { PeripheralSetDetail, SetUnit } from '../__set-types';
 import { peripheralFieldStyles } from '../add/components/PeripheralFormLayout';
@@ -30,16 +32,19 @@ const fields = peripheralSetCreateSchema.pick({
   description: true,
 });
 
-export function PeripheralSetEditor({
-  detail,
-  onClose,
-}: { detail?: PeripheralSetDetail; onClose: () => void | Promise<void> }) {
+type Props = {
+  detail?: PeripheralSetDetail;
+  onClose: () => void | Promise<void>;
+};
+
+export const PeripheralSetEditor: React.FC<Props> = ({ detail, onClose }) => {
   const trpc = useTRPC();
   const { dismiss, drawerProps } = useSheetDismiss(onClose);
   const [assigning, setAssigning] = useState(false);
   const queryClient = useQueryClient();
   const [original] = useState(() => detail?.assignedUnits ?? []);
   const [units, setUnits] = useState<SetUnit[]>(original);
+
   const form = useForm({
     mode: 'onChange',
     resolver: zodResolver(fields),
@@ -48,26 +53,33 @@ export function PeripheralSetEditor({
       description: detail?.description ?? '',
     },
   });
+
   const create = useMutation(
     trpc.peripherals.createPeripheralSet.mutationOptions(),
   );
+
   const update = useMutation(
     trpc.peripherals.updatePeripheralSet.mutationOptions(),
   );
+
   const busy = form.formState.isSubmitting;
   const ids = new Set(units.map((unit) => unit.id));
+
   const changed =
     ids.size !== original.length || original.some((unit) => !ids.has(unit.id));
 
   const submit = form.handleSubmit(async ({ name, description }) => {
     try {
       if (detail) {
-        await update.mutateAsync({
+        const baseUpdate = {
           id: detail.id,
           name,
           description: description || null,
-          ...(changed ? { unitIds: [...ids] } : {}),
-        });
+        };
+
+        await update.mutateAsync(
+          changed ? { ...baseUpdate, unitIds: [...ids] } : baseUpdate,
+        );
       } else {
         await create.mutateAsync({
           name,
@@ -75,6 +87,7 @@ export function PeripheralSetEditor({
           unitIds: [...ids],
         });
       }
+
       await invalidatePeripheralSetActivityQueries(queryClient, trpc);
       toast.success(
         detail ? 'Peripheral set updated' : 'Peripheral set created',
@@ -88,6 +101,7 @@ export function PeripheralSetEditor({
       );
     }
   });
+
   if (assigning) {
     return (
       <AssignUnitsSheet
@@ -175,4 +189,6 @@ export function PeripheralSetEditor({
       </DialogDrawer>
     </Form>
   );
-}
+};
+
+export default PeripheralSetEditor;

@@ -1,5 +1,8 @@
-import type { FileRoutesByTo } from '@/routeTree.gen';
 import { useLocation } from '@tanstack/react-router';
+import type React from 'react';
+
+import type { FileRoutesByTo } from '@/routeTree.gen';
+
 import { HeaderSidebarTrigger } from './HeaderSidebarTrigger';
 import { SearchBox } from './SearchBox';
 import { UserMenu } from './UserMenu';
@@ -16,7 +19,6 @@ const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
   '/verify-email': '',
   '/verification-sent': '',
 
-  // Protected
   '/patients': 'Patients',
   '/patients/$patientId': 'Patients',
   '/reservations': 'Reservations',
@@ -41,14 +43,17 @@ const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
   '/treatments/$treatmentId': 'Details',
 };
 
-export default function Header() {
+const Header: React.FC = () => {
   const location = useLocation();
+
   return (
     <header className="grid grid-cols-2 md:grid-cols-3 h-15 md:h-18 shrink-0 justify-center items-center gap-2 border-b px-6 py-2">
       <h1 className="text-2xl font-semibold whitespace-nowrap">
         {Object.entries(ROUTE_LABEL_MAPPING).find(([route]) => {
           const [base] = route.split('/$');
+
           if (!base || base === '/') return false;
+
           return (
             location.pathname === base ||
             location.pathname.startsWith(`${base}/`)
@@ -62,4 +67,6 @@ export default function Header() {
       <HeaderSidebarTrigger />
     </header>
   );
-}
+};
+
+export default Header;

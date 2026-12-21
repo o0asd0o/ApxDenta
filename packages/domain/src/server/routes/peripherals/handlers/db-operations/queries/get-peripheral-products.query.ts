@@ -1,5 +1,3 @@
-import type { DB, PeripheralCategory } from '@/db';
-import { executeWithOffsetPagination } from '@/server/utils/pagination';
 import {
   type PeripheralUnit as DisplayPeripheralUnit,
   type PeripheralUnitLifecycleStatus,
@@ -7,6 +5,10 @@ import {
 } from '@repo/schemas';
 import { type SelectQueryBuilder, sql } from 'kysely';
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
+
+import type { DB, PeripheralCategory } from '@/db';
+import { executeWithOffsetPagination } from '@/server/utils/pagination';
+
 import type { GetPeripheralProductsParams } from '../../get-peripheral-products';
 
 export type PeripheralProductFilterInput = {
@@ -48,8 +50,6 @@ export const applyPeripheralProductFilters = <O>(
     );
   }
 
-  // statusIn filter: keep products that have at least one unit whose
-  // lifecycleStatus is in the supplied list.
   if (input.statusIn && input.statusIn.length > 0) {
     const statuses = input.statusIn;
     filteredQuery = filteredQuery.where(({ exists, selectFrom }) =>
@@ -65,15 +65,6 @@ export const applyPeripheralProductFilters = <O>(
   return filteredQuery;
 };
 
-/**
- * Lists peripheral products scoped to the current organization with aggregate
- * unit counts (total / assigned / unassigned), derived display status, and
- * computed asset value (price * quantity).
- *
- * Defaults to active products only (`isActive = true`). The `statusIn` filter
- * selects products that have at least one unit whose `lifecycleStatus` matches
- * one of the supplied values.
- */
 export const getPeripheralProducts = async ({
   ctx,
   input,
@@ -141,7 +132,6 @@ export const getPeripheralProducts = async ({
       input.orderBy.direction,
     );
   } else if (input.orderBy?.field === 'status') {
-    // Match getPeripheralDisplayStatus across the whole inventory before paging.
     query = query.orderBy(
       (eb) =>
         eb
@@ -163,6 +153,7 @@ export const getPeripheralProducts = async ({
   }
 
   query = query.orderBy('Peripheral.id');
+
   if (input.perPage) {
     return executeWithOffsetPagination(query, {
       page: input.page || 1,
@@ -182,15 +173,6 @@ export const getPeripheralProducts = async ({
   };
 };
 
-// ----------------------------------------------------------------
-// Aggregate projection (post-query transform)
-// ----------------------------------------------------------------
-
-/**
- * Shape returned for each product in the inventory list. The units array is
- * the raw relation; counts, status, and assetValue are derived in JS so the
- * same status helpers used by the UI can be reused here.
- */
 export type PeripheralProductListItem = Awaited<
   ReturnType<typeof getPeripheralProducts>
 >['items'][number] & {
@@ -201,11 +183,6 @@ export type PeripheralProductListItem = Awaited<
   assetValue: number;
 };
 
-/**
- * Wraps a list result and decorates every product row with the aggregates
- * the UI needs. Centralised here so all list paths stay in sync with the
- * detail query.
- */
 export const decoratePeripheralProductList = <
   T extends { units: DisplayPeripheralUnit[]; price: number; quantity: number },
 >(
@@ -219,10 +196,13 @@ export const decoratePeripheralProductList = <
 })[] => {
   return items.map((item) => {
     const units = item.units;
+
     const activeUnits = units.filter(
       (u) => u.lifecycleStatus === 'ACTIVE' && u.isActive,
     );
+
     const assignedUnits = activeUnits.filter((u) => u.peripheralSetId != null);
+
     return {
       ...item,
       totalUnits: units.length,

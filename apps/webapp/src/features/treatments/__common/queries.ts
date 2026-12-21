@@ -1,5 +1,6 @@
-import type { useTRPC } from '@/lib/trpc';
 import type { QueryClient } from '@tanstack/react-query';
+
+import type { useTRPC } from '@/lib/trpc';
 
 export const invalidateTreatmentList = async (
   queryClient: QueryClient,

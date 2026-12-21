@@ -1,17 +1,21 @@
-import Tooth from '@/assets/tooth';
-import { useTRPC } from '@/lib/trpc';
 import { FormLabel, Textarea } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { noop } from 'lodash';
 import { Wrench } from 'lucide-react';
 import React from 'react';
+
+import Tooth from '@/assets/tooth';
+import { useTRPC } from '@/lib/trpc';
+
 import EstimatedHoursField from './EstimatedHoursField';
 
 type Props = {
   treatmentId?: string | null;
 };
+
 const SingleTreatmentDetails: React.FC<Props> = ({ treatmentId }) => {
   const trpc = useTRPC();
+
   const { data: treatment } = useQuery({
     ...trpc.treatments.getTreatment.queryOptions({ id: treatmentId as string }),
     enabled: Boolean(treatmentId),

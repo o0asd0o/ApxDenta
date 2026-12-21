@@ -1,27 +1,35 @@
-import { DialogDrawer } from '@/components/dialog/DialogDrawer';
-import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
-import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
-import { useTRPC } from '@/lib/trpc';
 import { Button, Skeleton } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Edit3 } from 'lucide-react';
+import type React from 'react';
+
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
+import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
+import { useTRPC } from '@/lib/trpc';
+
 import { formatDetailDate } from '../__helpers';
 import { PeripheralStatusBadge } from '../components/PeripheralStatusBadge';
 import { SetUnitLabel } from '../components/SetUnitLabel';
 import { ReservationPreview } from './ReservationPreview';
 
-export default function ViewPeripheralSetSheet({
-  id,
-  onClose,
-}: { id: string; onClose: () => void }) {
+type Props = {
+  id: string;
+  onClose: () => void;
+};
+
+const ViewPeripheralSetSheet: React.FC<Props> = ({ id, onClose }) => {
   const trpc = useTRPC();
   const { drawerProps } = useSheetDismiss(onClose);
+
   const { data, isLoading, isError } = useQuery({
     ...trpc.peripherals.getManagedPeripheralSet.queryOptions({ id }),
     refetchOnMount: 'always',
   });
+
   const set = data?.data;
+
   return (
     <DialogDrawer {...drawerProps} title="Peripheral Set Details">
       {isLoading ? (
@@ -91,4 +99,6 @@ export default function ViewPeripheralSetSheet({
       )}
     </DialogDrawer>
   );
-}
+};
+
+export default ViewPeripheralSetSheet;

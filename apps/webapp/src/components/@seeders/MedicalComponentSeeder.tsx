@@ -1,7 +1,8 @@
-import { useTRPC } from '@/lib/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
 
 const MedicalComponentSeeder: React.FC = () => {
   const trpc = useTRPC();
@@ -22,6 +23,7 @@ const MedicalComponentSeeder: React.FC = () => {
       },
     }),
   );
+
   if (
     import.meta.env.VITE_ENABLE_SEEDERS === '0' ||
     components?.data.length !== 0
@@ -30,6 +32,7 @@ const MedicalComponentSeeder: React.FC = () => {
   }
 
   const loading = isLoading || isPending;
+
   return (
     <button
       className="bg-none border-none underline text-primary-300 text-sm ml-2 font-normal"

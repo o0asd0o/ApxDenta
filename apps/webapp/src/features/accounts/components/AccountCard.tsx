@@ -1,5 +1,3 @@
-import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
-import { cn } from '@/lib/utils';
 import {
   Button,
   Card,
@@ -15,15 +13,23 @@ import {
   Pencil,
   Power,
 } from 'lucide-react';
+import type React from 'react';
+
+import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
+import { cn } from '@/lib/utils';
+
 import { money } from '../__helpers';
 import type { Account, AccountActions } from '../__types';
 
-export default function AccountCard({
-  account,
-  actions,
-}: { account: Account; actions: AccountActions }) {
+type Props = {
+  account: Account;
+  actions: AccountActions;
+};
+
+const AccountCard: React.FC<Props> = ({ account, actions }) => {
   const { name, id, isActive } = account;
   const view = () => actions.open({ kind: 'detail', id });
+
   return (
     <Card
       className={cn(
@@ -127,4 +133,6 @@ export default function AccountCard({
       </p>
     </Card>
   );
-}
+};
+
+export default AccountCard;

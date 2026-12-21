@@ -1,10 +1,12 @@
-import PillTabs from '@/components/PillTabs';
-import { cn } from '@/lib/utils';
 import type { StaffType } from '@repo/domain/db';
 import { LayoutGrid, ListIcon } from 'lucide-react';
 import React from 'react';
-import CreateStaff from '../add/CreateStaff';
+
+import PillTabs from '@/components/PillTabs';
+import { cn } from '@/lib/utils';
+
 import { CreateStaffProvider } from '../add/context/CreateStaffProvider';
+import CreateStaff from '../add/CreateStaff';
 
 type Props = {
   staffType: StaffType;
@@ -15,6 +17,7 @@ type Props = {
     React.SetStateAction<{ current: number; pageSize: number }>
   >;
 };
+
 const StaffActions: React.FC<Props> = ({
   layoutTab,
   setLayoutTab,

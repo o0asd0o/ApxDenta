@@ -1,8 +1,10 @@
-import { SearchInput } from '@/components/SearchInput';
 import { Button } from '@repo/ui/components';
 import { Plus } from 'lucide-react';
+import type React from 'react';
 
-export const SearchBox = () => {
+import { SearchInput } from '@/components/SearchInput';
+
+export const SearchBox: React.FC = () => {
   return (
     <div className="max-w-[340px] gap-2 hidden md:flex">
       <SearchInput placeholder="Search for anything here..." />
@@ -12,3 +14,5 @@ export const SearchBox = () => {
     </div>
   );
 };
+
+export default SearchBox;

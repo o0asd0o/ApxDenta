@@ -1,7 +1,8 @@
-import { useTRPC } from '@/lib/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
 
 const GenStaffSSeeder: React.FC = () => {
   const trpc = useTRPC();
@@ -29,6 +30,7 @@ const GenStaffSSeeder: React.FC = () => {
       },
     }),
   );
+
   if (
     import.meta.env.VITE_ENABLE_SEEDERS === '0' ||
     treatments?.data.length !== 0

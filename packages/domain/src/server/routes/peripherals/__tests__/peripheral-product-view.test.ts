@@ -1,5 +1,9 @@
+import assert from 'node:assert/strict';
+
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createDb, type DatabaseInstance } from '@/db';
+
+import { type DatabaseInstance, createDb } from '@/db';
+
 import { insertPeripheralProduct } from '../handlers/db-operations/commands/insert-peripheral-product.command';
 import { insertPeripheralSet } from '../handlers/db-operations/commands/insert-peripheral-set.command';
 import {
@@ -17,7 +21,13 @@ const TEST_SKU_PREFIX = 'TEST-VIEW-T5-';
 const TEST_UNIT_PREFIX = 'TEST-VIEW-UNIT-';
 const RUN_ID = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
 
+const unitIds = <T extends { id: string }>(
+  units: readonly T[],
+  take: number,
+): string[] => units.slice(0, take).map((unit) => unit.id);
+
 let db: DatabaseInstance;
+
 let reservationSeed: {
   staffId: string;
   patientId: string;
@@ -30,6 +40,7 @@ const createdSetIds: string[] = [];
 const createdUnitIds: string[] = [];
 
 const dbUrl = process.env.SERVER_POSTGRES_URL;
+
 if (!dbUrl) {
   throw new Error(
     'SERVER_POSTGRES_URL is not set. Run tests with `bun run test` from packages/domain so dotenv-cli loads .env.local.',
@@ -90,6 +101,7 @@ const createSetForTest = async (suffix: string, unitIds: string[] = []) => {
   });
 
   createdSetIds.push(created.id);
+
   return created;
 };
 
@@ -120,6 +132,7 @@ const createReservationForSet = async (
     .executeTakeFirstOrThrow();
 
   createdReservationIds.push(created.id);
+
   return created;
 };
 
@@ -149,31 +162,35 @@ afterAll(async () => {
       .where('Reservation.id', 'in', createdReservationIds)
       .execute();
   }
+
   if (createdUnitIds.length > 0) {
     await db
       .deleteFrom('PeripheralUnit')
       .where('PeripheralUnit.id', 'in', createdUnitIds)
       .execute();
   }
+
   if (createdProductIds.length > 0) {
     await db
       .deleteFrom('Peripheral')
       .where('Peripheral.id', 'in', createdProductIds)
       .execute();
   }
+
   if (createdSetIds.length > 0) {
     await db
       .deleteFrom('PeripheralSet')
       .where('PeripheralSet.id', 'in', createdSetIds)
       .execute();
   }
+
   await db.destroy();
 });
 
 describe('getPeripheralProductView', () => {
   it('product with assigned unit and reservation returns assigned set + bounded reservation summary', async () => {
     const { product, units } = await createProductForTest('assigned', 1);
-    const set = await createSetForTest('assigned', [units[0]!.id]);
+    const set = await createSetForTest('assigned', unitIds(units, 1));
 
     const createdReservations = await Promise.all(
       Array.from({ length: 12 }, (_, index) =>
@@ -191,20 +208,31 @@ describe('getPeripheralProductView', () => {
       organizationId: ORG_ID,
     });
 
-    expect(row).toBeDefined();
+    assert(row, 'expected the peripheral product view row');
 
-    const decorated = decoratePeripheralProductView(row!);
-    expect(decorated.units[0]?.assignedSet).toMatchObject({ id: set.id, name: set.name });
+    const decorated = decoratePeripheralProductView(row);
+    expect(decorated.units[0]?.assignedSet).toMatchObject({
+      id: set.id,
+      name: set.name,
+    });
     expect(decorated.assignedUnits).toBe(1);
     expect(decorated.unassignedUnits).toBe(0);
     expect(decorated.displayStatus).toBe('USED');
     expect(decorated.reservationCount).toBe(12);
     expect(decorated.reservationPreview).toHaveLength(10);
-    expect(decorated.reservationPreview[0]?.startTime.getTime()).toBeGreaterThanOrEqual(
+    expect(
+      decorated.reservationPreview[0]?.startTime.getTime(),
+    ).toBeGreaterThanOrEqual(
       decorated.reservationPreview[1]?.startTime.getTime() ?? 0,
     );
-    expect(decorated.reservationPreview.every((reservation) => reservation.peripheralSetId === set.id)).toBe(true);
-    expect(decorated.reservationPreview.map((reservation) => reservation.id)).toEqual(
+    expect(
+      decorated.reservationPreview.every(
+        (reservation) => reservation.peripheralSetId === set.id,
+      ),
+    ).toBe(true);
+    expect(
+      decorated.reservationPreview.map((reservation) => reservation.id),
+    ).toEqual(
       createdReservations
         .sort((a, b) => b.startTime.getTime() - a.startTime.getTime())
         .slice(0, 10)
@@ -229,9 +257,9 @@ describe('getPeripheralProductView', () => {
       organizationId: ORG_ID,
     });
 
-    expect(row).toBeDefined();
+    assert(row, 'expected the peripheral product view row');
 
-    const decorated = decoratePeripheralProductView(row!);
+    const decorated = decoratePeripheralProductView(row);
     expect(decorated.totalUnits).toBe(2);
     expect(decorated.assignedUnits).toBe(0);
     expect(decorated.unassignedUnits).toBe(2);
@@ -252,7 +280,7 @@ describe('getPeripheralProductView', () => {
 
   it('duplicate reservations are not duplicated in preview if multiple units share same set path', async () => {
     const { product, units } = await createProductForTest('dedupe', 2);
-    const set = await createSetForTest('dedupe', [units[0]!.id, units[1]!.id]);
+    const set = await createSetForTest('dedupe', unitIds(units, 2));
     const reservationA = await createReservationForSet(set.id, 'dedupe-a', 24);
     const reservationB = await createReservationForSet(set.id, 'dedupe-b', 48);
 
@@ -261,11 +289,11 @@ describe('getPeripheralProductView', () => {
       organizationId: ORG_ID,
     });
 
-    expect(row).toBeDefined();
+    assert(row, 'expected the peripheral product view row');
 
-    const previewIds = decoratePeripheralProductView(row!).reservationPreview.map(
-      (reservation) => reservation.id,
-    );
+    const previewIds = decoratePeripheralProductView(
+      row,
+    ).reservationPreview.map((reservation) => reservation.id);
 
     expect(previewIds).toHaveLength(2);
     expect(new Set(previewIds).size).toBe(2);
@@ -274,16 +302,16 @@ describe('getPeripheralProductView', () => {
 
   it('product with assigned unit on a set that has no reservations returns empty preview and count 0', async () => {
     const { product, units } = await createProductForTest('no-resv', 1);
-    await createSetForTest('no-resv', [units[0]!.id]);
+    await createSetForTest('no-resv', unitIds(units, 1));
 
     const row = await getPeripheralProductView(db, {
       id: product.id,
       organizationId: ORG_ID,
     });
 
-    expect(row).toBeDefined();
+    assert(row, 'expected the peripheral product view row');
 
-    const decorated = decoratePeripheralProductView(row!);
+    const decorated = decoratePeripheralProductView(row);
     expect(decorated.assignedUnits).toBe(1);
     expect(decorated.unassignedUnits).toBe(0);
     expect(decorated.displayStatus).toBe('USED');

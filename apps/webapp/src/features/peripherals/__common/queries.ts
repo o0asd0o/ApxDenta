@@ -1,9 +1,11 @@
-import type { useTRPC } from '@/lib/trpc';
 import type { QueryClient } from '@tanstack/react-query';
+
+import type { useTRPC } from '@/lib/trpc';
 
 export const peripheralInventoryListQueryKey = [
   'peripheralInventoryList',
 ] as const;
+
 export const managedPeripheralSetListQueryKey = [
   'managedPeripheralSetList',
 ] as const;
@@ -18,7 +20,6 @@ const invalidateQueryKeys = async (
     queryKeys.map((queryKey) =>
       queryClient.invalidateQueries({
         queryKey,
-        // The app disables refetchOnMount, including lists behind routed forms.
         refetchType: 'all',
       }),
     ),

@@ -1,4 +1,5 @@
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
+
 import type { GetAssignablePeripheralUnitsParams } from '../../get-assignable-peripheral-units';
 
 export function getAssignablePeripheralUnits({
@@ -23,6 +24,7 @@ export function getAssignablePeripheralUnits({
     .where('u.isActive', '=', true)
     .where('u.lifecycleStatus', '=', 'ACTIVE')
     .where('u.peripheralSetId', 'is', null);
+
   if (input.search) {
     const match = `%${input.search}%`;
     query = query.where((eb) =>
@@ -33,6 +35,7 @@ export function getAssignablePeripheralUnits({
       ]),
     );
   }
+
   return executeWithOffsetPagination(
     query.orderBy('p.name').orderBy('u.identifier').orderBy('u.id'),
     {

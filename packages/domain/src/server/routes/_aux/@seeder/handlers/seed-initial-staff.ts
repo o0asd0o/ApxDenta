@@ -1,7 +1,8 @@
-import type { HandlerType } from '@/server/types';
-import { GET_DETAULT_DATES } from '@/server/utils/helpers';
 import { faker } from '@faker-js/faker';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+import { GET_DETAULT_DATES } from '@/server/utils/helpers';
 
 const inputSchema = z.object({
   count: z.number().min(1).max(50).default(30),
@@ -64,6 +65,7 @@ const handler = async ({ input, ctx }: Params) => {
       'FULL_TIME',
       'PART_TIME',
     ] as const);
+
     const status = faker.helpers.arrayElement([
       'ACTIVE',
       'INACTIVE',
@@ -73,7 +75,6 @@ const handler = async ({ input, ctx }: Params) => {
       'SUSPENDED',
     ] as const);
 
-    // Create staff
     const staff = await ctx.db
       .insertInto('Staff')
       .values({
@@ -95,12 +96,10 @@ const handler = async ({ input, ctx }: Params) => {
 
     createdIds.push(staff.id);
 
-    // Create work schedules (Mon-Sat)
     const workDays: Array<
       'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY'
     > = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
 
-    // Randomly select 4-6 working days
     const selectedDays = faker.helpers.arrayElements(
       workDays,
       faker.number.int({ min: 4, max: 6 }),
@@ -133,7 +132,6 @@ const handler = async ({ input, ctx }: Params) => {
         .execute();
     }
 
-    // Assign to some treatments if doctor
     if (staffType === 'DOCTOR') {
       const treatments = await ctx.db
         .selectFrom('Treatment')
@@ -151,7 +149,6 @@ const handler = async ({ input, ctx }: Params) => {
         );
 
         for (const treatment of selectedTreatments) {
-          // Insert into the many-to-many relationship table
           await ctx.db
             .insertInto('_StaffAssignedTreatment')
             .values({
@@ -171,4 +168,4 @@ const handler = async ({ input, ctx }: Params) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

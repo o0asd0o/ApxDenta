@@ -1,9 +1,10 @@
 import React from 'react';
 
-interface Props {
+type Props = {
   email?: string;
   phone: string;
-}
+};
+
 export const Contact: React.FC<Props> = ({ email, phone }) => {
   return (
     <div className="flex flex-col gap-1">
@@ -21,3 +22,5 @@ export const Contact: React.FC<Props> = ({ email, phone }) => {
     </div>
   );
 };
+
+export default Contact;

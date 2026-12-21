@@ -10,13 +10,13 @@
     "paths": {
       "@/*": ["./src/*"],
       "~/lib/*": ["./lib/*"],
-      "~/prisma/*": ["./prisma/*"],
+      "~/prisma/*": ["./prisma/*"]
     }
   },
   "include": ["src/**/*", "lib", "prisma"],
   "references": [
-      {
-         "path": "../../packages/domain"
-      }
-   ]
+    {
+      "path": "../../packages/domain"
+    }
+  ]
 }

@@ -1,9 +1,9 @@
-// import Header from '@/components/Header';
+import type { QueryClient } from '@tanstack/react-query';
+import { Outlet, createRootRouteWithContext } from '@tanstack/react-router';
+
 import NotFound from '@/features/not-found/NotFound';
 import type { useSession } from '@/lib/auth-client';
 import type { useTRPC, useTRPCClient } from '@/lib/trpc';
-import type { QueryClient } from '@tanstack/react-query';
-import { Outlet, createRootRouteWithContext } from '@tanstack/react-router';
 
 interface MyRouterContext {
   queryClient: QueryClient;

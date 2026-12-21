@@ -1,18 +1,31 @@
 import { Slot } from '@radix-ui/react-slot';
-import * as Stepperize from '@stepperize/react';
-import { type VariantProps, cva } from 'class-variance-authority';
-import * as React from 'react';
-
 import { Button } from '@repo/ui/components';
 import { cn } from '@repo/ui/lib/utils';
+import * as Stepperize from '@stepperize/react';
+import * as React from 'react';
+
+import { CircleStepIndicator } from './stepper-circle-step-indicator';
+import { classForNavigationList } from './stepper-classes';
+import { Description } from './stepper-description';
+import {
+  getStepState,
+  onStepKeyDown,
+  scrollIntoStepperPanel,
+  useStepChildren,
+} from './stepper-helpers';
+import { StepperSeparator } from './stepper-separator';
+import { Title } from './stepper-title';
+import type { Stepper } from './stepper-types';
 
 const StepperContext = React.createContext<Stepper.ConfigProps | null>(null);
 
 const useStepperProvider = (): Stepper.ConfigProps => {
   const context = React.useContext(StepperContext);
+
   if (!context) {
     throw new Error('useStepper must be used within a StepperProvider.');
   }
+
   return context;
 };
 
@@ -32,13 +45,25 @@ const defineStepper = <const Steps extends Stepperize.Step[]>(
   }) => {
     const methods = useStepper();
 
+    const renderChildren = () => {
+      if (children instanceof Function) {
+        const render = children as (props: {
+          methods: Stepperize.Stepper<Steps>;
+        }) => React.ReactNode;
+
+        return render({ methods });
+      }
+
+      return children;
+    };
+
     return (
       <div
         date-component="stepper"
         className={cn('w-full', className)}
         {...props}
       >
-        {typeof children === 'function' ? children({ methods }) : children}
+        {renderChildren()}
       </div>
     );
   };
@@ -76,6 +101,7 @@ const defineStepper = <const Steps extends Stepperize.Step[]>(
         ...props
       }) => {
         const { variant } = useStepperProvider();
+
         return (
           <nav
             date-component="stepper-navigation"
@@ -222,8 +248,9 @@ const defineStepper = <const Steps extends Stepperize.Step[]>(
           </>
         );
       },
-      Title,
-      Description,
+      Title: Title as Stepper.DefineProps<Steps>['Stepper']['Title'],
+      Description:
+        Description as Stepper.DefineProps<Steps>['Stepper']['Description'],
       Panel: ({ children, asChild, ...props }) => {
         const Comp = asChild ? Slot : 'div';
         const { tracking } = useStepperProvider();
@@ -240,6 +267,7 @@ const defineStepper = <const Steps extends Stepperize.Step[]>(
       },
       Controls: ({ children, className, asChild, ...props }) => {
         const Comp = asChild ? Slot : 'div';
+
         return (
           <Comp
             date-component="stepper-controls"
@@ -252,278 +280,6 @@ const defineStepper = <const Steps extends Stepperize.Step[]>(
       },
     },
   };
-};
-
-const Title = ({
-  children,
-  className,
-  asChild,
-  ...props
-}: React.ComponentProps<'h4'> & { asChild?: boolean }) => {
-  const Comp = asChild ? Slot : 'h4';
-
-  return (
-    <Comp
-      date-component="stepper-step-title"
-      className={cn('text-base font-medium', className)}
-      {...props}
-    >
-      {children}
-    </Comp>
-  );
-};
-
-const Description = ({
-  children,
-  className,
-  asChild,
-  ...props
-}: React.ComponentProps<'p'> & { asChild?: boolean }) => {
-  const Comp = asChild ? Slot : 'p';
-
-  return (
-    <Comp
-      date-component="stepper-step-description"
-      className={cn('text-sm text-muted-foreground', className)}
-      {...props}
-    >
-      {children}
-    </Comp>
-  );
-};
-
-const StepperSeparator = ({
-  orientation,
-  isLast,
-  labelOrientation,
-  state,
-  disabled,
-}: {
-  isLast: boolean;
-  state: string;
-  disabled?: boolean;
-} & VariantProps<typeof classForSeparator>) => {
-  if (isLast) {
-    return null;
-  }
-  return (
-    <div
-      date-component="stepper-separator"
-      data-orientation={orientation}
-      data-state={state}
-      data-disabled={disabled}
-      className={classForSeparator({ orientation, labelOrientation })}
-    />
-  );
-};
-
-const CircleStepIndicator = ({
-  currentStep,
-  totalSteps,
-  size = 80,
-  strokeWidth = 6,
-}: Stepper.CircleStepIndicatorProps) => {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = radius * 2 * Math.PI;
-  const fillPercentage = (currentStep / totalSteps) * 100;
-  const dashOffset = circumference - (circumference * fillPercentage) / 100;
-  return (
-    <div
-      date-component="stepper-step-indicator"
-      role="progressbar"
-      aria-valuenow={currentStep}
-      aria-valuemin={1}
-      aria-valuemax={totalSteps}
-      tabIndex={-1}
-      className="relative inline-flex items-center justify-center"
-    >
-      <svg width={size} height={size}>
-        <title>Step Indicator</title>
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          className="text-muted-foreground"
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          strokeDashoffset={dashOffset}
-          className="text-primary transition-all duration-300 ease-in-out"
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
-      </svg>
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-sm font-medium" aria-live="polite">
-          {currentStep} of {totalSteps}
-        </span>
-      </div>
-    </div>
-  );
-};
-
-const classForNavigationList = cva('flex gap-2', {
-  variants: {
-    variant: {
-      horizontal: 'flex-row items-center justify-between',
-      vertical: 'flex-col',
-      circle: 'flex-row items-center justify-between',
-    },
-  },
-});
-
-const classForSeparator = cva(
-  [
-    'bg-muted',
-    'data-[state=completed]:bg-primary data-[disabled]:opacity-50',
-    'transition-all duration-300 ease-in-out',
-  ],
-  {
-    variants: {
-      orientation: {
-        horizontal: 'h-0.5 flex-1',
-        vertical: 'h-full w-0.5',
-      },
-      labelOrientation: {
-        vertical:
-          'absolute left-[calc(50%+30px)] right-[calc(-50%+20px)] top-5 block shrink-0',
-      },
-    },
-  },
-);
-
-function scrollIntoStepperPanel(
-  node: HTMLDivElement | null,
-  tracking?: boolean,
-) {
-  if (tracking) {
-    node?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-}
-
-const useStepChildren = (children: React.ReactNode) => {
-  return React.useMemo(() => extractChildren(children), [children]);
-};
-
-const extractChildren = (children: React.ReactNode) => {
-  const childrenArray = React.Children.toArray(children);
-  const map = new Map<string, React.ReactNode>();
-
-  for (const child of childrenArray) {
-    if (React.isValidElement(child)) {
-      if (child.type === Title) {
-        map.set('title', child);
-      } else if (child.type === Description) {
-        map.set('description', child);
-      } else {
-        map.set('panel', child);
-      }
-    }
-  }
-
-  return map;
-};
-
-const onStepKeyDown = (
-  e: React.KeyboardEvent<HTMLButtonElement>,
-  nextStep: Stepperize.Step,
-  prevStep: Stepperize.Step,
-) => {
-  const { key } = e;
-  const directions = {
-    next: ['ArrowRight', 'ArrowDown'],
-    prev: ['ArrowLeft', 'ArrowUp'],
-  };
-
-  if (directions.next.includes(key) || directions.prev.includes(key)) {
-    const direction = directions.next.includes(key) ? 'next' : 'prev';
-    const step = direction === 'next' ? nextStep : prevStep;
-
-    if (!step) {
-      return;
-    }
-
-    const stepElement = document.getElementById(`step-${step.id}`);
-    if (!stepElement) {
-      return;
-    }
-
-    const isActive =
-      stepElement.parentElement?.getAttribute('data-state') !== 'inactive';
-    if (isActive || direction === 'prev') {
-      stepElement.focus();
-    }
-  }
-};
-
-const getStepState = (currentIndex: number, stepIndex: number) => {
-  if (currentIndex === stepIndex) {
-    return 'active';
-  }
-  if (currentIndex > stepIndex) {
-    return 'completed';
-  }
-  return 'inactive';
-};
-
-namespace Stepper {
-  export type StepperVariant = 'horizontal' | 'vertical' | 'circle';
-  export type StepperLabelOrientation = 'horizontal' | 'vertical';
-
-  export type ConfigProps = {
-    variant?: StepperVariant;
-    labelOrientation?: StepperLabelOrientation;
-    tracking?: boolean;
-  };
-
-  export type DefineProps<Steps extends Stepperize.Step[]> = Omit<
-    Stepperize.StepperReturn<Steps>,
-    'Scoped'
-  > & {
-    Stepper: {
-      Provider: (
-        props: Omit<Stepperize.ScopedProps<Steps>, 'children'> &
-          Omit<React.ComponentProps<'div'>, 'children'> &
-          Stepper.ConfigProps & {
-            children:
-              | React.ReactNode
-              | ((props: {
-                  methods: Stepperize.Stepper<Steps>;
-                }) => React.ReactNode);
-          },
-      ) => React.ReactElement;
-      Navigation: (props: React.ComponentProps<'nav'>) => React.ReactElement;
-      Step: (
-        props: React.ComponentProps<'button'> & {
-          of: Stepperize.Get.Id<Steps>;
-          icon?: React.ReactNode;
-        },
-      ) => React.ReactElement;
-      Title: (props: AsChildProps<'h4'>) => React.ReactElement;
-      Description: (props: AsChildProps<'p'>) => React.ReactElement;
-      Panel: (props: AsChildProps<'div'>) => React.ReactElement;
-      Controls: (props: AsChildProps<'div'>) => React.ReactElement;
-    };
-  };
-
-  export type CircleStepIndicatorProps = {
-    currentStep: number;
-    totalSteps: number;
-    size?: number;
-    strokeWidth?: number;
-  };
-}
-
-type AsChildProps<T extends React.ElementType> = React.ComponentProps<T> & {
-  asChild?: boolean;
 };
 
 export { defineStepper };

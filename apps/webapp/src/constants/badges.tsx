@@ -1,3 +1,13 @@
+import type {
+  EmploymentType,
+  PatientStatus,
+  ReservationStatus,
+  StaffStatus,
+  TreatmentStatus,
+  TreatmentVisitType,
+} from '@repo/domain/db';
+import type React from 'react';
+
 import {
   CancelledBadge,
   CompletedBadge,
@@ -29,15 +39,6 @@ import {
   TreatmentInactiveBadge,
   TreatmentSampleBadge,
 } from '@/components/badges/VisityType';
-import type {
-  EmploymentType,
-  PatientStatus,
-  ReservationStatus,
-  StaffStatus,
-  TreatmentStatus,
-  TreatmentVisitType,
-} from '@repo/domain/db';
-import type React from 'react';
 
 export const EMPLOYMENT_TYPE_BADGES: Record<EmploymentType, React.ReactNode> = {
   FULL_TIME: <FullTimeBadge />,

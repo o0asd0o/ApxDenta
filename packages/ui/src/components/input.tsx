@@ -1,46 +1,31 @@
-// Tremor Input [v1.0.5]
-
 import { useMask } from '@react-input/mask';
 import { RiEyeFill, RiEyeOffFill, RiSearchLine } from '@remixicon/react';
+import { cn, focusInput, focusRing, hasErrorInput } from '@repo/ui/lib/utils';
 import React from 'react';
 import { type VariantProps, tv } from 'tailwind-variants';
 
-import { cn, focusInput, focusRing, hasErrorInput } from '@repo/ui/lib/utils';
-
 const inputStyles = tv({
   base: [
-    // base
     'relative block w-full appearance-none rounded-sm border px-2.5 py-2 outline-none transition text-sm sm:text-md',
-    // border color
     'border-gray-300 dark:border-gray-800',
-    // text color
     'text-gray-900 dark:text-gray-50',
-    // placeholder color
     'placeholder-gray-400 dark:placeholder-gray-500',
-    // background color
     'bg-white dark:bg-gray-950',
-    // disabled
     'disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400',
     'disabled:dark:border-gray-700 disabled:dark:bg-gray-800 disabled:dark:text-gray-500',
-    // file
     [
       'file:-my-2 file:-ml-2.5 file:cursor-pointer file:rounded-l-[5px] file:rounded-r-none file:border-0 file:px-3 file:py-2 file:outline-none focus:outline-none disabled:pointer-events-none file:disabled:pointer-events-none',
       'file:border-solid file:border-gray-300 file:bg-gray-50 file:text-gray-500 file:hover:bg-gray-100 file:dark:border-gray-800 file:dark:bg-gray-950 file:hover:dark:bg-gray-900/20 file:disabled:dark:border-gray-700',
       'file:[border-inline-end-width:1px] file:[margin-inline-end:0.75rem]',
       'file:disabled:bg-gray-100 file:disabled:text-gray-500 file:disabled:dark:bg-gray-800',
     ],
-    // focus
     focusInput,
-    // invalid (optional)
-    // "aria-[invalid=true]:dark:ring-red-400/20 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-200 aria-[invalid=true]:border-red-500 invalid:ring-2 invalid:ring-red-200 invalid:border-red-500"
-    // remove search cancel button (optional)
     '[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden',
   ],
   variants: {
     hasError: {
       true: hasErrorInput,
     },
-    // number input
     enableStepper: {
       false:
         '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
@@ -48,16 +33,16 @@ const inputStyles = tv({
   },
 });
 
-interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement>,
-    VariantProps<typeof inputStyles> {
-  inputClassName?: string;
-  icon?: React.JSX.Element;
-  suffix?: React.JSX.Element;
-  masked?: boolean;
-}
+type Props = React.InputHTMLAttributes<HTMLInputElement> &
+  VariantProps<typeof inputStyles> & {
+    inputClassName?: string;
+    icon?: React.JSX.Element;
+    suffix?: React.JSX.Element;
+    masked?: boolean;
+    ref?: React.Ref<HTMLInputElement>;
+  };
 
-function Input({
+const Input: React.FC<Props> = ({
   className,
   inputClassName,
   hasError,
@@ -68,24 +53,23 @@ function Input({
   masked = false,
   ref,
   ...props
-}: InputProps & { ref?: React.Ref<HTMLInputElement> }) {
+}) => {
   const [typeState, setTypeState] = React.useState(type);
 
   const isPassword = type === 'password';
   const isSearch = type === 'search';
   const isTel = type === 'tel';
 
-  // Philippine phone number mask: +63 XXX XXX XXXX
   const phoneMaskRef = useMask({
     mask: '+63 ___ ___ ____',
     replacement: { _: /\d/ },
   });
 
-  // Combine refs for masked input
   const inputRef = React.useMemo(() => {
     if (masked && isTel) {
       return phoneMaskRef;
     }
+
     return ref;
   }, [masked, isTel, phoneMaskRef, ref]);
 
@@ -94,9 +78,7 @@ function Input({
       {icon && (
         <div
           className={cn(
-            // base
             'pointer-events-none absolute bottom-0 left-3 flex h-full items-center justify-center',
-            // text color
             'text-gray-600 dark:text-gray-600',
             'z-1',
           )}
@@ -127,9 +109,7 @@ function Input({
       {isSearch && (
         <div
           className={cn(
-            // base
             'pointer-events-none absolute bottom-0 left-3 flex h-full items-center justify-center',
-            // text color
             'text-gray-400 dark:text-gray-600',
           )}
         >
@@ -150,11 +130,8 @@ function Input({
             tabIndex={-1}
             aria-label="Change password visibility"
             className={cn(
-              // base
               'h-fit w-fit rounded-sm outline-none transition-all',
-              // text
               'text-gray-400 dark:text-gray-600',
-              // hover
               'hover:text-gray-500 hover:dark:text-gray-500',
               focusRing,
             )}
@@ -176,8 +153,8 @@ function Input({
       )}
     </div>
   );
-}
+};
 
 Input.displayName = 'Input';
 
-export { Input, inputStyles, type InputProps };
+export { Input, type Props as InputProps, inputStyles };

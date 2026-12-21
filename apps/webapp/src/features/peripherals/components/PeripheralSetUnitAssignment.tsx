@@ -1,8 +1,9 @@
 import { Button } from '@repo/ui/components';
 import { Plus, Undo2, Unlink } from 'lucide-react';
+import type React from 'react';
+
 import type { SetUnit } from '../__set-types';
 import { SectionHeading } from '../add/components/SectionHeading';
-
 import { SetUnitLabel } from './SetUnitLabel';
 
 type Props = {
@@ -12,17 +13,19 @@ type Props = {
   onChange: (units: SetUnit[]) => void;
   disabled: boolean;
 };
-export function PeripheralSetUnitAssignment({
+
+export const PeripheralSetUnitAssignment: React.FC<Props> = ({
   units,
   original,
   onChange,
   onAssign,
   disabled,
-}: Props) {
+}) => {
   const selected = new Set(units.map((unit) => unit.id));
   const saved = new Set(original.map((unit) => unit.id));
   const added = units.filter((unit) => !saved.has(unit.id));
   const rows = [...original, ...added];
+
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -54,6 +57,7 @@ export function PeripheralSetUnitAssignment({
         <ul className="divide-y">
           {rows.map((unit) => {
             const assigned = selected.has(unit.id);
+
             return (
               <li
                 key={unit.id}
@@ -101,4 +105,6 @@ export function PeripheralSetUnitAssignment({
       )}
     </section>
   );
-}
+};
+
+export default PeripheralSetUnitAssignment;

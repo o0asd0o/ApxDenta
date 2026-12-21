@@ -40,7 +40,6 @@ export const getStaffOverviewStats = async (
   db: DatabaseInstance,
   staffId: string,
 ): Promise<StaffOverviewStats> => {
-  // Get total appointments count
   const appointmentsResult = await db
     .selectFrom('Reservation')
     .select((eb) => eb.fn.countAll<number>().as('count'))
@@ -50,7 +49,6 @@ export const getStaffOverviewStats = async (
 
   const totalAppointments = Number(appointmentsResult?.count || 0);
 
-  // Get active patients count (unique patients with appointments)
   const patientsResult = await db
     .selectFrom('Reservation')
     .select((eb) => eb.fn.count<number>('patientId').distinct().as('count'))
@@ -60,7 +58,6 @@ export const getStaffOverviewStats = async (
 
   const activePatients = Number(patientsResult?.count || 0);
 
-  // Get weekly working hours from WorkSchedule
   const workSchedules = await db
     .selectFrom('WorkSchedule')
     .select(['from', 'to'])
@@ -68,6 +65,7 @@ export const getStaffOverviewStats = async (
     .execute();
 
   let weeklyWorkingHours = 0;
+
   for (const schedule of workSchedules) {
     const fromTime = new Date(`1970-01-01T${schedule.from}`);
     const toTime = new Date(`1970-01-01T${schedule.to}`);
@@ -75,7 +73,6 @@ export const getStaffOverviewStats = async (
     weeklyWorkingHours += hours;
   }
 
-  // Get average rating from treatments this staff is assigned to
   const ratingsResult = await db
     .selectFrom('Rating')
     .innerJoin('Treatment', 'Treatment.id', 'Rating.treatmentId')
@@ -90,7 +87,6 @@ export const getStaffOverviewStats = async (
 
   const averageRating = Number(ratingsResult?.avgRating || 0);
 
-  // Get completion rate (DONE / total non-cancelled)
   const completedResult = await db
     .selectFrom('Reservation')
     .select((eb) => eb.fn.countAll<number>().as('count'))
@@ -109,6 +105,7 @@ export const getStaffOverviewStats = async (
 
   const completedCount = Number(completedResult?.count || 0);
   const totalCount = Number(totalNonCancelled?.count || 1);
+
   const completionRate =
     totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 

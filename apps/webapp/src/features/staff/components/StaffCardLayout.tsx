@@ -1,22 +1,26 @@
-import { useTRPCClient } from '@/lib/trpc';
 import { Loader, Separator } from '@repo/ui/components';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import React from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
+
+import { useTRPCClient } from '@/lib/trpc';
+
 import type { LayoutProps } from '../__types';
 import StaffCard from './StaffCard';
 
-const StaffCardLayout: React.FC<LayoutProps> = ({
+type Props = LayoutProps;
+
+const StaffCardLayout: React.FC<Props> = ({
   filters,
   pagination,
   sorting,
   type,
 }) => {
   const trpc = useTRPCClient();
+
   const {
     data: staffList = { pages: [], pageParams: [] },
     isLoading,
-    isFetchingNextPage,
     fetchNextPage,
     hasNextPage,
     refetch,
@@ -24,6 +28,7 @@ const StaffCardLayout: React.FC<LayoutProps> = ({
     queryKey: ['staffList', { filters, pagination, sorting, type }],
     queryFn: ({ pageParam = 1 }) => {
       console.log({ pageParam });
+
       return trpc.staffs.getAllStaffs.query({
         type,
         excludeTotalCount: true,

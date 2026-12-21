@@ -1,7 +1,9 @@
-import { cn } from '@/lib/utils';
 import { useDroppable } from '@dnd-kit/core';
 import { Plus } from 'lucide-react';
 import React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import type { ReservationAddSlot } from './__types';
 import { HOUR_HEIGHT } from './types';
 

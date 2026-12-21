@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils';
 import {
   Badge,
   Command,
@@ -13,6 +12,8 @@ import { Loader2, XIcon } from 'lucide-react';
 import * as React from 'react';
 import { useCallback, useMemo } from 'react';
 
+import { cn } from '@/lib/utils';
+
 type Item<T extends string> = { value: T; label: string };
 
 type Props<T extends string> = {
@@ -24,14 +25,14 @@ type Props<T extends string> = {
   placeholder?: string;
 };
 
-function MultiSelect<T extends string>({
+const multiSelect = <T extends string>({
   items,
   onSelect,
   onUnselect,
   selectedKeys = [],
   placeholder,
   loading,
-}: Props<T>) {
+}: Props<T>) => {
   const [open, setOpen] = React.useState(false);
   const [inputValue, setInputValue] = React.useState('');
 
@@ -133,6 +134,8 @@ function MultiSelect<T extends string>({
       </Command>
     </div>
   );
-}
+};
+
+const MultiSelect = multiSelect;
 
 export default MultiSelect;

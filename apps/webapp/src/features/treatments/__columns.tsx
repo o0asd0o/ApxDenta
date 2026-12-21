@@ -1,11 +1,13 @@
-import {
-  TREATMENT_STATUS_BADGES,
-  TREATMENT_TYPE_BADGES,
-} from '@/constants/badges';
 import type { TreatmentVisitType } from '@repo/domain/db';
 import { Checkbox } from '@repo/ui/components';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Star } from 'lucide-react';
+
+import {
+  TREATMENT_STATUS_BADGES,
+  TREATMENT_TYPE_BADGES,
+} from '@/constants/badges';
+
 import { RenderTreatmentActions } from './__renderers';
 import type { TreatmentColumnType } from './__types';
 
@@ -42,6 +44,7 @@ export const columns: ColumnDef<TreatmentColumnType>[] = [
       const status = row.original.status;
 
       const name = cell.getValue<string>();
+
       return (
         <span className="font-medium">
           {name}{' '}
@@ -56,6 +59,7 @@ export const columns: ColumnDef<TreatmentColumnType>[] = [
     cell: ({ row }) => {
       const treatment = row.original;
       const price = treatment.pricePerDuration * treatment.duration;
+
       const formattedPrice = new Intl.NumberFormat('en-PH', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -77,6 +81,7 @@ export const columns: ColumnDef<TreatmentColumnType>[] = [
 
       if (treatment.visitType === 'SINGLE_VISIT')
         return <span>= {treatment.duration} hour(s)</span>;
+
       return (
         <span className="font-medium">
           = {treatment.averageDuration || 1} hour(s){' '}
@@ -91,6 +96,7 @@ export const columns: ColumnDef<TreatmentColumnType>[] = [
     size: 80,
     cell: ({ cell }) => {
       const visitType = cell.getValue<TreatmentVisitType>();
+
       return <div className="py-2">{TREATMENT_TYPE_BADGES[visitType]}</div>;
     },
   },
@@ -108,6 +114,7 @@ export const columns: ColumnDef<TreatmentColumnType>[] = [
           </span>
         );
       }
+
       return <span className="text-sm">No ratings</span>;
     },
   },
@@ -116,6 +123,7 @@ export const columns: ColumnDef<TreatmentColumnType>[] = [
     header: 'Reviews',
     cell: ({ cell }) => {
       const reviews = cell.getValue<number | null>();
+
       return <span className="text-sm">{reviews || 0} Review(s)</span>;
     },
   },

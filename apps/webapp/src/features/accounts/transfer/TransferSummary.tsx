@@ -1,7 +1,10 @@
-import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
-import { cn } from '@/lib/utils';
 import { Button } from '@repo/ui/components';
 import { BadgeCheck } from 'lucide-react';
+import type React from 'react';
+
+import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
+import { cn } from '@/lib/utils';
+
 import { money, timestamp } from '../__helpers';
 import type { TransferReview } from '../__types';
 
@@ -14,7 +17,8 @@ type Props = {
   onClose: () => void;
   error?: string;
 };
-export function TransferSummary({
+
+export const TransferSummary: React.FC<Props> = ({
   review,
   completedAt,
   busy,
@@ -22,8 +26,9 @@ export function TransferSummary({
   onConfirm,
   onClose,
   error,
-}: Props) {
+}) => {
   const { input, from, to } = review;
+
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-12 pb-6 text-center sm:pt-20">
       <div className="mx-auto max-w-88">
@@ -130,4 +135,6 @@ export function TransferSummary({
       </div>
     </div>
   );
-}
+};
+
+export default TransferSummary;

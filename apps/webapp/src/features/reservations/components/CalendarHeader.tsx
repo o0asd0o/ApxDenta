@@ -1,4 +1,3 @@
-import FilterButton from '@/components/FilterButton';
 import {
   Button,
   Select,
@@ -12,9 +11,12 @@ import {
 } from '@repo/ui/components';
 import { Calendar, ChevronLeft, ChevronRight, Stethoscope } from 'lucide-react';
 import React from 'react';
+
+import FilterButton from '@/components/FilterButton';
+
 import type { Doctor, ViewMode } from './types';
 
-interface Props {
+type Props = {
   date: Date;
   viewMode: ViewMode;
   totalAppointments: number;
@@ -25,7 +27,7 @@ interface Props {
   onDoctorChange: (doctorId: string) => void;
   onFilterClick: () => void;
   hasFilters?: boolean;
-}
+};
 
 const CalendarHeader: React.FC<Props> = ({
   date,
@@ -54,17 +56,18 @@ const CalendarHeader: React.FC<Props> = ({
 
   const navigateDate = (direction: 'prev' | 'next') => {
     const newDate = new Date(date);
+
     if (viewMode === 'Day') {
       newDate.setDate(newDate.getDate() + (direction === 'next' ? 1 : -1));
     } else {
       newDate.setDate(newDate.getDate() + (direction === 'next' ? 7 : -7));
     }
+
     onDateChange(newDate);
   };
 
   return (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-      {/* Left section - Total appointments and navigation */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <div className="flex h-9 items-center gap-2 text-gray-600">
           <Calendar className="size-5 shrink-0" />
@@ -102,7 +105,6 @@ const CalendarHeader: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Right section - View mode and filters */}
       <div className="flex flex-wrap items-center gap-3">
         <Tabs
           value={viewMode}

@@ -1,3 +1,7 @@
+import { cn } from '@repo/ui/lib/utils';
+import React from 'react';
+import { toast } from 'sonner';
+
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import {
   List,
@@ -5,9 +9,7 @@ import {
   Root,
   TabContent,
 } from '@/components/tabs/NavigationTabs';
-import { cn } from '@repo/ui/lib/utils';
-import React from 'react';
-import { toast } from 'sonner';
+
 import { useUpdateModalVisibility } from '../__common/context/context';
 import { PATIENT_FORMS } from '../add/context/context';
 import UpdateBasicInfo from './forms/UpdateBasicInfo';

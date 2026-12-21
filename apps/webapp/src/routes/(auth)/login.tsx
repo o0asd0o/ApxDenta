@@ -1,6 +1,7 @@
-import { LoginForm } from '@/features/auth/LoginForm';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
+
+import { LoginForm } from '@/features/auth/LoginForm';
 
 const FALLBACK = '/dashboard';
 

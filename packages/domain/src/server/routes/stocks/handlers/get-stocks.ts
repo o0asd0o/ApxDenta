@@ -1,6 +1,8 @@
-import type { HandlerType } from '@/server/types';
 import { stockListFiltersSchema } from '@repo/schemas';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { getStocks } from './db-operations/queries/get-stocks.query';
 
 const inputSchema = stockListFiltersSchema.extend({
@@ -22,4 +24,4 @@ const handler = async (params: GetStocksParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

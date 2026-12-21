@@ -1,6 +1,8 @@
 import { Button } from '@repo/ui/components';
 import { ChevronDown, Plus } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
+
 import type {
   BankAccountPaymentMethod,
   PaymentMethodActions,
@@ -15,13 +17,13 @@ type Props = {
   showCreateAction?: boolean;
 };
 
-export function BankAccountsList({
+export const BankAccountsList: React.FC<Props> = ({
   title,
   accounts,
   actions,
   empty,
   showCreateAction = false,
-}: Props) {
+}) => {
   const [expanded, setExpanded] = useState(true);
 
   return (
@@ -75,4 +77,6 @@ export function BankAccountsList({
       )}
     </section>
   );
-}
+};
+
+export default BankAccountsList;

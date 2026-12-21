@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import { offsetPaginationInput } from '@/server/common/schemas';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { getAllTreatments } from './db-operations/queries/get-all-treatments.query';
 
 const inputSchema = z
@@ -14,10 +16,9 @@ const inputSchema = z
     treatmentIdIn: z.array(z.string()).optional(),
     staffId: z.string().optional(),
 
-    // sorting
     orderBy: z
       .object({
-        field: z.enum(['name', 'rating', 'review']), // add more if needed
+        field: z.enum(['name', 'rating', 'review']),
         direction: z.enum(['asc', 'desc']),
       })
       .optional(),
@@ -39,4 +40,4 @@ const handler = async (params: GetAllTreatmentsParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

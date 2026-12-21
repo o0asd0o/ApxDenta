@@ -1,4 +1,6 @@
 import type { ReservationStatus } from '@repo/domain/db';
+import { z } from 'zod';
+
 import type {
   OralHygieneHabitsFormValues,
   PeripheralSetOption,
@@ -110,10 +112,19 @@ type ApiPeripheralSet = {
   assignedUnits?: ApiPeripheralSetUnit[] | null;
 };
 
-const getAvatarUrl = (avatar: ApiAvatar) => {
-  if (!avatar) return undefined;
-  if (typeof avatar === 'string') return avatar;
-  return avatar.url ?? undefined;
+const avatarUrlSchema = z.union([
+  z.string().min(1),
+  z
+    .object({ url: z.string().nullish() })
+    .transform((avatar) => avatar.url ?? undefined),
+  z.null().transform(() => undefined),
+  z.undefined().transform(() => undefined),
+]);
+
+const getAvatarUrl = (avatar: ApiAvatar): string | undefined => {
+  const parsed = avatarUrlSchema.safeParse(avatar);
+
+  return parsed.success ? parsed.data : undefined;
 };
 
 const mapPatientOralHygieneHabits = (
@@ -191,6 +202,7 @@ export const formatTreatmentDuration = (durationMinutes: number) => {
   if (durationMinutes === HALF_HOUR_MINUTES) return '30m';
 
   const hours = durationMinutes / ONE_HOUR_MINUTES;
+
   const formattedHours = Number.isInteger(hours)
     ? String(hours)
     : hours.toFixed(1);
@@ -268,12 +280,14 @@ export const getDateAtTime = (date: Date, time: string) => {
   const [hour = '0', minute = '0'] = time.split(':');
   const nextDate = new Date(date);
   nextDate.setHours(Number(hour), Number(minute), 0, 0);
+
   return nextDate;
 };
 
 export const formatTimeValue = (date: Date) => {
   const hour = String(date.getHours()).padStart(2, '0');
   const minute = String(date.getMinutes()).padStart(2, '0');
+
   return `${hour}:${minute}`;
 };
 
@@ -281,6 +295,7 @@ export const formatDisplayTime = (value: string) => {
   const [hour = '0', minute = '0'] = value.split(':');
   const date = new Date();
   date.setHours(Number(hour), Number(minute), 0, 0);
+
   return date.toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',
@@ -291,6 +306,7 @@ export const formatDisplayTime = (value: string) => {
 export const addMinutes = (date: Date, minutes: number) => {
   const nextDate = new Date(date);
   nextDate.setMinutes(nextDate.getMinutes() + minutes);
+
   return nextDate;
 };
 
@@ -336,6 +352,7 @@ export const getReservationConflict = ({
 }: ReservationRangeValidationContext) => {
   return reservations.find((reservation) => {
     if (reservation.id === ignoredReservationId) return false;
+
     if (!isSameCalendarDay(reservation.startTime, startTime)) return false;
 
     if (peripheralSetId) {
@@ -363,6 +380,7 @@ export const isReservationRangeAvailable = (
   context: ReservationRangeValidationContext,
 ) => {
   if (context.endTime <= context.startTime) return false;
+
   if (crossesBreakTime(context.startTime, context.startTime, context.endTime)) {
     return false;
   }
@@ -455,6 +473,7 @@ export const getMockTreatmentOptions = (
 
   for (const reservation of reservations) {
     const treatment = reservation.treatment;
+
     const duration =
       durationsByName.get(treatment.name) ??
       reservation.duration ??

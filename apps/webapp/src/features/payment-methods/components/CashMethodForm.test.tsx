@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+
 import type { AvailableClinicAccount, CashPaymentMethod } from '../__types';
 import { CashMethodForm } from './CashMethodForm';
 

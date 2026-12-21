@@ -1,10 +1,12 @@
-import PillTabs from '@/components/PillTabs';
-import type { PaginationState } from '@/components/__types';
-import { cn } from '@/lib/utils';
 import { LayoutGrid, ListIcon } from 'lucide-react';
 import type React from 'react';
-import CreatePatient from '../add/CreatePatient';
+
+import type { PaginationState } from '@/components/__types';
+import PillTabs from '@/components/PillTabs';
+import { cn } from '@/lib/utils';
+
 import { CreatePatientProvider } from '../add/context/CreatePatientProvider';
+import CreatePatient from '../add/CreatePatient';
 
 type Props = {
   className?: string;

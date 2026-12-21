@@ -8,15 +8,15 @@ import {
 } from '@repo/ui/components';
 import React from 'react';
 
-interface DeletePatientDialogProps {
+type Props = {
   open: boolean;
   loading: boolean;
   setOpen: (open: boolean) => void;
   onDelete: () => void;
   patientName?: string;
-}
+};
 
-const DeletePatientDialog: React.FC<DeletePatientDialogProps> = ({
+const DeletePatientDialog: React.FC<Props> = ({
   open,
   loading,
   setOpen,

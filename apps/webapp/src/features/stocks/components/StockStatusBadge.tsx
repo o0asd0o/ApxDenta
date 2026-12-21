@@ -1,10 +1,17 @@
-import { cn } from '@/lib/utils';
 import { Badge } from '@repo/ui/components';
 import type React from 'react';
-import { STOCK_STATUS_COLOR_STYLES, formatStockStatusLabel } from '../__helpers';
+
+import { cn } from '@/lib/utils';
+
+import {
+  STOCK_STATUS_COLOR_STYLES,
+  formatStockStatusLabel,
+} from '../__helpers';
 import type { StockStatusBadgeProps } from '../__types';
 
-export const StockStatusBadge: React.FC<StockStatusBadgeProps> = ({
+type Props = StockStatusBadgeProps;
+
+export const StockStatusBadge: React.FC<Props> = ({
   status,
   className,
   showDot = true,
@@ -20,8 +27,12 @@ export const StockStatusBadge: React.FC<StockStatusBadgeProps> = ({
         className,
       )}
     >
-      {showDot ? <span className={cn('size-1.5 rounded-full', styles.dotClassName)} /> : null}
+      {showDot ? (
+        <span className={cn('size-1.5 rounded-full', styles.dotClassName)} />
+      ) : null}
       {formatStockStatusLabel(status)}
     </Badge>
   );
 };
+
+export default StockStatusBadge;

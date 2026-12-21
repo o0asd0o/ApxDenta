@@ -2,12 +2,14 @@ import {
   STOCK_ORDER_STATUS_LABELS,
   normalizeFiniteNumber,
 } from '@repo/domain/stock-order';
+
 export {
   STOCK_ORDER_STATUS_LABELS,
   calculateStockOrderLineTotal,
   calculateStockOrderTotals,
   formatStockCurrency,
 } from '@repo/domain/stock-order';
+
 import {
   type StockCategory,
   type StockOrderStatus,
@@ -16,6 +18,7 @@ import {
   stockOrderStatusSchema,
   stockStatusSchema,
 } from '@repo/schemas';
+
 import type {
   StockCategoryOption,
   StockInventorySummary,
@@ -39,6 +42,7 @@ const buildLabelMap = <TKey extends string>(values: readonly TKey[]) => {
   return values.reduce(
     (acc, value) => {
       acc[value] = titleCaseFromEnum(value);
+
       return acc;
     },
     {} as Record<TKey, string>,
@@ -163,6 +167,7 @@ export const getStockStatusCounts = (
 ) => {
   return stocks.reduce((acc, stock) => {
     acc[stock.status] += 1;
+
     return acc;
   }, buildCountMap());
 };
@@ -185,6 +190,7 @@ export const summarizeStocksInventory = (
       acc.totalQuantity += normalizeFiniteNumber(stock.quantity);
       acc.totalAssetValue += getStockAssetValue(stock);
       acc.statusCounts[stock.status] += 1;
+
       return acc;
     },
     {

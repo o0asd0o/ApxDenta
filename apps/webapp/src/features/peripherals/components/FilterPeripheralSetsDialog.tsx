@@ -1,4 +1,3 @@
-import { SelectField } from '@/components/SelectField';
 import {
   Button,
   Dialog,
@@ -7,20 +6,26 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@repo/ui/components';
+import type React from 'react';
 import { useState } from 'react';
+
+import { SelectField } from '@/components/SelectField';
+
 type Props = {
   hasUnits?: boolean;
   onClose: () => void;
   onApply: (hasUnits?: boolean) => void;
 };
-export function FilterPeripheralSetsDialog({
+
+export const FilterPeripheralSetsDialog: React.FC<Props> = ({
   hasUnits,
   onClose,
   onApply,
-}: Props) {
+}) => {
   const [value, setValue] = useState(
     hasUnits === undefined ? 'all' : hasUnits ? 'with' : 'without',
   );
+
   return (
     <Dialog
       open
@@ -62,4 +67,6 @@ export function FilterPeripheralSetsDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};
+
+export default FilterPeripheralSetsDialog;

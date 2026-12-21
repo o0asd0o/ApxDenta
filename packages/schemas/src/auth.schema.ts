@@ -38,6 +38,9 @@ export const resetPasswordSchema = z
   });
 
 export type LoginFormType = z.infer<typeof loginSchema>;
+
 export type ForgotPasswordFormType = z.infer<typeof forgotPasswordSchema>;
+
 export type RegistrationFormType = z.infer<typeof registrationSchema>;
+
 export type ResetPasswordFormType = z.infer<typeof resetPasswordSchema>;

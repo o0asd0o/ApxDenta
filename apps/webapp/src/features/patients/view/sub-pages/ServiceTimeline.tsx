@@ -1,5 +1,8 @@
-import { cn, formatDate } from '@/lib/utils';
 import { Check, Hourglass, StickyNote } from 'lucide-react';
+import type React from 'react';
+
+import { cn, formatDate } from '@/lib/utils';
+
 import type { getCosmeticEntries, getMedicalEntries } from './teeth';
 
 type Props = {
@@ -8,11 +11,12 @@ type Props = {
     | ReturnType<typeof getCosmeticEntries>;
 };
 
-export default function ServiceTimeline({ entries }: Props) {
+const ServiceTimeline: React.FC<Props> = ({ entries }) => {
   return (
     <ol className="sm:ml-2 sm:border-l-2 border-slate-200 space-y-4">
       {entries.map((item) => {
         const positive = item.status === 'DONE' || item.status === 'APPROVED';
+
         return (
           <li key={item.id} className="relative sm:pl-4 xl:pl-6">
             <span className="hidden sm:block absolute -left-[7px] top-6 size-3 rounded-full bg-slate-400 ring-2 ring-slate-50" />
@@ -94,4 +98,6 @@ export default function ServiceTimeline({ entries }: Props) {
       })}
     </ol>
   );
-}
+};
+
+export default ServiceTimeline;

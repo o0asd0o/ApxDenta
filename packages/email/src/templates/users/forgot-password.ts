@@ -1,5 +1,5 @@
 import templateShell from '../../template-shell';
-// import type { StaffAccountConfirmationProps } from './staff-account-confirmation';
+
 export type ForgotPasswordProps = {
   firstName: string;
   name: string;
@@ -14,7 +14,7 @@ export const forgotPassword = ({
   token,
 }: ForgotPasswordProps) => {
   return templateShell(
-    /*html*/ `
+    `
       <div style="padding:1.35rem;padding-bottom:0;">
         <img
           src="https://d1o0iervdpova7.cloudfront.net/apx-denta-string-only.png"

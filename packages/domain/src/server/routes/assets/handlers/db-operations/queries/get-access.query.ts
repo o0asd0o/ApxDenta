@@ -16,6 +16,7 @@ export async function getAccess(
 ) {
   if (!organizationId || !session) throw errors.forbidden();
   const userId = session.user.id;
+
   const member = await db
     .selectFrom('member')
     .leftJoin('account', 'account.userId', 'member.userId')
@@ -34,7 +35,9 @@ export async function getAccess(
     ])
     .orderBy('Staff.id')
     .executeTakeFirst();
+
   const role = member && permissions.get(member.role);
+
   if (
     !member ||
     !role ||
@@ -43,6 +46,7 @@ export async function getAccess(
     !role.includes(action)
   )
     throw errors.forbidden();
+
   return {
     db,
     organizationId,
@@ -52,4 +56,5 @@ export async function getAccess(
     canUpdate: role.includes('update'),
   };
 }
+
 export type Access = Awaited<ReturnType<typeof getAccess>>;

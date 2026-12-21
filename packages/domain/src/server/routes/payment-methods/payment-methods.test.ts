@@ -1,6 +1,8 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { createDb } from '@/db';
 import type { TrpcContextSession } from '@/server/types';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import paymentMethods from './index';
 
 const databaseUrl =
@@ -173,6 +175,7 @@ describe.skipIf(!databaseUrl)('payment methods on migrated PostgreSQL', () => {
       })
       .returning('id')
       .executeTakeFirstOrThrow();
+
     uploadedFileId = file.id;
   });
 
@@ -251,7 +254,6 @@ describe.skipIf(!databaseUrl)('payment methods on migrated PostgreSQL', () => {
       isActive: true,
     });
 
-    // Rejects linking an inactive or cross-organization account
     await expect(
       ownerApi.updateCashPaymentMethod({
         assetId: inactiveAssetId,
@@ -266,7 +268,6 @@ describe.skipIf(!databaseUrl)('payment methods on migrated PostgreSQL', () => {
       }),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
 
-    // Simulate Clinic Account deactivation on /accounts
     await db
       .updateTable('Asset')
       .set({ isActive: false })
@@ -279,7 +280,6 @@ describe.skipIf(!databaseUrl)('payment methods on migrated PostgreSQL', () => {
       isActive: false,
     });
 
-    // Restore active state for subsequent tests
     await db
       .updateTable('Asset')
       .set({ isActive: true })
@@ -315,7 +315,6 @@ describe.skipIf(!databaseUrl)('payment methods on migrated PostgreSQL', () => {
       hasBills: false,
     });
 
-    // Other org cannot see or modify this bank account
     const otherListed = (await otherOrgApi.getAllPaymentMethods({})).data;
     expect(otherListed.bankAccounts).toHaveLength(0);
     await expect(
@@ -325,7 +324,6 @@ describe.skipIf(!databaseUrl)('payment methods on migrated PostgreSQL', () => {
       }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
 
-    // Disable, update, re-enable, then delete
     await ownerApi.setPaymentMethodActive({ id: created.id, isActive: false });
     const disabled = (await ownerApi.getAllPaymentMethods({})).data;
     expect(disabled.bankAccounts[0]?.isActive).toBe(false);

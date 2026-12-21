@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import {
   cursorPaginationInput,
   offsetPaginationInput,
@@ -5,7 +7,7 @@ import {
   workDayEnum,
 } from '@/server/common/schemas';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { getAllStaff } from './db-operations/queries/get-all-staff.query';
 
 const inputSchema = z
@@ -17,10 +19,9 @@ const inputSchema = z
     schedulesIn: workDayEnum.array().optional(),
     statusIn: staffStatusEnum.array().optional(),
     excludeTotalCount: z.boolean().default(false),
-    // sort
     orderBy: z
       .object({
-        field: z.enum(['firstName']), // add more if needed
+        field: z.enum(['firstName']),
         direction: z.enum(['asc', 'desc']),
       })
       .optional(),
@@ -43,4 +44,4 @@ const handler = async (context: GetAllStaffsProps) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

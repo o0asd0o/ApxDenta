@@ -1,5 +1,6 @@
 import type React from 'react';
 import { createContext, useContextSelector } from 'use-context-selector';
+
 import type { TreatmentColumnType } from '../../__types';
 
 export const UpdateTreatmentContext = createContext<{
@@ -13,10 +14,7 @@ export const UpdateTreatmentContext = createContext<{
   callback?: () => void;
   treatmentsForArchive: TreatmentColumnType[];
 
-  onShowUpdateModal: (param: {
-    treatmentId: string;
-    name: string;
-  }) => void;
+  onShowUpdateModal: (param: { treatmentId: string; name: string }) => void;
   onShowArchiveModal: (
     params: TreatmentColumnType,
     callback?: () => void,

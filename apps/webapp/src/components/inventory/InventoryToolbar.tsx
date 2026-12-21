@@ -1,6 +1,8 @@
+import type React from 'react';
+import type { ReactNode } from 'react';
+
 import FilterButton from '@/components/FilterButton';
 import { SearchInput } from '@/components/SearchInput';
-import type { ReactNode } from 'react';
 
 type Props = {
   value: string;
@@ -11,14 +13,14 @@ type Props = {
   children: ReactNode;
 };
 
-export function InventoryToolbar({
+export const InventoryToolbar: React.FC<Props> = ({
   value,
   onSearch,
   placeholder,
   hasFilters,
   onFilter,
   children,
-}: Props) {
+}: Props) => {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <SearchInput
@@ -39,4 +41,6 @@ export function InventoryToolbar({
       </div>
     </div>
   );
-}
+};
+
+export default InventoryToolbar;

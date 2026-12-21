@@ -1,14 +1,27 @@
-import Paginate from '@/components/Paginate';
-import { DataTable } from '@/components/data-table/DataTable';
-import { useTRPC } from '@/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
+import type { SortingState } from '@tanstack/react-table';
 import React from 'react';
+
+import type { PaginationState } from '@/components/__types';
+import { DataTable } from '@/components/data-table/DataTable';
+import Paginate from '@/components/Paginate';
+import { useTRPC } from '@/lib/trpc';
+
 import { getPatientColumns } from '../__columns';
 import { useDeleteMultiplePatientAction } from '../__common/context/context';
-import type { LayoutProps } from '../__types';
+import type { PatientFilterType } from '../__types';
 import PatientsListLoaderItem from './PatientsListLoaderItem';
 
-const PatientsListLayout: React.FC<LayoutProps> = ({
+type Props = {
+  isActive: boolean;
+  filters: PatientFilterType;
+  pagination: PaginationState;
+  sorting: SortingState;
+  setSorting: React.Dispatch<React.SetStateAction<SortingState>>;
+  setPagination: React.Dispatch<React.SetStateAction<PaginationState>>;
+};
+
+const PatientsListLayout: React.FC<Props> = ({
   isActive,
   filters,
   pagination,
@@ -18,6 +31,7 @@ const PatientsListLayout: React.FC<LayoutProps> = ({
 }) => {
   const trpc = useTRPC();
   const onShowDeleteMultipleModal = useDeleteMultiplePatientAction();
+
   const { data: patientsList, isLoading } = useQuery(
     trpc.patients.getAllPatients.queryOptions({
       isActive,

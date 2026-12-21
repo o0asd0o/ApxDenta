@@ -1,10 +1,13 @@
-import { createDb } from '@/db';
-import type { TrpcContextSession } from '@/server/types';
 import type { MedicalCheckupInput, SaveCheckupDraftInput } from '@repo/schemas';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { createDb } from '@/db';
+import type { TrpcContextSession } from '@/server/types';
+
 import reservations from './index';
 
 const databaseUrl = process.env.CHECKUP_TEST_DATABASE_URL;
+
 describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
   const db = createDb({ databaseUrl: databaseUrl ?? '' });
   const org = crypto.randomUUID();
@@ -15,13 +18,16 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
   const reservationId = crypto.randomUUID();
   const nextVisit = crypto.randomUUID();
   const now = new Date();
+
   const caller = (organizationId: string, userId = org) =>
     reservations.createCaller({
       db,
       organizationId,
       session: { user: { id: userId } } as TrpcContextSession['session'],
     });
+
   const api = caller(org);
+
   const input: MedicalCheckupInput = {
     reservationId,
     expectedUpdatedAt: null,
@@ -57,6 +63,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       },
     ],
   };
+
   const draft: SaveCheckupDraftInput = {
     reservationId,
     expectedUpdatedAt: null,
@@ -79,6 +86,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       },
     },
   };
+
   beforeAll(async () => {
     await db
       .insertInto('user')
@@ -131,6 +139,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       .insertInto('ToothCondition')
       .values({ id: org, name: 'Test', code: org })
       .execute();
+
     for (const id of [filling, cleaning]) {
       await db
         .insertInto('Treatment')
@@ -149,6 +158,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
         .values({ A: staffId, B: id })
         .execute();
     }
+
     for (const id of [reservationId, nextVisit]) {
       await db
         .insertInto('Reservation')
@@ -207,6 +217,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       previousNote: null,
       note: 'Review',
     } as const;
+
     const { data } = await api.getMedicalCheckup({ reservationId });
     expect(data.reservation).toMatchObject({
       age: 30,
@@ -283,10 +294,13 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       api.saveMedicalCheckup(input),
       api.saveMedicalCheckup(input),
     ]);
+
     expect(saves.filter((s) => s.status === 'fulfilled')).toHaveLength(1);
+
     const {
       data: { current, progress },
     } = await api.getMedicalCheckup({ reservationId });
+
     expect(progress).toBeUndefined();
     await expect(api.saveCheckupDraft(draft)).rejects.toMatchObject({
       code: 'BAD_REQUEST',
@@ -297,11 +311,13 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     expect(current?.cosmeticServices).toMatchObject([
       { maxilla: true, approved: false, unapprovedReason: 'Deferred' },
     ]);
+
     const edit = {
       ...input,
       expectedUpdatedAt: current?.updatedAt ?? null,
       cosmeticServices: [],
     };
+
     await api.saveCheckupDraft({
       ...draft,
       expectedUpdatedAt: edit.expectedUpdatedAt,

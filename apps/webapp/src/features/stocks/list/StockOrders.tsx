@@ -1,26 +1,30 @@
-import Paginate from '@/components/Paginate';
-import { DataTable } from '@/components/data-table/DataTable';
-import { useTRPC } from '@/lib/trpc';
 import { Button } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import React, { useState } from 'react';
+
+import { DataTable } from '@/components/data-table/DataTable';
+import Paginate from '@/components/Paginate';
+import { useTRPC } from '@/lib/trpc';
+
 import {
   calculateStockOrderTotals,
   formatStockCurrency,
   formatStockOrderStatusLabel,
 } from '../__helpers';
 
-export default function StockOrders() {
+const StockOrders: React.FC = () => {
   const trpc = useTRPC();
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10 });
+
   const { data, isLoading, isError } = useQuery(
     trpc.stocks.getStockOrders.queryOptions({
       page: pagination.current,
       perPage: pagination.pageSize,
     }),
   );
+
   return (
     <div className="flex flex-col gap-5">
       <Button className="self-end" asChild>
@@ -84,4 +88,6 @@ export default function StockOrders() {
       )}
     </div>
   );
-}
+};
+
+export default StockOrders;

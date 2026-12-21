@@ -20,7 +20,9 @@ export const getStockMetrics = async ({
       acc.totalInventoryValue += row.quantity * row.unitPrice;
 
       if (row.status === 'IN_STOCK') acc.inStockCount += 1;
+
       if (row.status === 'LOW_STOCK') acc.lowStockCount += 1;
+
       if (row.status === 'OUT_OF_STOCK') acc.outOfStockCount += 1;
 
       return acc;

@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import {
   decoratePeripheralProductView,
   getPeripheralProductView,
@@ -39,4 +41,4 @@ const handler = async ({ ctx, input }: GetPeripheralProductViewParams) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

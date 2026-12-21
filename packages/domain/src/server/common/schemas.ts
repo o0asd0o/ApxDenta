@@ -37,4 +37,5 @@ export const staffStatusEnum = z.enum([
 ]);
 
 export type OffsetPaginationInput = z.infer<typeof offsetPaginationInput>;
+
 export type CursorPaginationInput = z.infer<typeof cursorPaginationInput>;

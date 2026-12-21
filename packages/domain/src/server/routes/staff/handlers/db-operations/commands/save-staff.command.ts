@@ -1,6 +1,8 @@
+import type { Transaction } from 'kysely';
+
 import type { DB } from '@/db';
 import { GET_DETAULT_DATES } from '@/server/utils/helpers';
-import type { Transaction } from 'kysely';
+
 import type { CreateStaffParams } from '../../create-staff';
 
 export const saveStaff = async (
@@ -14,7 +16,7 @@ export const saveStaff = async (
       firstName: input.staffInfo.firstName,
       lastName: input.staffInfo.lastName,
       contactNumber: input.staffInfo.phoneNumber,
-      position: 'N/A', // leave for now
+      position: 'N/A',
       email: input.staffInfo.email,
       type: input.type,
       address: input.staffInfo.address,

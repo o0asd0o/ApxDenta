@@ -1,4 +1,6 @@
+import type React from 'react';
 import { type UseFormReturn, useFieldArray, useWatch } from 'react-hook-form';
+
 import { SectionHeading } from '../components/SectionHeading';
 import { findDuplicateIdentifierIndices } from '../form-helpers';
 import type { PeripheralProductEditFormValues } from '../form-schema';
@@ -16,19 +18,22 @@ type Props = {
   onRemoveRow: (index: number) => void;
 };
 
-export function EditUnitManagementSection({
+export const EditUnitManagementSection: React.FC<Props> = ({
   form,
   units: savedUnits,
   isSaving,
   onRemoveRow,
-}: Props) {
+}) => {
   const { control } = form;
   const { fields, append } = useFieldArray({ control, name: 'units' });
   const units = useWatch({ control, name: 'units' });
+
   const duplicates = new Set(
     findDuplicateIdentifierIndices(units).map((issue) => issue.index),
   );
+
   const assigned = units.filter((unit) => unit.peripheralSetId).length;
+
   const savedSets = new Map(
     savedUnits.map((unit) => [unit.peripheralSetId, unit.assignedSet]),
   );
@@ -67,4 +72,6 @@ export function EditUnitManagementSection({
       ))}
     </section>
   );
-}
+};
+
+export default EditUnitManagementSection;

@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import {
   type ClinicAccountOption,
   ClinicAccountSelect,
@@ -42,6 +43,7 @@ describe('ClinicAccountSelect', () => {
     const trigger = screen.getByRole('combobox', {
       name: 'Linked Clinic Account',
     });
+
     expect(trigger.textContent).toContain('None (choose at billing)');
     expect(trigger.querySelector('[data-account-icon]')).toBeNull();
 
@@ -88,6 +90,7 @@ describe('ClinicAccountSelect', () => {
     const trigger = screen.getByRole('combobox', {
       name: 'Linked Clinic Account',
     });
+
     expect(trigger.textContent).toContain('Legacy Drawer (Inactive)');
     const icon = trigger.querySelector('[data-account-icon]');
     expect(icon?.getAttribute('data-account-icon')).toBe('wallet');

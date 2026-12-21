@@ -1,7 +1,8 @@
+import { jsonObjectFrom } from 'kysely/helpers/postgres';
+
 import type { DatabaseInstance } from '@/db';
 import type { ReservationStatus } from '@/db/prisma/out/enums';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
-import { jsonObjectFrom } from 'kysely/helpers/postgres';
 
 type GetStaffAppointmentsParams = {
   staffId: string;

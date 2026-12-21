@@ -1,6 +1,7 @@
-import type { PeripheralSetUnitSummary } from '@/lib/peripheral-set-display';
 import type { ReservationStatus } from '@repo/domain/db';
 import type { ReservationOralHygieneHabitsFormType } from '@repo/schemas';
+
+import type { PeripheralSetUnitSummary } from '@/lib/peripheral-set-display';
 
 export type ViewMode = 'Day' | 'Week';
 
@@ -43,7 +44,7 @@ export interface Reservation {
   id: string;
   startTime: Date;
   endTime: Date;
-  duration: number; // in minutes
+  duration: number;
   status: ReservationStatus;
   note?: string;
   doctor: Doctor;
@@ -58,13 +59,14 @@ export interface TimeSlot {
 }
 
 export const TIME_SLOTS: TimeSlot[] = Array.from({ length: 12 }, (_, i) => {
-  const hour = i + 6; // Start from 6am
+  const hour = i + 6;
   const isPM = hour >= 12;
   const displayHour = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
+
   return {
     hour,
     label: `${displayHour}${isPM ? 'pm' : 'am'}`,
   };
 });
 
-export const HOUR_HEIGHT = 80; // pixels per hour
+export const HOUR_HEIGHT = 80;

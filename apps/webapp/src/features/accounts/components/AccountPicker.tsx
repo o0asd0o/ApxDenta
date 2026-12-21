@@ -1,17 +1,22 @@
+import { type AssetDetails, assetColors, assetIcons } from '@repo/schemas';
+import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components';
+import { Check, ChevronDown } from 'lucide-react';
+import type React from 'react';
+import { useRef } from 'react';
+
 import {
   CLINIC_ACCOUNT_COLORS,
   ClinicAccountIcon,
 } from '@/components/ClinicAccountIcon';
-import { type AssetDetails, assetColors, assetIcons } from '@repo/schemas';
-import { Popover, PopoverContent, PopoverTrigger } from '@repo/ui/components';
-import { Check, ChevronDown } from 'lucide-react';
-import { useRef } from 'react';
 
 type Appearance = Pick<AssetDetails, 'icon' | 'color'>;
-export function AccountPicker({
-  value,
-  onChange,
-}: { value: Appearance; onChange: (value: Appearance) => void }) {
+
+type Props = {
+  value: Appearance;
+  onChange: (value: Appearance) => void;
+};
+
+export const AccountPicker: React.FC<Props> = ({ value, onChange }) => {
   const selectedColor = useRef<HTMLButtonElement>(null);
 
   return (
@@ -73,4 +78,6 @@ export function AccountPicker({
       </PopoverContent>
     </Popover>
   );
-}
+};
+
+export default AccountPicker;

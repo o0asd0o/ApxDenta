@@ -1,6 +1,8 @@
-import type { HandlerType } from '@/server/types';
 import { faker } from '@faker-js/faker';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { handler as seedMedicalComponentsHandler } from './seed-medical-components';
 
 const inputSchema = z.object({
@@ -45,7 +47,6 @@ const handler = async ({ input, ctx }: Params) => {
   const { count } = input;
   const createdIds: string[] = [];
 
-  // Get existing medical components for treatment components
   let medicalComponents = await ctx.db
     .selectFrom('MedicalComponent')
     .select(['id', 'name', 'price'])
@@ -68,6 +69,7 @@ const handler = async ({ input, ctx }: Params) => {
       'MEDICAL_SERVICE',
       'COSMETIC_SERVICE',
     ] as const);
+
     const visitType = faker.helpers.arrayElement([
       'SINGLE_VISIT',
       'MULTIPLE_VISIT',
@@ -79,13 +81,13 @@ const handler = async ({ input, ctx }: Params) => {
     const duration = faker.helpers.arrayElement([
       0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4,
     ]);
+
     const pricePerDuration = faker.number.float({
       min: 500,
       max: 5000,
       fractionDigits: 2,
     });
 
-    // Create treatment
     const treatment = await ctx.db
       .insertInto('Treatment')
       .values({
@@ -109,8 +111,8 @@ const handler = async ({ input, ctx }: Params) => {
 
     createdIds.push(treatment.id);
 
-    // Add treatment components (2-5 components per treatment)
     const componentCount = faker.number.int({ min: 2, max: 5 });
+
     const selectedComponents = faker.helpers.arrayElements(
       medicalComponents,
       componentCount,
@@ -118,8 +120,7 @@ const handler = async ({ input, ctx }: Params) => {
 
     for (const component of selectedComponents) {
       const quantity = faker.number.int({ min: 1, max: 10 });
-      const isFree = faker.datatype.boolean({ probability: 0.2 }); // 20% chance of being free
-
+      const isFree = faker.datatype.boolean({ probability: 0.2 });
       await ctx.db
         .insertInto('TreatmentComponent')
         .values({
@@ -137,9 +138,9 @@ const handler = async ({ input, ctx }: Params) => {
         .execute();
     }
 
-    // If multiple visit, create visit records
     if (visitType === 'MULTIPLE_VISIT') {
       const visitCount = faker.number.int({ min: 2, max: 5 });
+
       for (let v = 1; v <= visitCount; v++) {
         await ctx.db
           .insertInto('TreatmentVisit')
@@ -159,4 +160,4 @@ const handler = async ({ input, ctx }: Params) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

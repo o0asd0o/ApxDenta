@@ -15,13 +15,13 @@ type Props = {
   description?: boolean;
 };
 
-export function AccountNote({
+export const AccountNote: React.FC<Props> = ({
   value,
   onChange,
   onBlur,
   name,
   description,
-}: Props) {
+}) => {
   return (
     <FormItem className="space-y-0">
       <div className="mb-2 flex items-center justify-between">
@@ -51,4 +51,6 @@ export function AccountNote({
       <FormMessage className="mt-1.5" />
     </FormItem>
   );
-}
+};
+
+export default AccountNote;

@@ -1,25 +1,35 @@
+import type React from 'react';
+
 import { ReservationStatusPill } from '@/features/reservations/components/reservationVisuals';
+
 import { formatDetailDate } from '../__helpers';
 import type { PeripheralViewReservation } from '../__types';
+
 const formatDuration = (minutes: number | null | undefined) => {
   if (!minutes || minutes <= 0) {
     return '—';
   }
+
   if (minutes < 60) {
     return `${minutes} min`;
   }
+
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
+
   if (remainder === 0) {
     return `${hours} hr`;
   }
+
   return `${hours} hr ${remainder} min`;
 };
 
-export function ReservationPreview({
-  count,
-  items,
-}: { count: number; items: PeripheralViewReservation[] }) {
+type Props = {
+  count: number;
+  items: PeripheralViewReservation[];
+};
+
+export const ReservationPreview: React.FC<Props> = ({ count, items }) => {
   return (
     <section>
       <h3>Reservations ({count})</h3>
@@ -67,4 +77,6 @@ export function ReservationPreview({
       )}
     </section>
   );
-}
+};
+
+export default ReservationPreview;

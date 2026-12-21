@@ -1,9 +1,7 @@
-import React from 'react'
+import React from 'react';
 
 const CreateTreatmentProvider: React.FC = () => {
-  return (
-    <div>CreateTreatmentProvider</div>
-  )
-}
+  return <div>CreateTreatmentProvider</div>;
+};
 
-export default CreateTreatmentProvider
+export default CreateTreatmentProvider;

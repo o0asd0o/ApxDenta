@@ -1,4 +1,5 @@
 import type { DatabaseInstance } from '@/db';
+
 import type { UpdateDetailsParams } from '../../update-reservation-details';
 
 export function updateReservationDetails(

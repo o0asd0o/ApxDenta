@@ -9,7 +9,6 @@ export type PatientFormValuesType = {
   oralHygiene?: PatientOralHygieneFormType;
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: Flexible form type
 type Empty = any | any[];
 
 export type CreatePatientBasicInfoFormType = UseFormReturn<

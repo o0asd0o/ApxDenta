@@ -1,6 +1,7 @@
+import type { SaveCheckupDraftInput } from '@repo/schemas';
+
 import type { DatabaseInstance } from '@/db';
 import * as errors from '@/server/common/errors';
-import type { SaveCheckupDraftInput } from '@repo/schemas';
 
 export function saveCheckupDraft(
   db: DatabaseInstance,
@@ -9,8 +10,6 @@ export function saveCheckupDraft(
   { reservationId, expectedUpdatedAt, progress }: SaveCheckupDraftInput,
 ) {
   return db.transaction().execute(async (trx) => {
-    // Serialize with Done before reading the current version. A late blur
-    // must not recreate a draft after the checkup has been finalized.
     const visit = await trx
       .selectFrom('Reservation')
       .innerJoin('Patient', 'Patient.id', 'Reservation.patientId')
@@ -23,6 +22,7 @@ export function saveCheckupDraft(
       .where('Staff.organizationId', '=', organizationId)
       .forUpdate('Reservation')
       .executeTakeFirst();
+
     if (!visit) throw errors.notFound('Reservation');
 
     const current = await trx
@@ -45,6 +45,7 @@ export function saveCheckupDraft(
       .orderBy('createdAt', 'desc')
       .orderBy('id')
       .executeTakeFirst();
+
     if (
       (visit.status !== 'PENDING' && visit.status !== 'ENCOUNTER') ||
       (current && (current.status !== 'LATEST' || current.completed)) ||
@@ -55,6 +56,7 @@ export function saveCheckupDraft(
         'Checkup changed or is read-only. Reopen the reservation.',
       );
     }
+
     await trx
       .insertInto('MedicalCheckupDraft')
       .values({ organizationId, reservationId, userId, progress })

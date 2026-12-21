@@ -1,7 +1,8 @@
-import { cn } from '@/lib/utils';
 import { Button } from '@repo/ui/components';
 import { ListFilterIcon } from 'lucide-react';
 import React from 'react';
+
+import { cn } from '@/lib/utils';
 
 type Props = {
   onClick: () => void;

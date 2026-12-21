@@ -1,5 +1,6 @@
 import { DEFAULT_CASH_PRESETS, PAYMENT_METHOD_CURRENCY } from '@repo/schemas';
 import { sql } from 'kysely';
+
 import type { PaymentMethodAccess } from '../queries/get-access.query';
 
 export async function ensureCashPaymentMethod(access: PaymentMethodAccess) {

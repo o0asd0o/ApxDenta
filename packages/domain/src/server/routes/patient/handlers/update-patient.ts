@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { updatePatient } from './db-operations/commands/update-patient.command';
 
 const inputSchema = z.object({
@@ -51,6 +53,7 @@ const handler = async ({ input, ctx }: UpdatePatientParams) => {
   if (!ctx.organizationId)
     throw errors.unauthorized('Missing organization context');
   const { patientId, ...updateData } = input;
+
   const updated = await updatePatient(
     ctx.db,
     ctx.organizationId,
@@ -60,8 +63,10 @@ const handler = async ({ input, ctx }: UpdatePatientParams) => {
     console.error('Error updating patient information:', error);
     throw errors.serverError();
   });
+
   if (!updated) throw errors.notFound('Patient');
+
   return { status: 'SUCCESS' as const, data: null };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

@@ -1,4 +1,3 @@
-import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   type AssetDetails,
@@ -15,8 +14,12 @@ import {
   FormMessage,
   Input,
 } from '@repo/ui/components';
+import type React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+
+import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
+
 import type { Account } from '../__types';
 import { AccountNote } from './AccountNote';
 import { AccountPicker } from './AccountPicker';
@@ -30,6 +33,7 @@ const accountFormSchema = createAssetSchema.extend({
 });
 
 type AccountFormInput = z.input<typeof accountFormSchema>;
+
 type AccountFormOutput = z.output<typeof accountFormSchema>;
 
 type Props = {
@@ -39,7 +43,12 @@ type Props = {
   onClose: () => void;
 };
 
-export function AccountForm({ account, busy, onSave, onClose }: Props) {
+export const AccountForm: React.FC<Props> = ({
+  account,
+  busy,
+  onSave,
+  onClose,
+}) => {
   const form = useForm<AccountFormInput, unknown, AccountFormOutput>({
     mode: 'onChange',
     resolver: zodResolver(accountFormSchema),
@@ -158,4 +167,6 @@ export function AccountForm({ account, busy, onSave, onClose }: Props) {
       </SheetFormLayout>
     </Form>
   );
-}
+};
+
+export default AccountForm;

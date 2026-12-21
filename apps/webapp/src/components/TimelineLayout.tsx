@@ -6,7 +6,7 @@ import {
 import { motion } from 'motion/react';
 import React from 'react';
 
-interface TimelineLayoutProps {
+type Props = {
   items: TimelineElement[];
   size?: 'sm' | 'md' | 'lg';
   iconColor?: 'primary' | 'secondary' | 'muted' | 'accent';
@@ -14,9 +14,13 @@ interface TimelineLayoutProps {
   animate?: boolean;
   connectorColor?: 'primary' | 'secondary' | 'muted' | 'accent';
   className?: string;
-}
+};
 
-export const TimelineLayout: React.FC<TimelineLayoutProps> = ({
+const isIconRenderer = (
+  icon: React.ReactNode | (() => React.ReactNode),
+): icon is () => React.ReactNode => icon instanceof Function;
+
+export const TimelineLayout: React.FC<Props> = ({
   items,
   size = 'md',
   iconColor,
@@ -43,9 +47,7 @@ export const TimelineLayout: React.FC<TimelineLayoutProps> = ({
             title={item.title}
             description={item.description}
             icon={
-              typeof item.icon === 'function'
-                ? item.icon()
-                : item.icon || customIcon
+              isIconRenderer(item.icon) ? item.icon() : item.icon || customIcon
             }
             iconColor={item.color || iconColor}
             connectorColor={item.color || connectorColor}
@@ -56,3 +58,5 @@ export const TimelineLayout: React.FC<TimelineLayoutProps> = ({
     </Timeline>
   );
 };
+
+export default TimelineLayout;

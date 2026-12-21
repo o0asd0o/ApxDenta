@@ -1,4 +1,3 @@
-import { DaySchedule } from '@/components/DaySchedule';
 import type { WorkingHoursFormType } from '@repo/schemas';
 import {
   FormControl,
@@ -8,6 +7,8 @@ import {
 } from '@repo/ui/components';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import { DaySchedule } from '@/components/DaySchedule';
 
 export type WorkingHoursDays = keyof WorkingHoursFormType;
 
@@ -36,6 +37,7 @@ export const WorkingHoursForm: React.FC<Props> = ({ form }) => {
             name={item}
             render={({ field }) => {
               const defaultValue = form.formState.defaultValues?.[item];
+
               return (
                 <FormItem className="flex flex-col">
                   <FormControl>
@@ -49,8 +51,6 @@ export const WorkingHoursForm: React.FC<Props> = ({ form }) => {
                       }}
                       onToggle={(checked) => {
                         if (checked) {
-                          // Only set value if we have valid defaults, otherwise leave as undefined
-                          // The value will be set when user picks actual times
                           if (
                             defaultValue?.startTime &&
                             defaultValue?.endTime
@@ -71,6 +71,7 @@ export const WorkingHoursForm: React.FC<Props> = ({ form }) => {
                             startTime: selected,
                           });
                         }
+
                         if (what === 'to') {
                           field.onChange({
                             ...field.value,
@@ -90,3 +91,5 @@ export const WorkingHoursForm: React.FC<Props> = ({ form }) => {
     </div>
   );
 };
+
+export default WorkingHoursForm;

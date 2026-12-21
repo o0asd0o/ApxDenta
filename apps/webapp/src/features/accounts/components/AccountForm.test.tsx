@@ -6,6 +6,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { AccountForm } from './AccountForm';
 
 afterEach(cleanup);
@@ -18,6 +19,7 @@ describe('AccountForm', () => {
     const save = screen.getByRole('button', {
       name: 'Save',
     }) as HTMLButtonElement;
+
     await waitFor(() => expect(save.disabled).toBe(true));
 
     fireEvent.change(screen.getByLabelText('Account name'), {
@@ -61,6 +63,7 @@ describe('AccountForm', () => {
     const save = screen.getByRole('button', {
       name: 'Save',
     }) as HTMLButtonElement;
+
     await waitFor(() => expect(save.disabled).toBe(false));
   });
 });

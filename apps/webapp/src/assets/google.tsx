@@ -1,4 +1,6 @@
-export const GoogleSVG = () => {
+import type React from 'react';
+
+export const GoogleSVG: React.FC = () => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -26,3 +28,5 @@ export const GoogleSVG = () => {
     </svg>
   );
 };
+
+export default GoogleSVG;

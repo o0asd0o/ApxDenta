@@ -1,7 +1,8 @@
-import type { HandlerType } from '@/server/types';
 import { faker } from '@faker-js/faker';
 import { z } from 'zod';
+
 import { peripheralSets as peripheralSetFixtures } from '@/db/seeder-fixtures/peripheral-sets';
+import type { HandlerType } from '@/server/types';
 
 const inputSchema = z.object({});
 
@@ -11,7 +12,6 @@ const handler = async ({ ctx }: Params) => {
   const createdPeripheralSetIds: string[] = [];
   const createdPeripheralIds: string[] = [];
 
-  // Get-or-create a vendor for the org. Peripherals require a vendorId.
   let vendor = await ctx.db
     .selectFrom('Vendor')
     .select('id')
@@ -36,8 +36,6 @@ const handler = async ({ ctx }: Params) => {
       .executeTakeFirstOrThrow();
   }
 
-  // Get-or-create a staff member for the org. Peripherals require a staffId
-  // (the person who procured them). Prefer an active doctor if one exists.
   let staff = await ctx.db
     .selectFrom('Staff')
     .select('id')
@@ -71,7 +69,6 @@ const handler = async ({ ctx }: Params) => {
   }
 
   for (const fixture of peripheralSetFixtures) {
-    // Each set gets its own Room (peripherals require a roomId).
     const room = await ctx.db
       .insertInto('Room')
       .values({
@@ -99,6 +96,7 @@ const handler = async ({ ctx }: Params) => {
     for (const peripheral of fixture.peripherals) {
       const purchaseDate = faker.date.past({ years: 2 });
       const sku = `SKU-${faker.string.alphanumeric(10).toUpperCase()}`;
+
       const createdPeripheral = await ctx.db
         .insertInto('Peripheral')
         .values({
@@ -126,10 +124,6 @@ const handler = async ({ ctx }: Params) => {
         .returning('id')
         .executeTakeFirstOrThrow();
 
-      // Aggregate Peripheral.peripheralSetId was removed; assignment is
-      // owned by PeripheralUnit. Seed a single active unit assigned to
-      // the matching set so the dev environment still has a complete
-      // peripheral-set -> unit graph for the reservation add flow.
       await ctx.db
         .insertInto('PeripheralUnit')
         .values({
@@ -148,11 +142,6 @@ const handler = async ({ ctx }: Params) => {
     }
   }
 
-  // Link every seeded peripheral set to every active treatment in the
-  // organization so the reservation/reschedule backend validation
-  // (`getCompatiblePeripheralSet` inner-joins `_TreatmentPeripheralSets`)
-  // passes. The seeder is a dev convenience; per `seams.md` the admin
-  // path for fine-grained compatibility is out of scope here.
   const activeTreatments = await ctx.db
     .selectFrom('Treatment')
     .select('id')
@@ -196,4 +185,4 @@ const handler = async ({ ctx }: Params) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

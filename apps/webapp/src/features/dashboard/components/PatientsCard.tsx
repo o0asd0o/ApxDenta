@@ -20,11 +20,9 @@ const patientsData = {
 const PatientsCard: React.FC = () => {
   const [period, setPeriod] = useState('month');
 
-  // Generate stripes for the progress bars
   const generateStripes = (count: number, filled: boolean, prefix: string) => {
     return Array.from({ length: count }, (_, i) => (
       <div
-        // biome-ignore lint/suspicious/noArrayIndexKey: index used only for static stripe generation
         key={`${prefix}-${i}`}
         className={`w-1 h-3 rounded-[2px] ${
           filled ? 'bg-blue-500' : 'bg-gray-200'
@@ -34,6 +32,7 @@ const PatientsCard: React.FC = () => {
   };
 
   const newPatientsStripes = Math.round(patientsData.newPatientsPercent / 5);
+
   const returningPatientsStripes = Math.round(
     patientsData.returningPatientsPercent / 3,
   );
@@ -54,9 +53,7 @@ const PatientsCard: React.FC = () => {
         </Select>
       </CardHeader>
       <CardContent className="px-0">
-        {/* Patient Stats */}
         <div className="flex">
-          {/* New Patients */}
           <div className="flex-1 pr-4 border-r border-gray-200">
             <p className="text-2xl font-semibold text-gray-900">
               {patientsData.newPatients}
@@ -67,14 +64,12 @@ const PatientsCard: React.FC = () => {
               </p>
               <p className="text-xs text-gray-400 font-medium">New patients</p>
             </div>
-            {/* Striped Progress */}
             <div className="flex gap-0.5 mt-3">
               {generateStripes(newPatientsStripes, true, 'new-filled')}
               {generateStripes(20 - newPatientsStripes, false, 'new-empty')}
             </div>
           </div>
 
-          {/* Returning Patients */}
           <div className="flex-1 pl-4">
             <p className="text-2xl font-semibold text-gray-900">
               {patientsData.returningPatients}
@@ -87,7 +82,6 @@ const PatientsCard: React.FC = () => {
                 Returning patients
               </p>
             </div>
-            {/* Striped Progress */}
             <div className="flex gap-0.5 mt-3">
               {generateStripes(
                 returningPatientsStripes,

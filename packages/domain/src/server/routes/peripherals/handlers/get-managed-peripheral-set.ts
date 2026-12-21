@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import {
   decorateManagedPeripheralSet,
   getManagedPeripheralSet,
@@ -30,4 +32,4 @@ const handler = async ({ ctx, input }: GetManagedPeripheralSetParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

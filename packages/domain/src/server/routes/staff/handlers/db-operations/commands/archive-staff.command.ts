@@ -5,5 +5,6 @@ export const archiveStaffByIds = async (
   staffIds: string[],
 ) => {
   const qb = db.updateTable('Staff').set({ isArchived: true });
+
   return qb.where('id', 'in', staffIds).execute();
 };

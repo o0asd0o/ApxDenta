@@ -1,5 +1,3 @@
-import { env } from '@/env';
-import { createResend } from '@/lib';
 import {
   type EmailTemplate,
   type EmailTemplateProps,
@@ -7,6 +5,8 @@ import {
   renderEmail,
 } from '@repo/email';
 
+import { env } from '@/env';
+import { createResend } from '@/lib';
 import * as errors from '@/server/common/errors';
 
 const transporter = createResend({ apiKey: env.SERVER_RESEND_API_KEY });
@@ -47,6 +47,7 @@ const sendPdf = async (email: {
     idempotencyKey: email.idempotencyKey,
     signal: AbortSignal.timeout(15000),
   };
+
   const { data, error } = await transporter.emails.send(
     {
       from: `ApxDenta Admin <${env.SERVER_RESEND_EMAIL}>`,
@@ -63,6 +64,7 @@ const sendPdf = async (email: {
     },
     options,
   );
+
   if (error || !data?.id) {
     throw errors.serverError(
       'Unable to confirm the email was sent. Please try again.',
@@ -71,4 +73,5 @@ const sendPdf = async (email: {
 };
 
 const mailer = { sendEmail, sendPdf };
+
 export default mailer;

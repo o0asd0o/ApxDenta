@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { appointmentsForTab } from './__helpers';
 import type { Appointment } from './__types';
 import { adjacentTooth, getTooth, teeth } from './sub-pages/teeth';
@@ -6,10 +7,12 @@ import { adjacentTooth, getTooth, teeth } from './sub-pages/teeth';
 describe('permanent odontogram', () => {
   it('maps every FDI number once and preserves patient orientation', () => {
     expect(new Set(teeth.map((t) => t.number)).size).toBe(32);
+
     for (const quadrant of [1, 2, 3, 4]) {
       for (let i = 1; i <= 8; i++)
         expect(getTooth(10 * quadrant + i)).toBeDefined();
     }
+
     expect(getTooth(22)?.name).toBe('Maxillary Left Lateral Incisor');
     expect(getTooth(48)?.name).toBe('Mandibular Right Third Molar');
     expect(getTooth(null)).toBeUndefined();
@@ -41,6 +44,7 @@ describe('patient appointments', () => {
       lastName: 'Test',
       attachments: [],
     });
+
     const rows = [
       visit('CANCELLED', 30),
       visit('PENDING', 20),
@@ -49,6 +53,7 @@ describe('patient appointments', () => {
       visit('NO_SHOW', 7),
       visit('DONE', 5),
     ];
+
     expect(appointmentsForTab(rows, true, 10).map((r) => r.id)).toEqual([
       '11',
       '20',

@@ -1,7 +1,8 @@
-import { cn } from '@/lib/utils';
 import { Button, useSidebar } from '@repo/ui/components';
 import { MenuIcon } from 'lucide-react';
 import type React from 'react';
+
+import { cn } from '@/lib/utils';
 
 export const HeaderSidebarTrigger: React.FC = () => {
   const { toggleSidebar } = useSidebar();
@@ -19,3 +20,5 @@ export const HeaderSidebarTrigger: React.FC = () => {
     </Button>
   );
 };
+
+export default HeaderSidebarTrigger;

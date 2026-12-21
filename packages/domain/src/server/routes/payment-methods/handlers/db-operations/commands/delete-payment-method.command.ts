@@ -1,5 +1,7 @@
-import * as errors from '@/server/common/errors';
 import { TRPCError } from '@trpc/server';
+
+import * as errors from '@/server/common/errors';
+
 import type { PaymentMethodAccess } from '../queries/get-access.query';
 
 export async function deletePaymentMethodCommand(

@@ -1,6 +1,9 @@
-import { useTRPC } from '@/lib/trpc';
 import { useMutation } from '@tanstack/react-query';
+import type React from 'react';
 import { toast } from 'sonner';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { useRefreshPaymentMethods } from './__common/queries';
 import type { BankAccountPaymentMethod } from './__types';
 import { DeleteBankAccountDialog } from './components/DeleteBankAccountDialog';
@@ -10,7 +13,7 @@ type Props = {
   onClose: () => void;
 };
 
-export function DeleteBankAccount({ account, onClose }: Props) {
+export const DeleteBankAccount: React.FC<Props> = ({ account, onClose }) => {
   const trpc = useTRPC();
   const refresh = useRefreshPaymentMethods();
 
@@ -35,4 +38,6 @@ export function DeleteBankAccount({ account, onClose }: Props) {
       onConfirm={() => remove.mutate({ id: account.id })}
     />
   );
-}
+};
+
+export default DeleteBankAccount;

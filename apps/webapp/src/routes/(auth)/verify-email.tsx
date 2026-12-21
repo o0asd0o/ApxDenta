@@ -1,12 +1,13 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { toast } from 'sonner';
+import z from 'zod';
+
 import {
   VeifyEmailPending,
   VerifyEmailError,
   VerifyEmailPage,
 } from '@/features/auth/VerifyEmail';
 import { verifyEmail } from '@/lib/auth-client';
-import { createFileRoute } from '@tanstack/react-router';
-import { toast } from 'sonner';
-import z from 'zod';
 
 export const Route = createFileRoute('/(auth)/verify-email')({
   validateSearch: z.object({ token: z.string() }),

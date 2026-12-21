@@ -5,6 +5,7 @@ export function useDebounce<T>(value: T, delay: number): T {
 
   useEffect(() => {
     const handler = setTimeout(() => setDebounced(value), delay);
+
     return () => clearTimeout(handler);
   }, [value, delay]);
 

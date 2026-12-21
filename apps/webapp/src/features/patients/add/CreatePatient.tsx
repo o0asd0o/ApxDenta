@@ -1,10 +1,3 @@
-import PatientSeeder from '@/components/@seeders/PatientSeender';
-import { DialogDrawer } from '@/components/dialog/DialogDrawer';
-import { SheetFormActions } from '@/components/dialog/SheetFormActions';
-import StepperComponent from '@/components/stepper/StepperComponent';
-import { useUploadFile } from '@/hooks/upload/useUploadFile';
-import { useActiveOrganization } from '@/lib/auth-client';
-import { useTRPC } from '@/lib/trpc';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type {
   PatientBasicInfoFormType,
@@ -14,12 +7,18 @@ import { Form } from '@repo/ui/components';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type WritableDraft, produce } from 'immer';
 import { PlusIcon } from 'lucide-react';
-import { AnimatePresence } from 'motion/react';
-import * as motion from 'motion/react-client';
 import React, { useCallback, useState } from 'react';
-import { type UseFormReturn, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
+
+import PatientSeeder from '@/components/@seeders/PatientSeender';
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
+import { useUploadFile } from '@/hooks/upload/useUploadFile';
+import { useActiveOrganization } from '@/lib/auth-client';
+import { useTRPC } from '@/lib/trpc';
+
 import type { PatientFormValuesType } from './__types';
 import {
   useFormStepper,
@@ -27,8 +26,7 @@ import {
   useStepperSteps,
   useStepperUtils,
 } from './context/context';
-import BasicInfoForm from './forms/BasicInfoForm';
-import OralHygieneForm from './forms/OralHygieneForm';
+import CreatePatientStepperContent from './CreatePatientStepperContent';
 
 const CreatePatient: React.FC = () => {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
@@ -89,6 +87,7 @@ const CreatePatient: React.FC = () => {
       const currentValues = _values as
         | PatientBasicInfoFormType
         | PatientOralHygieneFormType;
+
       setFormValues?.(
         produce((_draft) => {
           const draft = _draft as WritableDraft<PatientFormValuesType>;
@@ -102,8 +101,8 @@ const CreatePatient: React.FC = () => {
         const basicInfo = formValues?.basicInfo as PatientBasicInfoFormType;
         const oralHygiene = currentValues as PatientOralHygieneFormType;
 
-        // Upload avatar if file exists
         let avatarId: string | undefined;
+
         if (basicInfo.file && basicInfo.file instanceof File) {
           const savedFile = await uploadFile({ file: basicInfo.file });
           avatarId = savedFile.id;
@@ -179,40 +178,12 @@ const CreatePatient: React.FC = () => {
           />
         }
       >
-        <div className="flex flex-col gap-6">
-          <StepperComponent
-            form={form}
-            currentIndex={currentIndex}
-            stepper={stepper}
-            stepsLength={steps?.length || 0}
-          />
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={stepper?.current?.id || 'empty'}
-              initial={{ y: 5, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -5, opacity: 0 }}
-              transition={{ duration: 0.1 }}
-            >
-              {stepper?.switch({
-                basicInfo: () => (
-                  <BasicInfoForm
-                    form={
-                      form as unknown as UseFormReturn<PatientBasicInfoFormType>
-                    }
-                  />
-                ),
-                oralHygiene: () => (
-                  <OralHygieneForm
-                    form={
-                      form as unknown as UseFormReturn<PatientOralHygieneFormType>
-                    }
-                  />
-                ),
-              })}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+        <CreatePatientStepperContent
+          form={form}
+          currentIndex={currentIndex}
+          stepper={stepper}
+          steps={steps}
+        />
       </DialogDrawer>
     </Form>
   );

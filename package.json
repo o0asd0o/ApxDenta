@@ -11,10 +11,10 @@
     "starter",
     "template",
     "turborepo",
-    "biome",
     "shadcn/cn",
     "nextjs"
   ],
+  "type": "module",
   "scripts": {
     "build": "turbo build",
     "build:dev": "turbo build:dev",
@@ -22,9 +22,10 @@
     "build-frontend": "turbo build  --filter=@repo/server...",
     "dev": "turbo dev",
     "ts-compile": "turbo ts-compile",
-    "lint": "turbo lint",
-
-    "lint:fix": "turbo lint:fix",
+    "lint": "oxlint -c oxlint.config.mts apps packages && oxfmt --check",
+    "lint:fix": "oxlint -c oxlint.config.mts --fix apps packages && oxfmt",
+    "lint:staged": "lint-staged",
+    "prepare": "husky",
     "clean": "turbo clean && rm -rf node_modules",
     "changeset": "changeset",
     "version-packages": "changeset version",
@@ -43,12 +44,15 @@
     "test:cov:ui": "turbo test:cov:ui"
   },
   "devDependencies": {
-    "@biomejs/biome": "1.9.4",
     "@changesets/cli": "2.27.12",
+    "@oxlint/plugins": "1.78.0",
     "@playwright/test": "1.45.3",
     "@vitest/coverage-v8": "2.0.5",
     "@vitest/ui": "2.0.5",
-    "lefthook": "1.7.22",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
+    "oxfmt": "^0.83.0",
+    "oxlint": "1.78.0",
     "turbo": "2.0.14",
     "vitest": "2.0.5"
   },
@@ -56,8 +60,21 @@
     "node": ">=18"
   },
   "packageManager": "bun@1.4.2",
-  "workspaces": ["apps/*", "packages/*", "tools/*"],
-  "trustedDependencies": ["@biomejs/biome", "esbuild", "lefthook"],
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "oxfmt",
+      "oxlint -c oxlint.config.mts --fix"
+    ],
+    "*.{json,jsonc,css,md,mdx,yml,yaml,html}": "oxfmt"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tools/*"
+  ],
+  "trustedDependencies": [
+    "esbuild"
+  ],
   "resolutions": {
     "@types/react": "19.0.8",
     "@types/react-dom": "19.0.4",

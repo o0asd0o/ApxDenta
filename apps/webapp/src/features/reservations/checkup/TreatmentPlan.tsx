@@ -1,55 +1,21 @@
-import { cn } from '@/lib/utils';
+import React from 'react';
+
+import type { CheckupData, Draft } from './__types';
 import { CosmeticServices } from './CosmeticServices';
 import { ToothChart } from './ToothChart';
-import type { StepProps } from './__types';
 
-export function CheckupPages({
-  labels,
-  active,
-  onChange,
-}: {
-  labels: [string, string];
-  active: number;
-  onChange: (index: number) => void;
-}) {
-  return (
-    <div className="flex justify-center gap-2 items-center">
-      {labels.map((title, i) => (
-        <button
-          type="button"
-          aria-label={title}
-          aria-pressed={active === i}
-          key={title}
-          onClick={() => onChange(i)}
-          className={cn(
-            'flex items-center gap-2 text-xs text-slate-500 cursor-pointer',
-            active === i && 'font-bold text-primary',
-          )}
-        >
-          {i === 1 && <span className="h-px w-5 bg-gray-300" />}
-          <span className="grid size-6 place-items-center rounded-full border border-current">
-            {i + 1}
-          </span>
-          <span>
-            {title.split(' ')[0]}
-            {title.endsWith(' service') && (
-              <span className="sm:hidden"> service</span>
-            )}
-          </span>
-        </button>
-      ))}
-    </div>
-  );
-}
+export { CheckupPages } from './CheckupPages';
 
-export function TreatmentPlan(
-  props: StepProps & {
-    cosmetic: boolean;
-  },
-) {
-  const { data, draft } = props;
+type Props = {
+  data: CheckupData;
+  draft: Draft;
+  update: (changes: Partial<Draft>, timing?: 'blur') => void;
+  cosmetic: boolean;
+};
+
+const TreatmentPlan: React.FC<Props> = ({ data, draft, update, cosmetic }) => {
   const medical = data.treatments.some((t) => t.category === 'MEDICAL_SERVICE');
-  const { cosmetic } = props;
+
   return (
     <>
       <div className="space-y-1 text-center max-sm:sr-only">
@@ -63,7 +29,7 @@ export function TreatmentPlan(
         </p>
       </div>
       {cosmetic ? (
-        <CosmeticServices {...props} />
+        <CosmeticServices data={data} draft={draft} update={update} />
       ) : (!medical && !draft.medicalServices.length) ||
         !data.conditions.length ? (
         <p className="text-center text-gray-500">
@@ -72,8 +38,12 @@ export function TreatmentPlan(
             : 'No medical treatments assigned to this doctor.'}
         </p>
       ) : (
-        <ToothChart {...props} />
+        <ToothChart data={data} draft={draft} update={update} />
       )}
     </>
   );
-}
+};
+
+export { TreatmentPlan };
+
+export default TreatmentPlan;

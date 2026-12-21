@@ -1,7 +1,6 @@
-// import type { AuthInstance } from '@repo/auth/server';
-// import type { DatabaseInstance } from '@repo/db/client';
 import type { AuthInstance } from '@/auth/auth-server';
 import type { DatabaseInstance } from '@/db/client';
+
 import seeder from './routes/_aux/@seeder';
 import components from './routes/_aux/components';
 import dayOff from './routes/_aux/day-off';
@@ -32,7 +31,6 @@ const routes = {
   stocks,
   treatments,
 
-  // auxilalries
   files,
   dayOff,
   components,
@@ -54,4 +52,5 @@ export const createApi = ({ auth, db }: ApiType) => {
 const appRouter = router(routes);
 
 export default appRouter;
+
 export type AppRouter = typeof appRouter;

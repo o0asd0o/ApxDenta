@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils';
 import {
   Select,
   SelectContent,
@@ -7,6 +6,8 @@ import {
   SelectValue,
 } from '@repo/ui/components';
 import type React from 'react';
+
+import { cn } from '@/lib/utils';
 
 export type SelectFieldOption<T extends string = string> = {
   value: T;
@@ -34,7 +35,7 @@ type Props<T extends string = string> = {
   ref?: React.Ref<HTMLButtonElement>;
 };
 
-export function SelectField<T extends string = string>({
+const selectField = <T extends string = string>({
   value,
   onValueChange,
   options,
@@ -50,7 +51,7 @@ export function SelectField<T extends string = string>({
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedBy,
   ref,
-}: Props<T>) {
+}: Props<T>) => {
   const invalid = hasError ?? (ariaInvalid === true || ariaInvalid === 'true');
   const selectedOption = options.find((option) => option.value === value);
   const triggerIcon = selectedOption?.icon ?? icon;
@@ -93,4 +94,8 @@ export function SelectField<T extends string = string>({
       </SelectContent>
     </Select>
   );
-}
+};
+
+export const SelectField = selectField;
+
+export default SelectField;

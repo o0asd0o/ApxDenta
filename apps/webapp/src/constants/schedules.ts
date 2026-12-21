@@ -1,6 +1,6 @@
 import type { WorkingDay } from '@repo/domain/db';
 
-export const BASE_SCHEDULES: { [key in WorkingDay]: string } = {
+export const BASE_SCHEDULES = {
   MONDAY: 'M',
   TUESDAY: 'T',
   WEDNESDAY: 'W',
@@ -8,4 +8,4 @@ export const BASE_SCHEDULES: { [key in WorkingDay]: string } = {
   FRIDAY: 'F',
   SATURDAY: 'S',
   SUNDAY: 'Su',
-};
+} satisfies Record<WorkingDay, string>;

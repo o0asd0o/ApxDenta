@@ -1,4 +1,5 @@
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
+
 import type { GetManagedPeripheralSetsParams } from '../../get-managed-peripheral-sets';
 
 export const getManagedPeripheralSets = async ({
@@ -41,6 +42,7 @@ export const getManagedPeripheralSets = async ({
   }
 
   let sets = db.selectFrom(query.as('sets')).selectAll();
+
   if (input.hasUnits !== undefined) {
     sets = sets.where('assignedUnitCount', input.hasUnits ? '>' : '=', 0);
   }
