@@ -3,7 +3,7 @@ import type React from 'react';
 
 import { cn, formatDate } from '@/lib/utils';
 
-import type { getCosmeticEntries, getMedicalEntries } from './teeth';
+import type { getCosmeticEntries, getMedicalEntries } from './serviceEntries';
 
 type Props = {
   entries:

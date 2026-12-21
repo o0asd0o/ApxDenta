@@ -1,5 +1,3 @@
-import type { Checkup } from '../__types';
-
 export const chart = { width: 200, height: 270 };
 
 const quadrant = [
@@ -43,20 +41,6 @@ export function getTooth(number: number | null) {
   return teeth.find((tooth) => tooth.number === number);
 }
 
-export function getMedicalEntries(checkups: Checkup[]) {
-  return checkups.flatMap((c) =>
-    c.medical.map((service) => ({
-      ...service,
-      outcome: c.record?.outcomes.find(
-        (o) => o.area === 'TOOTH' && o.serviceId === service.id,
-      ),
-      tooth: getTooth(service.toothNumber),
-      date: c.createdAt,
-      dentist: [c.firstName, c.lastName].filter(Boolean).join(' '),
-    })),
-  );
-}
-
 const arches = [
   [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28],
   [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38],
@@ -73,37 +57,4 @@ export function adjacentTooth(number: number, key: string) {
   if (key === 'ArrowUp') return arches[0][column];
 
   if (key === 'ArrowDown') return arches[1][column];
-}
-
-export function getCosmeticEntries(checkups: Checkup[]) {
-  return checkups.flatMap((c) =>
-    c.cosmetic.flatMap((item) => {
-      const rows =
-        c.record?.outcomes.filter(
-          (o) => o.area !== 'TOOTH' && o.serviceId === item.id,
-        ) ?? [];
-
-      return (rows.length ? rows : [undefined]).map((outcome) => ({
-        ...item,
-        id: item.id + (outcome?.area ?? ''),
-        outcome,
-        date: c.createdAt,
-        dentist: [c.firstName, c.lastName].filter(Boolean).join(' '),
-        status: outcome
-          ? outcome.done
-            ? 'DONE'
-            : 'PENDING'
-          : item.approved
-            ? 'APPROVED'
-            : 'UNAPPROVED',
-        area: outcome
-          ? outcome.area === 'MAXILLA'
-            ? 'Maxilla'
-            : 'Mandible'
-          : [item.maxilla && 'Maxilla', item.mandible && 'Mandible']
-              .filter(Boolean)
-              .join(' & '),
-      }));
-    }),
-  );
 }

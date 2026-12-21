@@ -1,12 +1,11 @@
 import { Form } from '@repo/ui/components';
-import { AnimatePresence } from 'motion/react';
-import * as motion from 'motion/react-client';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 import StepperComponent from '@/components/stepper/StepperComponent';
+import StepperPanel from '@/components/stepper/StepperPanel';
 
 import type {
   BasicInformationFormValues,
@@ -101,40 +100,32 @@ const CreateWaitlistReservation: React.FC<Props> = ({
             stepper={stepper}
             stepsLength={steps?.length ?? 0}
           />
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={stepper.current.id}
-              initial={{ y: 5, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -5, opacity: 0 }}
-              transition={{ duration: 0.1 }}
-            >
-              {stepper.switch({
-                treatmentAndDentist: () => (
-                  <TreatmentAndDentistForm
-                    form={form as UseFormReturn<TreatmentAndDentistFormValues>}
-                    slot={slot}
-                    doctors={doctors}
-                    treatments={treatments}
-                    peripheralSets={peripheralSets}
-                    rangeError={rangeError}
-                  />
-                ),
-                basicInformation: () => (
-                  <BasicInformationForm
-                    form={form as UseFormReturn<BasicInformationFormValues>}
-                    patients={patients}
-                    onPatientPrefill={prefillOralHygieneHabits}
-                  />
-                ),
-                oralHygieneHabits: () => (
-                  <OralHygieneHabitsForm
-                    form={form as UseFormReturn<OralHygieneHabitsFormValues>}
-                  />
-                ),
-              })}
-            </motion.div>
-          </AnimatePresence>
+          <StepperPanel stepId={stepper.current.id}>
+            {stepper.switch({
+              treatmentAndDentist: () => (
+                <TreatmentAndDentistForm
+                  form={form as UseFormReturn<TreatmentAndDentistFormValues>}
+                  slot={slot}
+                  doctors={doctors}
+                  treatments={treatments}
+                  peripheralSets={peripheralSets}
+                  rangeError={rangeError}
+                />
+              ),
+              basicInformation: () => (
+                <BasicInformationForm
+                  form={form as UseFormReturn<BasicInformationFormValues>}
+                  patients={patients}
+                  onPatientPrefill={prefillOralHygieneHabits}
+                />
+              ),
+              oralHygieneHabits: () => (
+                <OralHygieneHabitsForm
+                  form={form as UseFormReturn<OralHygieneHabitsFormValues>}
+                />
+              ),
+            })}
+          </StepperPanel>
         </div>
       </DialogDrawer>
     </Form>

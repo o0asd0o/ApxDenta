@@ -9,6 +9,8 @@ import {
 } from '@repo/ui/components';
 import React from 'react';
 
+import { chart } from '@/components/odontogram/teeth';
+
 type Props = {
   mobile: boolean;
   number: number;
@@ -44,7 +46,7 @@ const ToothChartPopover: React.FC<Props> = ({
         </DialogContent>
       ) : (
         <PopoverContent
-          side={x < 160 ? 'right' : 'left'}
+          side={x < chart.width / 2 ? 'right' : 'left'}
           collisionPadding={{
             top: 18,
             bottom: 110,
