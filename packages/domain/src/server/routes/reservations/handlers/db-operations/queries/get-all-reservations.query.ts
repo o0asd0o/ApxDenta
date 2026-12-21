@@ -1,15 +1,16 @@
 import { sql } from 'kysely';
 import { jsonObjectFrom } from 'kysely/helpers/postgres';
 
+import type { DatabaseInstance } from '@/db';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
 
 import type { GetAllReservationsParams } from '../../get-all-reservations';
 
-export const getAllReservations = async ({
-  ctx: { db, organizationId },
-  input,
-}: GetAllReservationsParams) => {
-  let query = db
+export const reservationListQuery = (
+  db: DatabaseInstance,
+  organizationId: string | null,
+) =>
+  db
     .selectFrom('Reservation')
     .select([
       'Reservation.id',
@@ -109,6 +110,12 @@ export const getAllReservations = async ({
     )
     .where('Reservation.organizationId', '=', organizationId)
     .where('Reservation.isArchived', '=', false);
+
+export const getAllReservations = async ({
+  ctx: { db, organizationId },
+  input,
+}: GetAllReservationsParams) => {
+  let query = reservationListQuery(db, organizationId);
 
   if (input.staffId) {
     query = query.where('Reservation.staffId', '=', input.staffId);

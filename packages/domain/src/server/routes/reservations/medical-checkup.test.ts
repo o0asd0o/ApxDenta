@@ -209,6 +209,77 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     await db.destroy();
   });
 
+  it('pages reservation history with filtered totals and organization-wide treatment choices', async () => {
+    const from = new Date('2024-03-01T00:00:00+08:00');
+    const until = new Date('2024-03-02T00:00:00+08:00');
+
+    const rows = [0, 11, 12, 13, 24].map((hour) => ({
+      id: crypto.randomUUID(),
+      organizationId: org,
+      patientId,
+      staffId,
+      initialTreatmentId: hour === 12 ? cleaning : filling,
+      startTime: new Date(from.getTime() + hour * 3600000),
+      endTime: new Date(from.getTime() + (hour + 1) * 3600000),
+      duration: 60,
+      status: hour === 12 ? ('CANCELLED' as const) : ('DONE' as const),
+      isArchived: hour === 13,
+      note: hour >= 11 ? 'Review' : null,
+    }));
+
+    await db.insertInto('Reservation').values(rows).execute();
+    const input = { from, until, timeZone: 'Asia/Manila', page: 1, perPage: 1 };
+
+    const first = await api.getReservationHistory(input);
+    expect(first.data.map((row) => row.id)).toEqual([rows[2]?.id]);
+    expect(first.count).toBe(3);
+    expect(first.summary).toMatchObject({ DONE: 2, CANCELLED: 1 });
+    expect(first.treatments.map((item) => item.id).sort()).toEqual(
+      [cleaning, filling].sort(),
+    );
+    expect(
+      (await api.getReservationHistory({ ...input, page: 2 })).data[0]?.id,
+    ).toBe(rows[1]?.id);
+
+    const filtered = await api.getReservationHistory({
+      ...input,
+      search: 'test patient',
+      staffId,
+      statuses: ['DONE', 'CANCELLED'],
+      treatmentIds: [filling],
+      timeOfDay: ['morning'],
+      hasNotes: true,
+    });
+
+    expect(filtered.data.map((row) => row.id)).toEqual([rows[1]?.id]);
+    expect(filtered.count).toBe(1);
+    expect(filtered.summary).toMatchObject({ DONE: 1, CANCELLED: 0 });
+    expect(filtered.treatments).toHaveLength(2);
+    expect(
+      (await api.getReservationHistory({ ...input, timeOfDay: ['afternoon'] }))
+        .count,
+    ).toBe(1);
+    expect(
+      (await api.getReservationHistory({ ...input, search: 'unmatched' }))
+        .count,
+    ).toBe(0);
+    expect(
+      await caller(crypto.randomUUID()).getReservationHistory(input),
+    ).toMatchObject({
+      data: [],
+      count: 0,
+      treatments: [],
+    });
+    await db
+      .deleteFrom('Reservation')
+      .where(
+        'id',
+        'in',
+        rows.map((row) => row.id),
+      )
+      .execute();
+  });
+
   it('loads patient details and restricts note and status edits to the current active reservation', async () => {
     const input = {
       reservationId,

@@ -12,6 +12,10 @@ The Patient page and Medical Checkup share `OdontogramChart` for permanent tooth
 geometry and styling. Each feature supplies its own status markers and tooth
 actions.
 
+Use `SummaryBreakdown` for the proportional bars in Stocks, Peripherals and
+Reservation Log History. Keep zero-count categories in the legend and omit
+their segments from the bar.
+
 Use `apps/webapp/src/components/SearchInput.tsx` for the header and inventory
 search fields. For a product picker, compose it with `cmdk` via
 `Command.Input asChild` so the shared input owns the search icon and focus

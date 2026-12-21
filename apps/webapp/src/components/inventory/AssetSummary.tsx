@@ -1,13 +1,15 @@
 import { Armchair, CircleDollarSign } from 'lucide-react';
 import type React from 'react';
 
-import { cn } from '@/lib/utils';
+import SummaryBreakdown, {
+  type SummarySegment,
+} from '@/components/SummaryBreakdown';
 
 type Props = {
   kind?: 'products' | 'sets';
   value: string;
   count: number;
-  segments: { label: string; count: number; color: string }[];
+  segments: SummarySegment[];
   loading: boolean;
   error: boolean;
 };
@@ -58,34 +60,7 @@ export const AssetSummary: React.FC<Props> = ({
           {noun}
           {count !== 1 && 's'}
         </div>
-        <div
-          aria-hidden
-          className={cn(
-            'flex h-[7px] gap-0.5 rounded-sm',
-            !count && 'bg-muted',
-          )}
-        >
-          {segments
-            .filter((s) => s.count > 0)
-            .map((s) => (
-              <span
-                key={s.label}
-                className={cn('min-w-px rounded-[2px]', s.color)}
-                style={{ flex: s.count }}
-              />
-            ))}
-        </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-          {segments.map((s) => (
-            <span key={s.label} className="inline-flex items-center gap-1.5">
-              <span className={cn('size-1.5 rounded-full', s.color)} />
-              {s.label}
-              <span className="ml-0.5 font-medium text-foreground">
-                {loading ? '—' : s.count}
-              </span>
-            </span>
-          ))}
-        </div>
+        <SummaryBreakdown segments={segments} loading={loading} />
       </div>
     </section>
   );

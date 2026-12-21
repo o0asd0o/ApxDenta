@@ -17,6 +17,7 @@ import RescheduleReservationDialog from './components/RescheduleReservationDialo
 import ReservationFilterDialog from './components/ReservationFilterDialog';
 import type { Reservation } from './components/types';
 import WeekView from './components/WeekView';
+import ReservationHistory from './history/ReservationHistory';
 import ReservationsPatientBanner from './ReservationsPatientBanner';
 import { useReservationsCalendar } from './useReservationsCalendar';
 
@@ -122,19 +123,11 @@ const Reservations: React.FC = () => {
               />
             )}
           </div>
-          {detail.value && (
-            <ReservationDetail
-              key={detail.value.id}
-              reservation={detail.value}
-              open={detail.open}
-              setOpen={detail.setOpen}
-            />
-          )}
           <ReservationFilterDialog
             open={filterOpen}
             setOpen={setFilterOpen}
             defaultFilters={filters}
-            reservations={reservations}
+            treatments={reservations.map(({ treatment }) => treatment)}
             applyFilters={setFilters}
           />
           {waitlist.value && (
@@ -166,11 +159,20 @@ const Reservations: React.FC = () => {
             isSaving={isReschedulingReservation}
           />
         </TabContent>
-        <TabContent value="log" className="py-5 gap-5 flex flex-col flex-1">
-          <div className="flex-1 flex items-center justify-center text-gray-500">
-            Log History coming soon...
-          </div>
+        <TabContent value="log" className="py-5 flex-1 min-h-0 overflow-auto">
+          <ReservationHistory
+            doctors={doctors}
+            onSelectReservation={detail.show}
+          />
         </TabContent>
+        {detail.value && (
+          <ReservationDetail
+            key={detail.value.id}
+            reservation={detail.value}
+            open={detail.open}
+            setOpen={detail.setOpen}
+          />
+        )}
       </Root>
     </div>
   );
