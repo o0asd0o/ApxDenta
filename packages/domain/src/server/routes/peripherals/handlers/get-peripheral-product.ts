@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import {
   decoratePeripheralProductDetail,
   getPeripheralProduct,
@@ -33,9 +35,10 @@ const handler = async ({ ctx, input }: GetPeripheralProductParams) => {
     if (error instanceof Error && 'code' in error) {
       throw error;
     }
+
     console.error('Error fetching peripheral product:', error);
     throw errors.serverError('Failed to load peripheral product');
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

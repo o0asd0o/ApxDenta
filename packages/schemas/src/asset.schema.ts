@@ -12,6 +12,7 @@ export const assetColors = [
   'pink',
   'gray',
 ] as const;
+
 export const assetIcons = [
   'building',
   'receipt',
@@ -34,6 +35,7 @@ const money = z
     /^\d{1,13}(\.\d{1,2})?$/,
     'Enter an amount with up to two decimal places.',
   );
+
 const details = z.object({
   name: z.string().trim().min(1, 'Enter an account name.').max(80),
   description: z.string().trim().max(200),
@@ -44,11 +46,14 @@ const details = z.object({
 export const createAssetSchema = details.extend({
   openingAmount: money.default('0'),
 });
+
 export const updateAssetSchema = details.extend({ id: z.string().min(1) });
+
 export const setAssetActiveSchema = z.object({
   id: z.string().min(1),
   isActive: z.boolean(),
 });
+
 export const transferAssetSchema = z
   .object({
     id: z.string().uuid(),
@@ -66,4 +71,5 @@ export const transferAssetSchema = z
   );
 
 export type AssetDetails = z.infer<typeof details>;
+
 export type AssetTransferInput = z.infer<typeof transferAssetSchema>;

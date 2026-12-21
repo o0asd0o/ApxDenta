@@ -1,4 +1,3 @@
-import type { DatabaseInstance } from '@/db';
 import {
   type PeripheralUnit as DisplayPeripheralUnit,
   getPeripheralDisplayStatus,
@@ -6,15 +5,8 @@ import {
 } from '@repo/schemas';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
 
-/**
- * Returns a single peripheral product (scoped to the current organization)
- * with its full unit set and the optional joined references the View Sheet
- * needs: file (image), room, vendor, staff, and the unit's assigned
- * PeripheralSet.
- *
- * Throws via `executeTakeFirst()` returning undefined; the handler converts
- * to a typed NOT_FOUND error.
- */
+import type { DatabaseInstance } from '@/db';
+
 export const getPeripheralProduct = async (
   db: DatabaseInstance,
   { id, organizationId }: { id: string; organizationId: string },
@@ -95,12 +87,6 @@ export const getPeripheralProduct = async (
     .executeTakeFirst();
 };
 
-/**
- * Decorates a raw detail row with the same aggregate fields the list query
- * exposes (totalUnits / assignedUnits / unassignedUnits / displayStatus /
- * assetValue) plus a per-unit `displayStatus` so the UI can render
- * the inventory view sheet without re-deriving the rule.
- */
 export const decoratePeripheralProductDetail = <
   T extends {
     units: (DisplayPeripheralUnit & {
@@ -122,10 +108,13 @@ export const decoratePeripheralProductDetail = <
   })[];
 } => {
   const units = row.units;
+
   const activeUnits = units.filter(
     (u) => u.lifecycleStatus === 'ACTIVE' && u.isActive,
   );
+
   const assignedUnits = activeUnits.filter((u) => u.peripheralSetId != null);
+
   return {
     ...row,
     totalUnits: units.length,

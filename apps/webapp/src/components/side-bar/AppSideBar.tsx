@@ -1,5 +1,3 @@
-import { useIsMobile } from '@/hooks/use-mobile';
-import { useActiveMember } from '@/lib/auth-client';
 import {
   Sidebar,
   SidebarContent,
@@ -13,116 +11,19 @@ import {
   useSidebar,
 } from '@repo/ui/components/sidebar';
 import { useLocation } from '@tanstack/react-router';
-import {
-  CalendarCheck,
-  ChartColumnBig,
-  CircleUserRound,
-  CreditCard,
-  FileChartColumnIncreasing,
-  Headset,
-  LayoutDashboard,
-  PillBottle,
-  ShoppingCart,
-  Stethoscope,
-  UsersRound,
-  WalletCards,
-  Wrench,
-} from 'lucide-react';
-import type { MenuItem } from '../__types';
+import type React from 'react';
+
+import { useIsMobile } from '@/hooks/use-mobile';
+import { useActiveMember } from '@/lib/auth-client';
+
 import { UserMenu } from '../header/UserMenu';
+import { CompanySection } from './company/CompanySection';
+import { EXTRA_MENUS, MENU_LIST } from './side-bar-menu';
 import { SideBarButton } from './SideBarButton';
 import { SideBarLogo } from './SideBarLogo';
 import { SideTrigger } from './SideTrigger';
-import { CompanySection } from './company/CompanySection';
 
-const MENU_LIST: MenuItem[] = [
-  {
-    title: 'Dashboard',
-    path: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    title: 'Clinic',
-    subMenu: [
-      {
-        icon: CalendarCheck,
-        title: 'Reservations',
-        path: '/reservations',
-      },
-      {
-        icon: CircleUserRound,
-        title: 'Patients',
-        path: '/patients',
-      },
-      {
-        icon: Stethoscope,
-        title: 'Treatments',
-        path: '/treatments',
-      },
-      {
-        icon: UsersRound,
-        title: 'Staff List',
-        path: '/staff-list',
-      },
-    ],
-  },
-
-  {
-    title: 'Finance',
-    subMenu: [
-      {
-        icon: WalletCards,
-        title: 'Accounts',
-        path: '/accounts',
-      },
-      {
-        icon: ChartColumnBig,
-        title: 'Sales',
-        path: '/sales',
-      },
-      {
-        icon: ShoppingCart,
-        title: 'Purchases',
-        path: '/purchases',
-      },
-      {
-        icon: CreditCard,
-        title: 'Payment Methods',
-        path: '/payment-methods',
-      },
-    ],
-  },
-  {
-    title: 'Physical Asset',
-    subMenu: [
-      {
-        icon: PillBottle,
-        title: 'Stocks',
-        path: '/stocks',
-      },
-      {
-        icon: Wrench,
-        title: 'Peripherals',
-        path: '/peripherals',
-      },
-    ],
-  },
-];
-
-const EXTRA_MENUS: MenuItem[] = [
-  {
-    title: 'Report',
-    path: '',
-    icon: FileChartColumnIncreasing,
-  },
-  {
-    title: 'Customer Support',
-    path: '',
-    icon: Headset,
-  },
-];
-
-export const AppSideBar = () => {
+const AppSideBar: React.FC = () => {
   const location = useLocation();
   const { toggleSidebar } = useSidebar();
   const isMobile = useIsMobile();
@@ -205,3 +106,7 @@ export const AppSideBar = () => {
     </Sidebar>
   );
 };
+
+export { AppSideBar };
+
+export default AppSideBar;

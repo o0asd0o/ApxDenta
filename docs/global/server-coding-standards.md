@@ -5,11 +5,13 @@
 This document defines the server-side architecture, coding standards, and performance-oriented implementation rules for this monorepo.
 
 Applies to:
+
 - `apps/server`
 - `packages/domain/src/server`
 - shared server-facing schemas and utilities consumed by server routes
 
 Goals:
+
 - Keep `apps/server` lean (transport and middleware only)
 - Keep business logic in domain handlers/queries/commands
 - Enforce consistent validation, pagination, and error handling
@@ -20,6 +22,7 @@ Goals:
 ### 2.1 Runtime Layer (`apps/server`)
 
 Responsibilities:
+
 - Initialize Hono app
 - Register middleware (request id, logger, pretty JSON, CORS, rate limiting)
 - Mount auth handler
@@ -28,6 +31,7 @@ Responsibilities:
 - Parse and validate environment variables
 
 Not responsible for:
+
 - business logic
 - direct database feature queries
 - feature-level validation schemas
@@ -35,6 +39,7 @@ Not responsible for:
 ### 2.2 Domain Layer (`packages/domain/src/server`)
 
 Responsibilities:
+
 - Define feature routers
 - Define handler input schemas and handler functions
 - Execute database queries and commands
@@ -62,6 +67,7 @@ packages/domain/src/server/routes/<feature>/
 ```
 
 Guidelines:
+
 - `index.ts` composes tRPC procedures only.
 - `handlers/*.ts` define input schema + orchestrate logic.
 - `db-operations/queries` contains read-only database logic.
@@ -71,19 +77,24 @@ Guidelines:
 ## 4) Handler Contract and Procedure Composition
 
 Every handler module should follow one pattern:
+
 1. Define `inputSchema` (typically Zod).
 2. Define a typed handler context alias using `HandlerType`.
 3. Implement `handler` function.
 4. Export `{ inputSchema, handler }`.
 
 **Template:**
+
 ```typescript
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
 
-const inputSchema = z.object({
-  // Define inputs
-}).merge(offsetPaginationInput); // if needed
+import type { HandlerType } from '@/server/types';
+
+const inputSchema = z
+  .object({
+    // Define inputs
+  })
+  .merge(offsetPaginationInput); // if needed
 
 export type MyActionProps = HandlerType<z.infer<typeof inputSchema>>;
 
@@ -97,6 +108,7 @@ export { inputSchema, handler };
 ```
 
 Procedure composition in router:
+
 - Use `publicProcedure` for unauthenticated endpoints (rare).
 - Use `protectedProcedure` where auth is required (most common).
 - Use `.input(<feature>.inputSchema)`.
@@ -120,6 +132,7 @@ All handlers must return a normalized response shape:
 ```
 
 **Rules:**
+
 - `status` is always present and discriminates success/error.
 - `data` contains the main result type.
 - Pagination fields are optional and only included for list endpoints.
@@ -152,11 +165,13 @@ All handlers must return a normalized response shape:
 ## 7) Mandatory Pagination Rule
 
 For offset-based pagination, always use:
+
 - `executeWithOffsetPagination` from `@/server/utils/pagination`
 
 Do not implement ad hoc manual pagination logic in feature queries.
 
 Recommended pattern:
+
 1. Build base query with filters and ordering.
 2. If paginated input is present, call pagination utility.
 3. If not paginated, execute query and return non-paginated shape.
@@ -164,6 +179,7 @@ Recommended pattern:
 ## 8) Authentication Context and Authorization
 
 **Auth Flow:**
+
 - `protectedProcedure` automatically validates session via Better Auth middleware.
 - Authenticated context includes:
   - `user`: session user object
@@ -171,6 +187,7 @@ Recommended pattern:
   - `db`: Kysely instance scoped to organization
 
 **Usage in handler:**
+
 ```typescript
 const handler = async ({ ctx, input }: MyActionProps) => {
   const { db, organizationId, user } = ctx;
@@ -180,6 +197,7 @@ const handler = async ({ ctx, input }: MyActionProps) => {
 ```
 
 **Authorization Rules:**
+
 - All queries/commands must filter by `organizationId`.
 - Do not assume user can access any organization's data; always filter.
 - Multi-tenancy is enforced at the query level, not at the procedure level.
@@ -193,6 +211,7 @@ const handler = async ({ ctx, input }: MyActionProps) => {
 - Error responses are marshalled by tRPC; handlers throw, not return errors.
 
 **Error Factory Pattern:**
+
 ```typescript
 try {
   const result = await db.insertInto('Resource').values(...).execute();
@@ -213,6 +232,7 @@ try {
 - Types helpers per folder: `__types.ts`, `__helpers.ts`
 
 Code conventions:
+
 - TypeScript strictness first.
 - Named exports preferred for handlers and utilities.
 - Keep modules focused; one main concern per file.
@@ -220,17 +240,20 @@ Code conventions:
 ## 10) Imports and Paths
 
 Server TS path aliases:
+
 - `@/*` -> `./src/*`
 - `~/lib/*` -> `./lib/*`
 - `~/prisma/*` -> `./prisma/*`
 
 Guidelines:
+
 - Prefer alias imports over deep relative traversal.
 - Avoid circular imports across feature modules.
 
 ## 11) Middleware and API Surface
 
 Global middleware should be wired once in `apps/server/src/index.ts`:
+
 - request id
 - logging
 - response formatting
@@ -239,6 +262,7 @@ Global middleware should be wired once in `apps/server/src/index.ts`:
 - tRPC CORS
 
 Public endpoints should stay minimal:
+
 - `/healthcheck` for liveness
 - auth endpoints under `/api/auth/*`
 - tRPC endpoints under `/trpc/*`
@@ -246,11 +270,13 @@ Public endpoints should stay minimal:
 ## 11.5) Feature Interdependency and Composition
 
 **Cross-Feature Query Sharing:**
+
 - If handler A needs data from feature B, prefer importing B's query function directly rather than calling B's tRPC procedure.
 - Queries are composable and can be reused internally.
 - Do not create circular dependencies between feature modules.
 
 **Multi-Step Operations (Sagas):**
+
 - If a mutation spans multiple resources (e.g., create staff + send email), handle in a shared `_shared` class or dedicated orchestration function.
 - Separate read/write concerns: do reads first, then writes, then side effects.
 - On partial failure, decide: rollback, retry, or mark for manual cleanup (document decision).
@@ -277,6 +303,7 @@ Public endpoints should stay minimal:
 ## 13) Dev Workflow Commands
 
 Common commands:
+
 - `bun run dev`
 - `bun run build`
 - `bun run ts-compile`
@@ -285,6 +312,7 @@ Common commands:
 - `bun run prisma:studio`
 
 Monorepo-level checks:
+
 - `bun run lint`
 - `bun run test`
 - `bun run build`
@@ -292,6 +320,7 @@ Monorepo-level checks:
 ## 14) Do and Do Not
 
 Do:
+
 - Keep business logic in domain handlers/queries/commands.
 - Validate all external input.
 - Use shared pagination utility.
@@ -299,6 +328,7 @@ Do:
 - Return predictable response envelopes from handlers.
 
 Do not:
+
 - Add feature logic directly in `apps/server/src/index.ts`.
 - Duplicate pagination logic.
 - Throw inconsistent error shapes.
@@ -310,16 +340,21 @@ Do not:
 **Scenario:** Get all staff for an organization with optional filtering.
 
 **Handler File** (`packages/domain/src/server/routes/staff/handlers/get-all-staffs.ts`):
+
 ```typescript
-import { getAllStaff } from './db-operations/queries/get-all-staff.query';
-import { offsetPaginationInput } from '@/server/common/schemas';
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
 
-const inputSchema = z.object({
-  search: z.string().optional(),
-  statusIn: z.enum(['ACTIVE', 'INACTIVE']).array().optional(),
-}).merge(offsetPaginationInput);
+import { offsetPaginationInput } from '@/server/common/schemas';
+import type { HandlerType } from '@/server/types';
+
+import { getAllStaff } from './db-operations/queries/get-all-staff.query';
+
+const inputSchema = z
+  .object({
+    search: z.string().optional(),
+    statusIn: z.enum(['ACTIVE', 'INACTIVE']).array().optional(),
+  })
+  .merge(offsetPaginationInput);
 
 export type GetAllStaffsProps = HandlerType<z.infer<typeof inputSchema>>;
 
@@ -339,24 +374,32 @@ export { inputSchema, handler };
 ```
 
 **Query File** (`db-operations/queries/get-all-staff.query.ts`):
+
 ```typescript
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
+
 import type { GetAllStaffsProps } from '../../get-all-staffs';
 
 export const getAllStaff = async (context: GetAllStaffsProps) => {
-  const { ctx: { db, organizationId }, input } = context;
+  const {
+    ctx: { db, organizationId },
+    input,
+  } = context;
 
-  let query = db.selectFrom('Staff')
+  let query = db
+    .selectFrom('Staff')
     .selectAll()
     .where('organizationId', '=', organizationId)
     .where('isArchived', '=', false)
     .orderBy('createdAt', 'desc');
 
   if (input.search) {
-    query = query.where((eb) => eb.or([
-      eb('firstName', 'ilike', `%${input.search}%`),
-      eb('lastName', 'ilike', `%${input.search}%`),
-    ]));
+    query = query.where((eb) =>
+      eb.or([
+        eb('firstName', 'ilike', `%${input.search}%`),
+        eb('lastName', 'ilike', `%${input.search}%`),
+      ]),
+    );
   }
 
   if (input.statusIn?.length) {
@@ -382,6 +425,7 @@ export const getAllStaff = async (context: GetAllStaffsProps) => {
 ```
 
 **Router Composition** (`routes/staff/index.ts`):
+
 ```typescript
 import * as getAllStaffs from './handlers/get-all-staffs';
 

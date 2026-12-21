@@ -28,27 +28,54 @@ export const cashPresetsSchema = z
   )
   .refine((values) => {
     const normalized = values.map((v) => Math.round(v * 100));
+
     return new Set(normalized).size === normalized.length;
   }, 'Duplicate quick-amount presets are not allowed.');
 
 export const normalizeCashPresets = (presets: readonly number[]): number[] => {
   const seen = new Set<number>();
   const unique: number[] = [];
+
   for (const amount of presets) {
     if (!Number.isFinite(amount) || amount <= 0) continue;
     const rounded = Math.round(amount * 100) / 100;
     const cents = Math.round(rounded * 100);
+
     if (seen.has(cents)) continue;
     seen.add(cents);
     unique.push(rounded);
   }
+
   return unique.sort((a, b) => a - b).slice(0, MAX_CASH_PRESETS);
 };
 
-export const parseCashPresets = (raw: unknown): number[] => {
+export type StoredCashPresetsInput =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | readonly StoredCashPresetsInput[]
+  | { readonly [key: string]: StoredCashPresetsInput };
+
+export const storedCashPresetsInputSchema: z.ZodType<StoredCashPresetsInput> =
+  z.lazy(() =>
+    z.union([
+      z.string(),
+      z.number(),
+      z.boolean(),
+      z.null(),
+      z.array(storedCashPresetsInputSchema),
+      z.record(z.string(), storedCashPresetsInputSchema),
+    ]),
+  );
+
+export const parseCashPresets = (raw: StoredCashPresetsInput): number[] => {
   if (!Array.isArray(raw)) return [...DEFAULT_CASH_PRESETS];
   const parsed = cashPresetsSchema.safeParse(raw);
+
   if (!parsed.success) return [...DEFAULT_CASH_PRESETS];
+
   return normalizeCashPresets(parsed.data);
 };
 
@@ -83,6 +110,7 @@ export const deletePaymentMethodSchema = z.object({
 });
 
 export type BankAccountDetailsInput = z.infer<typeof bankAccountDetailsSchema>;
+
 export type UpdateCashPaymentMethodInput = z.infer<
   typeof updateCashPaymentMethodSchema
 >;

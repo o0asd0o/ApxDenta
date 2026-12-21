@@ -12,5 +12,6 @@ export async function validateProductVendor(
     .where('id', '=', vendorId)
     .where('organizationId', '=', organizationId)
     .executeTakeFirst();
+
   if (!vendor) throw notFound('Vendor', { id: vendorId });
 }

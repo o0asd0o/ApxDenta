@@ -10,20 +10,26 @@ import {
   DialogTitle,
 } from '@repo/ui/components';
 import React from 'react';
+
 import type { PatientForDelete } from '../__types';
 
-interface DeleteMultiplePatientsDialogProps {
+type Props = {
   open: boolean;
   loading: boolean;
   setOpen: (open: boolean) => void;
   onDelete: () => void;
   patients?: PatientForDelete[];
-}
+};
 
-const DeleteMultiplePatientsDialog: React.FC<
-  DeleteMultiplePatientsDialogProps
-> = ({ open, loading, setOpen, onDelete, patients }) => {
+const DeleteMultiplePatientsDialog: React.FC<Props> = ({
+  open,
+  loading,
+  setOpen,
+  onDelete,
+  patients,
+}) => {
   const count = patients?.length || 0;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
@@ -49,10 +55,12 @@ const DeleteMultiplePatientsDialog: React.FC<
               {patients.map((patient) => {
                 const name = patient.name;
                 const nameParts = name.split(' ');
+
                 const initials = [nameParts[0]?.[0], nameParts[1]?.[0]]
                   .filter(Boolean)
                   .join('')
                   .toUpperCase();
+
                 return (
                   <li key={patient.id} className="flex items-center gap-3 py-2">
                     <Avatar className="size-9">

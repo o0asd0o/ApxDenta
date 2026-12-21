@@ -118,3 +118,5 @@ export const PeripheralsFormPageShell: React.FC<Props> = ({
     </div>
   );
 };
+
+export default PeripheralsFormPageShell;

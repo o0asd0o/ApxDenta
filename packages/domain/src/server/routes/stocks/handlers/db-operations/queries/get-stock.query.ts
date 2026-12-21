@@ -1,5 +1,6 @@
-import type { DatabaseInstance } from '@/db';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
+
+import type { DatabaseInstance } from '@/db';
 
 export const getStock = async (
   db: DatabaseInstance,

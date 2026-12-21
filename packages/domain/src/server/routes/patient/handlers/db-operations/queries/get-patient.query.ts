@@ -1,4 +1,5 @@
 import { jsonObjectFrom } from 'kysely/helpers/postgres';
+
 import type { GetPatientParams } from '../../get-patient';
 
 export const getPatient = async (context: GetPatientParams) => {

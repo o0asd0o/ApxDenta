@@ -1,7 +1,10 @@
+import type React from 'react';
+
 type Props = {
   className?: string;
 };
-export const UnderDevelopmentSVG = ({ className }: Props) => {
+
+export const UnderDevelopmentSVG: React.FC<Props> = ({ className }) => {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -152,3 +155,5 @@ export const UnderDevelopmentSVG = ({ className }: Props) => {
     </svg>
   );
 };
+
+export default UnderDevelopmentSVG;

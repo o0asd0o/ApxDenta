@@ -1,7 +1,3 @@
-import UpdateWrapper from '@/components/UpdateWrapper';
-import objectStorage from '@/lib/object-storage';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { queryClient } from '@/providers/Root';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   type PatientOralHygieneFormType,
@@ -10,6 +6,12 @@ import {
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
+
+import UpdateWrapper from '@/components/UpdateWrapper';
+import objectStorage from '@/lib/object-storage';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { queryClient } from '@/providers/Root';
+
 import { useUpdatePatientId } from '../../__common/context/context';
 import { invalidatePatientsList } from '../../__common/queries';
 import OralHygieneForm from '../../add/forms/OralHygieneForm';
@@ -29,6 +31,7 @@ const UpdateOralHygiene: React.FC<Props> = ({ onSubmitted }) => {
     resolver: zodResolver(patientOralHygieneSchema.partial()),
     defaultValues: async () => {
       const cache = objectStorage.getItem(`UpdateOralHygiene:${patientId}`);
+
       if (cache) return cache;
 
       const patient = await directTrpc.patients.getPatient.query({
@@ -36,6 +39,7 @@ const UpdateOralHygiene: React.FC<Props> = ({ onSubmitted }) => {
       });
 
       const data = patient.data;
+
       if (!data) return {};
 
       const defaultValues = {

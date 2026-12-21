@@ -1,7 +1,9 @@
-import PillTabs from '@/components/PillTabs';
-import { cn } from '@/lib/utils';
 import { LayoutGrid, ListIcon } from 'lucide-react';
 import React from 'react';
+
+import PillTabs from '@/components/PillTabs';
+import { cn } from '@/lib/utils';
+
 import CreateTreatment from '../add/CreateTreatment';
 
 type Props = {
@@ -13,6 +15,7 @@ type Props = {
     React.SetStateAction<{ current: number; pageSize: number }>
   >;
 };
+
 const TreatmentActions: React.FC<Props> = ({
   layoutTab,
   setLayoutTab,

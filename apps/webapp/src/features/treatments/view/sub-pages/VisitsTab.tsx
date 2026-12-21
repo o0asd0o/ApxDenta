@@ -1,23 +1,25 @@
-import { TimelineLayout } from '@/components/TimelineLayout';
 import type { TreatmentVisitType } from '@repo/domain/db';
-import { Badge, Card, CardContent } from '@repo/ui/components';
 import type { TimelineElement } from '@repo/ui/components';
+import { Badge, Card, CardContent } from '@repo/ui/components';
 import { Calendar } from 'lucide-react';
 import React from 'react';
+
+import { TimelineLayout } from '@/components/TimelineLayout';
+
 import type { TreatmentVisits } from '../__types';
 
-interface VisitsTabProps {
+type Props = {
   treatment: {
     visitType: TreatmentVisitType;
     visits: TreatmentVisits;
   };
-}
+};
 
 const lorem = `
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla facilisis rutrum leo eget mattis. Duis leo libero, tempus sit amet dictum a, pretium non enim. Integer sed arcu 
 `;
 
-const VisitsTab: React.FC<VisitsTabProps> = ({ treatment }) => {
+const VisitsTab: React.FC<Props> = ({ treatment }) => {
   const visits = treatment.visits || [];
 
   if (treatment.visitType === 'SINGLE_VISIT') {
@@ -70,6 +72,7 @@ const VisitsTab: React.FC<VisitsTabProps> = ({ treatment }) => {
   }));
 
   console.log('timelineItems', timelineItems);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">

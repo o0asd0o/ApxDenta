@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+
 import type { WaitlistFormValues } from '../../components/__types';
 import { CreateWaitlistContext, createWaitlistFormStepper } from './context';
 
@@ -25,3 +26,5 @@ export const CreateWaitlistProvider: React.FC<Props> = ({ children }) => {
     </CreateWaitlistContext.Provider>
   );
 };
+
+export default CreateWaitlistProvider;

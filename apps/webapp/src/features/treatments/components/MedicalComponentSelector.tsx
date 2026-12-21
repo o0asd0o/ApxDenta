@@ -1,5 +1,3 @@
-import Empty from '@/components/Empty';
-import { useTRPC } from '@/lib/trpc';
 import {
   Select,
   SelectContent,
@@ -10,6 +8,9 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 
+import Empty from '@/components/Empty';
+import { useTRPC } from '@/lib/trpc';
+
 type Props = {
   value?: string;
   onChange?: (value: string) => void;
@@ -17,6 +18,7 @@ type Props = {
 
 const MedicalComponentSelector: React.FC<Props> = ({ value, onChange }) => {
   const trpc = useTRPC();
+
   const { data: components } = useQuery(
     trpc.components.getAllComponents.queryOptions({}),
   );

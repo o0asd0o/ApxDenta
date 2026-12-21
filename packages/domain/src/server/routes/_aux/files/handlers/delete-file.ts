@@ -1,6 +1,7 @@
+import { z } from 'zod';
+
 import s3Client from '@/server/common/lib/s3-client';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
 
 const inputSchema = z.object({
   fileId: z.string(),
@@ -23,4 +24,4 @@ const handler = async ({ input, ctx }: Params) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

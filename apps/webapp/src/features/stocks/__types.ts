@@ -1,4 +1,3 @@
-import type { PaginationState } from '@/components/__types';
 import type {
   StockCategory,
   StockOrderItemInput,
@@ -7,6 +6,8 @@ import type {
 } from '@repo/schemas';
 import type { SortingState } from '@tanstack/react-table';
 import type React from 'react';
+
+import type { PaginationState } from '@/components/__types';
 
 export type StockStatusColorTone = 'teal' | 'amber' | 'red';
 

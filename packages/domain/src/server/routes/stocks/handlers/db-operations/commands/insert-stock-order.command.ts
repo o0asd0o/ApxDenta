@@ -1,7 +1,8 @@
-import type { DB } from '@/db/prisma/out/types';
-import * as errors from '@/server/common/errors';
 import type { CreateStockOrder } from '@repo/schemas';
 import type { Transaction } from 'kysely';
+
+import type { DB } from '@/db/prisma/out/types';
+import * as errors from '@/server/common/errors';
 
 export const insertStockOrder = async (
   trx: Transaction<DB>,
@@ -15,7 +16,10 @@ export const insertStockOrder = async (
     .executeTakeFirst();
 
   if (!vendor) {
-    throw errors.badRequest('vendorNotFound', 'Vendor must belong to organization');
+    throw errors.badRequest(
+      'vendorNotFound',
+      'Vendor must belong to organization',
+    );
   }
 
   const stockIds = params.items
@@ -31,7 +35,10 @@ export const insertStockOrder = async (
       .execute();
 
     if (stocks.length !== stockIds.length) {
-      throw errors.badRequest('stockNotFound', 'Stock must belong to organization');
+      throw errors.badRequest(
+        'stockNotFound',
+        'Stock must belong to organization',
+      );
     }
   }
 

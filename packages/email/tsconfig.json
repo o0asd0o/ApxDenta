@@ -7,7 +7,7 @@
     "verbatimModuleSyntax": false,
     "outDir": "dist",
     "paths": {
-      "@/*": ["./src/*"],
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src/**/*"]

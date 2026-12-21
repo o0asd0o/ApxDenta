@@ -1,11 +1,14 @@
-import { cn } from '@/lib/utils';
 import { SheetFooter } from '@repo/ui/components';
+import type React from 'react';
 import type { FormEventHandler, ReactNode } from 'react';
+
+import { cn } from '@/lib/utils';
+
+import { DIALOG_DRAWER_FOOTER_CLASS } from './dialog-drawer-styles';
 import {
   SheetFormActions,
   type SheetFormActionsProps,
 } from './SheetFormActions';
-import { DIALOG_DRAWER_FOOTER_CLASS } from './dialog-drawer-styles';
 
 type BaseProps = {
   onSubmit: FormEventHandler<HTMLFormElement>;
@@ -29,7 +32,7 @@ type DefaultFooterProps = BaseProps &
 
 type Props = CustomFooterProps | DefaultFooterProps;
 
-export function SheetFormLayout({
+export const SheetFormLayout: React.FC<Props> = ({
   onSubmit,
   busy = false,
   noValidate = true,
@@ -38,7 +41,7 @@ export function SheetFormLayout({
   footerClassName,
   children,
   ...rest
-}: Props) {
+}: Props) => {
   const footerContent =
     'footer' in rest && rest.footer !== undefined ? (
       rest.footer
@@ -70,4 +73,6 @@ export function SheetFormLayout({
       )}
     </form>
   );
-}
+};
+
+export default SheetFormLayout;

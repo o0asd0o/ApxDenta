@@ -1,6 +1,8 @@
-import type { HandlerType } from '@/server/types';
 import { peripheralProductFiltersSchema } from '@repo/schemas';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import {
   decoratePeripheralProductList,
   getPeripheralProducts,
@@ -27,4 +29,4 @@ const handler = async (params: GetPeripheralProductsParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

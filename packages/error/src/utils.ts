@@ -52,7 +52,6 @@ export function codeToStatus(code: ErrorCode) {
   }
 }
 
-// Props to cal.com: https://github.com/calcom/cal.com/blob/5d325495a9c30c5a9d89fc2adfa620b8fde9346e/packages/lib/server/getServerErrorFromUnknown.ts#L17
 export function parseZodErrorIssues(issues: ZodIssue[]): string {
   return issues
     .map((i) =>

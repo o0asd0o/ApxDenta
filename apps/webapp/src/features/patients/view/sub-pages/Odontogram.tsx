@@ -1,5 +1,8 @@
-import { cn } from '@/lib/utils';
+import type React from 'react';
 import { useRef } from 'react';
+
+import { cn } from '@/lib/utils';
+
 import { adjacentTooth, chart, teeth } from './teeth';
 
 const crowns = {
@@ -24,8 +27,9 @@ type Props = {
   onSelect: (number: number) => void;
 };
 
-export default function Odontogram({ selected, recorded, onSelect }: Props) {
+const Odontogram: React.FC<Props> = ({ selected, recorded, onSelect }) => {
   const buttons = useRef(new Map<number, HTMLButtonElement>());
+
   return (
     <div className="flex flex-col items-center gap-3 px-2 py-5">
       <h3 className="font-semibold">Odontogram</h3>
@@ -35,10 +39,11 @@ export default function Odontogram({ selected, recorded, onSelect }: Props) {
       >
         <div className="absolute top-1/2 inset-x-[30%] h-px bg-border" />
         <div className="absolute inset-y-[35%] left-1/2 w-px bg-border" />
-        {teeth.map(({ number, name, x, y, angle, width, shape }) => {
+        {teeth.map(({ number, name, x, y, angle, width, toothType }) => {
           const active = selected === number;
           const hasRecord = recorded.has(number);
-          const [outline, grooves] = crowns[shape];
+          const [outline, grooves] = crowns[toothType];
+
           return (
             <button
               type="button"
@@ -50,6 +55,7 @@ export default function Odontogram({ selected, recorded, onSelect }: Props) {
               tabIndex={active || (selected === null && number === 11) ? 0 : -1}
               onKeyDown={(event) => {
                 const next = adjacentTooth(number, event.key);
+
                 if (!next) return;
                 event.preventDefault();
                 buttons.current.get(next)?.focus();
@@ -88,7 +94,6 @@ export default function Odontogram({ selected, recorded, onSelect }: Props) {
                     strokeDasharray="2 2"
                   />
                 )}
-                {/* Rotated button boxes overlap. Only the crown and its number accept clicks. */}
                 <path
                   d={outline}
                   className={cn(
@@ -141,4 +146,6 @@ export default function Odontogram({ selected, recorded, onSelect }: Props) {
       </select>
     </div>
   );
-}
+};
+
+export default Odontogram;

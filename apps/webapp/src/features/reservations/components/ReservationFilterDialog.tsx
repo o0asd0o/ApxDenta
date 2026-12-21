@@ -1,6 +1,3 @@
-import MultiSelect from '@/components/MultiSelect';
-import { cn } from '@/lib/utils';
-import type { ReservationStatus } from '@repo/domain/db';
 import {
   Button,
   Dialog,
@@ -16,16 +13,20 @@ import {
   StickyNote,
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
-import type {
-  ReservationFilterType,
-  ReservationTimeOfDay,
-} from './reservationFilters';
-import type { Reservation } from './types';
 
-type Option<T extends string> = {
-  label: string;
-  value: T;
-};
+import MultiSelect from '@/components/MultiSelect';
+import { cn } from '@/lib/utils';
+
+import FilterSection from './FilterSection';
+import {
+  STATUS_OPTIONS,
+  TIME_OPTIONS,
+  compactFilters,
+  toggleValue,
+} from './reservationFilterDialogHelpers';
+import type { ReservationFilterType } from './reservationFilters';
+import ToggleGroup from './ToggleGroup';
+import type { Reservation } from './types';
 
 type Props = {
   open: boolean;
@@ -34,89 +35,6 @@ type Props = {
   reservations: Reservation[];
   applyFilters: (filters: ReservationFilterType) => void;
 };
-
-const STATUS_OPTIONS: Option<ReservationStatus>[] = [
-  { label: 'Finished', value: 'DONE' },
-  { label: 'Doing Treatment', value: 'ENCOUNTER' },
-  { label: 'Registered', value: 'PENDING' },
-  { label: 'Cancelled', value: 'CANCELLED' },
-  { label: 'No Show', value: 'NO_SHOW' },
-];
-
-const TIME_OPTIONS: Option<ReservationTimeOfDay>[] = [
-  { label: 'Morning', value: 'morning' },
-  { label: 'Afternoon', value: 'afternoon' },
-];
-
-const toggleValue = <T extends string>(values: T[] | undefined, value: T) => {
-  if (values?.includes(value)) {
-    return values.filter((item) => item !== value);
-  }
-
-  return [...(values ?? []), value];
-};
-
-const compactFilters = (
-  filters: ReservationFilterType,
-): ReservationFilterType => ({
-  ...(filters.statuses?.length ? { statuses: filters.statuses } : {}),
-  ...(filters.treatmentIds?.length
-    ? { treatmentIds: filters.treatmentIds }
-    : {}),
-  ...(filters.timeOfDay?.length ? { timeOfDay: filters.timeOfDay } : {}),
-  ...(filters.hasNotes ? { hasNotes: true } : {}),
-});
-
-const FilterSection = ({
-  icon,
-  title,
-  children,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  children: React.ReactNode;
-}) => (
-  <div>
-    <div className="mb-3 flex items-center gap-1.5 text-[13px] font-semibold uppercase text-gray-600">
-      {icon}
-      <span>{title}</span>
-    </div>
-    {children}
-  </div>
-);
-
-const ToggleGroup = <T extends string>({
-  options,
-  selectedValues,
-  onToggle,
-}: {
-  options: Option<T>[];
-  selectedValues?: T[];
-  onToggle: (value: T) => void;
-}) => (
-  <div className="flex flex-wrap gap-2">
-    {options.map((option) => {
-      const selected = selectedValues?.includes(option.value);
-
-      return (
-        <button
-          key={option.value}
-          type="button"
-          aria-pressed={Boolean(selected)}
-          onClick={() => onToggle(option.value)}
-          className={cn(
-            'rounded-md border px-3 py-1.5 text-sm font-medium transition-colors',
-            selected
-              ? 'border-primary bg-primary/10 text-primary'
-              : 'border-border bg-white text-gray-600 hover:bg-gray-50',
-          )}
-        >
-          {option.label}
-        </button>
-      );
-    })}
-  </div>
-);
 
 const ReservationFilterDialog: React.FC<Props> = ({
   open,

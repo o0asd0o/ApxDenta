@@ -11,6 +11,7 @@ import {
 import { Link } from '@tanstack/react-router';
 import { CalendarCheck, Mail, MapPin, Phone, Stethoscope } from 'lucide-react';
 import React from 'react';
+
 import { RenderPatientActions } from '../__renderers';
 import type { PatientColumnType } from '../__types';
 
@@ -36,10 +37,8 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
 
   return (
     <Card className="relative overflow-hidden bg-white border border-gray-200 hover:shadow-lg hover:border-gray-300 transition-all duration-200 py-0 gap-2">
-      {/* Decorative line header */}
       <div className="h-1.5 bg-gray-200" />
 
-      {/* Actions Menu */}
       <div className="absolute top-3 right-3 z-10">
         <RenderPatientActions
           patientId={patient.id}
@@ -48,7 +47,6 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
         />
       </div>
 
-      {/* Header with Avatar and Name */}
       <div className="flex items-center gap-3 p-4 pb-3">
         <Avatar className="size-14 ring-2 ring-offset-2 ring-primary-100">
           <AvatarImage
@@ -101,9 +99,7 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
 
       <Separator />
 
-      {/* Contact & Address Info */}
       <div className="p-4 pt-3 space-y-3">
-        {/* Phone & Email row */}
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
           <div className="flex items-center gap-1.5 text-gray-600">
             <Phone className="size-3.5 text-gray-400" />
@@ -115,7 +111,6 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
           </div>
         </div>
 
-        {/* Address */}
         {patient.address && (
           <div className="flex items-start gap-1.5 text-xs text-gray-600">
             <MapPin className="size-3.5 text-gray-400 flex-shrink-0 mt-0.5" />
@@ -125,9 +120,7 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
 
         <Separator />
 
-        {/* Visit History Section */}
         <div className="grid grid-cols-2 gap-3">
-          {/* Last Visit */}
           <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2.5 border border-gray-100">
             <div className="flex items-center gap-1.5 text-[10px] text-primary-600 uppercase font-semibold mb-1">
               <CalendarCheck className="size-3" />
@@ -142,7 +135,6 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
             </div>
           </div>
 
-          {/* Last Treatment */}
           <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2.5 border border-gray-100">
             <div className="flex items-center gap-1.5 text-[10px] text-primary-600 uppercase font-semibold mb-1">
               <Stethoscope className="size-3" />

@@ -86,6 +86,7 @@ const makeProductFormSchema = (minimumUnits: number) =>
       const seen = new Set<string>();
       data.units.forEach((unit, index) => {
         const key = unit.identifier.toLowerCase();
+
         if (seen.has(key)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
@@ -98,9 +99,9 @@ const makeProductFormSchema = (minimumUnits: number) =>
       });
 
       const assignedCount = data.units.filter(
-        (u) =>
-          typeof u.peripheralSetId === 'string' && u.peripheralSetId.length > 0,
+        (u) => u.peripheralSetId.length > 0,
       ).length;
+
       if (assignedCount > 0 && data.quantity < assignedCount) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -111,18 +112,21 @@ const makeProductFormSchema = (minimumUnits: number) =>
     });
 
 export const peripheralProductFormSchema = makeProductFormSchema(1);
-// An existing product may have only archived units. Metadata edits must still work.
+
 export const peripheralProductEditFormSchema = makeProductFormSchema(0);
 
 export type PeripheralProductFormValues = z.input<
   typeof peripheralProductFormSchema
 >;
+
 export type PeripheralProductFormValuesOutput = z.output<
   typeof peripheralProductFormSchema
 >;
+
 export type PeripheralProductEditFormValues = z.input<
   typeof peripheralProductEditFormSchema
 >;
+
 export type PeripheralProductFormUnit = z.input<
   typeof peripheralProductFormUnitSchema
 >;

@@ -1,8 +1,11 @@
+import { useMutation } from '@tanstack/react-query';
+import type React from 'react';
+import { toast } from 'sonner';
+
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { useTRPC } from '@/lib/trpc';
-import { useMutation } from '@tanstack/react-query';
-import { toast } from 'sonner';
+
 import { useRefreshPaymentMethods } from './__common/queries';
 import type {
   AvailableClinicAccount,
@@ -16,11 +19,11 @@ type Props = {
   onClose: () => void;
 };
 
-export function SaveBankAccount({
+export const SaveBankAccount: React.FC<Props> = ({
   account,
   availableAccounts,
   onClose,
-}: Props) {
+}) => {
   const trpc = useTRPC();
   const refresh = useRefreshPaymentMethods();
   const { dismiss, drawerProps } = useSheetDismiss(onClose);
@@ -39,9 +42,11 @@ export function SaveBankAccount({
   const create = useMutation(
     trpc.paymentMethods.createBankAccount.mutationOptions(mutationOptions),
   );
+
   const update = useMutation(
     trpc.paymentMethods.updateBankAccount.mutationOptions(mutationOptions),
   );
+
   const busy = create.isPending || update.isPending;
 
   return (
@@ -65,4 +70,6 @@ export function SaveBankAccount({
       />
     </DialogDrawer>
   );
-}
+};
+
+export default SaveBankAccount;

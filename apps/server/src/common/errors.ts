@@ -1,7 +1,7 @@
 import { TRPCError } from '@trpc/server';
 
 type CustomError = TRPCError & {
-  causeData: Record<string, unknown>;
+  causeData: Record<string, string | undefined>;
 };
 
 const notFound = (
@@ -18,6 +18,7 @@ const notFound = (
     },
   );
 };
+
 const serverError = (): CustomError => {
   return Object.assign(
     new TRPCError({
@@ -29,6 +30,7 @@ const serverError = (): CustomError => {
     },
   );
 };
+
 const expired = (resourceType?: string): CustomError => {
   return Object.assign(
     new TRPCError({
@@ -40,6 +42,7 @@ const expired = (resourceType?: string): CustomError => {
     },
   );
 };
+
 const locked = (
   resourceType?: string,
   details: Record<string, string> = {},
@@ -58,6 +61,7 @@ const locked = (
     },
   );
 };
+
 const incomplete = (resourceType?: string): CustomError => {
   return Object.assign(
     new TRPCError({
@@ -72,6 +76,7 @@ const incomplete = (resourceType?: string): CustomError => {
     },
   );
 };
+
 const unauthorized = (reason?: string): CustomError => {
   return Object.assign(
     new TRPCError({
@@ -81,6 +86,7 @@ const unauthorized = (reason?: string): CustomError => {
     { causeData: { code: 'unauthorized', reason } },
   );
 };
+
 const forbidden = (code?: string): CustomError => {
   return Object.assign(
     new TRPCError({
@@ -92,6 +98,7 @@ const forbidden = (code?: string): CustomError => {
     },
   );
 };
+
 const alreadyExists = (resourceType: string): CustomError => {
   return Object.assign(
     new TRPCError({
@@ -106,6 +113,7 @@ const alreadyExists = (resourceType: string): CustomError => {
     },
   );
 };
+
 const invalid = (resourceType: string): CustomError => {
   return Object.assign(
     new TRPCError({
@@ -120,6 +128,7 @@ const invalid = (resourceType: string): CustomError => {
     },
   );
 };
+
 const badRequest = (code?: string): CustomError => {
   return Object.assign(
     new TRPCError({
@@ -133,6 +142,7 @@ const badRequest = (code?: string): CustomError => {
     },
   );
 };
+
 const errors = {
   notFound,
   serverError,
@@ -147,4 +157,5 @@ const errors = {
 };
 
 export { errors };
+
 export type { CustomError };

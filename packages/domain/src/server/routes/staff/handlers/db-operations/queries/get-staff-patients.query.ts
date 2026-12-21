@@ -1,8 +1,9 @@
+import { sql } from 'kysely';
+import { jsonObjectFrom } from 'kysely/helpers/postgres';
+
 import type { DatabaseInstance } from '@/db';
 import type { PatientStatus } from '@/db/prisma/out/enums';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
-import { sql } from 'kysely';
-import { jsonObjectFrom } from 'kysely/helpers/postgres';
 
 type GetStaffPatientsParams = {
   staffId: string;
@@ -18,7 +19,6 @@ export const getStaffPatients = async (
 ) => {
   const { staffId, page, perPage, status, search } = params;
 
-  // Get patients with aggregated data
   let query = db
     .selectFrom('Patient')
     .select([
@@ -37,7 +37,6 @@ export const getStaffPatients = async (
           .whereRef('File.id', '=', 'Patient.avatarId'),
       ).as('avatar'),
     )
-    // Last visit (most recent completed appointment)
     .select((eb) =>
       eb
         .selectFrom('Reservation as r')
@@ -50,7 +49,6 @@ export const getStaffPatients = async (
         .limit(1)
         .as('lastVisit'),
     )
-    // Next appointment
     .select((eb) =>
       eb
         .selectFrom('Reservation as r')
@@ -64,7 +62,6 @@ export const getStaffPatients = async (
         .limit(1)
         .as('nextAppointment'),
     )
-    // Total treatments count
     .select((eb) =>
       eb
         .selectFrom('Reservation as r')
@@ -74,7 +71,6 @@ export const getStaffPatients = async (
         .where('r.isArchived', '=', false)
         .as('totalTreatments'),
     )
-    // Completed treatments count
     .select((eb) =>
       eb
         .selectFrom('Reservation as r')
@@ -99,6 +95,7 @@ export const getStaffPatients = async (
   if (status) {
     query = query.where('Patient.status', '=', status);
   }
+
   if (search) {
     query = query.where((eb) =>
       eb.or([

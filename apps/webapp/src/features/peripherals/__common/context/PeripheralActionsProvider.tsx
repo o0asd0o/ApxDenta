@@ -1,4 +1,5 @@
 import React from 'react';
+
 import { PeripheralActionsContext } from './context';
 import type { PeripheralActionMode } from './modes';
 
@@ -150,3 +151,5 @@ export const PeripheralActionsProvider: React.FC<Props> = ({ children }) => {
     </PeripheralActionsContext.Provider>
   );
 };
+
+export default PeripheralActionsProvider;

@@ -1,4 +1,3 @@
-import { useTRPC } from '@/lib/trpc';
 import {
   Button,
   Dialog,
@@ -12,8 +11,10 @@ import {
 } from '@repo/ui/components';
 import { useMutation } from '@tanstack/react-query';
 import { FileText, Mail } from 'lucide-react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
+
+import { useTRPC } from '@/lib/trpc';
 
 type Props = {
   orderId: string;
@@ -21,19 +22,20 @@ type Props = {
   email: string;
   sentAt: Date | null;
   disabled: boolean;
-  onSent: () => Promise<unknown>;
+  onSent: () => Promise<void>;
 };
 
-export function SendStockOrderDialog({
+export const SendStockOrderDialog: React.FC<Props> = ({
   orderId,
   orderNumber,
   email,
   sentAt,
   disabled,
   onSent,
-}: Props) {
+}) => {
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
+
   const send = useMutation(
     trpc.stocks.sendStockOrder.mutationOptions({
       retry: false,
@@ -109,4 +111,6 @@ export function SendStockOrderDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};
+
+export default SendStockOrderDialog;

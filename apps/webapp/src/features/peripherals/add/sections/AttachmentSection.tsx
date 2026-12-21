@@ -1,7 +1,11 @@
-import { AssetUpload } from '@/components/inventory/AssetUpload';
+import type React from 'react';
 import type { ComponentProps } from 'react';
 
-export function AttachmentSection(props: ComponentProps<typeof AssetUpload>) {
+import { AssetUpload } from '@/components/inventory/AssetUpload';
+
+type Props = ComponentProps<typeof AssetUpload>;
+
+export const AttachmentSection: React.FC<Props> = (props) => {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
@@ -10,4 +14,6 @@ export function AttachmentSection(props: ComponentProps<typeof AssetUpload>) {
       <AssetUpload {...props} document />
     </div>
   );
-}
+};
+
+export default AttachmentSection;

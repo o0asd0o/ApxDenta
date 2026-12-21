@@ -1,11 +1,14 @@
-import type { PaginationState } from '@/components/__types';
-import { InventoryToolbar } from '@/components/inventory/InventoryToolbar';
 import { Button } from '@repo/ui/components';
 import { Link } from '@tanstack/react-router';
 import type { SortingState } from '@tanstack/react-table';
 import { debounce } from 'lodash';
 import { Plus } from 'lucide-react';
+import type React from 'react';
 import { useCallback, useState } from 'react';
+
+import type { PaginationState } from '@/components/__types';
+import { InventoryToolbar } from '@/components/inventory/InventoryToolbar';
+
 import { PeripheralActionsProvider } from '../__common/context/PeripheralActionsProvider';
 import type { PeripheralInventoryFilterType } from '../__types';
 import ArchiveInventoryPeripheral from '../archive/ArchiveInventoryPeripheral';
@@ -16,12 +19,14 @@ import InventorySummaryMetrics from '../components/InventorySummaryMetrics';
 import ViewInventoryPeripheralSheet from '../view/ViewInventoryPeripheralSheet';
 import { PeripheralsTabShell } from './PeripheralsTabShell';
 
-const Inventory = () => {
+const Inventory: React.FC = () => {
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
+
   const [pagination, setPagination] = useState<PaginationState>({
     current: 1,
     pageSize: 10,
   });
+
   const [filters, setFilters] = useState<PeripheralInventoryFilterType>({});
   const [searchInput, setSearchInput] = useState<string>('');
   const [sorting, setSorting] = useState<SortingState>([]);

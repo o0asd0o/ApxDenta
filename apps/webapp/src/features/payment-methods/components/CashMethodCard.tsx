@@ -1,5 +1,7 @@
 import { Button, Card } from '@repo/ui/components';
 import { Banknote, Lock, Pencil } from 'lucide-react';
+import type React from 'react';
+
 import { formatPhpAmount } from '../__helpers';
 import type { CashPaymentMethod } from '../__types';
 import { LinkedAccountBadge } from './LinkedAccountBadge';
@@ -10,7 +12,11 @@ type Props = {
   onEdit: () => void;
 };
 
-export function CashMethodCard({ cash, canManage, onEdit }: Props) {
+export const CashMethodCard: React.FC<Props> = ({
+  cash,
+  canManage,
+  onEdit,
+}) => {
   return (
     <section aria-labelledby="cash-method-heading" className="space-y-3">
       <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide text-slate-500">
@@ -91,4 +97,6 @@ export function CashMethodCard({ cash, canManage, onEdit }: Props) {
       </Card>
     </section>
   );
-}
+};
+
+export default CashMethodCard;

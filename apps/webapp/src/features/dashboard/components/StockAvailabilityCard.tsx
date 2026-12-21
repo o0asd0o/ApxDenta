@@ -23,7 +23,6 @@ const StockAvailabilityCard: React.FC = () => {
         </p>
       </CardHeader>
       <CardContent className="space-y-4 px-0">
-        {/* Stats */}
         <div className="flex gap-6">
           <div className="flex-1">
             <p className="text-xs text-gray-500 uppercase font-semibold">
@@ -43,7 +42,6 @@ const StockAvailabilityCard: React.FC = () => {
           </div>
         </div>
 
-        {/* Progress Bar */}
         <div className="space-y-2">
           <div className="flex h-3 rounded-full overflow-hidden bg-gray-100">
             <div
@@ -75,7 +73,6 @@ const StockAvailabilityCard: React.FC = () => {
           </div>
         </div>
 
-        {/* Low Stock Items */}
         <div className="pt-2 border-t">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs text-gray-500 uppercase font-semibold">

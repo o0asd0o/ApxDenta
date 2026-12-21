@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import {
   medicalCheckupSchema,
   treatmentPlanSchema,
@@ -10,12 +11,14 @@ const tooth = {
   treatmentId: 'filling',
   note: '',
 };
+
 const arch = {
   treatmentId: 'cleaning',
   maxilla: true,
   mandible: false,
   condition: '',
 };
+
 const checkup = {
   reservationId: 'visit',
   expectedUpdatedAt: null,
@@ -43,11 +46,13 @@ describe('medical checkup validation', () => {
   });
   it('accepts Not now with or without a reason on cosmetic-only visits', () => {
     const declined = { ...arch, approved: false, unapprovedReason: '  ' };
+
     const draft = {
       ...checkup,
       medicalServices: [],
       cosmeticServices: [declined],
     };
+
     expect(medicalCheckupSchema.safeParse(draft).success).toBe(true);
     expect(
       medicalCheckupSchema.safeParse({

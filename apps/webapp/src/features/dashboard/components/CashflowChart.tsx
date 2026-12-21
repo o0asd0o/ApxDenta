@@ -54,7 +54,6 @@ const CashflowChart: React.FC = () => {
         </Select>
       </CardHeader>
       <CardContent className="space-y-4 px-0">
-        {/* Stats Row */}
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs text-gray-500 uppercase font-semibold">
@@ -73,7 +72,6 @@ const CashflowChart: React.FC = () => {
           <p className="text-xs text-gray-500">January 2022 - December 2022</p>
         </div>
 
-        {/* Chart */}
         <div className="h-[240px]">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart

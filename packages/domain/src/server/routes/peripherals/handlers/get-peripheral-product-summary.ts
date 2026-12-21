@@ -1,6 +1,8 @@
-import type { HandlerType } from '@/server/types';
 import { peripheralProductFiltersSchema } from '@repo/schemas';
 import type { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { getPeripheralProductSummary } from './db-operations/queries/get-peripheral-product-summary.query';
 
 const inputSchema = peripheralProductFiltersSchema.pick({
@@ -20,4 +22,4 @@ const handler = async (params: GetPeripheralProductSummaryParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

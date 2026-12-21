@@ -1,17 +1,5 @@
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
-import type { WorkingDay } from '@repo/domain/db';
 import { Circle, CircleCheck } from 'lucide-react';
-import React from 'react';
-
-const options: { label: string; value: WorkingDay }[] = [
-  { label: 'Monday', value: 'MONDAY' },
-  { label: 'Tuesday', value: 'TUESDAY' },
-  { label: 'Wednesday', value: 'WEDNESDAY' },
-  { label: 'Thursday', value: 'THURSDAY' },
-  { label: 'Friday', value: 'FRIDAY' },
-  { label: 'Saturday', value: 'SATURDAY' },
-  { label: 'Sunday', value: 'SUNDAY' },
-];
 
 type Props<T extends string> = {
   items: { label: string; value: T }[];
@@ -19,11 +7,11 @@ type Props<T extends string> = {
   onChecked: (value: T, checked: CheckboxPrimitive.CheckedState) => void;
 };
 
-function CheckboxCard<T extends string>({
+const checkboxCard = <T extends string>({
   items,
   selectedValues,
   onChecked,
-}: Props<T>) {
+}: Props<T>) => {
   return (
     <div className="w-full flex gap-3 flex-wrap">
       {items.map((option) => (
@@ -47,5 +35,8 @@ function CheckboxCard<T extends string>({
       ))}
     </div>
   );
-}
+};
+
+const CheckboxCard = checkboxCard;
+
 export default CheckboxCard;

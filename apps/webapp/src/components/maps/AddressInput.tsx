@@ -10,7 +10,7 @@ import { cn } from '@repo/ui/lib/utils';
 import { Expand } from 'lucide-react';
 import * as React from 'react';
 
-interface AddressInputProps {
+type Props = {
   value?: string;
   lat?: number | null;
   lng?: number | null;
@@ -20,7 +20,7 @@ interface AddressInputProps {
   disabled?: boolean;
   hasError?: boolean;
   className?: string;
-}
+};
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 
@@ -37,6 +37,7 @@ function buildLocationValue(
     lat: lat ?? undefined,
     lng: lng ?? undefined,
   };
+
   if (hasValidCoordinates(propCandidate)) {
     return propCandidate;
   }
@@ -53,7 +54,7 @@ function buildLocationValue(
   return { address };
 }
 
-export function AddressInput({
+export const AddressInput: React.FC<Props> = ({
   value,
   lat,
   lng,
@@ -63,14 +64,14 @@ export function AddressInput({
   disabled,
   hasError,
   className,
-}: AddressInputProps) {
+}: Props) => {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
+
   const [locationValue, setLocationValue] =
     React.useState<LocationValue | null>(() =>
       buildLocationValue(value, lat, lng),
     );
 
-  // Sync locationValue when value or coordinate props change externally
   React.useEffect(() => {
     setLocationValue((prev) => buildLocationValue(value, lat, lng, prev));
   }, [value, lat, lng]);
@@ -112,6 +113,6 @@ export function AddressInput({
       />
     </div>
   );
-}
+};
 
 export default AddressInput;

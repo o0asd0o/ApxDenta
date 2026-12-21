@@ -116,6 +116,7 @@ export const formatAssetValue = (value: number) => {
   if (!Number.isFinite(value)) {
     return CURRENCY_FORMATTER.format(0);
   }
+
   return CURRENCY_FORMATTER.format(value);
 };
 
@@ -123,6 +124,7 @@ export const formatCompactAssetValue = (value: number) => {
   if (!Number.isFinite(value)) {
     return COMPACT_CURRENCY_FORMATTER.format(0);
   }
+
   return COMPACT_CURRENCY_FORMATTER.format(value);
 };
 
@@ -180,7 +182,9 @@ export function formatDetailDate(
 ) {
   if (!date) return '—';
   const value = new Date(date);
+
   if (Number.isNaN(value.getTime())) return '—';
+
   return new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
     timeStyle: includeTime ? 'short' : undefined,

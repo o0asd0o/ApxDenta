@@ -1,9 +1,12 @@
+import { FormField } from '@repo/ui/components';
+import type React from 'react';
+import type { UseFormReturn } from 'react-hook-form';
+
 import {
   type AssetFile,
   AssetUpload,
 } from '@/components/inventory/AssetUpload';
-import { FormField } from '@repo/ui/components';
-import type { UseFormReturn } from 'react-hook-form';
+
 import type { PeripheralProductFormValues } from '../form-schema';
 import { PeripheralTags } from './PeripheralTags';
 
@@ -15,13 +18,13 @@ type Props = {
   disabled?: boolean;
 };
 
-export function LeftColumnPanel({
+export const LeftColumnPanel: React.FC<Props> = ({
   form,
   initial,
   onFileChange,
   onUploading,
   disabled,
-}: Props) {
+}) => {
   return (
     <aside className="flex min-w-0 flex-col gap-6">
       <AssetUpload
@@ -39,4 +42,6 @@ export function LeftColumnPanel({
       />
     </aside>
   );
-}
+};
+
+export default LeftColumnPanel;

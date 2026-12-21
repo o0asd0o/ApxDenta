@@ -1,10 +1,14 @@
-import { List, ListItem } from '@/components/tabs/NavigationTabs';
+import type React from 'react';
 import type { ReactNode } from 'react';
 
-export function PeripheralsTabShell({
-  summary,
-  children,
-}: { summary: ReactNode; children: ReactNode }) {
+import { List, ListItem } from '@/components/tabs/NavigationTabs';
+
+type Props = {
+  summary: ReactNode;
+  children: ReactNode;
+};
+
+export const PeripheralsTabShell: React.FC<Props> = ({ summary, children }) => {
   return (
     <>
       {summary}
@@ -15,4 +19,6 @@ export function PeripheralsTabShell({
       <div className="flex flex-col gap-5 p-5 sm:px-6">{children}</div>
     </>
   );
-}
+};
+
+export default PeripheralsTabShell;

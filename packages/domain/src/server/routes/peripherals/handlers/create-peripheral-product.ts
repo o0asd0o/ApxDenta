@@ -1,10 +1,14 @@
-import * as errors from '@/server/common/errors';
-import type { HandlerType } from '@/server/types';
 import { peripheralProductCreateSchema } from '@repo/schemas';
 import type { z } from 'zod';
+
+import * as errors from '@/server/common/errors';
+import type { HandlerType } from '@/server/types';
+
 import { insertPeripheralProduct } from './db-operations/commands/insert-peripheral-product.command';
-import { getPeripheralProduct } from './db-operations/queries/get-peripheral-product.query';
-import { decoratePeripheralProductDetail } from './db-operations/queries/get-peripheral-product.query';
+import {
+  decoratePeripheralProductDetail,
+  getPeripheralProduct,
+} from './db-operations/queries/get-peripheral-product.query';
 
 const inputSchema = peripheralProductCreateSchema;
 
@@ -18,6 +22,7 @@ const handler = async ({ ctx, input }: CreatePeripheralProductParams) => {
 
     const created = await ctx.db.transaction().execute(async (trx) => {
       const userId = ctx.session?.user.id;
+
       const creator =
         userId && !input.staffId
           ? await trx
@@ -29,6 +34,7 @@ const handler = async ({ ctx, input }: CreatePeripheralProductParams) => {
               .select('Staff.id')
               .executeTakeFirst()
           : undefined;
+
       return insertPeripheralProduct(trx, {
         ...input,
         staffId: input.staffId ?? creator?.id,
@@ -36,8 +42,6 @@ const handler = async ({ ctx, input }: CreatePeripheralProductParams) => {
       });
     });
 
-    // Re-read so the response includes the joined units (and matches the
-    // shape returned by get-peripheral-product).
     const row = await getPeripheralProduct(ctx.db, {
       id: created.id,
       organizationId,
@@ -55,9 +59,10 @@ const handler = async ({ ctx, input }: CreatePeripheralProductParams) => {
     if (error instanceof Error && 'code' in error) {
       throw error;
     }
+
     console.error('Error creating peripheral product:', error);
     throw errors.serverError('Failed to create peripheral product');
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

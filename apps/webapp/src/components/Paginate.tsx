@@ -1,5 +1,3 @@
-import { useIsMobile } from '@/hooks/use-mobile';
-import { cn } from '@/lib/utils';
 import {
   Label,
   Pagination,
@@ -17,6 +15,9 @@ import {
 } from '@repo/ui/components';
 import { produce } from 'immer';
 import React from 'react';
+
+import { useIsMobile } from '@/hooks/use-mobile';
+import { cn } from '@/lib/utils';
 
 type Props = {
   className?: string;
@@ -37,7 +38,6 @@ const getVisiblePages = (
   totalPages: number,
   maxVisible: number,
 ) => {
-  // If maxVisible or fewer pages, show all
   if (totalPages <= maxVisible) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
@@ -45,7 +45,6 @@ const getVisiblePages = (
   const pages: (number | 'ellipsis')[] = [];
 
   if (maxVisible === 3) {
-    // Mobile: show 3 items
     if (currentPage === 1) {
       pages.push(1, 2, 'ellipsis', totalPages);
     } else if (currentPage === totalPages) {
@@ -58,17 +57,13 @@ const getVisiblePages = (
       pages.push(1, 'ellipsis', currentPage, 'ellipsis', totalPages);
     }
   } else {
-    // Desktop: show 4 items
     pages.push(1);
 
     if (currentPage <= 3) {
-      // Near the start: 1, 2, 3, ..., last
       pages.push(2, 3, 'ellipsis', totalPages);
     } else if (currentPage >= totalPages - 2) {
-      // Near the end: 1, ..., last-2, last-1, last
       pages.push('ellipsis', totalPages - 2, totalPages - 1, totalPages);
     } else {
-      // In the middle: 1, ..., current, current+1, ..., last
       pages.push(
         'ellipsis',
         currentPage,
@@ -108,7 +103,7 @@ const Paginate: React.FC<Props> = ({ pagination, listCount, className }) => {
           onValueChange={(rowsPerPage) =>
             pagination.setState(
               produce((draft) => {
-                draft.current = 1; // Reset to first page on page size change
+                draft.current = 1;
                 draft.pageSize = Number.parseInt(rowsPerPage, 10);
               }),
             )
@@ -145,12 +140,7 @@ const Paginate: React.FC<Props> = ({ pagination, listCount, className }) => {
           {getVisiblePages(state.current, totalPages, maxVisible).map(
             (item, index) =>
               item === 'ellipsis' ? (
-                <PaginationItem
-                  key={`ellipsis-${
-                    // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-                    index
-                  }`}
-                >
+                <PaginationItem key={`ellipsis-${index}`}>
                   <PaginationEllipsis />
                 </PaginationItem>
               ) : (

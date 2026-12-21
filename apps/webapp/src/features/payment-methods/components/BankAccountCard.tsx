@@ -1,28 +1,17 @@
-import { assetFileUrl } from '@/components/inventory/asset-file-url';
-import { cn } from '@/lib/utils';
-import {
-  Button,
-  Card,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  Switch,
-} from '@repo/ui/components';
-import {
-  Building2,
-  Check,
-  Copy,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-} from 'lucide-react';
+import { Button, Card } from '@repo/ui/components';
+import { Building2, Check, Copy } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+
+import { assetFileUrl } from '@/components/inventory/asset-file-url';
+import { cn } from '@/lib/utils';
+
 import type {
   BankAccountPaymentMethod,
   PaymentMethodActions,
 } from '../__types';
+import { BankAccountCardActions } from './BankAccountCardActions';
 import { LinkedAccountBadge } from './LinkedAccountBadge';
 
 type Props = {
@@ -30,10 +19,9 @@ type Props = {
   actions: PaymentMethodActions;
 };
 
-export function BankAccountCard({ account, actions }: Props) {
+export const BankAccountCard: React.FC<Props> = ({ account, actions }) => {
   const [copied, setCopied] = useState(false);
   const { isActive } = account;
-  const isToggling = actions.changingId === account.id;
 
   const handleCopy = async () => {
     try {
@@ -104,66 +92,7 @@ export function BankAccountCard({ account, actions }: Props) {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {actions.canManage ? (
-              <>
-                <Switch
-                  checked={isActive}
-                  disabled={Boolean(actions.changingId)}
-                  aria-label={`${isActive ? 'Disable' : 'Enable'} ${account.bankName}`}
-                  onCheckedChange={(checked) =>
-                    actions.toggleActive(account, checked)
-                  }
-                />
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      aria-label={`Actions for ${account.bankName}`}
-                      disabled={isToggling}
-                      className="-mr-1 size-8 cursor-pointer p-0 text-slate-500"
-                    >
-                      <MoreHorizontal className="size-4" aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="bg-white">
-                    <DropdownMenuItem
-                      onSelect={() =>
-                        actions.open({ kind: 'bank-form', account })
-                      }
-                    >
-                      <Pencil className="size-4" aria-hidden="true" />
-                      Edit bank account
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      variant="destructive"
-                      disabled={account.hasBills}
-                      onSelect={() =>
-                        actions.open({ kind: 'delete-bank', account })
-                      }
-                    >
-                      <Trash2 className="size-4" aria-hidden="true" />
-                      {account.hasBills
-                        ? 'Cannot delete (used in bills)'
-                        : 'Delete'}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </>
-            ) : (
-              <span
-                className={cn(
-                  'rounded-md px-2 py-0.5 text-xs font-medium',
-                  isActive
-                    ? 'bg-emerald-50 text-emerald-800'
-                    : 'bg-gray-200 text-slate-600',
-                )}
-              >
-                {isActive ? 'Enabled' : 'Disabled'}
-              </span>
-            )}
-          </div>
+          <BankAccountCardActions account={account} actions={actions} />
         </div>
 
         <div
@@ -217,4 +146,6 @@ export function BankAccountCard({ account, actions }: Props) {
       </div>
     </Card>
   );
-}
+};
+
+export default BankAccountCard;

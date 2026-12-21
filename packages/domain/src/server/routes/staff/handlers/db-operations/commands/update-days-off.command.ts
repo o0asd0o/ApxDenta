@@ -1,4 +1,5 @@
 import type { DatabaseInstance } from '@/db';
+
 import type { UpdateStaffParams } from '../../update-staff-info';
 import { StaffDbAfterSaveActions } from '../_shared/StaffAfterSaveActions.class';
 
@@ -16,6 +17,7 @@ export const updateStaffDayOffs = async (
       const result = await saveStaff.saveStaffExtraDayOffs(
         extraDayOffs?.filter((item) => item.id === undefined) || [],
       );
+
       dayOffs = dayOffs.concat(result.map((item) => item.id));
     }
 

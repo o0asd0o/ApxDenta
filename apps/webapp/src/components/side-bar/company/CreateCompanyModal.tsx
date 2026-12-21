@@ -1,10 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import React from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-
-import { useUploadFile } from '@/hooks/upload/useUploadFile';
-import { organization, useActiveMember } from '@/lib/auth-client';
 import {
   Button,
   Dialog,
@@ -21,36 +15,24 @@ import {
   Input,
   Label,
 } from '@repo/ui/components';
+import React from 'react';
+import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-const companySchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  slogan: z.string().optional(),
-  address: z.string().min(2, 'Address is required'),
-  logo: z.instanceof(File).optional().or(z.null()),
-});
+import { useUploadFile } from '@/hooks/upload/useUploadFile';
+import { organization, useActiveMember } from '@/lib/auth-client';
 
-type CompanyFormValues = z.infer<typeof companySchema>;
+import { type CompanyFormValues, companySchema, slugify } from './company-form';
 
-type CreateCompanyModalProps = {
+type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
 
-function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-export const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
-  open,
-  onOpenChange,
-}) => {
+const CreateCompanyModal: React.FC<Props> = ({ open, onOpenChange }) => {
   const { refetch } = useActiveMember();
   const [uploadFile] = useUploadFile();
+
   const form = useForm<CompanyFormValues>({
     resolver: zodResolver(companySchema),
     defaultValues: {
@@ -201,3 +183,7 @@ export const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
     </Dialog>
   );
 };
+
+export { CreateCompanyModal };
+
+export default CreateCompanyModal;

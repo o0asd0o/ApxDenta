@@ -48,7 +48,6 @@ const IncomeExpenseChart: React.FC = () => {
         </Select>
       </CardHeader>
       <CardContent className="space-y-4 px-0 @container">
-        {/* Summary */}
         <div className="flex flex-col @[270px]:items-center @[270px]:flex-row items-baseline w-full justify-between gap-4 @[270px]:gap-0 px-2">
           <div className="flex items-start gap-2 flex-col">
             <div className="relative flex pl-5">
@@ -87,7 +86,6 @@ const IncomeExpenseChart: React.FC = () => {
           </div>
         </div>
 
-        {/* Chart */}
         <div className="h-[200px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart

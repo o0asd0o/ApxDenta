@@ -1,3 +1,6 @@
+import { Lock } from 'lucide-react';
+import React from 'react';
+
 import { Combobox } from '@/components/Combobox';
 import {
   formatPeripheralSetSubtitle,
@@ -8,8 +11,7 @@ import {
   getPeripheralSetSearchKeywords,
 } from '@/lib/peripheral-set-display';
 import { cn } from '@/lib/utils';
-import { Lock } from 'lucide-react';
-import React from 'react';
+
 import type { PeripheralSetOption } from '../../components/__types';
 
 type Props = {
@@ -47,9 +49,11 @@ const PeripheralSetInput: React.FC<Props> = ({
         const showShortId = ambiguousIds.has(set.id);
         const units = set.assignedUnits ?? [];
         const subtitle = formatPeripheralSetSubtitle(set, { showShortId });
+
         const triggerMeta = formatPeripheralSetTriggerMeta(set, {
           showShortId,
         });
+
         const fullUnitsTitle =
           units.length > 0 ? formatPeripheralSetUnitsList(units) : subtitle;
 

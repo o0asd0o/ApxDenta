@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import {
   cancelStockOrderSchema,
   createStockOrderSchema,
@@ -30,6 +31,7 @@ describe('createStockSchema', () => {
     });
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.name).toBe('Amoxicillin 500mg');
       expect(result.data.sku).toBe('AMOX-500');
@@ -45,6 +47,7 @@ describe('createStockSchema', () => {
       quantity: 0,
       unitPrice: 2,
     };
+
     expect(
       createStockSchema.safeParse({ ...stock, status: 'OUT_OF_STOCK' }).success,
     ).toBe(true);
@@ -64,6 +67,7 @@ describe('createStockSchema', () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(
         result.error.issues.some(
@@ -95,6 +99,7 @@ describe('createStockOrderSchema', () => {
     const result = createStockOrderSchema.safeParse(validPayload);
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.note).toBe('Rush clinic replenishment');
       expect(result.data.items[0]?.stockName).toBe('Amoxicillin 500mg');
@@ -110,6 +115,7 @@ describe('createStockOrderSchema', () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(
         result.error.issues.some(
@@ -143,6 +149,7 @@ describe('createStockOrderSchema', () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(
         result.error.issues.some(
@@ -167,6 +174,7 @@ describe('createStockOrderSchema', () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(
         result.error.issues.some(
@@ -191,6 +199,7 @@ describe('createStockOrderSchema', () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(
         result.error.issues.some(
@@ -217,6 +226,7 @@ describe('createStockOrderSchema', () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(
         result.error.issues.some(
@@ -252,7 +262,9 @@ describe('stock order action schemas', () => {
       expectedSentAt: null,
       timeZone: 'Asia/Manila',
     };
+
     expect(sendStockOrderSchema.parse(input)).toEqual(input);
+
     for (const invalid of [
       { expectedEmail: 'invalid' },
       { timeZone: 'invalid' },

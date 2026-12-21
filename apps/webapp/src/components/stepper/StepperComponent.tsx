@@ -1,7 +1,8 @@
-import { cn } from '@/lib/utils';
 import { Button } from '@repo/ui/components';
 import { Check } from 'lucide-react';
 import React, { type Key } from 'react';
+
+import { cn } from '@/lib/utils';
 
 type Props<T> = {
   form: { trigger: () => Promise<boolean> };
@@ -18,12 +19,12 @@ type Props<T> = {
   stepsLength: number;
 };
 
-function StepperComponent<T>({
+const stepperComponent = <T,>({
   stepper,
   currentIndex,
   stepsLength,
   form,
-}: Props<T>) {
+}: Props<T>) => {
   return (
     <nav aria-label="Checkout Steps" className="group px-7.5">
       <ol
@@ -32,6 +33,7 @@ function StepperComponent<T>({
       >
         {(stepper?.all || []).map((step, index) => {
           const isSelected = stepper.current.id === step.id;
+
           return (
             <React.Fragment key={step.id as Key}>
               <li className="flex items-center gap-4 flex-shrink-0 max-w-[50px]">
@@ -95,6 +97,8 @@ function StepperComponent<T>({
       </ol>
     </nav>
   );
-}
+};
+
+const StepperComponent = stepperComponent;
 
 export default StepperComponent;

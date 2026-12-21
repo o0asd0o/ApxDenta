@@ -1,4 +1,3 @@
-import { signOut, useSession } from '@/lib/auth-client';
 import {
   Avatar,
   AvatarFallback,
@@ -20,8 +19,11 @@ import {
   LogOutIcon,
   UserCircleIcon,
 } from 'lucide-react';
+import type React from 'react';
 
-export const UserMenu = () => {
+import { signOut, useSession } from '@/lib/auth-client';
+
+export const UserMenu: React.FC = () => {
   const { data: session, refetch } = useSession();
   const navigate = useNavigate();
 
@@ -116,3 +118,5 @@ export const UserMenu = () => {
     </DropdownMenu>
   );
 };
+
+export default UserMenu;

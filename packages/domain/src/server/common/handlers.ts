@@ -1,4 +1,5 @@
 import type { SelectQueryBuilder } from 'kysely';
+
 import { executeWithOffsetPagination } from '../utils/pagination';
 import type { OffsetPaginationInput } from './schemas';
 
@@ -9,6 +10,7 @@ export async function getOffsetPaginatedRowsFromQuery<
 >(query: SelectQueryBuilder<DB, TB, O>, pagination: OffsetPaginationInput) {
   const page = pagination.page ?? 1;
   const perPage = pagination.perPage ?? 20;
+
   const result = await executeWithOffsetPagination(query, {
     page,
     perPage,

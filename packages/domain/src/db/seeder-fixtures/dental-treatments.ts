@@ -58,7 +58,7 @@ export const dentalTreatments = {
     {
       name: 'Orthodontic Treatment (Braces, Aligners)',
       description: 'Corrects teeth and jaw alignment.',
-      visits: 12, // Average over many months
+      visits: 12,
     },
     {
       name: 'Mouth Guards (Night/Sports)',
@@ -122,7 +122,7 @@ export const dentalTreatments = {
     {
       name: 'Clear Aligners (e.g., Invisalign)',
       description: 'Transparent trays to straighten teeth.',
-      visits: 10, // Over months with periodic checks
+      visits: 10,
     },
     {
       name: 'Tooth Jewelry',

@@ -1,4 +1,3 @@
-import { SelectField } from '@/components/SelectField';
 import {
   Button,
   FormControl,
@@ -9,7 +8,11 @@ import {
   Input,
 } from '@repo/ui/components';
 import { Trash2 } from 'lucide-react';
+import type React from 'react';
 import { useFormContext } from 'react-hook-form';
+
+import { SelectField } from '@/components/SelectField';
+
 import { PeripheralSetSelector } from '../components/PeripheralSetSelector';
 import type { PeripheralProductFormValues } from '../form-schema';
 
@@ -21,15 +24,16 @@ type Props = {
   onRemove?: () => void;
 };
 
-export function UnitRow({
+export const UnitRow: React.FC<Props> = ({
   index,
   savedSet,
   isDuplicate,
   disabled,
   onRemove,
-}: Props) {
+}) => {
   const form = useFormContext<Pick<PeripheralProductFormValues, 'units'>>();
   const assigned = Boolean(form.watch(`units.${index}.peripheralSetId`));
+
   return (
     <fieldset className="grid min-w-0 gap-4 md:grid-cols-2 [&+fieldset]:border-t [&+fieldset]:pt-5">
       <legend className="sr-only">Unit {index + 1}</legend>
@@ -106,6 +110,7 @@ export function UnitRow({
                 savedSet={savedSet}
                 onChange={(value) => {
                   field.onChange(value);
+
                   if (value)
                     form.setValue(`units.${index}.lifecycleStatus`, 'ACTIVE', {
                       shouldDirty: true,
@@ -141,4 +146,6 @@ export function UnitRow({
       />
     </fieldset>
   );
-}
+};
+
+export default UnitRow;

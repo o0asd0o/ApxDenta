@@ -1,5 +1,3 @@
-import DateDisplay from '@/components/DateDisplay';
-import { PATIENT_STATUS_BADGES } from '@/constants/badges';
 import {
   Avatar,
   AvatarFallback,
@@ -8,6 +6,10 @@ import {
 } from '@repo/ui/components';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Clock, Mail, Phone } from 'lucide-react';
+
+import DateDisplay from '@/components/DateDisplay';
+import { PATIENT_STATUS_BADGES } from '@/constants/badges';
+
 import {
   APPOINTMENT_STATUS_COLORS,
   formatDate,
@@ -15,8 +17,8 @@ import {
 } from './__helpers';
 import type { Appointment, Patient } from './__types';
 
-// Re-export types and helpers for convenience
 export type { Appointment, Patient } from './__types';
+
 export {
   APPOINTMENT_STATUS_COLORS,
   formatDate,
@@ -31,6 +33,7 @@ export const patientColumns: ColumnDef<Patient>[] = [
     cell: ({ row }) => {
       const patient = row.original;
       const patientName = `${patient.firstName} ${patient.lastName}`;
+
       return (
         <div className="flex items-center gap-3">
           <Avatar className="size-9">
@@ -56,6 +59,7 @@ export const patientColumns: ColumnDef<Patient>[] = [
     header: 'Contact',
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <div className="space-y-1 text-sm">
           <div className="flex items-center gap-1.5 text-muted-foreground">
@@ -75,6 +79,7 @@ export const patientColumns: ColumnDef<Patient>[] = [
     header: 'Last Visit',
     cell: ({ row }) => {
       const lastVisit = row.original.lastVisit;
+
       return lastVisit ? (
         <span className="text-sm">{formatDate(lastVisit)}</span>
       ) : (
@@ -87,6 +92,7 @@ export const patientColumns: ColumnDef<Patient>[] = [
     header: 'Next Appointment',
     cell: ({ row }) => {
       const patient = row.original;
+
       return patient.nextAppointment ? (
         <DateDisplay date={new Date(patient.nextAppointment)} type="medium" />
       ) : (
@@ -99,6 +105,7 @@ export const patientColumns: ColumnDef<Patient>[] = [
     header: 'Treatments',
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <div className="text-sm">
           <span className="font-medium">
@@ -126,6 +133,7 @@ export const appointmentColumns: ColumnDef<Appointment>[] = [
     cell: ({ row }) => {
       const appointment = row.original;
       const patientName = `${appointment.patientFirstName} ${appointment.patientLastName}`;
+
       return (
         <div className="flex items-center gap-3">
           <Avatar className="size-9">

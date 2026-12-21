@@ -1,6 +1,3 @@
-import SpecialistInput from '@/components/SpecialistInput';
-import { UploadAvatar } from '@/components/UploadAvatar';
-import AddressInput from '@/components/maps/AddressInput';
 import type { StaffType } from '@repo/domain/db';
 import type { StaffInfoFormType } from '@repo/schemas';
 import {
@@ -10,13 +7,16 @@ import {
   FormLabel,
   FormMessage,
   Input,
-  RadioCardGroup,
-  RadioCardIndicator,
-  RadioCardItem,
 } from '@repo/ui/components';
 import { Mail, Phone } from 'lucide-react';
 import React from 'react';
 import { type UseFormReturn, useWatch } from 'react-hook-form';
+
+import AddressInput from '@/components/maps/AddressInput';
+import SpecialistInput from '@/components/SpecialistInput';
+import { UploadAvatar } from '@/components/UploadAvatar';
+
+import StaffEmploymentTypeField from './StaffEmploymentTypeField';
 
 type Props = {
   form: UseFormReturn<StaffInfoFormType>;
@@ -24,7 +24,7 @@ type Props = {
   type?: StaffType;
 };
 
-export const StaffInfoForm: React.FC<Props> = ({
+const StaffInfoForm: React.FC<Props> = ({
   form,
   isUpdate,
   type = 'DOCTOR',
@@ -53,36 +53,7 @@ export const StaffInfoForm: React.FC<Props> = ({
         )}
       />
 
-      <FormField
-        control={form.control}
-        name="type"
-        render={({ field }) => (
-          <FormItem className="flex flex-col">
-            <FormLabel>Employment type</FormLabel>
-            <FormControl>
-              <RadioCardGroup
-                className="grid-cols-2 text-sm"
-                onValueChange={field.onChange}
-                defaultValue={field.value}
-              >
-                <RadioCardItem value="FULL_TIME">
-                  <div className="flex items-center gap-3">
-                    <RadioCardIndicator />
-                    <span>Full Time</span>
-                  </div>
-                </RadioCardItem>
-                <RadioCardItem value="PART_TIME">
-                  <div className="flex items-center gap-3">
-                    <RadioCardIndicator />
-                    <span>Part Time</span>
-                  </div>
-                </RadioCardItem>
-              </RadioCardGroup>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      <StaffEmploymentTypeField form={form} />
       <div className="flex gap-2">
         <FormField
           control={form.control}
@@ -199,3 +170,7 @@ export const StaffInfoForm: React.FC<Props> = ({
     </div>
   );
 };
+
+export default StaffInfoForm;
+
+export { StaffInfoForm };

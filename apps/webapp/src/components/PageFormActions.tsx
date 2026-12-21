@@ -1,6 +1,8 @@
-import { cn } from '@/lib/utils';
 import { Button, type ButtonProps } from '@repo/ui/components';
+import type React from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
+
+import { cn } from '@/lib/utils';
 
 type Props = {
   className: string;
@@ -11,7 +13,11 @@ type Props = {
   >;
 };
 
-export function PageFormActions({ className, cancel, submit }: Props) {
+export const PageFormActions: React.FC<Props> = ({
+  className,
+  cancel,
+  submit,
+}) => {
   const [floating, setFloating] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
@@ -20,15 +26,17 @@ export function PageFormActions({ className, cancel, submit }: Props) {
     const slot = anchor.current;
     const row = actions.current;
     const layout = slot?.parentElement;
+
     if (!slot || !row || !layout) return;
 
     let wasFloating: boolean | undefined;
+
     const updateFloating = () => {
-      // Compare actual positions to account for viewport insets and reflow.
       const isFloating =
         Math.abs(
           row.getBoundingClientRect().top - slot.getBoundingClientRect().top,
         ) > 0.5;
+
       if (isFloating === wasFloating) return;
       wasFloating = isFloating;
       setFloating(isFloating);
@@ -83,4 +91,6 @@ export function PageFormActions({ className, cancel, submit }: Props) {
       </div>
     </>
   );
-}
+};
+
+export default PageFormActions;

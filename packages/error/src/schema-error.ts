@@ -1,10 +1,10 @@
 import type { ZodError } from 'zod';
 
-import { BaseError } from './base-error';
+import { BaseError, type ErrorContextValue } from './base-error';
 import type { ErrorCode } from './error-code';
 import { parseZodErrorIssues } from './utils';
 
-type Context = { raw: unknown };
+type Context = { raw: string };
 
 export class SchemaError extends BaseError<Context> {
   public readonly name = SchemaError.name;
@@ -20,7 +20,7 @@ export class SchemaError extends BaseError<Context> {
     this.code = opts.code;
   }
 
-  static fromZod<T>(e: ZodError<T>, raw: unknown): SchemaError {
+  static fromZod<T>(e: ZodError<T>, raw: ErrorContextValue): SchemaError {
     return new SchemaError({
       code: 'UNPROCESSABLE_ENTITY',
       message: parseZodErrorIssues(e.issues),

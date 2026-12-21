@@ -1,4 +1,3 @@
-import type { DatabaseInstance } from '@/db';
 import {
   type PeripheralUnit as DisplayPeripheralUnit,
   getPeripheralDisplayStatus,
@@ -6,6 +5,8 @@ import {
 } from '@repo/schemas';
 import { sql } from 'kysely';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
+
+import type { DatabaseInstance } from '@/db';
 
 const RESERVATION_PREVIEW_LIMIT = 10;
 const RECENT_RESERVATION_WINDOW_DAYS = 30;
@@ -284,9 +285,11 @@ export const decoratePeripheralProductView = <
   })[];
 } => {
   const units = row.units;
+
   const activeUnits = units.filter(
     (unit) => unit.lifecycleStatus === 'ACTIVE' && unit.isActive,
   );
+
   const assignedUnits = activeUnits.filter(
     (unit) => unit.peripheralSetId != null,
   );

@@ -1,6 +1,8 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import { createDb } from '@/db';
 import type { TrpcContextSession } from '@/server/types';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import assets from './index';
 
 const databaseUrl = process.env.ACCOUNTS_TEST_DATABASE_URL;
@@ -12,10 +14,13 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
   const other = crypto.randomUUID();
   const now = new Date();
   const session = { user: { id: userId } } as TrpcContextSession['session'];
+
   const caller = (organizationId: string | null) =>
     assets.createCaller({ db, session, organizationId });
+
   const api = caller(org);
   const details = { icon: 'cash', color: 'mint', description: '' } as const;
+
   const create = async (
     name: string,
     openingAmount = '0',
@@ -91,6 +96,7 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
   it('preserves cents, records both sides and applies a repeated confirmation once', async () => {
     const fromAssetId = await create('Cash', '1.10');
     const toAssetId = await create('Stock');
+
     const input = {
       id: crypto.randomUUID(),
       fromAssetId,
@@ -98,10 +104,12 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
       amount: '0.90',
       note: 'Supplies',
     };
+
     const receipts = await Promise.all([
       api.transferAsset(input),
       api.transferAsset(input),
     ]);
+
     expect(receipts[0]).toEqual(receipts[1]);
     await expect(
       api.transferAsset({ ...input, amount: '0.10' }),
@@ -134,6 +142,7 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
   it('serializes competing debits and rolls back the losing transfer', async () => {
     const fromAssetId = await create('Till', '10');
     const toAssetId = await create('Rent');
+
     const results = await Promise.allSettled(
       [1, 2].map(() =>
         api.transferAsset({
@@ -145,6 +154,7 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
         }),
       ),
     );
+
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     const source = (await api.getAsset({ id: fromAssetId })).data;
     expect(source.account.currentAmount).toBe('3.00');
@@ -157,6 +167,7 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
   it('guards organization, active state, amount, and account identity', async () => {
     const fromAssetId = await create('Fund', '20');
     const toAssetId = await create('Other', '0', other);
+
     const input = {
       id: crypto.randomUUID(),
       fromAssetId,
@@ -164,6 +175,7 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
       amount: '10',
       note: '',
     };
+
     await expect(api.transferAsset(input)).rejects.toMatchObject({
       code: 'BAD_REQUEST',
     });
@@ -177,6 +189,7 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
       api.transferAsset({ ...input, toAssetId: fromAssetId }),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     const id = await create('Savings');
+
     for (const amount of ['0', '-1', '1.005', 'NaN', '1e5'])
       await expect(
         api.transferAsset({ ...input, toAssetId: id, amount }),
@@ -198,6 +211,7 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
     const before = (await api.getAllAssets({})).data;
     const fromAssetId = await create('Daily collections', '1');
     const toAssetId = await create('Supplier fund');
+
     for (let i = 0; i < 21; i++) {
       await api.transferAsset({
         id: crypto.randomUUID(),
@@ -207,6 +221,7 @@ describe.skipIf(!databaseUrl)('clinic accounts on migrated PostgreSQL', () => {
         note: String(i),
       });
     }
+
     await api.setAssetActive({ id: fromAssetId, isActive: false });
     await db
       .insertInto('Stock')

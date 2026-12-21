@@ -1,9 +1,10 @@
 import { Button, Textarea } from '@repo/ui/components';
 import { Trash2, X } from 'lucide-react';
-import { useState } from 'react';
-import { PlanSelect } from './PlanSelect';
+import React, { useState } from 'react';
+
 import { toothNames } from './__helpers';
 import type { CheckupData, ToothEdit, ToothPlan } from './__types';
+import { PlanSelect } from './PlanSelect';
 
 type Props = {
   data: CheckupData;
@@ -15,7 +16,7 @@ type Props = {
   onSave: (service?: ToothPlan) => void;
 };
 
-export function ToothEditor({
+const ToothEditor: React.FC<Props> = ({
   data,
   tooth,
   existing,
@@ -23,23 +24,28 @@ export function ToothEditor({
   onEdit,
   onSave,
   onDismiss,
-}: Props) {
+}) => {
   const [preview, setPreview] = useState(!edit && existing?.recommended);
+
   const { toothConditionId, treatmentId, note } = edit ??
     existing ?? {
       toothConditionId: '',
       treatmentId: '',
       note: '',
     };
+
   const fields = { toothNumber: tooth, toothConditionId, treatmentId, note };
+
   const options = data.treatments.filter(
     (t) => t.category === 'MEDICAL_SERVICE',
   );
+
   const save = () => {
     const changed =
       existing?.toothConditionId !== toothConditionId ||
       existing.treatmentId !== treatmentId ||
       existing.note !== note;
+
     onSave({
       toothNumber: tooth,
       toothConditionId,
@@ -50,6 +56,7 @@ export function ToothEditor({
       unapprovedReason: changed ? '' : existing.unapprovedReason,
     });
   };
+
   return (
     <div className="grid gap-3 text-sm">
       <div className="flex gap-2 items-center">
@@ -140,4 +147,8 @@ export function ToothEditor({
       )}
     </div>
   );
-}
+};
+
+export { ToothEditor };
+
+export default ToothEditor;

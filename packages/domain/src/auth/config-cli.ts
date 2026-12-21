@@ -1,8 +1,7 @@
 import { createDb } from '@/db/client';
 import { env } from '@/env';
-import { type AuthInstance, createAuth } from './auth-server';
 
-/** For Internal use only */
+import { type AuthInstance, createAuth } from './auth-server';
 
 export const auth: AuthInstance = createAuth({
   webUrl: env.PUBLIC_WEB_URL,

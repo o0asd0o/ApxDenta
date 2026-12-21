@@ -1,3 +1,4 @@
+import type React from 'react';
 import type { ReactNode } from 'react';
 
 type Props = {
@@ -7,7 +8,12 @@ type Props = {
   icon: ReactNode;
 };
 
-export function SummaryStat({ title, value, detail, icon }: Props) {
+export const SummaryStat: React.FC<Props> = ({
+  title,
+  value,
+  detail,
+  icon,
+}) => {
   return (
     <div className="flex items-start gap-3 @min-[42rem]:px-5 @min-[42rem]:first:pl-0">
       <span
@@ -31,4 +37,6 @@ export function SummaryStat({ title, value, detail, icon }: Props) {
       </div>
     </div>
   );
-}
+};
+
+export default SummaryStat;

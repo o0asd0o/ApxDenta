@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { Combobox } from '@/components/Combobox';
-import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+
 import {
   Dialog,
   DialogContent,
@@ -24,6 +23,9 @@ import {
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { Combobox } from '@/components/Combobox';
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+
 beforeAll(() => {
   if (!globalThis.ResizeObserver) {
     globalThis.ResizeObserver = class ResizeObserver {
@@ -32,6 +34,7 @@ beforeAll(() => {
       disconnect() {}
     };
   }
+
   if (!Element.prototype.scrollIntoView) {
     Element.prototype.scrollIntoView = () => {};
   }
@@ -41,9 +44,11 @@ afterEach(cleanup);
 
 function getZIndexClass(element: Element | null): number {
   if (!element) return -1;
+
   const match = element.className
     .toString()
     .match(/(?:^|\s)z-(?:\[(\d+)\]|(\d+))(?=\s|$)/);
+
   return match ? Number(match[1] ?? match[2]) : 0;
 }
 
@@ -71,11 +76,16 @@ describe('Dialog and Sheet dropdown stacking order', () => {
 
   it('keeps DatePicker and Tooltip portaled overlays at z-[52] above sheets and dialogs', () => {
     const uiDir = resolve(process.cwd(), '../../packages/ui/src/components');
+
     const datePickerSource = readFileSync(
       resolve(uiDir, 'date-picker.tsx'),
       'utf8',
     );
-    const tooltipSource = readFileSync(resolve(uiDir, 'tooltip.tsx'), 'utf8');
+
+    const tooltipSource = readFileSync(
+      resolve(uiDir, 'tooltip-content.tsx'),
+      'utf8',
+    );
 
     expect(datePickerSource).toContain('pointer-events-auto relative z-[52]');
     expect(tooltipSource).toContain('z-[52]');
@@ -119,6 +129,7 @@ describe('Dialog and Sheet dropdown stacking order', () => {
     const select = document.querySelector('[role="listbox"]');
     const popovers = document.querySelectorAll('[data-slot="popover-content"]');
     const menu = document.querySelector('[data-slot="dropdown-menu-content"]');
+
     const v2Menu = Array.from(document.querySelectorAll('[role="menu"]')).find(
       (el) => el !== menu,
     );
@@ -127,10 +138,12 @@ describe('Dialog and Sheet dropdown stacking order', () => {
     expect(dialogZ).toBe(51);
     expect(getZIndexClass(select)).toBeGreaterThan(dialogZ);
     expect(popovers.length).toBeGreaterThan(0);
+
     for (const pop of popovers) {
       expect(getZIndexClass(pop)).toBeGreaterThan(dialogZ);
       expect(pop.className).toContain('pointer-events-auto');
     }
+
     expect(getZIndexClass(menu)).toBeGreaterThan(dialogZ);
     expect(menu?.className).toContain('pointer-events-auto');
     expect(getZIndexClass(v2Menu ?? null)).toBeGreaterThan(dialogZ);

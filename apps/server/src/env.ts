@@ -27,7 +27,6 @@ const envSchema = v.object({
   SERVER_RESEND_EMAIL: v.pipe(v.string(), v.email()),
   SERVER_RESEND_API_KEY: v.string(),
 
-  // Frontend URL, used to configure trusted origin (CORS)
   PUBLIC_WEB_URL: v.pipe(v.string(), v.url()),
 });
 

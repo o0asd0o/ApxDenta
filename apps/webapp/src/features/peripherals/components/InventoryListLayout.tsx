@@ -1,9 +1,10 @@
-import Paginate from '@/components/Paginate';
-import { DataTable } from '@/components/data-table/DataTable';
-import { useTRPC } from '@/lib/trpc';
-
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+
+import { DataTable } from '@/components/data-table/DataTable';
+import Paginate from '@/components/Paginate';
+import { useTRPC } from '@/lib/trpc';
+
 import { getPeripheralInventoryColumns } from '../__columns';
 import {
   useShowArchiveMultipleProductsAction,
@@ -14,7 +15,9 @@ import { getPeripheralInventoryOrderBy } from '../__helpers';
 import type { InventoryLayoutProps } from '../__types';
 import InventoryListLoaderItem from './InventoryListLoaderItem';
 
-const InventoryListLayout: React.FC<InventoryLayoutProps> = ({
+type Props = InventoryLayoutProps;
+
+const InventoryListLayout: React.FC<Props> = ({
   filters,
   pagination,
   sorting,
@@ -27,19 +30,22 @@ const InventoryListLayout: React.FC<InventoryLayoutProps> = ({
   const onShowArchiveMultiple = useShowArchiveMultipleProductsAction();
   const orderBy = getPeripheralInventoryOrderBy(sorting);
 
+  const queryInput = {
+    search: filters.search,
+    category: filters.category,
+    statusIn: filters.statusIn,
+    perPage: pagination.pageSize,
+    page: pagination.current,
+  };
+
   const {
     data: products,
     isLoading,
     isError,
   } = useQuery(
-    trpc.peripherals.getPeripheralProducts.queryOptions({
-      search: filters.search,
-      category: filters.category,
-      statusIn: filters.statusIn,
-      perPage: pagination.pageSize,
-      page: pagination.current,
-      ...(orderBy ? { orderBy } : {}),
-    }),
+    trpc.peripherals.getPeripheralProducts.queryOptions(
+      orderBy ? { ...queryInput, orderBy } : queryInput,
+    ),
   );
 
   return (
@@ -61,10 +67,13 @@ const InventoryListLayout: React.FC<InventoryLayoutProps> = ({
           loaderCount={pagination.pageSize}
           onDeleteItems={async (items, callback) => {
             const ids = items.map((item) => item.id);
+
             if (ids.length === 0) {
               callback();
+
               return;
             }
+
             onShowArchiveMultiple(ids, callback);
           }}
         />

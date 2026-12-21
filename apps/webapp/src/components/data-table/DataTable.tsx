@@ -1,6 +1,5 @@
 'use client';
 
-import { cn } from '@/lib/utils';
 import {
   Skeleton,
   Table,
@@ -22,10 +21,13 @@ import {
 } from '@tanstack/react-table';
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDown } from 'lucide-react';
 import type React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import FloatingActionBar from '../FloatingActionBar';
 import { getColumnTitle } from './helpers';
 
-interface DataTableProps<TData extends { id: string }, TValue, LMeta> {
+type Props<TData extends { id: string }, TValue, LMeta> = {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   loading?: boolean;
@@ -33,15 +35,12 @@ interface DataTableProps<TData extends { id: string }, TValue, LMeta> {
   loaderCount?: number;
   loaderMeta?: LMeta;
   onDeleteItems?: (itemIds: TData[], callback: () => void) => Promise<void>;
-  sort?: {
-    sorting: SortingState;
-    setSorting: OnChangeFn<SortingState>;
-  };
+  sort?: { sorting: SortingState; setSorting: OnChangeFn<SortingState> };
   variant?: 'default' | 'card' | 'inventory';
   emptyMessage?: string;
-}
+};
 
-export function DataTable<TData extends { id: string }, TValue, LMeta>({
+const dataTable = <TData extends { id: string }, TValue, LMeta>({
   columns,
   data,
   loading,
@@ -52,7 +51,7 @@ export function DataTable<TData extends { id: string }, TValue, LMeta>({
   loaderMeta,
   variant = 'default',
   emptyMessage,
-}: DataTableProps<TData, TValue, LMeta>) {
+}: Props<TData, TValue, LMeta>) => {
   const table = useReactTable({
     data,
     columns,
@@ -66,6 +65,7 @@ export function DataTable<TData extends { id: string }, TValue, LMeta>({
   });
 
   const state = table.getState().rowSelection;
+
   return (
     <div className="rounded-md relative overflow-hidden">
       <Table
@@ -153,24 +153,15 @@ export function DataTable<TData extends { id: string }, TValue, LMeta>({
                     return (
                       <LoaderRow
                         {...(loaderMeta as LMeta)}
-                        // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
                         key={`rowId${rowIdx}`}
                       />
                     );
 
                   return (
-                    <TableRow
-                      key={`rowId${
-                        // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-                        rowIdx
-                      }`}
-                    >
+                    <TableRow key={`rowId${rowIdx}`}>
                       {[...Array(columns.length)].map((_, colIdx) => (
                         <TableCell
-                          key={`colId${
-                            // biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-                            colIdx
-                          }`}
+                          key={`colId${colIdx}`}
                           className="first:pl-3 last:pr-3"
                         >
                           <Skeleton className="h-6 w-full rounded" />
@@ -189,6 +180,7 @@ export function DataTable<TData extends { id: string }, TValue, LMeta>({
         onDelete={async () => {
           if (onDeleteItems) {
             const rowsSelected = Object.keys(table.getState().rowSelection);
+
             const actualSelectedRows = table
               .getRowModel()
               .rows.filter((row) => rowsSelected.includes(row.id))
@@ -203,4 +195,8 @@ export function DataTable<TData extends { id: string }, TValue, LMeta>({
       />
     </div>
   );
-}
+};
+
+export const DataTable = dataTable;
+
+export default DataTable;

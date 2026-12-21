@@ -1,14 +1,18 @@
-import Paginate from '@/components/Paginate';
-import { DataTable } from '@/components/data-table/DataTable';
-import { useTRPC } from '@/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+
+import { DataTable } from '@/components/data-table/DataTable';
+import Paginate from '@/components/Paginate';
+import { useTRPC } from '@/lib/trpc';
+
 import { getStaffColumns } from '../__columns';
 import { useArchiveMultipleStaffIdAction } from '../__common/context/context';
 import type { LayoutProps } from '../__types';
 import StaffListLoaderItem from './StaffListLoaderItem';
 
-const StaffListLayout: React.FC<LayoutProps> = ({
+type Props = LayoutProps;
+
+const StaffListLayout: React.FC<Props> = ({
   filters,
   pagination,
   sorting,
@@ -18,6 +22,7 @@ const StaffListLayout: React.FC<LayoutProps> = ({
 }) => {
   const trpc = useTRPC();
   const onShowArchiveMultipleModal = useArchiveMultipleStaffIdAction();
+
   const { data: staffList, isLoading } = useQuery(
     trpc.staffs.getAllStaffs.queryOptions({
       type,

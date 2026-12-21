@@ -1,8 +1,3 @@
-import TreatmentSeeder from '@/components/@seeders/TreatmentSeeder';
-import { StackDialogDrawer } from '@/components/dialog/stacked/StackDialogDrawer';
-import StackProvider from '@/components/dialog/stacked/StackProvider';
-import { useActiveOrganization } from '@/lib/auth-client';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type TreatmentFormType, treatmentSchema } from '@repo/schemas';
 import { Form } from '@repo/ui/components';
@@ -11,6 +6,13 @@ import { PlusIcon } from 'lucide-react';
 import React, { useEffect } from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
+import TreatmentSeeder from '@/components/@seeders/TreatmentSeeder';
+import { StackDialogDrawer } from '@/components/dialog/stacked/StackDialogDrawer';
+import StackProvider from '@/components/dialog/stacked/StackProvider';
+import { useActiveOrganization } from '@/lib/auth-client';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+
 import {
   useUpdateModalVisibility,
   useUpdateTreatmentId,
@@ -36,12 +38,6 @@ const GET_TREATMENT_FORM_STACKS = (form: UseFormReturn<TreatmentFormType>) => [
     title: 'Set Multiple Visits',
   },
 ];
-
-// TODO:
-// handle update treatment
-// implement MAPS for addresses
-// implement viewing of treatments
-// implement patients page
 
 const UpdateTreatment: React.FC = () => {
   const [drawerOpen, setDrawerOpen] = useUpdateModalVisibility();

@@ -7,6 +7,7 @@ import { defineStepper } from '@repo/ui/components';
 import { ClipboardList, Smile, Stethoscope } from 'lucide-react';
 import type React from 'react';
 import { createContext, useContextSelector } from 'use-context-selector';
+
 import type { WaitlistFormValues } from '../../components/__types';
 
 export const createWaitlistFormStepper = () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import {
   DEFAULT_CASH_PRESETS,
   createBankAccountPaymentMethodSchema,
@@ -39,6 +40,7 @@ describe('payment-method.schema', () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(result.error.flatten().fieldErrors).toMatchObject({
         bankName: ['Enter a bank name.'],

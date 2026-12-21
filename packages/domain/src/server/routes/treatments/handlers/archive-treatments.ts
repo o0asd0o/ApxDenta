@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { archiveTreatmentsByIds } from './db-operations/commands/archive-treatments.command';
 
 const inputSchema = z.object({
@@ -12,6 +14,7 @@ export type ArchiveStaffParams = HandlerType<z.infer<typeof inputSchema>>;
 const handler = async ({ input, ctx }: ArchiveStaffParams) => {
   try {
     await archiveTreatmentsByIds(ctx.db, input.treatmentIds);
+
     return { data: null, status: 'SUCCESS' };
   } catch (error) {
     console.error('Error updating treatment information:', error);
@@ -19,4 +22,4 @@ const handler = async ({ input, ctx }: ArchiveStaffParams) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

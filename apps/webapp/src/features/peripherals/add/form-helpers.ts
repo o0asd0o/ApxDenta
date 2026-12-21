@@ -7,9 +7,11 @@ export type { PeripheralProductFormUnit } from './form-schema';
 
 const slugifyForIdentifier = (value: string): string => {
   const trimmed = value.trim();
+
   if (!trimmed) {
     return 'UNIT';
   }
+
   return (
     trimmed
       .toUpperCase()
@@ -23,7 +25,9 @@ const slugifyForIdentifier = (value: string): string => {
 
 const padUnitNumber = (n: number): string => {
   if (n < 10) return `00${n}`;
+
   if (n < 100) return `0${n}`;
+
   return String(n);
 };
 
@@ -32,10 +36,13 @@ export const generateIdentifierSuggestions = (
   count: number,
 ): string[] => {
   const safeCount = Math.max(0, Math.floor(count));
+
   if (safeCount === 0) return [];
   const slug = slugifyForIdentifier(sku);
+
   return Array.from({ length: safeCount }, (_, index) => {
     const ordinal = index + 1;
+
     return `${slug}-${padUnitNumber(ordinal)}`;
   });
 };
@@ -46,6 +53,7 @@ export const buildDraftUnits = (
 ): PeripheralProductFormUnit[] => {
   const safeQuantity = Math.max(0, Math.floor(quantity));
   const identifiers = generateIdentifierSuggestions(sku, safeQuantity);
+
   return identifiers.map((identifier) => ({
     id: '',
     identifier,
@@ -90,6 +98,7 @@ export const findDuplicateIdentifierIndices = (
   const byKey = new Map<string, number[]>();
   units.forEach((unit, index) => {
     const key = unit.identifier.trim().toLowerCase();
+
     if (!key) return;
     const list = byKey.get(key) ?? [];
     list.push(index);
@@ -97,6 +106,7 @@ export const findDuplicateIdentifierIndices = (
   });
 
   const issues: DuplicateIdentifierIssue[] = [];
+
   for (const [, indices] of byKey) {
     if (indices.length > 1) {
       for (const index of indices) {
@@ -105,6 +115,7 @@ export const findDuplicateIdentifierIndices = (
       }
     }
   }
+
   return issues;
 };
 
@@ -127,6 +138,7 @@ export const computeQuantityFloor = (
     (u) =>
       u.peripheralSetId != null && u.isActive && u.lifecycleStatus === 'ACTIVE',
   ).length;
+
   return {
     minQuantity: Math.max(1, assignedActiveUnits),
     assignedActiveUnits,
@@ -155,6 +167,7 @@ export const buildCreatePayload = (
     fileId: fileId ?? undefined,
     units: values.units.map((u) => {
       const trimmedSetId = u.peripheralSetId?.trim() || null;
+
       return {
         identifier: u.identifier.trim(),
         serialNumber: u.serialNumber?.trim() || undefined,
@@ -172,6 +185,7 @@ export const buildEditPayload = (
   fileId: string | null,
 ) => {
   const payload = buildCreatePayload(values, fileId);
+
   return {
     ...payload,
     barcode: values.barcode?.trim() ?? '',

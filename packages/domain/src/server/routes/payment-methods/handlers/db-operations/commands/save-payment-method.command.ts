@@ -1,10 +1,12 @@
-import * as errors from '@/server/common/errors';
 import {
   type BankAccountDetailsInput,
   PAYMENT_METHOD_CURRENCY,
   type UpdateCashPaymentMethodInput,
   normalizeCashPresets,
 } from '@repo/schemas';
+
+import * as errors from '@/server/common/errors';
+
 import type { PaymentMethodAccess } from '../queries/get-access.query';
 import { ensureCashPaymentMethod } from './ensure-cash-payment-method.command';
 
@@ -31,6 +33,7 @@ async function validateLinkedAccount(
 
   const isKeepingExistingLink =
     existingAssetId !== undefined && existingAssetId === assetId;
+
   if (!account.isActive && !isKeepingExistingLink) {
     throw errors.invalid(
       'Clinic Account',

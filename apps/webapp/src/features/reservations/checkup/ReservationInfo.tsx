@@ -1,24 +1,32 @@
+import { BellRing, Clock3, Stethoscope } from 'lucide-react';
+import React from 'react';
+
 import Tooth from '@/assets/tooth';
 import { cn } from '@/lib/utils';
-import { BellRing, Clock3, Stethoscope } from 'lucide-react';
+
 import type { Reservation } from '../components/types';
 import type { CheckupData } from './__types';
 
-export function ReservationInfo({
-  reservation,
-  data,
-}: { reservation: Reservation; data: CheckupData }) {
+type Props = {
+  reservation: Reservation;
+  data: CheckupData;
+};
+
+const ReservationInfo: React.FC<Props> = ({ reservation, data }) => {
   const { startTime, endTime, treatment } = reservation;
   const { reservation: patient, bills, dentist } = data;
+
   const time = new Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
     minute: '2-digit',
   });
+
   const date = startTime.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
   });
+
   const details = [
     { label: 'Treatment', icon: Tooth, value: treatment.name },
     {
@@ -38,6 +46,7 @@ export function ReservationInfo({
       value: `Dr. ${dentist.firstName} ${dentist.lastName}`,
     },
   ];
+
   const fields = [
     ['Full name', `${patient.firstName} ${patient.lastName}`],
     ['Phone number', patient.phoneNumber],
@@ -46,6 +55,7 @@ export function ReservationInfo({
     ['Gender', patient.gender.toLowerCase()],
     ['Address', patient.address],
   ];
+
   return (
     <>
       <dl className="grid grid-cols-[1fr_1.4fr_1fr] gap-2 px-4 py-4 sm:grid-cols-3 sm:px-6 sm:py-8">
@@ -115,4 +125,8 @@ export function ReservationInfo({
       </section>
     </>
   );
-}
+};
+
+export { ReservationInfo };
+
+export default ReservationInfo;

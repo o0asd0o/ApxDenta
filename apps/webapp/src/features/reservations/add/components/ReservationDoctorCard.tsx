@@ -1,5 +1,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components';
 import React from 'react';
+
 import type { Doctor } from '../../components/types';
 
 type Props = {

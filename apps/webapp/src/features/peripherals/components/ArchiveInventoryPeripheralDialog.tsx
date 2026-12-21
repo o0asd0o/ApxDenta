@@ -8,17 +8,21 @@ import {
 } from '@repo/ui/components';
 import React from 'react';
 
-interface ArchiveInventoryPeripheralDialogProps {
+type Props = {
   open: boolean;
   loading: boolean;
   setOpen: (open: boolean) => void;
   onArchive: () => void;
   productName?: string;
-}
+};
 
-const ArchiveInventoryPeripheralDialog: React.FC<
-  ArchiveInventoryPeripheralDialogProps
-> = ({ open, loading, setOpen, onArchive, productName }) => {
+const ArchiveInventoryPeripheralDialog: React.FC<Props> = ({
+  open,
+  loading,
+  setOpen,
+  onArchive,
+  productName,
+}) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
@@ -29,7 +33,10 @@ const ArchiveInventoryPeripheralDialog: React.FC<
           <p className="text-sm text-gray-700">
             Are you sure you want to archive
             {productName ? (
-              <span className="font-semibold text-gray-900"> {productName}</span>
+              <span className="font-semibold text-gray-900">
+                {' '}
+                {productName}
+              </span>
             ) : (
               ' this peripheral'
             )}

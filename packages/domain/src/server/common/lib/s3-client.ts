@@ -1,4 +1,3 @@
-import { env } from '@/env';
 import {
   DeleteObjectCommand,
   type DeleteObjectCommandInput,
@@ -7,7 +6,8 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 
-// move to environment.ts
+import { env } from '@/env';
+
 const bucketName = env.AWS_BUCKET_NAME;
 const bucketRegion = env.AWS_BUCKET_REGION;
 const accessKeySecret = env.AWS_ACCESS_KEY_SECRET;

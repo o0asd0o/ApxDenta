@@ -1,7 +1,8 @@
-import { useTRPC } from '@/lib/trpc';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
 
 const PeripheralSetSeeder: React.FC = () => {
   const trpc = useTRPC();
@@ -25,6 +26,7 @@ const PeripheralSetSeeder: React.FC = () => {
       },
     }),
   );
+
   if (
     import.meta.env.VITE_ENABLE_SEEDERS === '0' ||
     peripheralSets?.data.length !== 0

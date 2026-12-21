@@ -9,6 +9,9 @@ import {
 } from '@repo/ui/components';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import PeripheralSetSeeder from '@/components/@seeders/PeripheralSetSeeder';
+
 import { addMinutes, formatTimeValue } from '../../components/__helpers';
 import type {
   PeripheralSetOption,
@@ -23,7 +26,6 @@ import PopularTreatmentList from '../components/PopularTreatmentList';
 import ReservationDateTimeFields from '../components/ReservationDateTimeFields';
 import ReservationDoctorCard from '../components/ReservationDoctorCard';
 import TreatmentInput from '../components/TreatmentInput';
-import PeripheralSetSeeder from '@/components/@seeders/PeripheralSetSeeder';
 
 type Props = {
   form: UseFormReturn<TreatmentAndDentistFormValues>;
@@ -57,6 +59,7 @@ export const TreatmentAndDentistForm: React.FC<Props> = ({
     const [hour = '0', minute = '0'] = selectedStartTime.split(':');
     const selectedStart = new Date(slot.date);
     selectedStart.setHours(Number(hour), Number(minute), 0, 0);
+
     const newEndTime = formatTimeValue(
       addMinutes(selectedStart, selectedTreatment.duration),
     );
@@ -179,3 +182,5 @@ export const TreatmentAndDentistForm: React.FC<Props> = ({
     </div>
   );
 };
+
+export default TreatmentAndDentistForm;

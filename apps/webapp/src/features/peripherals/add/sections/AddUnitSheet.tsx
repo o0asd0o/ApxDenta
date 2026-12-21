@@ -1,12 +1,15 @@
-import { DialogDrawer } from '@/components/dialog/DialogDrawer';
-import { SheetFormActions } from '@/components/dialog/SheetFormActions';
-import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Form } from '@repo/ui/components';
 import { Plus } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
 import type { z } from 'zod';
+
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
+import { cn } from '@/lib/utils';
+
 import { peripheralFieldStyles } from '../components/PeripheralFormLayout';
 import { generateIdentifierSuggestions } from '../form-helpers';
 import {
@@ -23,19 +26,20 @@ type Props = {
   onAdd: (unit: PeripheralProductFormUnit) => void;
 };
 
-export function AddUnitSheet({
+export const AddUnitSheet: React.FC<Props> = ({
   productForm,
   savedUnits,
   disabled,
   onAdd,
-}: Props) {
+}) => {
   const [open, setOpen] = useState(false);
-  // Archived units still occupy their identifiers in the product.
+
   const reserved = new Set(
     [...savedUnits, ...productForm.getValues('units')].map((unit) =>
       unit.identifier.trim().toLowerCase(),
     ),
   );
+
   const form = useForm<z.input<ReturnType<typeof addUnitFormSchema>>>({
     resolver: zodResolver(addUnitFormSchema(reserved)),
   });
@@ -46,6 +50,7 @@ export function AddUnitSheet({
         productForm.getValues('sku'),
         reserved.size + 1,
       ).find((candidate) => !reserved.has(candidate.toLowerCase()));
+
       form.reset({
         units: [
           {
@@ -58,6 +63,7 @@ export function AddUnitSheet({
         ],
       });
     }
+
     setOpen(next);
   };
 
@@ -83,7 +89,6 @@ export function AddUnitSheet({
         </Button>
       }
       onSubmit={(event) => {
-        // Portal events still bubble to the product form in React.
         event.stopPropagation();
         void submit(event);
       }}
@@ -117,4 +122,6 @@ export function AddUnitSheet({
       </Form>
     </DialogDrawer>
   );
-}
+};
+
+export default AddUnitSheet;

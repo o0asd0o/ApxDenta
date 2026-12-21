@@ -9,14 +9,16 @@ This module provides endpoints for seeding the database with dummy data for test
 Seeds treatments (both single and multiple visits) for the organization.
 
 **Input Schema:**
+
 ```typescript
 {
-  count: number;           // Number of treatments to create (1-50, default: 10)
-  organizationId: string;  // Organization ID to associate treatments with
+  count: number; // Number of treatments to create (1-50, default: 10)
+  organizationId: string; // Organization ID to associate treatments with
 }
 ```
 
 **Features:**
+
 - Generates both MEDICAL_SERVICE and COSMETIC_SERVICE treatments
 - Creates SINGLE_VISIT and MULTIPLE_VISIT treatments
 - Adds 2-5 medical components per treatment
@@ -24,6 +26,7 @@ Seeds treatments (both single and multiple visits) for the organization.
 - Realistic treatment names and descriptions using Faker.js
 
 **Requirements:**
+
 - Medical components must exist in the database before seeding
 
 ---
@@ -33,6 +36,7 @@ Seeds treatments (both single and multiple visits) for the organization.
 Seeds staff members (doctors and general staff) for the organization.
 
 **Input Schema:**
+
 ```typescript
 {
   count: number;              // Number of staff to create (1-50, default: 10)
@@ -42,6 +46,7 @@ Seeds staff members (doctors and general staff) for the organization.
 ```
 
 **Features:**
+
 - Generates realistic staff profiles with proper positions
 - Creates work schedules (4-6 days per week, Mon-Sat)
 - Assigns doctors to treatments automatically
@@ -49,6 +54,7 @@ Seeds staff members (doctors and general staff) for the organization.
 - Work hours: 7-9 AM start, 4-6 PM end
 
 **Staff Positions:**
+
 - **Doctors:** General Dentist, Orthodontist, Periodontist, Endodontist, Oral Surgeon, etc.
 - **Staff:** Dental Hygienist, Dental Assistant, Receptionist, Office Manager, etc.
 
@@ -59,6 +65,7 @@ Seeds staff members (doctors and general staff) for the organization.
 Seeds patients with comprehensive dental profiles, plus optional reviews and ratings.
 
 **Input Schema:**
+
 ```typescript
 {
   count: number;              // Number of patients to create (1-50, default: 10)
@@ -69,6 +76,7 @@ Seeds patients with comprehensive dental profiles, plus optional reviews and rat
 ```
 
 **Features:**
+
 - Complete dental care history and habits
 - Realistic patient demographics
 - Generates ratings (1.0-5.0) for treatments
@@ -76,12 +84,14 @@ Seeds patients with comprehensive dental profiles, plus optional reviews and rat
 - 70% of ratings get accompanying reviews
 
 **Generated Data:**
+
 - Personal info (name, email, phone, address, age, gender)
 - Dental care habits (brushing frequency, floss usage, etc.)
 - Dental visit history
 - Treatment reviews and ratings
 
 **Requirements:**
+
 - Treatments must exist in the database for review generation
 
 ---
@@ -129,6 +139,7 @@ await trpc.seeder.seedPatients.mutate({
 ## Error Handling
 
 The seeders will throw errors if:
+
 - Medical components don't exist when seeding treatments
 - Treatments don't exist when generating reviews
 - Invalid count or organizationId provided

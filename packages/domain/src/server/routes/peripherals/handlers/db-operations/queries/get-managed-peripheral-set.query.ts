@@ -1,5 +1,6 @@
-import type { DatabaseInstance } from '@/db';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
+
+import type { DatabaseInstance } from '@/db';
 
 type ManagedPeripheralSetRow = Awaited<
   ReturnType<typeof getManagedPeripheralSet>
@@ -156,6 +157,7 @@ export const decorateManagedPeripheralSet = <
 
       if (existing) {
         existing.units.push(normalizedUnit);
+
         return groups;
       }
 

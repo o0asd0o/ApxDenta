@@ -1,5 +1,6 @@
 import * as errors from '@/server/common/errors';
 import { protectedProcedure, router } from '@/server/trpc';
+
 import * as createAsset from './handlers/create-assets';
 import * as getAllAssets from './handlers/get-all-assets';
 import * as getAsset from './handlers/get-asset';
@@ -9,10 +10,12 @@ import * as updateAsset from './handlers/update-asset';
 
 const accountProcedure = protectedProcedure.use(async ({ next }) => {
   const result = await next();
+
   if (!result.ok && result.error.code === 'INTERNAL_SERVER_ERROR') {
     console.error('Account operation failed', result.error.cause);
     throw errors.serverError('Could not complete the account operation.');
   }
+
   return result;
 });
 

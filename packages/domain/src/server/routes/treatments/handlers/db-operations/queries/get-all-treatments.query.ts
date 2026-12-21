@@ -1,6 +1,8 @@
+import type { ExpressionBuilder } from 'kysely';
+
 import type { DB } from '@/db';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
-import type { ExpressionBuilder } from 'kysely';
+
 import type { GetAllTreatmentsParams } from '../../get-all-treatments';
 
 export const getAllTreatments = async ({
@@ -54,6 +56,7 @@ export const getAllTreatments = async ({
   if (input.search) {
     query = query.where((eb) => {
       const search = input.search?.toLowerCase();
+
       return eb.or([
         eb(ctx.db.fn('lower', ['Treatment.name']), 'like', `%${search}%`),
         eb(
@@ -96,8 +99,6 @@ export const getAllTreatments = async ({
   };
 };
 
-//// AUXILIARIES /////
-
 export const getAverageDuration = (eb: ExpressionBuilder<DB, 'Treatment'>) => {
   return eb
     .case()
@@ -107,9 +108,7 @@ export const getAverageDuration = (eb: ExpressionBuilder<DB, 'Treatment'>) => {
         .selectFrom('TreatmentVisit')
         .innerJoin('Treatment as T', 'TreatmentVisit.treatmentId', 'T.id')
         .whereRef('TreatmentVisit.treatmentId', '=', 'Treatment.id')
-        .select(({ fn, ref }) =>
-          fn.avg<number>('T.duration').as('avgDuration'),
-        ),
+        .select(({ fn }) => fn.avg<number>('T.duration').as('avgDuration')),
     )
     .else(null)
     .end();
@@ -168,6 +167,7 @@ const filterPriceRange = (
   priceRange?: number[],
 ) => {
   const { ref, selectFrom, fn, and } = eb;
+
   const calculatedPrice = eb
     .case()
     .when(ref('Treatment.visitType'), '=', 'SINGLE_VISIT')

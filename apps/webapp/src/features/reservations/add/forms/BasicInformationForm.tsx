@@ -12,9 +12,10 @@ import {
 import { Mail, Phone } from 'lucide-react';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
 import type { BasicInformationFormValues } from '../../components/__types';
 import type { Patient } from '../../components/types';
-import PatientNameInput from '../components/PatientNameInput';
+import BasicInformationPatientField from './BasicInformationPatientField';
 
 type Props = {
   form: UseFormReturn<BasicInformationFormValues>;
@@ -22,103 +23,17 @@ type Props = {
   onPatientPrefill?: (patient: Patient) => void;
 };
 
-export const BasicInformationForm: React.FC<Props> = ({
+const BasicInformationForm: React.FC<Props> = ({
   form,
   patients,
   onPatientPrefill,
 }) => {
-  const selectedPatientId = form.watch('patientId');
-
-  const clearPatientDetails = () => {
-    form.setValue('email', '', {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-    form.setValue('phoneNumber', '', {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-    form.setValue('age', undefined, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-    form.setValue('gender', undefined, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-  };
-
   return (
     <div className="flex flex-col gap-4">
-      <FormField
-        control={form.control}
-        name="patientName"
-        render={({ field }) => (
-          <FormItem className="flex flex-col">
-            <FormLabel>Patient name</FormLabel>
-            <FormControl>
-              <PatientNameInput
-                patients={patients}
-                value={field.value}
-                selectedPatientId={selectedPatientId}
-                onNameChange={(name) => {
-                  form.setValue('patientId', '', {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  clearPatientDetails();
-                  field.onChange(name);
-                }}
-                onPatientSelect={(patient) => {
-                  form.setValue('patientId', patient.id, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  form.setValue('patientName', patient.name, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  form.setValue('email', patient.email ?? '', {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  form.setValue('phoneNumber', patient.phoneNumber ?? '', {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  form.setValue('age', patient.age, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  form.setValue('gender', patient.gender, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  onPatientPrefill?.(patient);
-                }}
-                onPatientClear={() => {
-                  form.setValue('patientId', '', {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  form.setValue('patientName', '', {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                  clearPatientDetails();
-                }}
-                placeholder="Search or enter patient name"
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormField
-        control={form.control}
-        name="patientId"
-        render={({ field }) => <input type="hidden" {...field} />}
+      <BasicInformationPatientField
+        form={form}
+        patients={patients}
+        onPatientPrefill={onPatientPrefill}
       />
 
       <div className="grid grid-cols-2 gap-3">
@@ -219,3 +134,7 @@ export const BasicInformationForm: React.FC<Props> = ({
     </div>
   );
 };
+
+export { BasicInformationForm };
+
+export default BasicInformationForm;

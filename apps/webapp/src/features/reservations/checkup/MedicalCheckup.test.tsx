@@ -1,22 +1,49 @@
-// @vitest-environment jsdom
-import { TRPCProvider } from '@/lib/trpc';
 import type { AppRouter } from '@repo/domain/server';
 import { saveCheckupDraftSchema } from '@repo/schemas';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createTRPCClient } from '@trpc/client';
 import { observable } from '@trpc/server/observable';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { TRPCProvider } from '@/lib/trpc';
+
 import type { Reservation } from '../components/types';
+import { initialDraft } from './__helpers';
+import type { CheckupData } from './__types';
 import { AgreementDocuments } from './AgreementDocuments';
 import { MedicalCheckup } from './MedicalCheckup';
 import { ReservationDetail } from './ReservationDetail';
 import { ReservationOverview } from './ReservationOverview';
-import { initialDraft } from './__helpers';
-import type { CheckupData } from './__types';
 
-vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
-vi.mock('@repo/ui/hooks/use-mobile', () => ({ useIsMobile: () => false }));
+type CheckupQueryResult = { data: CheckupData };
+
+type SaveDraftResult = { data: { reservationId: string } };
+
+type TrpcObserverResult = CheckupQueryResult | SaveDraftResult;
+
+const useDesktopViewport = () => {
+  Object.defineProperty(window, 'innerWidth', {
+    writable: true,
+    configurable: true,
+    value: 1024,
+  });
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: (query: string): MediaQueryList => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+};
+
 const data: CheckupData = {
   progress: undefined,
   bills: [],
@@ -84,6 +111,8 @@ const data: CheckupData = {
   conditions: [{ id: 'condition', code: 'car', name: 'Caries' }],
 };
 
+beforeEach(useDesktopViewport);
+
 afterEach(cleanup);
 
 describe('reservation details', () => {
@@ -104,6 +133,7 @@ describe('reservation details', () => {
     },
     treatment: { id: 'filling', name: 'Tooth filling' },
   };
+
   const props = {
     reservation,
     fetching: false,
@@ -116,24 +146,30 @@ describe('reservation details', () => {
   it('serializes slow saves and resumes the newest fields before and after a fresh query', async () => {
     const client = new QueryClient();
     let release = () => {};
+
     const slow = new Promise<void>((resolve) => {
       release = resolve;
     });
+
     const writes: string[] = [];
     let progress: CheckupData['progress'];
+
     const trpcClient = createTRPCClient<AppRouter>({
       links: [
         () =>
           ({ op }) =>
             observable((observer) => {
-              const send = (result: unknown) => {
+              const send = (result: TrpcObserverResult) => {
                 observer.next({ result: { data: result } });
                 observer.complete();
               };
+
               if (op.path === 'reservations.getMedicalCheckup') {
                 send({ data: { ...data, progress } });
+
                 return;
               }
+
               expect(op.path).toBe('reservations.saveCheckupDraft');
               const input = saveCheckupDraftSchema.parse(op.input);
               writes.push(input.progress.fields.bloodPressureMm);
@@ -144,6 +180,7 @@ describe('reservation details', () => {
             }),
       ],
     });
+
     const open = () =>
       render(
         <QueryClientProvider client={client}>
@@ -156,13 +193,16 @@ describe('reservation details', () => {
           </TRPCProvider>
         </QueryClientProvider>,
       );
+
     const view = open();
     fireEvent.click(await screen.findByText('Add Medical Checkup'));
     const input = screen.getByLabelText('Systolic');
+
     for (const value of ['12', '123']) {
       fireEvent.change(input, { target: { value } });
       fireEvent.blur(input);
     }
+
     await screen.findByText('Saving…');
     expect(writes).toEqual(['12']);
     fireEvent.click(screen.getByText('Cancel'));
@@ -261,6 +301,7 @@ describe('medical checkup drawer', () => {
   it('saves incomplete readings on blur and choices immediately without blocking edits', () => {
     const onSaveDraft = vi.fn();
     const onSave = vi.fn();
+
     const { unmount } = render(
       <MedicalCheckup
         data={data}
@@ -272,6 +313,7 @@ describe('medical checkup drawer', () => {
         onCancel={vi.fn()}
       />,
     );
+
     const reading = screen.getByLabelText('Systolic');
     fireEvent.change(reading, { target: { value: '12' } });
     expect(onSaveDraft).not.toHaveBeenCalled();
@@ -309,10 +351,12 @@ describe('medical checkup drawer', () => {
 
   it('resumes the saved page, saves radio changes immediately and retries the latest text', () => {
     const onSaveDraft = vi.fn();
+
     const progress = {
       page: 3,
       fields: { ...initialDraft(data), othersNotListed: 'Review' },
     };
+
     render(
       <MedicalCheckup
         data={{ ...data, progress }}
@@ -346,6 +390,7 @@ describe('medical checkup drawer', () => {
 
   it('keeps partial tooth edits separate from the plan and restores them on reopen', async () => {
     const onSaveDraft = vi.fn();
+
     const props = {
       reservationId: 'visit',
       busy: false,
@@ -353,10 +398,13 @@ describe('medical checkup drawer', () => {
       onSave: vi.fn(),
       onCancel: vi.fn(),
     };
+
     const progress = { page: 1, fields: initialDraft(data) };
+
     const view = render(
       <MedicalCheckup {...props} data={{ ...data, progress }} />,
     );
+
     fireEvent.click(screen.getByRole('button', { name: /Tooth 11,/ }));
     const note = await screen.findByLabelText('Tooth note');
     fireEvent.change(note, { target: { value: 'Check surface' } });
@@ -502,8 +550,10 @@ describe('medical checkup drawer', () => {
       'each treatment',
     );
     fireEvent.click(screen.getByText('Not now'));
+
     const service = () =>
       onSaveDraft.mock.lastCall?.[0].progress.fields.medicalServices[0];
+
     expect(service().approved).toBe(false);
     const reason = screen.getByLabelText('Other reason');
     fireEvent.change(reason, { target: { value: 'Later' } });
@@ -544,9 +594,11 @@ describe('medical checkup drawer', () => {
     ];
     render(<AgreementDocuments data={data} draft={draft} />);
     const frame = screen.getByTitle('Print preview') as HTMLIFrameElement;
+
     const print = vi
       .spyOn(frame.contentWindow as Window, 'print')
       .mockImplementation(() => {});
+
     fireEvent.click(
       screen.getByRole('button', { name: 'Print Informed Consent' }),
     );

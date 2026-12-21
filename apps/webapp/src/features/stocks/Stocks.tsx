@@ -1,8 +1,12 @@
-import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@repo/ui/components';
 import { Boxes } from 'lucide-react';
 import type React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import type { StocksShellProps } from './__types';
+
+type Props = StocksShellProps;
 
 const DEFAULT_HIGHLIGHTS = [
   'Use the same shell for stock inventory, create flows, and procurement review.',
@@ -10,7 +14,7 @@ const DEFAULT_HIGHLIGHTS = [
   'Lean on the shared cards, badges, and columns instead of inventing a second table system.',
 ];
 
-const Stocks: React.FC<StocksShellProps> = ({
+const Stocks: React.FC<Props> = ({
   eyebrow,
   title,
   description,
@@ -59,9 +63,9 @@ const Stocks: React.FC<StocksShellProps> = ({
 
           {highlights.length > 0 ? (
             <div className="grid gap-3 rounded-[28px] border border-primary-100/80 bg-white/88 p-4 shadow-sm backdrop-blur">
-              {highlights.map((highlight, index) => (
+              {highlights.map((highlight) => (
                 <div
-                  key={`${highlight}-${index}`}
+                  key={highlight}
                   className="rounded-2xl border border-dashed border-primary-100 bg-primary-50/45 px-4 py-3 text-sm leading-6 text-muted-foreground"
                 >
                   {highlight}
@@ -72,7 +76,11 @@ const Stocks: React.FC<StocksShellProps> = ({
         </CardContent>
       </Card>
 
-      {summary ? <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">{summary}</div> : null}
+      {summary ? (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          {summary}
+        </div>
+      ) : null}
 
       <div className={cn('grid gap-5', contentClassName)}>{children}</div>
     </div>

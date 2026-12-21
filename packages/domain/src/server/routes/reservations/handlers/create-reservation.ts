@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { createReservation } from './db-operations/commands/create-reservation.command';
 import { getReservationById } from './db-operations/queries/get-reservation.query';
 import {
@@ -94,4 +96,4 @@ const handler = async ({ input, ctx }: CreateReservationParams) => {
   return { status: 'SUCCESS' as const, data, id: created.id };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

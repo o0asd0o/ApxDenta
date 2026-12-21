@@ -1,5 +1,6 @@
-import type { DatabaseInstance } from '@/db';
 import { jsonObjectFrom } from 'kysely/helpers/postgres';
+
+import type { DatabaseInstance } from '@/db';
 
 export const getStaffById = async (db: DatabaseInstance, staffId: string) => {
   return db

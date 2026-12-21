@@ -1,5 +1,6 @@
 import { organizationClient } from 'better-auth/client/plugins';
 import { createAuthClient as createBetterAuthClient } from 'better-auth/react';
+
 import { accessControl } from './permissions/__common';
 import { admin } from './permissions/admin';
 import { doctor } from './permissions/doctor';

@@ -14,7 +14,9 @@ db-operations/
 ## Naming Conventions
 
 ### Queries (Read Operations)
+
 Files that **retrieve** data from the database:
+
 - Pattern: `{operation}-{entity}.query.ts`
 - Examples:
   - `get-staff.query.ts`
@@ -23,7 +25,9 @@ Files that **retrieve** data from the database:
   - `get-staff-services.query.ts`
 
 ### Commands (Write Operations)
+
 Files that **modify** data in the database:
+
 - Pattern: `{operation}-{entity}.command.ts`
 - Examples:
   - `save-staff.command.ts`
@@ -31,7 +35,9 @@ Files that **modify** data in the database:
   - `archive-staff.command.ts`
 
 ### Shared Utilities
+
 Cross-cutting concerns and utilities:
+
 - Pattern: `{ClassName}.class.ts` or `{utility-name}.ts`
 - Examples:
   - `StaffAfterSaveActions.class.ts`
@@ -47,16 +53,14 @@ Cross-cutting concerns and utilities:
 ## Usage Examples
 
 ```typescript
-// Query imports
-import { getStaffById } from './db-operations/queries/get-staff.query';
-import { getAllStaff } from './db-operations/queries/get-all-staff.query';
-
+// Shared imports
+import { StaffDbAfterSaveActions } from './db-operations/_shared/StaffAfterSaveActions.class';
 // Command imports
 import { saveStaff } from './db-operations/commands/save-staff.command';
 import { updateStaffInfo } from './db-operations/commands/update-staff-info.command';
-
-// Shared imports
-import { StaffDbAfterSaveActions } from './db-operations/_shared/StaffAfterSaveActions.class';
+import { getAllStaff } from './db-operations/queries/get-all-staff.query';
+// Query imports
+import { getStaffById } from './db-operations/queries/get-staff.query';
 ```
 
 ## Guidelines

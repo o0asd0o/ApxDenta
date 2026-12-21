@@ -1,11 +1,20 @@
+import { z } from 'zod';
+
 import type { AuthInstance } from '@/auth/auth-server';
+
+const activeOrganizationIdSchema = z.string().min(1);
 
 export const extractOrganizationInfoFromSession = (
   session: AuthInstance['$Infer']['Session'] | null,
 ) => {
-  const _session = session as unknown as {
-    session: { activeOrganizationId: string; role: string };
-  };
+  const sessionRecord = session?.session;
 
-  return _session?.session?.activeOrganizationId || null;
+  const activeOrganizationId =
+    sessionRecord && 'activeOrganizationId' in sessionRecord
+      ? sessionRecord.activeOrganizationId
+      : null;
+
+  const parsed = activeOrganizationIdSchema.safeParse(activeOrganizationId);
+
+  return parsed.success ? parsed.data : null;
 };

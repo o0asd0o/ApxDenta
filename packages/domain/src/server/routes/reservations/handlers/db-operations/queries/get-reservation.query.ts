@@ -1,6 +1,7 @@
-import type { DatabaseInstance } from '@/db';
 import { sql } from 'kysely';
 import { jsonObjectFrom } from 'kysely/helpers/postgres';
+
+import type { DatabaseInstance } from '@/db';
 
 type GetReservationByIdParams = {
   db: DatabaseInstance;

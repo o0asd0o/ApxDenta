@@ -6,6 +6,7 @@ import {
   screen,
 } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { DialogDrawer } from './DialogDrawer';
 import { SheetFormActions } from './SheetFormActions';
 import { SheetFormLayout } from './SheetFormLayout';
@@ -18,6 +19,7 @@ afterEach(() => {
 
 function DismissibleSheet({ onClose }: { onClose: () => void }) {
   const { dismiss, drawerProps } = useSheetDismiss(onClose);
+
   return (
     <DialogDrawer
       {...drawerProps}
@@ -47,6 +49,7 @@ describe('SheetFormLayout & DialogDrawer', () => {
     const cancel = screen.getByRole('button', {
       name: 'Cancel',
     }) as HTMLButtonElement;
+
     const submit = screen.getByRole('button', {
       name: 'Save item',
     }) as HTMLButtonElement;
@@ -71,9 +74,11 @@ describe('SheetFormLayout & DialogDrawer', () => {
     );
 
     const input = screen.getByLabelText('Field') as HTMLInputElement;
+
     const cancel = screen.getByRole('button', {
       name: 'Cancel',
     }) as HTMLButtonElement;
+
     const submit = screen.getByRole('button', {
       name: /Save/,
     }) as HTMLButtonElement;
@@ -112,7 +117,6 @@ describe('SheetFormLayout & DialogDrawer', () => {
     render(<DismissibleSheet onClose={onClose} />);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    // Remains mounted during exit animation instead of unmounting immediately.
     act(() => {
       vi.advanceTimersByTime(100);
     });

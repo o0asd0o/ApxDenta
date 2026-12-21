@@ -1,5 +1,8 @@
 import type { GetReservationTreatmentOptionsParams } from '../../get-reservation-treatment-options';
-import { getAverageDuration, getStartingPrice } from './get-all-treatments.query';
+import {
+  getAverageDuration,
+  getStartingPrice,
+} from './get-all-treatments.query';
 
 export const getReservationTreatmentOptions = async ({
   ctx,

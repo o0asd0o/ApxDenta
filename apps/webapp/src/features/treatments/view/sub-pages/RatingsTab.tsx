@@ -1,5 +1,3 @@
-import StarRating from '@/components/StarRating';
-import { useTRPC } from '@/lib/trpc';
 import {
   Badge,
   Card,
@@ -10,14 +8,19 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Star } from 'lucide-react';
 import React from 'react';
+
+import StarRating from '@/components/StarRating';
+import { useTRPC } from '@/lib/trpc';
+
 import { formatDate } from './__helpers';
 
-interface RatingsTabProps {
+type Props = {
   treatmentId: string;
-}
+};
 
-const RatingsTab: React.FC<RatingsTabProps> = ({ treatmentId }) => {
+const RatingsTab: React.FC<Props> = ({ treatmentId }) => {
   const trpc = useTRPC();
+
   const { data: ratingsData, isLoading } = useQuery(
     trpc.treatments.getTreatmentRatings.queryOptions({
       treatmentId,
@@ -58,14 +61,12 @@ const RatingsTab: React.FC<RatingsTabProps> = ({ treatmentId }) => {
     );
   }
 
-  // Sort ratings by rate (highest first)
   const topRatings = [...ratings].sort((a, b) => b.rate - a.rate);
   const averageRating = summary?.averageRating || 0;
   const totalCount = summary?.totalCount || ratings.length;
 
   return (
     <div className="space-y-6">
-      {/* Rating Summary */}
       <Card className="bg-gradient-to-br from-yellow-50 to-orange-50 border-yellow-200">
         <CardContent>
           <div className="flex items-center justify-between">
@@ -91,7 +92,6 @@ const RatingsTab: React.FC<RatingsTabProps> = ({ treatmentId }) => {
         </CardContent>
       </Card>
 
-      {/* Top Ratings */}
       <div>
         <h3 className="text-lg font-semibold mb-4">Top Ratings</h3>
         <div className="grid gap-4 md:grid-cols-2">

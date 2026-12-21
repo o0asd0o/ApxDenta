@@ -1,8 +1,3 @@
-import TreatmentSeeder from '@/components/@seeders/TreatmentSeeder';
-import { StackDialogDrawer } from '@/components/dialog/stacked/StackDialogDrawer';
-import StackProvider from '@/components/dialog/stacked/StackProvider';
-import { useActiveOrganization } from '@/lib/auth-client';
-import { useTRPC } from '@/lib/trpc';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { type TreatmentFormType, treatmentSchema } from '@repo/schemas';
 import { Form } from '@repo/ui/components';
@@ -11,20 +6,16 @@ import { PlusIcon } from 'lucide-react';
 import React from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
+import TreatmentSeeder from '@/components/@seeders/TreatmentSeeder';
+import { StackDialogDrawer } from '@/components/dialog/stacked/StackDialogDrawer';
+import StackProvider from '@/components/dialog/stacked/StackProvider';
+import { useActiveOrganization } from '@/lib/auth-client';
+import { useTRPC } from '@/lib/trpc';
+
 import CreateTreamentFooter from '../components/CreateTreamentFooter';
 import MultipleVisitForm from './forms/MultipleVisitForm';
 import TreatmentBaseForm from './forms/TreatmentBaseForm';
-
-/**
- * TODO:
- * 1. Refactor the form (DONE)
- * 2. Integrate multiple visit form (DONE)
- * 3. Integrate API for actual creation of treatment (DONE)
- *    a. See details for visit item
- *    b. handle computed price and duration for multiple visit (DONE)
- * 4. Implement other fetaures - update, delete (DONE), bulk delete (DONE)
- * 5. Implement Seeder for every empty main records (DONE)
- */
 
 const GET_TREATMENT_FORM_STACKS = (form: UseFormReturn<TreatmentFormType>) => [
   {

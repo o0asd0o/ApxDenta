@@ -37,6 +37,7 @@ const medicalService = z.object({
   treatmentId: id,
   note,
 });
+
 const cosmeticService = z
   .object({
     maxilla: z.boolean(),
@@ -61,6 +62,7 @@ function validatePlan(
       message: 'Add a medical or cosmetic service.',
     });
   }
+
   if (
     new Set(medicalServices.map((s) => s.toothNumber)).size !==
     medicalServices.length
@@ -70,10 +72,12 @@ function validatePlan(
       message: 'Each tooth can appear only once.',
     });
   }
+
   for (const arch of ['maxilla', 'mandible'] as const) {
     const treatments = cosmeticServices
       .filter((s) => s[arch])
       .map((s) => s.treatmentId);
+
     if (new Set(treatments).size !== treatments.length) {
       ctx.addIssue({
         code: 'custom',
@@ -89,7 +93,6 @@ export const medicalCheckupSchema = medicalDataSchema
   .merge(oralCheckSchema)
   .extend({
     reservationId: id,
-    // Reject a stale editor, including two concurrent first saves.
     expectedUpdatedAt: z.date().nullable(),
     medicalServices: z.array(medicalService.and(agreement)).max(32),
     cosmeticServices: z.array(cosmeticService.and(agreement)).max(100),
@@ -98,13 +101,14 @@ export const medicalCheckupSchema = medicalDataSchema
 
 export type MedicalCheckupInput = z.infer<typeof medicalCheckupSchema>;
 
-// Preserve unfinished, untrimmed input. Only Done applies medicalCheckupSchema.
 const draftText = z.string().max(1000);
 const draftPressure = z.string().regex(/^\d{0,3}$/);
+
 const draftDecision = {
   approved: z.boolean().optional(),
   unapprovedReason: draftText,
 };
+
 const toothEdit = medicalService.extend({
   toothConditionId: z.string().max(255),
   treatmentId: z.string().max(255),
@@ -158,4 +162,5 @@ export const saveCheckupDraftSchema = z.object({
 });
 
 export type CheckupProgress = z.infer<typeof checkupProgressSchema>;
+
 export type SaveCheckupDraftInput = z.infer<typeof saveCheckupDraftSchema>;

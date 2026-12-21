@@ -1,5 +1,3 @@
-import { useActiveOrganization, useListOrganizations } from '@/lib/auth-client';
-import { cn } from '@/lib/utils';
 import {
   Tooltip,
   TooltipContent,
@@ -8,6 +6,10 @@ import {
 } from '@repo/ui/components';
 import { InfoIcon } from 'lucide-react';
 import React, { useState } from 'react';
+
+import { useActiveOrganization, useListOrganizations } from '@/lib/auth-client';
+import { cn } from '@/lib/utils';
+
 import { CreateCompanyModal } from './CreateCompanyModal';
 
 type Props = {
@@ -106,3 +108,5 @@ export const CompanySection: React.FC<Props> = () => {
     </div>
   );
 };
+
+export default CompanySection;

@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils';
 import {
   Button,
   Sheet,
@@ -12,14 +11,16 @@ import {
   TooltipTrigger,
 } from '@repo/ui/components';
 import type React from 'react';
-import { type FormEventHandler, useCallback, useEffect, useRef } from 'react';
+import type { FormEventHandler } from 'react';
+
+import { cn } from '@/lib/utils';
+
 import {
   DIALOG_DRAWER_CONTENT_CLASS,
   DIALOG_DRAWER_FOOTER_CLASS,
   DIALOG_DRAWER_HEADER_CLASS,
 } from './dialog-drawer-styles';
-
-const CLOSE_ANIMATION_FALLBACK_MS = 220;
+import { useDialogDrawerClose } from './use-dialog-drawer-close';
 
 type Props = {
   className?: string;
@@ -43,7 +44,7 @@ type Props = {
   onSubmit?: FormEventHandler<HTMLFormElement>;
 };
 
-export const DialogDrawer: React.FC<Props> = ({
+const DialogDrawer: React.FC<Props> = ({
   open,
   setOpen,
   onCloseComplete,
@@ -64,42 +65,10 @@ export const DialogDrawer: React.FC<Props> = ({
   noValidate,
   onSubmit,
 }) => {
-  const wasOpenRef = useRef(Boolean(open));
-  const closeCompleteCalledRef = useRef(false);
-  const onCloseCompleteRef = useRef(onCloseComplete);
-  onCloseCompleteRef.current = onCloseComplete;
-  const hasCloseComplete = Boolean(onCloseComplete);
-
-  const fireCloseComplete = useCallback(() => {
-    if (closeCompleteCalledRef.current) return;
-    closeCompleteCalledRef.current = true;
-    onCloseCompleteRef.current?.();
-  }, []);
-
-  useEffect(() => {
-    if (open) {
-      wasOpenRef.current = true;
-      closeCompleteCalledRef.current = false;
-      return;
-    }
-    if (!wasOpenRef.current || !hasCloseComplete) return;
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) {
-      fireCloseComplete();
-      return;
-    }
-
-    const timer = window.setTimeout(
-      fireCloseComplete,
-      CLOSE_ANIMATION_FALLBACK_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [open, hasCloseComplete, fireCloseComplete]);
+  const { wasOpenRef, fireCloseComplete } = useDialogDrawerClose({
+    open,
+    onCloseComplete,
+  });
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen && busy) return;
@@ -191,7 +160,7 @@ export const DialogDrawer: React.FC<Props> = ({
           <div className={cn('flex min-h-0 flex-1 flex-col', bodyClassName)}>
             {children}
           </div>
-        ) : typeof onSubmit === 'function' ? (
+        ) : onSubmit ? (
           <form
             noValidate={noValidate}
             className="flex min-h-0 flex-1 flex-col"
@@ -206,3 +175,7 @@ export const DialogDrawer: React.FC<Props> = ({
     </Sheet>
   );
 };
+
+export { DialogDrawer };
+
+export default DialogDrawer;

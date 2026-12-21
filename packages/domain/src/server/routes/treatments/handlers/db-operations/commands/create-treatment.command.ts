@@ -1,5 +1,7 @@
-import { GET_DETAULT_DATES } from '@/server/utils/helpers';
 import type { InsertResult } from 'kysely';
+
+import { GET_DETAULT_DATES } from '@/server/utils/helpers';
+
 import type { CreateTreatmentParams } from '../../create-treatment';
 
 export const createTreatment = async ({
@@ -37,12 +39,12 @@ export const createTreatment = async ({
   return created;
 };
 
-// AUXILIARY FUNCTIONS
 const createComponentForTreatment = (
   { ctx, input }: CreateTreatmentParams,
   treatmentId: string,
 ) => {
   const components = input.components || [];
+
   return ctx.db
     .insertInto('TreatmentComponent')
     .values(
@@ -65,6 +67,7 @@ const createVisitsForTreatment = (
   treatmentId: string,
 ) => {
   const visits = input.visits || [];
+
   return ctx.db
     .insertInto('TreatmentVisit')
     .values(

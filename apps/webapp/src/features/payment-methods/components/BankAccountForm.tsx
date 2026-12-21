@@ -1,12 +1,5 @@
-import { ClinicAccountSelect } from '@/components/ClinicAccountSelect';
-import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
-import { AssetUpload } from '@/components/inventory/AssetUpload';
-import { cn } from '@/lib/utils';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  type BankAccountDetailsInput,
-  bankAccountDetailsSchema,
-} from '@repo/schemas';
+import type { BankAccountDetailsInput } from '@repo/schemas';
 import {
   Form,
   FormControl,
@@ -15,12 +8,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  Input,
   Textarea,
 } from '@repo/ui/components';
+import type React from 'react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+
+import { ClinicAccountSelect } from '@/components/ClinicAccountSelect';
+import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
+
 import {
   UNLINKED_ACCOUNT_VALUE,
   fromFormAssetId,
@@ -30,12 +26,12 @@ import type {
   AvailableClinicAccount,
   BankAccountPaymentMethod,
 } from '../__types';
-
-const bankAccountFormSchema = bankAccountDetailsSchema.extend({
-  assetId: z.string(),
-});
-
-type BankAccountFormValues = z.infer<typeof bankAccountFormSchema>;
+import {
+  type BankAccountFormValues,
+  bankAccountFormSchema,
+} from './bankAccountFormSchema';
+import { BankAccountImageField } from './BankAccountImageField';
+import { BankAccountTextField } from './BankAccountTextField';
 
 type Props = {
   account?: BankAccountPaymentMethod;
@@ -45,13 +41,13 @@ type Props = {
   onClose: () => void;
 };
 
-export function BankAccountForm({
+export const BankAccountForm: React.FC<Props> = ({
   account,
   availableAccounts,
   busy,
   onSave,
   onClose,
-}: Props) {
+}) => {
   const [isUploading, setIsUploading] = useState(false);
 
   const form = useForm<BankAccountFormValues>({
@@ -88,101 +84,36 @@ export function BankAccountForm({
         submitLabel={account ? 'Save changes' : 'Add bank account'}
         submitDisabled={isUploading}
       >
-        <FormField
+        <BankAccountImageField
           control={form.control}
-          name="imageId"
-          render={({ field }) => (
-            <FormItem className="space-y-2">
-              <FormLabel className="text-sm font-medium">
-                Bank logo or QR image{' '}
-                <span className="font-normal text-slate-500">(optional)</span>
-              </FormLabel>
-              <AssetUpload
-                initial={account?.image}
-                disabled={busy}
-                onUploading={setIsUploading}
-                onChange={(nextId) => {
-                  field.onChange(nextId);
-                }}
-              />
-              <FormDescription className="text-xs text-slate-500">
-                Upload a JPG or PNG bank logo or scannable transfer QR code.
-              </FormDescription>
-            </FormItem>
-          )}
+          account={account}
+          busy={busy}
+          onUploading={setIsUploading}
         />
 
-        <FormField
+        <BankAccountTextField
           control={form.control}
           name="bankName"
-          render={({ field, fieldState }) => (
-            <FormItem className="space-y-1.5">
-              <FormLabel className="text-sm font-medium">Bank name</FormLabel>
-              <FormControl>
-                <Input
-                  {...field}
-                  maxLength={80}
-                  placeholder="e.g. BDO Unibank, BPI, UnionBank"
-                  inputClassName={cn(
-                    'rounded-md',
-                    !fieldState.invalid && 'border-gray-200',
-                  )}
-                  hasError={fieldState.invalid}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label="Bank name"
+          placeholder="e.g. BDO Unibank, BPI, UnionBank"
+          maxLength={80}
         />
 
-        <FormField
+        <BankAccountTextField
           control={form.control}
           name="accountName"
-          render={({ field, fieldState }) => (
-            <FormItem className="space-y-1.5">
-              <FormLabel className="text-sm font-medium">
-                Account name
-              </FormLabel>
-              <FormControl>
-                <Input
-                  {...field}
-                  maxLength={120}
-                  placeholder="Registered receiving account name"
-                  inputClassName={cn(
-                    'rounded-md',
-                    !fieldState.invalid && 'border-gray-200',
-                  )}
-                  hasError={fieldState.invalid}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label="Account name"
+          placeholder="Registered receiving account name"
+          maxLength={120}
         />
 
-        <FormField
+        <BankAccountTextField
           control={form.control}
           name="accountNumber"
-          render={({ field, fieldState }) => (
-            <FormItem className="space-y-1.5">
-              <FormLabel className="text-sm font-medium">
-                Account number
-              </FormLabel>
-              <FormControl>
-                <Input
-                  {...field}
-                  maxLength={64}
-                  placeholder="e.g. 0012-3456-7890"
-                  inputClassName={cn(
-                    'rounded-md tabular-nums',
-                    !fieldState.invalid && 'border-gray-200',
-                  )}
-                  hasError={fieldState.invalid}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          label="Account number"
+          placeholder="e.g. 0012-3456-7890"
+          maxLength={64}
+          tabular
         />
 
         <FormField
@@ -243,4 +174,6 @@ export function BankAccountForm({
       </SheetFormLayout>
     </Form>
   );
-}
+};
+
+export default BankAccountForm;

@@ -1,13 +1,16 @@
-import { SearchInput } from '@/components/SearchInput';
-import { DialogDrawer } from '@/components/dialog/DialogDrawer';
-import { SheetFormActions } from '@/components/dialog/SheetFormActions';
-import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { useTRPC } from '@/lib/trpc';
 import { Button, Checkbox } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
+
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+import { SheetFormActions } from '@/components/dialog/SheetFormActions';
+import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
+import { SearchInput } from '@/components/SearchInput';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import { useTRPC } from '@/lib/trpc';
+
 import type { SetUnit } from '../__set-types';
 import { SetUnitLabel } from './SetUnitLabel';
 
@@ -17,7 +20,11 @@ type Props = {
   onClose: () => void;
 };
 
-export function AssignUnitsSheet({ selected, onAdd, onClose }: Props) {
+export const AssignUnitsSheet: React.FC<Props> = ({
+  selected,
+  onAdd,
+  onClose,
+}) => {
   const trpc = useTRPC();
   const { drawerProps } = useSheetDismiss(onClose);
 
@@ -25,6 +32,7 @@ export function AssignUnitsSheet({ selected, onAdd, onClose }: Props) {
   const [page, setPage] = useState(1);
   const [pending, setPending] = useState<SetUnit[]>([]);
   const search = useDebouncedValue(input.trim(), 250);
+
   const { data, isLoading, isError, refetch } = useQuery({
     ...trpc.peripherals.getAssignablePeripheralUnits.queryOptions({
       page,
@@ -32,7 +40,9 @@ export function AssignUnitsSheet({ selected, onAdd, onClose }: Props) {
     }),
     refetchOnMount: 'always',
   });
+
   const loading = isLoading || search !== input.trim();
+
   return (
     <DialogDrawer
       {...drawerProps}
@@ -85,8 +95,10 @@ export function AssignUnitsSheet({ selected, onAdd, onClose }: Props) {
           <ul className="divide-y">
             {data.data.map((unit) => {
               const assigned = selected.has(unit.id);
+
               const checked =
                 assigned || pending.some((item) => item.id === unit.id);
+
               return (
                 <li key={unit.id}>
                   <label
@@ -144,4 +156,6 @@ export function AssignUnitsSheet({ selected, onAdd, onClose }: Props) {
       </div>
     </DialogDrawer>
   );
-}
+};
+
+export default AssignUnitsSheet;

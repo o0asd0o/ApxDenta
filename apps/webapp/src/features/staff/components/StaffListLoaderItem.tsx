@@ -1,7 +1,8 @@
-import { BASE_SCHEDULES } from '@/constants/schedules';
 import type { StaffType } from '@repo/domain/db';
 import { Skeleton, TableCell, TableRow } from '@repo/ui/components';
 import React from 'react';
+
+import { BASE_SCHEDULES } from '@/constants/schedules';
 
 type Props = {
   key: string;

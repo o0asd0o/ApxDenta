@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import { offsetPaginationInput } from '@/server/common/schemas';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { getAllReservations } from './db-operations/queries/get-all-reservations.query';
 
 const reservationStatusSchema = z.enum([
@@ -40,4 +42,4 @@ const handler = async (context: GetAllReservationsParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

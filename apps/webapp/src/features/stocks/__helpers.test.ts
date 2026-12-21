@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { StockInventorySummaryInput } from './__types';
+
 import {
   STOCK_STATUS_COLOR_STYLES,
   calculateStockAssetValue,
@@ -11,6 +11,7 @@ import {
   getStockStatusCounts,
   summarizeStocksInventory,
 } from './__helpers';
+import type { StockInventorySummaryInput } from './__types';
 
 const makeStock = (
   overrides: Partial<StockInventorySummaryInput>,
@@ -33,14 +34,20 @@ describe('stock helper formatters', () => {
   });
 
   it('converts enum category names into title labels', () => {
-    expect(formatStockCategoryLabel('ANTI_INFLAMMATORY')).toBe('Anti Inflammatory');
-    expect(formatStockCategoryLabel('SEX_HORMONE_FEMALE')).toBe('Sex Hormone Female');
+    expect(formatStockCategoryLabel('ANTI_INFLAMMATORY')).toBe(
+      'Anti Inflammatory',
+    );
+    expect(formatStockCategoryLabel('SEX_HORMONE_FEMALE')).toBe(
+      'Sex Hormone Female',
+    );
   });
 });
 
 describe('stock inventory helpers', () => {
   it('calculates stock asset value from quantity and unit price', () => {
-    expect(calculateStockAssetValue(makeStock({ quantity: 8, unitPrice: 2.75 }))).toBe(22);
+    expect(
+      calculateStockAssetValue(makeStock({ quantity: 8, unitPrice: 2.75 })),
+    ).toBe(22);
   });
 
   it('counts statuses across inventory rows', () => {
@@ -73,7 +80,12 @@ describe('stock inventory helpers', () => {
     expect(
       summarizeStocksInventory([
         makeStock({ quantity: 10, unitPrice: 5, status: 'IN_STOCK' }),
-        makeStock({ quantity: 2, unitPrice: 1.5, status: 'LOW_STOCK', assetValue: 3 }),
+        makeStock({
+          quantity: 2,
+          unitPrice: 1.5,
+          status: 'LOW_STOCK',
+          assetValue: 3,
+        }),
         makeStock({ quantity: 0, unitPrice: 8, status: 'OUT_OF_STOCK' }),
       ]),
     ).toEqual({
@@ -91,7 +103,9 @@ describe('stock inventory helpers', () => {
 
 describe('stock order helpers', () => {
   it('calculates order line totals and aggregate totals', () => {
-    expect(calculateStockOrderLineTotal({ quantity: 3, unitCost: 4.25 })).toBe(12.75);
+    expect(calculateStockOrderLineTotal({ quantity: 3, unitCost: 4.25 })).toBe(
+      12.75,
+    );
 
     expect(
       calculateStockOrderTotals([

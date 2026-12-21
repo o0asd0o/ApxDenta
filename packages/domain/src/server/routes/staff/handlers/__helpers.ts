@@ -1,28 +1,32 @@
-import type { Staff, invitation, organization } from '@/db';
-import mailer from '@/server/common/lib/mailer';
 import type { WorkingHoursFormType } from '@repo/schemas';
 import type { User } from 'better-auth';
 import type { Selectable } from 'kysely';
+
+import type { Staff, invitation, organization } from '@/db';
+import mailer from '@/server/common/lib/mailer';
+
 import type { WorkScheduleByDay } from './__types';
 
 export const getFormattedWorkScheduleByDay = (
   workScheduleByDay: WorkScheduleByDay[],
 ) => {
-  return workScheduleByDay
-    .filter((item) => !!item?.endTime && !!item?.startTime)
-    .map((item) => {
-      const startHour = `${String(item?.startTime).padStart(4, '0').slice(0, 2)}`;
-      const startMin = `${String(item?.startTime).padStart(4, '0').slice(2)}`;
+  return workScheduleByDay.flatMap((item) => {
+    if (!item?.endTime || !item?.startTime) return [];
 
-      const endHour = `${String(item?.endTime).padStart(4, '0').slice(0, 2)}`;
-      const endMin = `${String(item?.endTime).padStart(4, '0').slice(2)}`;
+    const startHour = `${String(item?.startTime).padStart(4, '0').slice(0, 2)}`;
+    const startMin = `${String(item?.startTime).padStart(4, '0').slice(2)}`;
 
-      return {
+    const endHour = `${String(item?.endTime).padStart(4, '0').slice(0, 2)}`;
+    const endMin = `${String(item?.endTime).padStart(4, '0').slice(2)}`;
+
+    return [
+      {
         ...item,
         startTime: `${startHour}:${startMin}:00`,
         endTime: `${endHour}:${endMin}:00`,
-      };
-    });
+      },
+    ];
+  });
 };
 
 export const getWorkScheduleByDayFromWorkingHours = (

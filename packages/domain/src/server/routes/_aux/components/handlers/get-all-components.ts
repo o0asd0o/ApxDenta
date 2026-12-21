@@ -1,7 +1,8 @@
+import { z } from 'zod';
+
 import { getOffsetPaginatedRowsFromQuery } from '@/server/common/handlers';
 import { offsetPaginationInput } from '@/server/common/schemas';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
 
 const inputSchema = z
   .object({
@@ -36,6 +37,7 @@ const handler = async ({ input, ctx }: Params) => {
 
   if (input?.perPage) {
     const response = await getOffsetPaginatedRowsFromQuery(query, input);
+
     return response;
   }
 
@@ -44,4 +46,4 @@ const handler = async ({ input, ctx }: Params) => {
   return { status: 'SUCCESS' as const, data: result };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

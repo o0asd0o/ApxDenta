@@ -1,6 +1,8 @@
+import { sql } from 'kysely';
+
 import * as errors from '@/server/common/errors';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
-import { sql } from 'kysely';
+
 import type { Access } from './get-access.query';
 
 export async function getAsset(
@@ -34,6 +36,7 @@ export async function getAsset(
       ),
     ])
     .executeTakeFirst();
+
   if (!account) throw errors.notFound('Account');
 
   const transfers = db
@@ -128,5 +131,6 @@ export async function getAsset(
       .orderBy('id', 'desc'),
     { page, perPage: 20, excludeTotalCount: true },
   );
+
   return { account, history };
 }

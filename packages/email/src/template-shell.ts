@@ -1,7 +1,7 @@
 const templateShell = (
   children: string,
   previewText: string,
-) => /*html*/ `<!DOCTYPE html>
+) => `<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -51,4 +51,5 @@ const templateShell = (
   </body>
 </html>
 `;
+
 export default templateShell;

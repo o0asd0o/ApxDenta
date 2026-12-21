@@ -1,7 +1,9 @@
-import type { DB, WorkingDay } from '@/db';
-import { GET_DETAULT_DATES } from '@/server/utils/helpers';
 import dayjs from 'dayjs';
 import type { Transaction } from 'kysely';
+
+import type { DB, WorkingDay } from '@/db';
+import { GET_DETAULT_DATES } from '@/server/utils/helpers';
+
 import {
   getFormattedWorkScheduleByDay,
   getWorkScheduleByDayFromWorkingHours,
@@ -21,6 +23,7 @@ export class StaffDbAfterSaveActions {
     extraDayOffs: CreateStaffParams['input']['extraDayOffs'],
   ) => {
     const dayOffs = extraDayOffs || [];
+
     return this.transaction
       .insertInto('DayOff')
       .values(dayOffs)
@@ -51,6 +54,7 @@ export class StaffDbAfterSaveActions {
       workingHours,
       this.staffId,
     );
+
     const schedules = getFormattedWorkScheduleByDay(workScheduleByDay);
 
     await this.transaction

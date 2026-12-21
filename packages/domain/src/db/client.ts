@@ -1,5 +1,6 @@
 import { Kysely, PostgresDialect } from 'kysely';
 import { Pool } from 'pg';
+
 import type { DB } from './prisma/out/types';
 
 export type DatabaseInstance = Kysely<DB>;

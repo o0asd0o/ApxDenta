@@ -1,5 +1,6 @@
 import type { PeripheralUnit } from '@repo/schemas';
 import { describe, expect, it } from 'vitest';
+
 import {
   formatAssetValue,
   formatCompactAssetValue,

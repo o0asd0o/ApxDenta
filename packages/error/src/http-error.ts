@@ -1,6 +1,6 @@
-import { BaseError } from "./base-error";
-import type { ErrorCode } from "./error-code";
-import { statusToCode } from "./utils";
+import { BaseError } from './base-error';
+import type { ErrorCode } from './error-code';
+import { statusToCode } from './utils';
 
 type Context = {
   url?: string;
@@ -25,7 +25,7 @@ export class HttpError extends BaseError<Context> {
   public static fromRequest(request: Request, response: Response) {
     return new HttpError({
       code: statusToCode(response.status),
-      message: response.statusText, // can be overriden with { ...res, statusText: 'Custom message' }
+      message: response.statusText,
       context: {
         url: request.url,
         method: request.method,

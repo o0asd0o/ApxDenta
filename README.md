@@ -1,6 +1,7 @@
 # ApxDenta Project Overview
 
 ## Table of Contents
+
 - [Project Structure](#project-structure)
 - [Technologies Used](#technologies-used)
 - [Monorepo Layout](#monorepo-layout)
@@ -39,6 +40,7 @@ ApxDenta is a modern dental management platform built as a monorepo using cuttin
 ## Technologies Used
 
 ### Core Technologies
+
 - **React**: UI library for building interactive user interfaces (webapp, ui)
 - **TypeScript**: Type-safe development across all apps and packages
 - **Vite**: Fast frontend build tool for the webapp
@@ -58,6 +60,7 @@ ApxDenta is a modern dental management platform built as a monorepo using cuttin
 - **Bun**: Fast JavaScript runtime and package manager (optional)
 
 ### Importance
+
 - **Monorepo**: Enables code sharing, atomic commits, and unified tooling
 - **TypeScript & Zod**: Ensures type safety and runtime validation across all layers
 - **Tailwind CSS**: Rapid prototyping and consistent design system
@@ -76,60 +79,73 @@ ApxDenta is a modern dental management platform built as a monorepo using cuttin
 ## Apps & Packages
 
 ### apps/webapp
+
 - **Purpose**: Main frontend application for users and staff
 - **Tech**: React, Vite, Tailwind, TanStack Router, React Query
 - **Entry Point**: `apps/webapp/src/main.tsx`
 
 ### apps/server
+
 - **Purpose**: Backend API server
 - **Tech**: Node.js, Hono, Kysely, MySQL
 - **Entry Point**: `apps/server/src/index.ts`
 
 ### packages/domain
+
 - **Purpose**: Shared business logic, API clients, types
 - **Tech**: TypeScript
 
 ### packages/ui
+
 - **Purpose**: Shared React UI components, Tailwind CSS
 - **Tech**: React, Tailwind
 
 ### packages/email
+
 - **Purpose**: Transactional email templates and rendering
 - **Tech**: TypeScript, HTML, CSS
 
 ### packages/schemas
+
 - **Purpose**: Zod schemas for validation
 - **Tech**: Zod, TypeScript
 
 ### packages/error
+
 - **Purpose**: Error handling utilities
 - **Tech**: TypeScript
 
 ## How to Run Each App
 
 ### Prerequisites
+
 - Node.js (v18+ recommended)
 - Bun (optional, for faster installs)
 - PostgreSQL database (local or remote)
 - Install dependencies: `bun install` or `npm install`
 
 ### 1. Webapp (Frontend)
+
 ```sh
 cd apps/webapp
 bun install # or npm install
 bun run dev # or npm run dev
 ```
+
 - Access at: `http://localhost:8085` (default)
 
 ### 2. Server (Backend)
+
 ```sh
 cd apps/server
 bun install # or npm install
 bun run dev # or npm run dev
 ```
+
 - API runs at: `http://localhost:3035` (default)
 
 ## Development Workflow
+
 - Use feature branches for new features
 - Commit changes with clear messages
 - Run tests before pushing
@@ -137,6 +153,7 @@ bun run dev # or npm run dev
 - Environment variables are managed per app (see `.env` files)
 
 ## Key Features
+
 - **Authentication**: Email/password, Google OAuth
 - **Staff Management**: Add, filter, and manage staff
 - **Company Management**: Create and manage companies
@@ -148,6 +165,7 @@ bun run dev # or npm run dev
 - **Notifications**: Sonner for user feedback
 
 ## Environment Variables
+
 - `VITE_PUBLIC_WEB_URL`: Public URL for frontend
 - `VITE_PUBLIC_SERVER_URL`: API server URL
 - `DATABASE_URL`: MySQL connection string (server)
@@ -155,6 +173,7 @@ bun run dev # or npm run dev
 - See `.env.example` in each app for full list
 
 ## Testing
+
 - **Unit Tests**: Vitest for fast, type-safe tests
 - **Integration Tests**: Can be added in apps/server and apps/webapp
 - **Run tests**:
@@ -163,12 +182,14 @@ bun run dev # or npm run dev
   ```
 
 ## Deployment
+
 - **Frontend**: Deploy via Vercel, Netlify, or similar
 - **Backend**: Deploy via Node.js host (Railway, Render, etc.)
 - **Database**: PostgreSQL (managed or self-hosted)
 - **Environment**: Set production `.env` variables
 
 ## Contributing
+
 - Fork the repo and create a feature branch
 - Follow code style and commit guidelines
 - Submit a pull request with a clear description

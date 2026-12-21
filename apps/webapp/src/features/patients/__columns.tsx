@@ -1,9 +1,12 @@
 'use client';
-import { PersonalInfo } from '@/components/PersonalInfo';
+
 import { Button, Checkbox } from '@repo/ui/components';
 import { Link } from '@tanstack/react-router';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Mail, MapPin, Phone } from 'lucide-react';
+
+import { PersonalInfo } from '@/components/PersonalInfo';
+
 import { RenderPatientActions } from './__renderers';
 import type { PatientColumnType } from './__types';
 
@@ -50,6 +53,7 @@ export const getPatientColumns = (): ColumnDef<PatientColumnType>[] => [
     },
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <Link
           to="/patients/$patientId"
@@ -70,6 +74,7 @@ export const getPatientColumns = (): ColumnDef<PatientColumnType>[] => [
     header: 'Phone',
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <div className="flex items-center gap-2 text-sm">
           <Phone className="size-4 text-muted-foreground" />
@@ -83,6 +88,7 @@ export const getPatientColumns = (): ColumnDef<PatientColumnType>[] => [
     header: 'Email',
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <div className="flex items-center gap-2 text-sm">
           <Mail className="size-4 text-muted-foreground" />
@@ -96,6 +102,7 @@ export const getPatientColumns = (): ColumnDef<PatientColumnType>[] => [
     header: 'Address',
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <div className="flex items-center gap-2 text-sm">
           <MapPin className="size-4 text-muted-foreground" />
@@ -109,6 +116,7 @@ export const getPatientColumns = (): ColumnDef<PatientColumnType>[] => [
     header: 'Date Registered',
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <div className="text-sm">
           {new Date(patient.createdAt).toLocaleDateString('en-US', {
@@ -125,6 +133,7 @@ export const getPatientColumns = (): ColumnDef<PatientColumnType>[] => [
     header: 'Last Visit',
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <div className="text-sm">
           {patient.lastReservation ? (
@@ -150,6 +159,7 @@ export const getPatientColumns = (): ColumnDef<PatientColumnType>[] => [
     header: 'Last Treatment',
     cell: ({ row }) => {
       const patient = row.original;
+
       return (
         <div className="text-sm">
           {patient.lastTreatment ? (

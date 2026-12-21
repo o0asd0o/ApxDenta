@@ -1,6 +1,3 @@
-import { SearchInput } from '@/components/SearchInput';
-import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
-import { useTRPC } from '@/lib/trpc';
 import {
   Command,
   CommandEmpty,
@@ -10,16 +7,24 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Command as CommandPrimitive } from 'cmdk';
 import { Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+
+import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
+import { SearchInput } from '@/components/SearchInput';
+import { useTRPC } from '@/lib/trpc';
+
 import { formatStockCurrency } from '../../__helpers';
-import type { OrderLine } from './CreateStockOrder';
+import type { OrderLine } from './order-line';
 
 type Props = {
   onAdd: (line: OrderLine) => void;
   onRequestManualAdd?: (searchText: string) => void;
 };
 
-export function OrderProductPicker({ onAdd, onRequestManualAdd }: Props) {
+export const OrderProductPicker: React.FC<Props> = ({
+  onAdd,
+  onRequestManualAdd,
+}) => {
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -27,6 +32,7 @@ export function OrderProductPicker({ onAdd, onRequestManualAdd }: Props) {
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(search.trim()), 200);
+
     return () => clearTimeout(timer);
   }, [search]);
 
@@ -149,4 +155,6 @@ export function OrderProductPicker({ onAdd, onRequestManualAdd }: Props) {
       </Command>
     </div>
   );
-}
+};
+
+export default OrderProductPicker;

@@ -18,7 +18,7 @@ export const treatmentSchema = z
 
     visits: z
       .object({
-        visitId: z.string().optional(), // key identifier
+        visitId: z.string().optional(),
         treatmentId: z.string().or(z.null()),
         gracePeriod: z
           .number()
@@ -30,7 +30,7 @@ export const treatmentSchema = z
       .optional(),
     components: z
       .object({
-        componentId: z.string().optional(), // key identifier
+        componentId: z.string().optional(),
         id: z.string().min(1, 'Component is required'),
         quantity: z.number().min(1, 'Quantity must be at least 1'),
         free: z.boolean().optional(),
@@ -43,7 +43,6 @@ export const treatmentSchema = z
     const isMultipleVisit = data.visits && data.visits.length > 0;
 
     if (isMultipleVisit) {
-      // If multiple visits, visits array is required and must have at least 1 visit
       if (!data.visits || data.visits.length === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -52,7 +51,6 @@ export const treatmentSchema = z
         });
       }
     } else {
-      // If single visit, require components, price, and duration
       if (!data.components || data.components.length === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,

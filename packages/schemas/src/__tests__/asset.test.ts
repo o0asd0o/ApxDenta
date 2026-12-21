@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import {
   createAssetSchema,
   transferAssetSchema,
@@ -11,6 +12,7 @@ const details = {
   color: 'mint',
   description: '',
 };
+
 const transfer = {
   id: crypto.randomUUID(),
   fromAssetId: 'source',
@@ -43,6 +45,7 @@ describe('clinic account inputs', () => {
 
   it('requires two distinct accounts, bounded notes and positive cent amounts', () => {
     expect(transferAssetSchema.safeParse(transfer).success).toBe(true);
+
     for (const changes of [
       { toAssetId: 'source' },
       { note: 'x'.repeat(201) },

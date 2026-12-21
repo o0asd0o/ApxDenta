@@ -1,5 +1,7 @@
+import { afterAll, assert, beforeAll, describe, expect, it } from 'vitest';
+
 import { type DatabaseInstance, createDb } from '@/db';
-import { assert, afterAll, beforeAll, describe, expect, it } from 'vitest';
+
 import {
   archivePeripheralSet,
   archivePeripheralSets,
@@ -26,6 +28,7 @@ const TEST_UNIT_PREFIX = 'TEST-SET-UNIT-';
 const RUN_ID = `${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
 
 let db: DatabaseInstance;
+
 let reservationSeed: {
   staffId: string;
   patientId: string;
@@ -38,6 +41,7 @@ const createdSetIds: string[] = [];
 const createdUnitIds: string[] = [];
 
 const dbUrl = process.env.SERVER_POSTGRES_URL;
+
 if (!dbUrl) {
   throw new Error(
     'SERVER_POSTGRES_URL is not set. Run tests with `bun run test` from packages/domain so dotenv-cli loads .env.local.',
@@ -98,6 +102,7 @@ const createSetForTest = async (suffix: string, unitIds: string[] = []) => {
   });
 
   createdSetIds.push(created.id);
+
   return created;
 };
 
@@ -114,6 +119,7 @@ const createInactiveSetForTest = async (suffix: string) => {
     .executeTakeFirstOrThrow();
 
   createdSetIds.push(created.id);
+
   return created;
 };
 
@@ -139,6 +145,7 @@ const createReservationForSet = async (setId: string, suffix: string) => {
     .executeTakeFirstOrThrow();
 
   createdReservationIds.push(created.id);
+
   return created;
 };
 
@@ -168,24 +175,28 @@ afterAll(async () => {
       .where('Reservation.id', 'in', createdReservationIds)
       .execute();
   }
+
   if (createdUnitIds.length > 0) {
     await db
       .deleteFrom('PeripheralUnit')
       .where('PeripheralUnit.id', 'in', createdUnitIds)
       .execute();
   }
+
   if (createdProductIds.length > 0) {
     await db
       .deleteFrom('Peripheral')
       .where('Peripheral.id', 'in', createdProductIds)
       .execute();
   }
+
   if (createdSetIds.length > 0) {
     await db
       .deleteFrom('PeripheralSet')
       .where('PeripheralSet.id', 'in', createdSetIds)
       .execute();
   }
+
   await db.destroy();
 });
 
@@ -194,11 +205,14 @@ describe('managed PeripheralSet list', () => {
     const { units } = await createProductForTest('summary', 2);
     assert(units[0] && units[1]);
     const search = `summary-${RUN_ID}`;
+
     const filled = await createSetForTest(
       search,
       units.map((unit) => unit.id),
     );
+
     const empty = await createSetForTest(`${search}-empty`);
+
     const list = (hasUnits?: boolean) =>
       getManagedPeripheralSets({
         ctx: { db, session: null, organizationId: ORG_ID },
@@ -210,6 +224,7 @@ describe('managed PeripheralSet list', () => {
           hasUnits,
         },
       });
+
     expect(await list()).toMatchObject({
       count: 2,
       hasNextPage: true,
@@ -239,6 +254,7 @@ describe('managed PeripheralSet list', () => {
       .set({ lifecycleStatus: 'DRAFT' })
       .where('id', '=', units[2].id)
       .execute();
+
     const list = (
       page: number,
       search = product.sku,
@@ -248,6 +264,7 @@ describe('managed PeripheralSet list', () => {
         ctx: { db, session: null, organizationId },
         input: { page, perPage: 1, search },
       });
+
     const first = await list(1);
     const last = await list(2);
     expect(first.hasNextPage).toBe(true);
@@ -292,6 +309,7 @@ describe('createPeripheralSet (create)', () => {
       'create-success',
       units.map((unit) => unit.id),
     );
+
     const row = await getManagedPeripheralSet(db, {
       id: created.id,
       organizationId: ORG_ID,
@@ -312,6 +330,7 @@ describe('createPeripheralSet (create)', () => {
         units.map((unit) => unit.id),
       )
       .execute();
+
     expect(
       assignedUnits.every((unit) => unit.peripheralSetId === created.id),
     ).toBe(true);
@@ -419,10 +438,12 @@ describe('updatePeripheralSet (update)', () => {
   it('keeps archived unit history when the editor releases every visible unit', async () => {
     const { units } = await createProductForTest('archived', 2);
     assert(units[0] && units[1]);
+
     const set = await createSetForTest(
       'archived',
       units.map((u) => u.id),
     );
+
     await archivePeripheralUnits(db, {
       ids: [units[0].id],
       organizationId: ORG_ID,
@@ -435,11 +456,13 @@ describe('updatePeripheralSet (update)', () => {
         description: null,
       }),
     );
+
     const assigned = await db
       .selectFrom('PeripheralUnit')
       .select('id')
       .where('peripheralSetId', '=', set.id)
       .execute();
+
     expect(assigned).toEqual([{ id: units[0].id }]);
     expect(
       await getManagedPeripheralSet(db, { id: set.id, organizationId: ORG_ID }),
@@ -450,6 +473,7 @@ describe('updatePeripheralSet (update)', () => {
     const { units } = await createProductForTest('remove-unit', 2);
     const [first, second] = units;
     assert(first && second);
+
     const set = await createSetForTest(
       'remove-unit-set',
       units.map((unit) => unit.id),
@@ -523,6 +547,7 @@ describe('archivePeripheralSet (archive)', () => {
       id: set.id,
       organizationId: ORG_ID,
     });
+
     expect(detail).toBeDefined();
     expect(detail?.isActive).toBe(false);
     expect(Number(detail?.reservationCount)).toBe(1);
@@ -535,12 +560,14 @@ describe('archivePeripheralSet (archive)', () => {
       .select(['id', 'peripheralSetId'])
       .where('Reservation.id', '=', reservation.id)
       .executeTakeFirstOrThrow();
+
     expect(after).toEqual(before);
 
     const managedList = await getManagedPeripheralSets({
       ctx: { db, session: null, organizationId: ORG_ID },
       input: { page: 1, perPage: 50, excludeTotalCount: true },
     });
+
     expect(managedList.items.map((item) => item.id)).not.toContain(set.id);
   });
 

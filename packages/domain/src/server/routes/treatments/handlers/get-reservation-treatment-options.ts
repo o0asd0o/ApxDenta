@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { getReservationTreatmentOptions } from './db-operations/queries/get-reservation-treatment-options.query';
 
 const inputSchema = z.object({
@@ -23,4 +25,4 @@ const handler = async (params: GetReservationTreatmentOptionsParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

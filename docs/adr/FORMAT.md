@@ -1,6 +1,6 @@
 # ADR Format
 
-ADRs (Architecture Decision Records) record a settled design decision: *what* was decided, *why*, and what to do about the alternatives that were not picked.
+ADRs (Architecture Decision Records) record a settled design decision: _what_ was decided, _why_, and what to do about the alternatives that were not picked.
 
 ## Location and numbering
 
@@ -18,7 +18,7 @@ Scan `docs/adr/` for the highest existing number and increment by one.
 **Affects**: `path/one/**`, `path/two/file.ts`
 ```
 
-That's it. An ADR can be a single paragraph. The value is in recording *that* a decision was made and *why* — not in filling out sections. The `Affects:` line is required, not optional — see "ADR Routing" below.
+That's it. An ADR can be a single paragraph. The value is in recording _that_ a decision was made and _why_ — not in filling out sections. The `Affects:` line is required, not optional — see "ADR Routing" below.
 
 ## The `Affects:` line
 

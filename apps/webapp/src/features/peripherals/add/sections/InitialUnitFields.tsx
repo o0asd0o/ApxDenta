@@ -1,9 +1,3 @@
-import { SelectField } from '@/components/SelectField';
-import {
-  formatPeripheralSetSubtitle,
-  formatPeripheralSetTriggerMeta,
-  getAmbiguousPeripheralSetIds,
-} from '@/lib/peripheral-set-display';
 import {
   FormControl,
   FormField,
@@ -12,32 +6,49 @@ import {
   FormMessage,
 } from '@repo/ui/components';
 import { Armchair } from 'lucide-react';
+import type React from 'react';
 import { useMemo } from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import { SelectField } from '@/components/SelectField';
+import {
+  formatPeripheralSetSubtitle,
+  formatPeripheralSetTriggerMeta,
+  getAmbiguousPeripheralSetIds,
+} from '@/lib/peripheral-set-display';
+
 import { useActivePeripheralSetLookup } from '../components/PeripheralSetSelector';
 import type { PeripheralProductFormValues } from '../form-schema';
 
-export function InitialUnitFields({
-  form,
-}: { form: UseFormReturn<PeripheralProductFormValues> }) {
+type Props = {
+  form: UseFormReturn<PeripheralProductFormValues>;
+};
+
+export const InitialUnitFields: React.FC<Props> = ({ form }) => {
   const { sets } = useActivePeripheralSetLookup();
+
   const ambiguousIds = useMemo(
     () => getAmbiguousPeripheralSetIds(sets),
     [sets],
   );
+
   const duplicateNames = useMemo(() => {
     const counts = new Map<string, number>();
+
     for (const set of sets) {
       const key = set.name.trim().toLowerCase();
       counts.set(key, (counts.get(key) ?? 0) + 1);
     }
+
     return new Set(
       Array.from(counts.entries())
         .filter(([, count]) => count > 1)
         .map(([key]) => key),
     );
   }, [sets]);
+
   const assigned = Boolean(form.watch('units.0.peripheralSetId'));
+
   return (
     <>
       <FormField
@@ -51,6 +62,7 @@ export function InitialUnitFields({
                 value={field.value || 'none'}
                 onValueChange={(v) => {
                   field.onChange(v === 'none' ? '' : v);
+
                   if (v !== 'none')
                     form.setValue('status', 'ACTIVE', { shouldDirty: true });
                 }}
@@ -61,9 +73,11 @@ export function InitialUnitFields({
                   { value: 'none', label: 'Unassigned' },
                   ...sets.map((set) => {
                     const showShortId = ambiguousIds.has(set.id);
+
                     const hasDuplicateName = duplicateNames.has(
                       set.name.trim().toLowerCase(),
                     );
+
                     if (hasDuplicateName) {
                       return {
                         value: set.id,
@@ -76,9 +90,11 @@ export function InitialUnitFields({
                         )})`,
                       };
                     }
+
                     const meta = formatPeripheralSetTriggerMeta(set, {
                       showShortId,
                     });
+
                     return {
                       value: set.id,
                       label: meta ? `${set.name} (${meta})` : set.name,
@@ -113,4 +129,6 @@ export function InitialUnitFields({
       />
     </>
   );
-}
+};
+
+export default InitialUnitFields;

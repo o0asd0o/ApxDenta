@@ -1,7 +1,9 @@
-import * as errors from '@/server/common/errors';
-import type { HandlerType } from '@/server/types';
 import { peripheralSetCreateSchema } from '@repo/schemas';
 import type { z } from 'zod';
+
+import * as errors from '@/server/common/errors';
+import type { HandlerType } from '@/server/types';
+
 import { insertPeripheralSet } from './db-operations/commands/insert-peripheral-set.command';
 import {
   decorateManagedPeripheralSet,
@@ -10,7 +12,9 @@ import {
 
 const inputSchema = peripheralSetCreateSchema;
 
-export type CreatePeripheralSetParams = HandlerType<z.infer<typeof inputSchema>>;
+export type CreatePeripheralSetParams = HandlerType<
+  z.infer<typeof inputSchema>
+>;
 
 const handler = async ({ ctx, input }: CreatePeripheralSetParams) => {
   try {
@@ -37,9 +41,10 @@ const handler = async ({ ctx, input }: CreatePeripheralSetParams) => {
     if (error instanceof Error && 'code' in error) {
       throw error;
     }
+
     console.error('Error creating peripheral set:', error);
     throw errors.serverError('Failed to create peripheral set');
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

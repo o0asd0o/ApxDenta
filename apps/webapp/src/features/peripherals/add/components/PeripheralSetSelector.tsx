@@ -1,3 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
+import { Armchair } from 'lucide-react';
+import React, { useMemo } from 'react';
+
 import { Combobox } from '@/components/Combobox';
 import {
   type PeripheralSetUnitSummary,
@@ -8,9 +12,6 @@ import {
   getPeripheralSetSearchKeywords,
 } from '@/lib/peripheral-set-display';
 import { useTRPC } from '@/lib/trpc';
-import { useQuery } from '@tanstack/react-query';
-import { Armchair } from 'lucide-react';
-import { useMemo } from 'react';
 
 type PeripheralSetOption = {
   id: string;
@@ -43,40 +44,48 @@ const normalizeSets = (
   }>,
 ): PeripheralSetOption[] => {
   return rows
-    .filter((set) => set.isActive)
-    .map((set) => ({
-      id: set.id,
-      name: set.name,
-      description: set.description ?? null,
-      isActive: set.isActive,
-      assignedUnits: (set.assignedUnits ?? []).map((unit) => ({
-        id: unit.id,
-        identifier: unit.identifier,
-        peripheralName: unit.peripheralName,
-        peripheralSku: unit.peripheralSku ?? undefined,
-      })),
-    }))
+    .flatMap((set) =>
+      set.isActive
+        ? [
+            {
+              id: set.id,
+              name: set.name,
+              description: set.description ?? null,
+              isActive: set.isActive,
+              assignedUnits: (set.assignedUnits ?? []).map((unit) => ({
+                id: unit.id,
+                identifier: unit.identifier,
+                peripheralName: unit.peripheralName,
+                peripheralSku: unit.peripheralSku ?? undefined,
+              })),
+            },
+          ]
+        : [],
+    )
     .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
 };
 
-export function PeripheralSetSelector({
+export const PeripheralSetSelector: React.FC<Props> = ({
   value,
   onChange,
   savedSet,
   disabled,
   ...props
-}: Props) {
+}) => {
   const { sets, isLoading } = useActivePeripheralSetLookup();
+
   const ambiguousIds = useMemo(
     () => getAmbiguousPeripheralSetIds(sets),
     [sets],
   );
+
   const items = useMemo(
     () => [
       { value: 'none', label: 'Unassigned', labelRaw: 'Unassigned' },
       ...sets.map((set) => {
         const showShortId = ambiguousIds.has(set.id);
         const subtitle = formatPeripheralSetSubtitle(set, { showShortId });
+
         const fullUnitsTitle =
           set.assignedUnits.length > 0
             ? formatPeripheralSetUnitsList(set.assignedUnits)
@@ -106,12 +115,15 @@ export function PeripheralSetSelector({
     ],
     [ambiguousIds, sets],
   );
+
   const selectedSet = sets.find((set) => set.id === value);
+
   const selectedMeta = selectedSet
     ? formatPeripheralSetTriggerMeta(selectedSet, {
         showShortId: ambiguousIds.has(selectedSet.id),
       })
     : undefined;
+
   const triggerText = !value
     ? 'Unassigned'
     : selectedSet
@@ -144,13 +156,18 @@ export function PeripheralSetSelector({
       emptyText="No matching sets."
     />
   );
-}
+};
 
-export const useActivePeripheralSetLookup = (): {
+export default PeripheralSetSelector;
+
+type ActivePeripheralSetLookup = {
   sets: PeripheralSetOption[];
   isLoading: boolean;
-} => {
+};
+
+export const useActivePeripheralSetLookup = (): ActivePeripheralSetLookup => {
   const trpc = useTRPC();
+
   const { data, isLoading } = useQuery({
     ...trpc.peripherals.getPeripheralSets.queryOptions({}),
     staleTime: 30_000,

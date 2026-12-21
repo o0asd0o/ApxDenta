@@ -1,5 +1,7 @@
 import { ChevronDown } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
+
 import type { Account, AccountActions } from '../__types';
 import AccountCard from './AccountCard';
 
@@ -9,13 +11,10 @@ type Props = {
   actions: AccountActions;
   empty: string;
 };
-export default function AccountsList({
-  title,
-  accounts,
-  actions,
-  empty,
-}: Props) {
+
+const AccountsList: React.FC<Props> = ({ title, accounts, actions, empty }) => {
   const [expanded, setExpanded] = useState(true);
+
   return (
     <section>
       <h3>
@@ -48,4 +47,6 @@ export default function AccountsList({
       )}
     </section>
   );
-}
+};
+
+export default AccountsList;

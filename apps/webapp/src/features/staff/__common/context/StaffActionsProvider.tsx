@@ -1,10 +1,8 @@
 import type { DayOff } from '@repo/domain/db';
 import React, { useState } from 'react';
+
 import type { StaffColumnType } from '../../__types';
-import {
-  CreateStaffContext,
-  type CreateStaffContextType,
-} from '../../add/context/context';
+import { CreateStaffContext } from '../../add/context/context';
 import { UpdateStaffContext } from './context';
 
 type Props = {
@@ -15,6 +13,7 @@ export const StaffActionsProvider: React.FC<Props> = ({ children }) => {
   const [additionDayOff, setAdditionDayOff] = useState<Pick<DayOff, 'name'>[]>(
     [],
   );
+
   const [{ open, mode, staffId, name, callback }, setState] = React.useState<{
     open: boolean;
     mode?: 'update' | 'archive' | 'multi-archive';
@@ -82,15 +81,15 @@ export const StaffActionsProvider: React.FC<Props> = ({ children }) => {
       }}
     >
       <CreateStaffContext.Provider
-        value={
-          {
-            additionDayOff,
-            setAdditionDayOff,
-          } as unknown as CreateStaffContextType
-        }
+        value={{
+          additionDayOff,
+          setAdditionDayOff,
+        }}
       >
         {children as React.JSX.Element}
       </CreateStaffContext.Provider>
     </UpdateStaffContext.Provider>
   );
 };
+
+export default StaffActionsProvider;

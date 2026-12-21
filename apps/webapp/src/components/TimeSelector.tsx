@@ -1,5 +1,3 @@
-import { getTimeIntervalItems } from '@/lib/dates';
-import { cn } from '@/lib/utils';
 import {
   Select,
   SelectContent,
@@ -9,6 +7,9 @@ import {
 } from '@repo/ui/components';
 import { Clock8 } from 'lucide-react';
 import React, { useMemo } from 'react';
+
+import { getTimeIntervalItems } from '@/lib/dates';
+import { cn } from '@/lib/utils';
 
 const data = getTimeIntervalItems();
 
@@ -33,23 +34,15 @@ const TimeSelector: React.FC<TimeProps> = ({
 }) => {
   const list = useMemo(() => {
     return data
-      .filter((item) =>
-        typeof minValue === 'number' ? item.value >= minValue : true,
-      )
-      .filter((item) =>
-        typeof maxValue === 'number' ? item.value <= maxValue : true,
-      )
-      .filter((item) =>
-        typeof disabledGt === 'number' ? item.value < disabledGt : true,
-      )
-      .filter((item) =>
-        typeof disabledLt === 'number' ? item.value > disabledLt : true,
-      );
+      .filter((item) => minValue === undefined || item.value >= minValue)
+      .filter((item) => maxValue === undefined || item.value <= maxValue)
+      .filter((item) => disabledGt === undefined || item.value < disabledGt)
+      .filter((item) => disabledLt === undefined || item.value > disabledLt);
   }, [disabledGt, disabledLt, maxValue, minValue]);
 
   return (
     <Select
-      value={typeof value === 'number' ? String(value) : undefined}
+      value={value === undefined ? undefined : String(value)}
       onValueChange={(v) => onSelect(Number.parseInt(v))}
     >
       <SelectTrigger

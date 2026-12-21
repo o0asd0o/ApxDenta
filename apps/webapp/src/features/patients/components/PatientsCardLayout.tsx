@@ -1,18 +1,32 @@
-import { useTRPCClient } from '@/lib/trpc';
 import { Loader, Separator } from '@repo/ui/components';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import type { SortingState } from '@tanstack/react-table';
 import React from 'react';
 import InfiniteScroll from 'react-infinite-scroll-component';
-import type { LayoutProps } from '../__types';
+
+import type { PaginationState } from '@/components/__types';
+import { useTRPCClient } from '@/lib/trpc';
+
+import type { PatientFilterType } from '../__types';
 import PatientCard from './PatientCard';
 
-const PatientsCardLayout: React.FC<LayoutProps> = ({
+type Props = {
+  isActive: boolean;
+  filters: PatientFilterType;
+  pagination: PaginationState;
+  sorting: SortingState;
+  setSorting: React.Dispatch<React.SetStateAction<SortingState>>;
+  setPagination: React.Dispatch<React.SetStateAction<PaginationState>>;
+};
+
+const PatientsCardLayout: React.FC<Props> = ({
   isActive,
   filters,
   pagination,
   sorting,
 }) => {
   const trpc = useTRPCClient();
+
   const {
     data: patientsList = { pages: [], pageParams: [] },
     isLoading,

@@ -1,15 +1,7 @@
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
+
 import type { GetAvailablePeripheralSetsParams } from '../../get-available-peripheral-sets';
 
-/**
- * Returns peripheral sets that are:
- *  - active and belong to the current organization,
- *  - compatible with the given treatment (joined through `_TreatmentPeripheralSets`),
- *  - free of any overlapping non-archived reservation in the requested window.
- *
- * The overlap check is a half-open range [startTime, endTime), so back-to-back
- * reservations touching at the boundary are allowed.
- */
 export const getAvailablePeripheralSets = async ({
   ctx,
   input,

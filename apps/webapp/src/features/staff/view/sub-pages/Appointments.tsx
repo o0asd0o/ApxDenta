@@ -1,15 +1,5 @@
-import DateDisplay from '@/components/DateDisplay';
-import PillTabs from '@/components/PillTabs';
-import { DataTable } from '@/components/data-table/DataTable';
-import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import useLayoutState from '@/hooks/use-layout-state';
-import { useTRPC } from '@/lib/trpc';
 import type { ReservationStatus } from '@repo/domain/db';
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
   Card,
   CardContent,
   Input,
@@ -23,26 +13,21 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Calendar, LayoutGrid, ListIcon } from 'lucide-react';
 import React, { useState } from 'react';
-import {
-  APPOINTMENT_STATUS_COLORS,
-  appointmentColumns,
-  getInitials,
-} from './__columns';
 
-interface AppointmentsProps {
+import { DataTable } from '@/components/data-table/DataTable';
+import PillTabs from '@/components/PillTabs';
+import { useDebouncedValue } from '@/hooks/use-debounced-value';
+import useLayoutState from '@/hooks/use-layout-state';
+import { useTRPC } from '@/lib/trpc';
+
+import { appointmentColumns } from './__columns';
+import AppointmentCard from './AppointmentCard';
+
+type Props = {
   staffId: string;
-}
-
-const formatDuration = (minutes: number) => {
-  if (minutes >= 60) {
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
-  }
-  return `${minutes} min`;
 };
 
-const Appointments: React.FC<AppointmentsProps> = ({ staffId }) => {
+const Appointments: React.FC<Props> = ({ staffId }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [page] = useState(1);
@@ -52,6 +37,7 @@ const Appointments: React.FC<AppointmentsProps> = ({ staffId }) => {
   const debouncedSearch = useDebouncedValue(searchQuery, 300);
 
   const trpc = useTRPC();
+
   const { data: appointmentsData, isLoading } = useQuery(
     trpc.staffs.getStaffAppointments.queryOptions({
       staffId,
@@ -69,7 +55,6 @@ const Appointments: React.FC<AppointmentsProps> = ({ staffId }) => {
 
   return (
     <div className="space-y-4">
-      {/* Filters and View Toggle */}
       <div className="flex flex-col sm:flex-row gap-3 justify-between">
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-2 flex-1 w-full">
           <div className="relative flex-1 w-full sm:max-w-sm">
@@ -110,7 +95,6 @@ const Appointments: React.FC<AppointmentsProps> = ({ staffId }) => {
         </div>
       </div>
 
-      {/* Loading State */}
       {isLoading && (
         <Card className="py-0 rounded-lg">
           <CardContent className="p-4 space-y-4">
@@ -127,7 +111,6 @@ const Appointments: React.FC<AppointmentsProps> = ({ staffId }) => {
         </Card>
       )}
 
-      {/* Table View */}
       {!isLoading && viewMode === 'list' && (
         <Card className="py-0 rounded-lg">
           <CardContent className="p-0">
@@ -152,66 +135,11 @@ const Appointments: React.FC<AppointmentsProps> = ({ staffId }) => {
         </Card>
       )}
 
-      {/* Card View */}
       {!isLoading && viewMode === 'card' && (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-          {appointments.map((appointment) => {
-            const patientName = `${appointment.patientFirstName} ${appointment.patientLastName}`;
-            return (
-              <Card key={appointment.id} className="py-0">
-                <CardContent className="p-5">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <Avatar className="size-12">
-                        <AvatarImage
-                          src={
-                            appointment.patientAvatar?.url
-                              ? `${import.meta.env.VITE_PUBLIC_CDN_URL}${appointment.patientAvatar.url}`
-                              : undefined
-                          }
-                          alt={patientName}
-                        />
-                        <AvatarFallback className="bg-primary/10 text-primary">
-                          {getInitials(
-                            appointment.patientFirstName,
-                            appointment.patientLastName,
-                          )}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="font-semibold">{patientName}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {appointment.treatmentName}
-                        </p>
-                      </div>
-                    </div>
-                    <Badge
-                      variant="outline"
-                      className={APPOINTMENT_STATUS_COLORS[appointment.status]}
-                    >
-                      {appointment.status}
-                    </Badge>
-                  </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Calendar className="size-4" />
-                      <DateDisplay
-                        date={new Date(appointment.startTime)}
-                        type="medium"
-                        includeTime
-                      />
-                    </div>
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <span className="font-medium text-foreground">
-                        Duration:
-                      </span>
-                      <span>{formatDuration(appointment.duration)}</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
+          {appointments.map((appointment) => (
+            <AppointmentCard key={appointment.id} appointment={appointment} />
+          ))}
           {appointments.length === 0 && (
             <div className="col-span-full text-center py-12 text-muted-foreground">
               No appointments found

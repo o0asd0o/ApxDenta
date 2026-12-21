@@ -1,18 +1,19 @@
 'use client';
 
 import * as SliderPrimitive from '@radix-ui/react-slider';
+import { cn } from '@repo/ui/lib/utils';
 import * as React from 'react';
 
-import { cn } from '@repo/ui/lib/utils';
+type Props = React.ComponentProps<typeof SliderPrimitive.Root>;
 
-function Slider({
+const Slider: React.FC<Props> = ({
   className,
   defaultValue,
   value,
   min = 0,
   max = 100,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}) => {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -58,6 +59,6 @@ function Slider({
       ))}
     </SliderPrimitive.Root>
   );
-}
+};
 
 export { Slider };

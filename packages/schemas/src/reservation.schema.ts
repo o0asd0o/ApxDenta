@@ -14,9 +14,7 @@ export const reservationTreatmentAndDentistSchema = z
   .object({
     treatmentId: z.string().min(1, 'Select a treatment'),
     doctorId: z.string().min(1, 'Select a dentist'),
-    peripheralSetId: z
-      .string()
-      .min(1, 'Select an available peripheral set'),
+    peripheralSetId: z.string().min(1, 'Select an available peripheral set'),
     date: z.string().min(1, 'Select a date'),
     startTime: z.string().min(1, 'Select a start time'),
     endTime: z.string().min(1, 'Select an end time'),
@@ -63,12 +61,15 @@ export const reservationOralHygieneHabitsSchema = z.object({
 export type AttachedReservationFileType = z.infer<
   typeof attachedReservationFileSchema
 >;
+
 export type ReservationTreatmentAndDentistFormType = z.infer<
   typeof reservationTreatmentAndDentistSchema
 >;
+
 export type ReservationBasicInformationFormType = z.infer<
   typeof reservationBasicInformationSchema
 >;
+
 export type ReservationOralHygieneHabitsFormType = z.infer<
   typeof reservationOralHygieneHabitsSchema
 >;

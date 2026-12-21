@@ -1,6 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { faker } from '@faker-js/faker';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
 
 const inputSchema = z.object({
   count: z.number().min(1).max(100).default(20),
@@ -84,16 +85,13 @@ const handler = async ({ input, ctx }: Params) => {
   const { count } = input;
   const createdIds: string[] = [];
 
-  // Flatten all component names
   const allComponents = Object.values(componentCategories).flat();
 
-  // Shuffle and take the required count
   const selectedComponents = faker.helpers
     .shuffle(allComponents)
     .slice(0, count);
 
   for (const componentName of selectedComponents) {
-    // Price varies based on component type
     let basePrice: number;
 
     if (
@@ -154,4 +152,4 @@ const handler = async ({ input, ctx }: Params) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

@@ -1,10 +1,11 @@
-import Reservations from '@/features/reservations/Reservations';
 import { createFileRoute } from '@tanstack/react-router';
+import { z } from 'zod';
+
+import Reservations from '@/features/reservations/Reservations';
 
 export const Route = createFileRoute('/_protected/(clinic)/reservations')({
-  validateSearch: (search): { patientId?: string } => ({
-    patientId:
-      typeof search.patientId === 'string' ? search.patientId : undefined,
+  validateSearch: z.object({
+    patientId: z.string().optional(),
   }),
   component: Reservations,
 });

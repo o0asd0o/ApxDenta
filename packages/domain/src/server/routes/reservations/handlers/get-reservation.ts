@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { getReservationById } from './db-operations/queries/get-reservation.query';
 
 const inputSchema = z.object({
@@ -27,4 +29,4 @@ const handler = async ({ input, ctx }: GetReservationParams) => {
   return { status: 'SUCCESS' as const, data: result };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

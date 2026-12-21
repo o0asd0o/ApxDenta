@@ -1,4 +1,3 @@
-// Rating types
 export interface Rating {
   id: string;
   rate: number;
@@ -12,7 +11,6 @@ export interface RatingSummary {
   distribution: { rate: number; count: number }[];
 }
 
-// Review types
 export interface ReviewImage {
   id: string;
   url: string;

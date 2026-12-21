@@ -1,14 +1,36 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
+
 import { StackDialogDrawer } from './StackDialogDrawer';
 import StackProvider, { useCurrentIndexAction } from './StackProvider';
 
-vi.mock('@repo/ui/hooks/use-mobile', () => ({ useIsMobile: () => false }));
+const useDesktopViewport = () => {
+  Object.defineProperty(window, 'innerWidth', {
+    writable: true,
+    configurable: true,
+    value: 1024,
+  });
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    configurable: true,
+    value: (query: string): MediaQueryList => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+};
 
 afterEach(cleanup);
 
 function OpenCheckup() {
   const increment = useCurrentIndexAction('increment');
+
   return (
     <button type="button" onClick={() => increment()}>
       Open checkup
@@ -17,6 +39,8 @@ function OpenCheckup() {
 }
 
 it('allows scrolling in the active nested drawer while locking the parent', () => {
+  useDesktopViewport();
+
   render(
     <StackProvider stackCount={2}>
       <StackDialogDrawer
@@ -39,11 +63,11 @@ it('allows scrolling in the active nested drawer while locking the parent', () =
     </StackProvider>,
   );
 
-  // jsdom has no layout. Give both drawers room to scroll.
   const dimensions = {
     clientHeight: { value: 200 },
     scrollHeight: { value: 800 },
   };
+
   const trigger = screen.getByText('Open checkup');
   Object.defineProperties(trigger.parentElement, dimensions);
   expect(fireEvent.wheel(trigger, { deltaY: 100 })).toBe(true);

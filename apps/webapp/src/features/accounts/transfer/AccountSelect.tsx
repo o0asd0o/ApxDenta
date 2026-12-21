@@ -1,10 +1,13 @@
-import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
 } from '@repo/ui/components';
+import type React from 'react';
+
+import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
+
 import { money } from '../__helpers';
 import type { Account } from '../__types';
 
@@ -14,7 +17,13 @@ type Props = {
   accounts: Account[];
   onChange: (id: string) => void;
 };
-export function AccountSelect({ label, value, accounts, onChange }: Props) {
+
+export const AccountSelect: React.FC<Props> = ({
+  label,
+  value,
+  accounts,
+  onChange,
+}) => {
   return (
     <div>
       <p className="mb-2 text-xs font-medium uppercase text-slate-500">
@@ -59,4 +68,6 @@ export function AccountSelect({ label, value, accounts, onChange }: Props) {
       </Select>
     </div>
   );
-}
+};
+
+export default AccountSelect;

@@ -1,16 +1,17 @@
-import type { PaginationState } from '@/components/__types';
 import type {
   PeripheralCategory,
   PeripheralUnitLifecycleStatus,
   ReservationStatus,
 } from '@repo/domain/db';
-import type { PeripheralUnit } from '@repo/schemas';
 import type {
   PeripheralDisplayStatus,
+  PeripheralUnit,
   PeripheralUnitDisplayStatus,
 } from '@repo/schemas';
 import type { SortingState } from '@tanstack/react-table';
 import type React from 'react';
+
+import type { PaginationState } from '@/components/__types';
 
 export type PeripheralProductColumnUnit = PeripheralUnit & {
   setName?: string | null;

@@ -1,7 +1,3 @@
-import AddDayOff from '@/components/AddOffDay';
-import DayOffCheckCard from '@/components/DayOffCheckCard';
-import { useTRPC } from '@/lib/trpc';
-import { slugify } from '@/lib/utils';
 import type { DayOffsFormType } from '@repo/schemas';
 import {
   Checkbox,
@@ -15,11 +11,18 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import AddDayOff from '@/components/AddOffDay';
+import DayOffCheckCard from '@/components/DayOffCheckCard';
+import { useTRPC } from '@/lib/trpc';
+import { slugify } from '@/lib/utils';
+
 import { useAdditionalDayOff } from '../context/context';
 
 type Props = {
   form: UseFormReturn<DayOffsFormType>;
 };
+
 export const DaysOffForm: React.FC<Props> = ({ form }) => {
   const trpc = useTRPC();
 
@@ -33,10 +36,12 @@ export const DaysOffForm: React.FC<Props> = ({ form }) => {
 
   const combiledList = React.useMemo(() => {
     const mainList = defaultDayOffList?.data || [];
+
     const additional = (additionDayOff || []).map((item) => ({
       ...item,
       id: item.id || slugify(item.name),
     }));
+
     return [...mainList, ...additional];
   }, [defaultDayOffList, additionDayOff]);
 
@@ -88,6 +93,7 @@ export const DaysOffForm: React.FC<Props> = ({ form }) => {
                       const current = (field.value || []).find(
                         (i) => i === item.id,
                       );
+
                       return (
                         <DayOffCheckCard
                           key={item.id}
@@ -102,6 +108,7 @@ export const DaysOffForm: React.FC<Props> = ({ form }) => {
                               ...currentSelections,
                               name,
                             ];
+
                             const selectionsFiltered = currentSelections.filter(
                               (i) => i !== name,
                             );
@@ -137,3 +144,5 @@ export const DaysOffForm: React.FC<Props> = ({ form }) => {
     </div>
   );
 };
+
+export default DaysOffForm;

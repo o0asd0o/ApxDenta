@@ -1,9 +1,12 @@
-import { BASE_SCHEDULES } from '@/constants/schedules';
-import { cn } from '@/lib/utils';
 import type { WorkingDay } from '@repo/domain/db';
 import { Button, V2 } from '@repo/ui/components';
 import { Link } from '@tanstack/react-router';
 import { ArchiveIcon, EditIcon, EyeIcon, MoreVertical } from 'lucide-react';
+import React from 'react';
+
+import { BASE_SCHEDULES } from '@/constants/schedules';
+import { cn } from '@/lib/utils';
+
 import {
   useArchiveStaffIdAction,
   useUpdateStaffIdAction,
@@ -20,6 +23,7 @@ export const renderWorkingDays = (
         const hit = value.some((item) => item.day === (sched as WorkingDay));
 
         const label = BASE_SCHEDULES[sched as WorkingDay];
+
         return (
           <div
             key={sched}
@@ -36,15 +40,22 @@ export const renderWorkingDays = (
   );
 };
 
-export const RenderStaffActions = (actions: {
+type Props = {
   staffId: string;
   name: string;
   original: StaffColumnType;
+};
+
+export const RenderStaffActions: React.FC<Props> = ({
+  staffId,
+  name,
+  original,
 }) => {
   const onShowUpdateModal = useUpdateStaffIdAction();
   const onShowArchiveModal = useArchiveStaffIdAction();
 
-  const label = actions.original.type === 'DOCTOR' ? 'Doctor' : 'Staff';
+  const label = original.type === 'DOCTOR' ? 'Doctor' : 'Staff';
+
   return (
     <div className="flex justify-end">
       <V2.DropdownMenu modal={false}>
@@ -61,7 +72,7 @@ export const RenderStaffActions = (actions: {
             <V2.DropdownMenuItem asLink>
               <Link
                 to="/staff-list/$staffId"
-                params={{ staffId: actions.staffId }}
+                params={{ staffId }}
                 className="flex w-full items-center gap-x-2 py-1.5 pl-2 pr-1"
               >
                 <EyeIcon className="size-4 text-inherit" />
@@ -71,8 +82,8 @@ export const RenderStaffActions = (actions: {
             <V2.DropdownMenuItem
               onClick={() =>
                 onShowUpdateModal({
-                  staffId: actions.staffId,
-                  name: actions.name,
+                  staffId,
+                  name,
                 })
               }
             >
@@ -81,9 +92,7 @@ export const RenderStaffActions = (actions: {
                 <span>Update {label}</span>
               </span>
             </V2.DropdownMenuItem>
-            <V2.DropdownMenuItem
-              onClick={() => onShowArchiveModal(actions.original)}
-            >
+            <V2.DropdownMenuItem onClick={() => onShowArchiveModal(original)}>
               <span className="flex items-center gap-x-2 text-red-500">
                 <ArchiveIcon className="size-4 text-inherit" />
                 <span>Archive</span>
@@ -96,3 +105,5 @@ export const RenderStaffActions = (actions: {
     </div>
   );
 };
+
+export default RenderStaffActions;

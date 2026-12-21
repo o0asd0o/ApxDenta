@@ -1,4 +1,5 @@
 import { publicProcedure, router } from '@/server/trpc';
+
 import * as validateEmail from './handlers/validate-email';
 
 const utilities = router({

@@ -1,4 +1,3 @@
-import type { PaginationState } from '@/components/__types';
 import type {
   Staff,
   StaffStatus,
@@ -14,6 +13,8 @@ import type {
 import type { SortingState } from '@tanstack/react-table';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import type { PaginationState } from '@/components/__types';
 
 export type StaffColumnType = Omit<
   Staff,
@@ -39,8 +40,8 @@ export type StaffColumnType = Omit<
   };
 };
 
-// biome-ignore lint:/complexity/noBannedTypes
 type Empty = any | any[];
+
 export type CreateStaffFormType = UseFormReturn<Empty, unknown, Empty>;
 
 export type AllFormsType = Partial<{

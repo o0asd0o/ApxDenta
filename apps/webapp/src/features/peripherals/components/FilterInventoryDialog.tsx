@@ -1,23 +1,25 @@
-import { Button } from '@repo/ui/components';
-import { ListFilter, Tag, Workflow } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
-import {
-  PERIPHERAL_CATEGORY_OPTIONS,
-  PERIPHERAL_UNIT_LIFECYCLE_OPTIONS,
-} from '../__helpers';
-import type { PeripheralInventoryFilterType } from '../__types';
-import MultiSelect from '@/components/MultiSelect';
 import type {
   PeripheralCategory,
   PeripheralUnitLifecycleStatus,
 } from '@repo/domain/db';
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@repo/ui/components';
+import { ListFilter, Tag, Workflow } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+
+import MultiSelect from '@/components/MultiSelect';
+
+import {
+  PERIPHERAL_CATEGORY_OPTIONS,
+  PERIPHERAL_UNIT_LIFECYCLE_OPTIONS,
+} from '../__helpers';
+import type { PeripheralInventoryFilterType } from '../__types';
 
 type Props = {
   open: boolean;
@@ -51,9 +53,7 @@ const FilterInventoryDialog: React.FC<Props> = ({
     }
   }, [open, defaultFilters]);
 
-  const selectedCategoryValues = filters.category
-    ? [filters.category]
-    : [];
+  const selectedCategoryValues = filters.category ? [filters.category] : [];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -84,8 +84,8 @@ const FilterInventoryDialog: React.FC<Props> = ({
               }}
               onUnselect={() => {
                 setFilters((prev) => {
-                  const next = { ...prev };
-                  delete next.category;
+                  const { category: _unusedCategory, ...next } = prev;
+
                   return next;
                 });
               }}
@@ -106,15 +106,14 @@ const FilterInventoryDialog: React.FC<Props> = ({
                 setFilters((prev) => {
                   const next = new Set(prev.statusIn ?? []);
                   next.add(value as PeripheralUnitLifecycleStatus);
+
                   return { ...prev, statusIn: Array.from(next) };
                 });
               }}
               onUnselect={(value) => {
                 setFilters((prev) => ({
                   ...prev,
-                  statusIn: (prev.statusIn ?? []).filter(
-                    (s) => s !== value,
-                  ),
+                  statusIn: (prev.statusIn ?? []).filter((s) => s !== value),
                 }));
               }}
             />

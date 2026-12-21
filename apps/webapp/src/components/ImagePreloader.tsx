@@ -11,6 +11,7 @@ const ImagePreloader: React.FC<{ imageUrls: string[] }> = ({ imageUrls }) => {
           img.onerror = reject;
         });
       });
+
       await Promise.all(promises);
     };
 

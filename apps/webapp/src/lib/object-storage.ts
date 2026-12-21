@@ -1,15 +1,14 @@
-const storage: Record<string, any> = {};
+const storage = new Map<string, unknown>();
 
-const setItem = <T>(key: string, value: T) => {
-  storage[key] = value;
+const setItem = <T>(key: string, value: T): void => {
+  storage.set(key, value);
 };
 
-const getItem = (key: string) => {
-  return storage[key];
-};
+const getItem = <T>(key: string): T | undefined =>
+  storage.get(key) as T | undefined;
 
-const removeItem = (key: string) => {
-  delete storage[key];
+const removeItem = (key: string): void => {
+  storage.delete(key);
 };
 
 const objectStorage = { setItem, getItem, removeItem };

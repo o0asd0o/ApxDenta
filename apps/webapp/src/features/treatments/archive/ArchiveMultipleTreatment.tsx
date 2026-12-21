@@ -1,7 +1,9 @@
-import { useTRPC } from '@/lib/trpc';
-import { queryClient } from '@/providers/Root';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
+import { queryClient } from '@/providers/Root';
+
 import { useArchiveMultipleModalVisibility } from '../__common/context/context';
 import { invalidateTreatmentList } from '../__common/queries';
 import ArchiveMultipleTreatmentDialog from '../components/ArchiveMultipleTreatmentDialog';
@@ -16,6 +18,7 @@ const ArchiveMultipleTreatment: React.FC = () => {
     trpc.treatments.archiveTreatment.mutationOptions({
       onSuccess: async () => {
         await invalidateTreatmentList(queryClient, trpc);
+
         if (callback) {
           callback();
         }

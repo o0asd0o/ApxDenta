@@ -1,3 +1,8 @@
+import type { StaffType } from '@repo/domain/db';
+import { cn } from '@repo/ui/lib/utils';
+import React from 'react';
+import { toast } from 'sonner';
+
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import {
   List,
@@ -5,10 +10,7 @@ import {
   Root,
   TabContent,
 } from '@/components/tabs/NavigationTabs';
-import type { StaffType } from '@repo/domain/db';
-import { cn } from '@repo/ui/lib/utils';
-import React from 'react';
-import { toast } from 'sonner';
+
 import { useUpdateModalVisibility } from '../__common/context/context';
 import { STAFF_FORMS } from '../add/context/context';
 import UpdateStaffServices from './forms/UpdateAssignServices';
@@ -19,6 +21,7 @@ import UpdateWorkingHours from './forms/UpdateWorkingHours';
 type Props = {
   type?: StaffType;
 };
+
 const UpdateStaff: React.FC<Props> = ({ type = 'DOCTOR' }) => {
   const [open, setOpen] = useUpdateModalVisibility();
 

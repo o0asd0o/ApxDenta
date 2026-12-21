@@ -1,13 +1,16 @@
-import { useTRPC } from '@/lib/trpc';
 import type { StaffType } from '@repo/domain/db';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 
+import { useTRPC } from '@/lib/trpc';
+
 type Props = {
   staffType: StaffType;
 };
+
 const TotalStaff: React.FC<Props> = ({ staffType }) => {
   const trpc = useTRPC();
+
   const { data: totalStaff } = useQuery(
     trpc.staffs.getTotalStaffs.queryOptions({ staffType }),
   );

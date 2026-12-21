@@ -1,11 +1,16 @@
-import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
 import { Badge } from '@repo/ui/components';
+import type React from 'react';
+
+import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
+
 import type { SetUnit } from '../__set-types';
 
-export function SetUnitLabel({
-  unit,
-  added = false,
-}: { unit: SetUnit; added?: boolean }) {
+type Props = {
+  unit: SetUnit;
+  added?: boolean;
+};
+
+export const SetUnitLabel: React.FC<Props> = ({ unit, added = false }) => {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-3 text-left [overflow-wrap:anywhere]">
       <AssetThumbnail category={unit.peripheralCategory} url={unit.imageUrl} />
@@ -24,4 +29,6 @@ export function SetUnitLabel({
       </span>
     </span>
   );
-}
+};
+
+export default SetUnitLabel;

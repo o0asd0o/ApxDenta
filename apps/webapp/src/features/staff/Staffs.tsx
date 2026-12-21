@@ -1,12 +1,14 @@
-import FilterButton from '@/components/FilterButton';
-import type { PaginationState } from '@/components/__types';
-import useLayoutState from '@/hooks/use-layout-state';
 import type { StaffType } from '@repo/domain/db';
 import { Input, Separator } from '@repo/ui/components';
 import type { SortingState } from '@tanstack/react-table';
 import { debounce } from 'lodash';
 import { UsersRound } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
+
+import type { PaginationState } from '@/components/__types';
+import FilterButton from '@/components/FilterButton';
+import useLayoutState from '@/hooks/use-layout-state';
+
 import { StaffActionsProvider } from './__common/context/StaffActionsProvider';
 import type { StaffFilterType } from './__types';
 import ArchiveMultipleStaff from './archive/ArchiveMultipleStaff';
@@ -21,8 +23,10 @@ import UpdateStaff from './update/UpdateStaff';
 type Props = {
   type: StaffType;
 };
+
 const Staffs: React.FC<Props> = ({ type }) => {
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
+
   const [pagination, setPagination] = useState<PaginationState>({
     current: 1,
     pageSize: 10,
@@ -43,6 +47,7 @@ const Staffs: React.FC<Props> = ({ type }) => {
     }, 300),
     [],
   );
+
   return (
     <div className="gap-5 flex flex-col">
       <div className="flex flex-col lg:flex-row gap-5">
@@ -52,7 +57,9 @@ const Staffs: React.FC<Props> = ({ type }) => {
               <UsersRound className="size-4" />
             </span>
             <TotalStaff staffType={type} />
-            <span className="text-xs text-gray-400">{type === 'DOCTOR' ? "Doctor" : "Staff"}(s)</span>
+            <span className="text-xs text-gray-400">
+              {type === 'DOCTOR' ? 'Doctor' : 'Staff'}(s)
+            </span>
           </div>
           <StaffActions
             staffType={type}

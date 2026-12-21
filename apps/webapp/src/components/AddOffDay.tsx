@@ -17,8 +17,7 @@ import {
 } from '@repo/ui/components';
 import dayjs from 'dayjs';
 import { Plus, X } from 'lucide-react';
-import React from 'react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -63,6 +62,7 @@ const AddOffDay: React.FC<Props> = ({ onAdd }) => {
             className="grid"
             onSubmit={(event) => {
               event.stopPropagation();
+
               return form.handleSubmit((values) => {
                 onAdd(values);
                 setOpen(false);
@@ -174,16 +174,11 @@ const AddOffDay: React.FC<Props> = ({ onAdd }) => {
                 type="button"
                 variant="secondary"
                 className="h-8 w-[100px]"
-                // disabled={isPending}
                 onClick={() => setOpen(false)}
               >
                 Cancel
               </Button>
-              <Button
-                type="submit"
-                className="h-8 w-[100px]"
-                // isLoading={isPending}
-              >
+              <Button type="submit" className="h-8 w-[100px]">
                 Save
               </Button>
             </div>

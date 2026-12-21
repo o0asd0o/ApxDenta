@@ -1,5 +1,3 @@
-import { SelectField } from '@/components/SelectField';
-import { useTRPC } from '@/lib/trpc';
 import {
   FormControl,
   FormField,
@@ -11,6 +9,10 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
+import { SelectField } from '@/components/SelectField';
+import { useTRPC } from '@/lib/trpc';
+
 import type {
   PeripheralProductEditFormValues,
   PeripheralProductFormValues,
@@ -24,9 +26,11 @@ type Props = {
 
 export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
   const trpc = useTRPC();
+
   const { data, isLoading, isError } = useQuery(
     trpc.stocks.getStockVendors.queryOptions({ search: '' }),
   );
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 md:grid-cols-2">
@@ -41,11 +45,7 @@ export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
               <FormControl>
                 <Input
                   type="date"
-                  value={
-                    typeof field.value === 'string'
-                      ? field.value.slice(0, 10)
-                      : ''
-                  }
+                  value={(field.value ?? '').slice(0, 10)}
                   onChange={(event) => field.onChange(event.target.value)}
                   onBlur={field.onBlur}
                   name={field.name}
@@ -152,3 +152,5 @@ export const PurchaseDetailsSection: React.FC<Props> = ({ form }) => {
     </div>
   );
 };
+
+export default PurchaseDetailsSection;

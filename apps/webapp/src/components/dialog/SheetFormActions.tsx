@@ -1,6 +1,8 @@
-import { cn } from '@/lib/utils';
 import { Button, SheetClose } from '@repo/ui/components';
+import type React from 'react';
 import type { ReactNode } from 'react';
+
+import { cn } from '@/lib/utils';
 
 export type SheetFormActionsProps = {
   submitLabel: ReactNode;
@@ -16,7 +18,9 @@ export type SheetFormActionsProps = {
   submitClassName?: string;
 };
 
-export function SheetFormActions({
+type Props = SheetFormActionsProps;
+
+export const SheetFormActions: React.FC<Props> = ({
   submitLabel,
   cancelLabel = 'Cancel',
   onCancel,
@@ -28,7 +32,7 @@ export function SheetFormActions({
   onSubmitClick,
   cancelClassName,
   submitClassName,
-}: SheetFormActionsProps) {
+}: Props) => {
   const cancelButton = (
     <Button
       type="button"
@@ -62,4 +66,6 @@ export function SheetFormActions({
       </Button>
     </>
   );
-}
+};
+
+export default SheetFormActions;

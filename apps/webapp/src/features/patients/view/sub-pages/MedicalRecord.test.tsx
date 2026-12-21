@@ -1,6 +1,6 @@
-// @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
+
 import type { Checkup } from '../__types';
 import MedicalRecord from './MedicalRecord';
 
@@ -15,6 +15,7 @@ const service = {
   note: 'Restored',
   unapprovedReason: null,
 };
+
 const checkup: Checkup = {
   id: 'current',
   status: 'LATEST',

@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { getAllTreatmentCount } from './db-operations/queries/get-total-treatments.query';
 
 const inputSchema = z.object({
@@ -18,4 +20,4 @@ const handler = async ({ ctx, input }: Params) => {
   return { status: 'SUCCESS' as const, data: result };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

@@ -1,4 +1,3 @@
-import type { DayOffType } from '@/components/AddOffDay';
 import type { StaffType } from '@repo/domain/db';
 import {
   assignedServicesSchema,
@@ -10,6 +9,9 @@ import { defineStepper } from '@repo/ui/components';
 import { ClockAlert, RefreshCcwDot, Stethoscope, UserPen } from 'lucide-react';
 import type React from 'react';
 import { createContext, useContextSelector } from 'use-context-selector';
+
+import type { DayOffType } from '@/components/AddOffDay';
+
 import type { AdditionalDayOffType, AllFormsType } from '../../__types';
 
 export const STAFF_FORMS = [
@@ -45,32 +47,30 @@ export const createStaffFormStepper = (isDoctor?: boolean) => {
     : staffInfoSchema.omit({ specialistId: true });
 
   return defineStepper(
-    ...[
-      {
-        id: 'staffInfo',
-        label: 'Staff Info',
-        schema: staffSchema,
-        icon: <UserPen />,
-      },
-      {
-        id: 'assignedServices',
-        label: 'Assigned Services',
-        schema: assignedServicesSchema,
-        icon: <Stethoscope />,
-      },
-      {
-        id: 'workingHours',
-        label: 'Working Hours',
-        schema: workingHoursSchema,
-        icon: <RefreshCcwDot />,
-      },
-      {
-        id: 'dayOffs',
-        label: 'Days Off',
-        schema: dayOffsSchema,
-        icon: <ClockAlert />,
-      },
-    ],
+    {
+      id: 'staffInfo',
+      label: 'Staff Info',
+      schema: staffSchema,
+      icon: <UserPen />,
+    },
+    {
+      id: 'assignedServices',
+      label: 'Assigned Services',
+      schema: assignedServicesSchema,
+      icon: <Stethoscope />,
+    },
+    {
+      id: 'workingHours',
+      label: 'Working Hours',
+      schema: workingHoursSchema,
+      icon: <RefreshCcwDot />,
+    },
+    {
+      id: 'dayOffs',
+      label: 'Days Off',
+      schema: dayOffsSchema,
+      icon: <ClockAlert />,
+    },
   );
 };
 
@@ -88,9 +88,9 @@ export type CreateStaffContextType = {
   formValues?: AllFormsType;
   setFormValues: React.Dispatch<React.SetStateAction<AllFormsType>>;
 };
-export const CreateStaffContext = createContext<CreateStaffContextType | null>(
-  null,
-);
+
+export const CreateStaffContext =
+  createContext<Partial<CreateStaffContextType> | null>(null);
 
 export const useCurrentTab = () => {
   return useContextSelector(

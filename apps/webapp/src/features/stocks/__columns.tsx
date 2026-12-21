@@ -1,17 +1,15 @@
 'use client';
 
-import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
-import { cn } from '@/lib/utils';
-import type { StockStatus } from '@repo/schemas';
 import { Button, Checkbox } from '@repo/ui/components';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Building2 } from 'lucide-react';
-import type React from 'react';
+
+import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
+
 import {
   calculateStockOrderLineTotal,
   formatStockCategoryLabel,
   formatStockCurrency,
-  formatStockStatusLabel,
   formatWholeStockCurrency,
   getStockAssetValue,
 } from './__helpers';
@@ -20,35 +18,10 @@ import type {
   StockColumnsOptions,
   StockOrderItemColumnType,
 } from './__types';
+import StockStatusText from './StockStatusText';
 
 const sortableHeaderClassName =
   'h-auto gap-1 p-0 text-xs uppercase text-slate-500 hover:bg-transparent hover:text-foreground';
-
-const STOCK_STATUS_TEXT_CLASS: Record<StockStatus, string> = {
-  IN_STOCK: 'text-teal-600',
-  LOW_STOCK: 'text-amber-600',
-  OUT_OF_STOCK: 'text-[#d45256]',
-};
-
-const STOCK_STATUS_DOT_CLASS: Record<StockStatus, string> = {
-  IN_STOCK: 'bg-[#10c4c5]',
-  LOW_STOCK: 'bg-[#ee9c30]',
-  OUT_OF_STOCK: 'bg-[#e36769]',
-};
-
-const StockStatusText: React.FC<{ status: StockStatus }> = ({ status }) => (
-  <span
-    className={cn(
-      'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide',
-      STOCK_STATUS_TEXT_CLASS[status],
-    )}
-  >
-    <span
-      className={cn('size-1.5 rounded-[2px]', STOCK_STATUS_DOT_CLASS[status])}
-    />
-    {formatStockStatusLabel(status)}
-  </span>
-);
 
 export const getStockColumns = ({
   enableSelection = false,

@@ -1,5 +1,7 @@
-import * as errors from '@/server/common/errors';
 import type { AssetDetails } from '@repo/schemas';
+
+import * as errors from '@/server/common/errors';
+
 import type { Access } from '../queries/get-access.query';
 
 export async function createAsset(
@@ -30,6 +32,8 @@ export async function updateAsset(
     .where('id', '=', id)
     .returning('id')
     .executeTakeFirst();
+
   if (!row) throw errors.notFound('Account');
+
   return row;
 }

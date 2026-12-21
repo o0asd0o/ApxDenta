@@ -1,6 +1,4 @@
-import { cn } from '@/lib/utils';
 import {
-  Button,
   Sheet,
   SheetContent,
   SheetFooter,
@@ -8,20 +6,20 @@ import {
   SheetOverlay,
   SheetPortal,
   SheetTitle,
-  SheetTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
 } from '@repo/ui/components';
 import { useIsMobile } from '@repo/ui/hooks/use-mobile';
 import React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import {
   DIALOG_DRAWER_CONTENT_CLASS,
   DIALOG_DRAWER_FOOTER_CLASS,
   DIALOG_DRAWER_HEADER_CLASS,
 } from '../dialog-drawer-styles';
-import { useCurrentIndex, useCurrentIndexAction } from './StackProvider';
 import { getStackTranslation } from './__helpers';
+import StackDialogDrawerTrigger from './StackDialogDrawerTrigger';
+import { useCurrentIndex, useCurrentIndexAction } from './StackProvider';
 
 type Props = {
   className?: string;
@@ -62,7 +60,7 @@ export const StackDialogDrawer: React.FC<Props> = ({
   const currentIndex = useCurrentIndex();
   const setIndex = useCurrentIndexAction('set');
   const decrementIndex = useCurrentIndexAction('decrement');
-  const Comp = typeof onSubmit === 'function' ? 'form' : 'div';
+  const Comp = onSubmit ? 'form' : 'div';
 
   const isMobile = useIsMobile();
 
@@ -71,48 +69,26 @@ export const StackDialogDrawer: React.FC<Props> = ({
       open={open}
       onOpenChange={(open) => {
         if (!open && busy) return;
+
         if (!open && dismissTopOnly && currentIndex > 0)
           return decrementIndex();
         setOpen?.(open);
+
         if (!open) setIndex(0);
       }}
     >
-      {disabledTooltip && (
-        <Tooltip>
-          <TooltipTrigger>
-            <SheetTrigger asChild>
-              <Button
-                variant="primary"
-                disabled
-                className={cn(className, 'cursor-not-allowed')}
-              >
-                <span className="hidden sm:inline">{actionText || 'Open'}</span>
-                <span className="sm:hidden inline">{mobileIcon}</span>
-              </Button>
-            </SheetTrigger>
-          </TooltipTrigger>
-          <TooltipContent
-            side="top"
-            align="center"
-            className="bg-red-500 text-shadow-gray-800 [&>span>svg]:bg-red-500 [&>span>svg]:fill-red-500"
-          >
-            {disabledTooltip}
-          </TooltipContent>
-        </Tooltip>
-      )}
-      {!disabledTooltip && typeof actionText !== 'undefined' && (
-        <SheetTrigger asChild>
-          <Button variant="primary" className={className}>
-            <span className="hidden sm:inline">{actionText || 'Open'}</span>
-            <span className="sm:hidden inline">{mobileIcon}</span>
-          </Button>
-        </SheetTrigger>
-      )}
+      <StackDialogDrawerTrigger
+        className={className}
+        actionText={actionText}
+        disabledTooltip={disabledTooltip}
+        mobileIcon={mobileIcon}
+      />
       <SheetPortal>
         <SheetOverlay />
       </SheetPortal>
       {stacks.map((stack, index) => {
         if (index > currentIndex) return null;
+
         const content = (
           <SheetContent
             side={index !== 0 ? 'none' : undefined}
@@ -172,8 +148,9 @@ export const StackDialogDrawer: React.FC<Props> = ({
             )}
           </SheetContent>
         );
+
         if (!dismissTopOnly || index === 0) return content;
-        // Give independently dismissible drawers their own Radix title and focus scope.
+
         return (
           <Sheet
             key={stack.id}
@@ -182,7 +159,6 @@ export const StackDialogDrawer: React.FC<Props> = ({
               if (!next && !busy) decrementIndex();
             }}
           >
-            {/* Radix scopes scroll to the overlay's own Sheet. Keep the parent backdrop visible. */}
             <SheetPortal>
               <SheetOverlay className="bg-transparent" />
             </SheetPortal>
@@ -193,3 +169,5 @@ export const StackDialogDrawer: React.FC<Props> = ({
     </Sheet>
   );
 };
+
+export default StackDialogDrawer;

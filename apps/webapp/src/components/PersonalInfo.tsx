@@ -1,12 +1,13 @@
 import { Avatar, AvatarFallback, AvatarImage } from '@repo/ui/components';
 import React from 'react';
 
-interface Props {
+type Props = {
   name: string;
   role?: string;
   id: string;
   profile: string;
-}
+};
+
 export const PersonalInfo: React.FC<Props> = ({ name, role, profile }) => {
   const splitted = name.split(' ');
 
@@ -32,3 +33,5 @@ export const PersonalInfo: React.FC<Props> = ({ name, role, profile }) => {
     </div>
   );
 };
+
+export default PersonalInfo;

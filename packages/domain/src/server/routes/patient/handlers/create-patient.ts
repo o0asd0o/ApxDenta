@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { createPatient } from './db-operations/commands/create-patient.command';
 
 const inputSchema = z.object({
@@ -51,4 +53,4 @@ const handler = async ({ input, ctx }: CreatePatientParams) => {
   return { status: 'SUCCESS' as const, id: created.id };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

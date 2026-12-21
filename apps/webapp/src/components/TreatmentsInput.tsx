@@ -1,11 +1,13 @@
-import { useTRPC } from '@/lib/trpc';
 import type { TreatmentVisitType } from '@repo/domain/db';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { Combobox } from './Combobox';
 
 type Props = {
-  onChange: (value: any) => void;
+  onChange: (value: string) => void;
   value: string;
   placeholder?: string;
   type?: TreatmentVisitType;
@@ -13,6 +15,7 @@ type Props = {
 
 const TreatmentsInput: React.FC<Props> = (props) => {
   const trpc = useTRPC();
+
   const { data: treatments } = useQuery(
     trpc.treatments.getAllTreatments.queryOptions({
       status: 'ACTIVE',

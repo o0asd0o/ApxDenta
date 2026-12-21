@@ -1,12 +1,17 @@
 import { Armchair, Drill, Microscope, Pill } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
+
 import { assetFileUrl } from './asset-file-url';
 
-export function AssetThumbnail({
-  url,
-  category,
-}: { url?: string | null; category?: string }) {
+type Props = {
+  url?: string | null;
+  category?: string;
+};
+
+export const AssetThumbnail: React.FC<Props> = ({ url, category }) => {
   const [failed, setFailed] = useState<string>();
+
   const Icon =
     category === 'MAIN_EQUIPMENT'
       ? Armchair
@@ -15,6 +20,7 @@ export function AssetThumbnail({
         : category === 'DIAGNOSTIC_EQUIPMENT'
           ? Microscope
           : Pill;
+
   return (
     <span
       aria-hidden
@@ -33,4 +39,6 @@ export function AssetThumbnail({
       )}
     </span>
   );
-}
+};
+
+export default AssetThumbnail;

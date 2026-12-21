@@ -1,16 +1,24 @@
 import { Button, V2 } from '@repo/ui/components';
 import { useNavigate } from '@tanstack/react-router';
 import { EditIcon, Eye, MoreVertical, Trash2 } from 'lucide-react';
+import type React from 'react';
+
 import {
   useDeletePatientAction,
   useUpdatePatientAction,
 } from './__common/context/context';
 import type { PatientColumnType } from './__types';
 
-export const RenderPatientActions = (actions: {
+type Props = {
   patientId: string;
   name: string;
   original: PatientColumnType;
+};
+
+export const RenderPatientActions: React.FC<Props> = ({
+  patientId,
+  name,
+  original,
 }) => {
   const navigate = useNavigate();
   const onShowUpdateModal = useUpdatePatientAction();
@@ -33,7 +41,7 @@ export const RenderPatientActions = (actions: {
               onClick={() =>
                 navigate({
                   to: '/patients/$patientId',
-                  params: { patientId: actions.patientId },
+                  params: { patientId },
                 })
               }
             >
@@ -42,8 +50,8 @@ export const RenderPatientActions = (actions: {
             <V2.DropdownMenuItem
               onClick={() =>
                 onShowUpdateModal({
-                  patientId: actions.patientId,
-                  name: actions.name,
+                  patientId,
+                  name,
                 })
               }
             >
@@ -55,9 +63,9 @@ export const RenderPatientActions = (actions: {
             <V2.DropdownMenuItem
               onClick={() =>
                 onShowDeleteModal({
-                  id: actions.patientId,
-                  name: actions.name,
-                  avatar: actions.original.avatar?.url || null,
+                  id: patientId,
+                  name,
+                  avatar: original.avatar?.url || null,
                 })
               }
             >
@@ -73,3 +81,5 @@ export const RenderPatientActions = (actions: {
     </div>
   );
 };
+
+export default RenderPatientActions;

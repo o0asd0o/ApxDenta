@@ -1,6 +1,8 @@
-import type { HandlerType } from '@/server/types';
 import { peripheralSetFiltersSchema } from '@repo/schemas';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { getManagedPeripheralSets } from './db-operations/queries/get-managed-peripheral-sets.query';
 
 const inputSchema = peripheralSetFiltersSchema.extend({
@@ -25,4 +27,4 @@ const handler = async (params: GetManagedPeripheralSetsParams) => {
   };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

@@ -2,6 +2,7 @@ export const UNLINKED_ACCOUNT_VALUE = '__unlinked__';
 
 export function formatPhpAmount(amount: number) {
   const hasCents = Math.abs(amount % 1) > 1e-6;
+
   return new Intl.NumberFormat('en-PH', {
     style: 'currency',
     currency: 'PHP',

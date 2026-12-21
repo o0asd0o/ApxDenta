@@ -1,8 +1,3 @@
-import Tooth from '@/assets/tooth';
-import MedicalComponentSeeder from '@/components/@seeders/MedicalComponentSeeder';
-import NumberButtonInput from '@/components/NumberButtonInput';
-import { useCurrentIndexAction } from '@/components/dialog/stacked/StackProvider';
-import { cn } from '@/lib/utils';
 import type { TreatmentFormType } from '@repo/schemas';
 import {
   Button,
@@ -17,17 +12,22 @@ import {
   RadioCardItem,
   Textarea,
 } from '@repo/ui/components';
-import { Plus, Trash2, Wrench } from 'lucide-react';
+import { Plus, Wrench } from 'lucide-react';
 import React from 'react';
 import { type UseFormReturn, useFieldArray } from 'react-hook-form';
-import FreeDiscount from '../../components/FreeDiscount';
-import MedicalComponentSelector from '../../components/MedicalComponentSelector';
+
+import Tooth from '@/assets/tooth';
+import MedicalComponentSeeder from '@/components/@seeders/MedicalComponentSeeder';
+import { useCurrentIndexAction } from '@/components/dialog/stacked/StackProvider';
+
 import MultipleVisitTrigger from '../../components/MultipleVisitTrigger';
 import PriceAndDuration from '../../components/PriceAndDuration';
+import TreatmentComponentRow from './TreatmentComponentRow';
 
 type Props = {
   form: UseFormReturn<TreatmentFormType>;
 };
+
 const TreatmentBaseForm: React.FC<Props> = ({ form }) => {
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -116,6 +116,7 @@ const TreatmentBaseForm: React.FC<Props> = ({ form }) => {
                       if (e.target.value.length > 300) {
                         e.target.value = e.target.value.slice(0, 300);
                       }
+
                       field.onChange(e);
                     }}
                   />
@@ -155,107 +156,13 @@ const TreatmentBaseForm: React.FC<Props> = ({ form }) => {
               </div>
               <div className="flex flex-col gap-4">
                 {fields.map((field, index) => (
-                  <div
+                  <TreatmentComponentRow
                     key={field.id}
-                    className="flex gap-3 items-center border-b border-accent pb-4"
-                  >
-                    <div className="flex gap-3 flex-col w-full">
-                      <div className="flex justify-between gap-3 xs:flex-row flex-col w-full">
-                        <div className="flex flex-col gap-3 w-full">
-                          <FormField
-                            control={form.control}
-                            name={`components.${index}.id`}
-                            render={({ field }) => (
-                              <FormItem className="flex flex-col">
-                                <FormControl>
-                                  <MedicalComponentSelector
-                                    value={field.value as string}
-                                    onChange={field.onChange}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        <div className="flex gap-3 items-center">
-                          <FormField
-                            control={form.control}
-                            name={`components.${index}.quantity`}
-                            render={({ field }) => (
-                              <FormItem className="flex flex-col w-full">
-                                <FormControl>
-                                  <NumberButtonInput
-                                    value={field.value}
-                                    onChange={field.onChange}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            className={cn(
-                              'size-8 p-1.5 hover:bg-red-50 hidden xs:inline-flex',
-                              fields.length === 1 && 'invisible',
-                            )}
-                            aria-label="Remove component"
-                            onClick={() => remove(index)}
-                          >
-                            <Trash2 className="text-red-600" />
-                          </Button>
-                        </div>
-                      </div>
-                      <div>
-                        <FormField
-                          control={form.control}
-                          name={`components.${index}.free`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormControl>
-                                <FreeDiscount
-                                  value={{
-                                    type: field.value
-                                      ? 'TOTALLY_FREE'
-                                      : 'FREE_UP_TO',
-                                    amount: 0, // field.value,
-                                  }}
-                                  onChange={(value) => {
-                                    field.onChange(
-                                      value.type === 'TOTALLY_FREE',
-                                    );
-                                    form.setValue(
-                                      `components.${index}.freeUpTo`,
-                                      value.amount || 0,
-                                    );
-                                  }}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex xs:hidden">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        className={cn(
-                          'size-8 p-1.5 hover:bg-red-50',
-                          fields.length === 1 && 'invisible',
-                        )}
-                        aria-label="Remove component"
-                        onClick={() => remove(index)}
-                      >
-                        <Trash2 className="text-red-600" />
-                      </Button>
-                    </div>
-                  </div>
+                    form={form}
+                    index={index}
+                    canRemove={fields.length > 1}
+                    onRemove={() => remove(index)}
+                  />
                 ))}
                 <div>
                   <Button

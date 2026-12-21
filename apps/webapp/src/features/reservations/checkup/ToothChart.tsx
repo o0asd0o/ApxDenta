@@ -1,73 +1,35 @@
+import React, { useState } from 'react';
+
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@repo/ui/components';
-import { useState } from 'react';
+
+import { toothNames } from './__helpers';
+import type { CheckupData, Draft } from './__types';
+import { crowns, grooves, teeth } from './toothChartGeometry';
+import { ToothChartLegend } from './ToothChartLegend';
+import { ToothChartPopover } from './ToothChartPopover';
 import { ToothEditor } from './ToothEditor';
 import { ToothHistory } from './ToothHistory';
-import { toothNames } from './__helpers';
-import type { StepProps } from './__types';
 
-// Offset from the midline, depth, crown rotation and width. Mirror each quadrant in FDI order.
-const quadrant = [
-  [14, 35, 7, 27],
-  [41, 42, 21, 25],
-  [65, 56, 41, 26],
-  [83, 78, 60, 27],
-  [95, 104, 74, 28],
-  [102, 133, 82, 31],
-  [105, 165, 87, 32],
-  [105, 197, 90, 31],
-];
-const teeth = [1, 2, 4, 3].flatMap((q) =>
-  quadrant.map(([offset, y, angle, width], i) => {
-    const side = q === 1 || q === 4 ? -1 : 1;
-    const lower = q > 2;
-    const rotation = lower ? 180 - side * angle : side * angle;
-    return {
-      number: q * 10 + i + 1,
-      index: i,
-      width,
-      rotation,
-      x: 160 + side * offset,
-      y: lower ? 430 - y : y,
-    };
-  }),
-);
+type Props = {
+  data: CheckupData;
+  draft: Draft;
+  update: (changes: Partial<Draft>, timing?: 'blur') => void;
+  readOnly?: boolean;
+};
 
-const crowns = [
-  'M4 4 Q15 0 26 4 C30 8 24 21 20 25 Q15 30 10 25 C6 21 0 8 4 4Z',
-  'M3 9 Q4 3 14 2 Q25 2 27 9 L24 21 Q21 27 15 28 Q8 27 6 21Z',
-  'M3 10 Q3 1 14 3 Q25 0 27 10 C30 18 24 29 15 27 Q4 29 3 19Z',
-  'M2 10 C1 4 8 0 15 3 C23 0 29 4 28 12 Q30 19 26 24 Q21 29 15 27 Q7 30 3 23 Q0 18 2 10Z',
-];
-const grooves = [
-  'M6 7 Q15 4 24 7 M9 12 Q15 9 21 12',
-  'M7 9 L15 6 L23 9 M9 17 L15 13 L21 17 M15 13 V22',
-  'M7 11 Q15 16 23 11 M8 20 L15 14 L22 20',
-  'M6 9 L12 14 L9 22 M12 14 L19 15 L24 9 M19 15 L22 22 M15 5 L15 14',
-];
-
-export function ToothChart({
+const ToothChart: React.FC<Props> = ({
   data,
   draft,
   update,
   readOnly = false,
-}: StepProps & { readOnly?: boolean }) {
+}) => {
   const mobile = useIsMobile();
-  const Root = mobile ? Dialog : Popover;
-  const Trigger = mobile ? DialogTrigger : PopoverTrigger;
   const [history, setHistory] = useState<number>();
   const [active, setActive] = useState<number>();
   const services = draft.medicalServices;
   const edits = draft.toothEdits ?? [];
+
   return (
     <>
       <fieldset
@@ -81,17 +43,22 @@ export function ToothChart({
       >
         {teeth.map(({ number, index, x, y, width, rotation }) => {
           const saved = services.find((s) => s.toothNumber === number);
+
           const edit = !readOnly
             ? edits.find((s) => s.toothNumber === number)
             : undefined;
+
           const otherEdits = () =>
             edits.filter((s) => s.toothNumber !== number);
+
           const previous =
             !readOnly &&
             data.toothHistory.some(
               (f) => f.toothNumber === number && f.status === 'DONE',
             );
-          const shape = index < 2 ? 0 : index === 2 ? 1 : index < 5 ? 2 : 3;
+
+          const toothType = index < 2 ? 0 : index === 2 ? 1 : index < 5 ? 2 : 3;
+
           const editor = (
             <ToothEditor
               data={data}
@@ -115,6 +82,7 @@ export function ToothChart({
               }}
             />
           );
+
           const trigger = (
             <button
               type="button"
@@ -151,9 +119,9 @@ export function ToothChart({
                       : previous && 'fill-primary-200 stroke-primary',
                 )}
               >
-                <path d={crowns[shape]} strokeWidth="1.15" />
+                <path d={crowns[toothType]} strokeWidth="1.15" />
                 <path
-                  d={grooves[shape]}
+                  d={grooves[toothType]}
                   fill="none"
                   strokeLinecap="round"
                   opacity=".7"
@@ -161,77 +129,31 @@ export function ToothChart({
               </svg>
             </button>
           );
+
           if (readOnly) return trigger;
+
           return (
-            <Root
+            <ToothChartPopover
               key={number}
-              modal
+              mobile={mobile}
+              number={number}
+              x={x}
               open={active === number}
+              trigger={trigger}
+              editor={editor}
               onOpenChange={(open) => {
                 if (open && previous && !saved && !edit) setHistory(number);
                 else setActive(open ? number : undefined);
               }}
-            >
-              <Trigger asChild>{trigger}</Trigger>
-              {mobile ? (
-                <DialogContent
-                  className="max-h-[90dvh] max-w-[min(22rem,calc(100vw-2rem))] overflow-y-auto p-4 [&>button]:top-2"
-                  aria-describedby={undefined}
-                >
-                  <DialogTitle className="sr-only">
-                    Edit tooth {number}
-                  </DialogTitle>
-                  {editor}
-                </DialogContent>
-              ) : (
-                <PopoverContent
-                  side={x < 160 ? 'right' : 'left'}
-                  collisionPadding={{
-                    top: 18,
-                    bottom: 110,
-                    left: 14,
-                    right: 14,
-                  }}
-                  className="w-60 max-h-[calc(100dvh-135px)] overflow-y-auto max-w-[calc(100vw-32px)] rounded-xl bg-white p-3 shadow-[0_6px_18px_rgb(15_23_42/0.15),0_0_0_100vmax_rgb(15_23_42/0.08)]"
-                >
-                  {editor}
-                </PopoverContent>
-              )}
-            </Root>
+            />
           );
         })}
       </fieldset>
-      {!readOnly && edits.length > 0 && (
-        <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-          Unfinished edits
-          {edits.map(({ toothNumber }) => (
-            <button
-              key={toothNumber}
-              type="button"
-              className="text-primary underline"
-              onClick={() => setActive(toothNumber)}
-            >
-              Tooth {toothNumber}
-            </button>
-          ))}
-        </div>
-      )}
-      <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-xs max-sm:text-[11px] max-sm:gap-x-2 text-gray-600">
-        <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-red-500" />
-          Recent findings
-        </span>
-        {!readOnly && (
-          <span className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-sm bg-primary" />
-            Previously treated
-          </span>
-        )}
-        <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-yellow-400" />
-          Recommended
-        </span>
-      </div>
+      <ToothChartLegend
+        edits={edits}
+        readOnly={readOnly}
+        onSelect={(toothNumber) => setActive(toothNumber)}
+      />
       {history && (
         <ToothHistory
           data={data}
@@ -245,4 +167,8 @@ export function ToothChart({
       )}
     </>
   );
-}
+};
+
+export { ToothChart };
+
+export default ToothChart;

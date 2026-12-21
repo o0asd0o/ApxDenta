@@ -11,6 +11,7 @@ export type Account = Pick<
   | 'icon'
   | 'isActive'
 >;
+
 export type AccountPanel =
   | { kind: 'form'; account?: Account }
   | { kind: 'detail'; id: string }

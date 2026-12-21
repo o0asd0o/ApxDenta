@@ -1,6 +1,7 @@
+import { jsonArrayFrom } from 'kysely/helpers/postgres';
+
 import type { DatabaseInstance } from '@/db';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
-import { jsonArrayFrom } from 'kysely/helpers/postgres';
 
 type GetTreatmentReviewsParams = {
   treatmentId: string;

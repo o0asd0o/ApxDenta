@@ -1,5 +1,7 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
+
 import { duplicateTreatment } from './db-operations/commands/duplicate-treatment.command';
 
 const inputSchema = z.object({
@@ -14,4 +16,4 @@ const handler = async ({ input, ctx }: DuplicateTreatmentParams) => {
   return { status: 'SUCCESS' as const, id: duplicated.id };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

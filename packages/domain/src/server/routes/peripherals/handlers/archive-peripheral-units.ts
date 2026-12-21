@@ -1,7 +1,9 @@
+import { peripheralUnitArchiveManySchema } from '@repo/schemas';
+import type { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { peripheralUnitArchiveManySchema } from '@repo/schemas';
-import { z } from 'zod';
+
 import { archivePeripheralUnits } from './db-operations/commands/archive-peripheral-unit.command';
 
 const inputSchema = peripheralUnitArchiveManySchema;
@@ -26,9 +28,10 @@ const handler = async ({ ctx, input }: ArchivePeripheralUnitsParams) => {
     if (error instanceof Error && 'code' in error) {
       throw error;
     }
+
     console.error('Error archiving peripheral units:', error);
     throw errors.serverError('Failed to archive peripheral units');
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

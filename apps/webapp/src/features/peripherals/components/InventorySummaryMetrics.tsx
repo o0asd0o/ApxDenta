@@ -1,17 +1,25 @@
+import { useQuery } from '@tanstack/react-query';
+import type React from 'react';
+
 import { AssetSummary } from '@/components/inventory/AssetSummary';
 import { useTRPC } from '@/lib/trpc';
-import { useQuery } from '@tanstack/react-query';
+
 import { formatAssetValue } from '../__helpers';
 import type { PeripheralInventoryFilterType } from '../__types';
 
-export default function InventorySummaryMetrics({
-  filters,
-}: { filters: PeripheralInventoryFilterType }) {
+type Props = {
+  filters: PeripheralInventoryFilterType;
+};
+
+const InventorySummaryMetrics: React.FC<Props> = ({ filters }) => {
   const trpc = useTRPC();
+
   const { data, isLoading, isError } = useQuery(
     trpc.peripherals.getPeripheralProductSummary.queryOptions(filters),
   );
+
   const summary = data?.data;
+
   return (
     <AssetSummary
       value={formatAssetValue(summary?.totalAssetValue ?? 0)}
@@ -37,4 +45,6 @@ export default function InventorySummaryMetrics({
       ]}
     />
   );
-}
+};
+
+export default InventorySummaryMetrics;

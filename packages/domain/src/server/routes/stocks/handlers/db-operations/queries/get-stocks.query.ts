@@ -1,6 +1,8 @@
-import { executeWithOffsetPagination } from '@/server/utils/pagination';
 import { sql } from 'kysely';
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
+
+import { executeWithOffsetPagination } from '@/server/utils/pagination';
+
 import type { GetStocksParams } from '../../get-stocks';
 
 export const getStocks = async ({ ctx, input }: GetStocksParams) => {
@@ -65,6 +67,7 @@ export const getStocks = async ({ ctx, input }: GetStocksParams) => {
   }
 
   const sort = input.orderBy;
+
   if (sort?.field === 'assetValue') {
     query = query.orderBy(
       sql`"Stock"."quantity" * "Stock"."unitPrice"`,
@@ -88,6 +91,7 @@ export const getStocks = async ({ ctx, input }: GetStocksParams) => {
   } else {
     query = query.orderBy('Stock.createdAt', 'desc');
   }
+
   query = query.orderBy('Stock.id');
 
   return executeWithOffsetPagination(query, {

@@ -1,5 +1,6 @@
-import type { DatabaseInstance } from '@/db';
 import { jsonArrayFrom } from 'kysely/helpers/postgres';
+
+import type { DatabaseInstance } from '@/db';
 
 export const getStaffWorkingHours = async (
   db: DatabaseInstance,

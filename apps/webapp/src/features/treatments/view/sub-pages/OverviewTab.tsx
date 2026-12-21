@@ -1,4 +1,3 @@
-import Tooth from '@/assets/tooth';
 import {
   Badge,
   Card,
@@ -8,6 +7,9 @@ import {
 } from '@repo/ui/components';
 import { ClipboardList, Package } from 'lucide-react';
 import React from 'react';
+
+import Tooth from '@/assets/tooth';
+
 import type { TreatmentComponents } from '../__types';
 
 type Props = {
@@ -23,7 +25,6 @@ type Props = {
 const OverviewTab: React.FC<Props> = ({ treatment }) => {
   return (
     <div className="space-y-6">
-      {/* Description */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -38,7 +39,6 @@ const OverviewTab: React.FC<Props> = ({ treatment }) => {
         </CardContent>
       </Card>
 
-      {/* Components */}
       {treatment.components && treatment.components.length > 0 && (
         <Card>
           <CardHeader>
@@ -82,7 +82,6 @@ const OverviewTab: React.FC<Props> = ({ treatment }) => {
         </Card>
       )}
 
-      {/* Price Breakdown */}
       <Card>
         <CardHeader>
           <CardTitle>Price Breakdown</CardTitle>

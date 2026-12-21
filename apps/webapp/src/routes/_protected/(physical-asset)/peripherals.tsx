@@ -1,6 +1,7 @@
-import LoadingCard from '@/components/LoaderCard';
 import { createFileRoute } from '@tanstack/react-router';
 import { lazy } from 'react';
+
+import LoadingCard from '@/components/LoaderCard';
 
 export const Route = createFileRoute(
   '/_protected/(physical-asset)/peripherals',

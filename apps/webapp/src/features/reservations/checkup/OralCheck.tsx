@@ -1,11 +1,9 @@
 import { oralCheckSchema } from '@repo/schemas';
-import {
-  RadioCardGroup,
-  RadioCardIndicator,
-  RadioCardItem,
-  Textarea,
-} from '@repo/ui/components';
-import type { StepProps } from './__types';
+import { Textarea } from '@repo/ui/components';
+import React from 'react';
+
+import type { CheckupData, Draft } from './__types';
+import { OralCheckChoices } from './OralCheckChoices';
 
 const findings = [
   ['occlusi', 'Occlusion'],
@@ -13,59 +11,23 @@ const findings = [
   ['torusMandibularis', 'Torus mandibularis'],
   ['palatum', 'Palatum'],
 ] as const;
+
 const details = [
   ['diastema', 'hasDiastema', 'Diastema', 'Explain where and how wide'],
   ['anomalous', 'hasAnomaly', 'Anomalous teeth', 'Describe the affected teeth'],
 ] as const;
-const labels: Record<string, string> = {
-  NORMAL: 'Normal bite',
-  CROSS: 'Cross bite',
-  STEEP: 'Steep bite',
-  LEFT: 'Left side',
-  RIGHT: 'Right side',
-  BOTH: 'Both sides',
+
+type Props = {
+  data: CheckupData;
+  draft: Draft;
+  update: (changes: Partial<Draft>, timing?: 'blur') => void;
 };
 
-function Choices({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: readonly string[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 font-semibold">{label}</legend>
-      <RadioCardGroup
-        aria-label={label}
-        value={value}
-        onValueChange={onChange}
-        className={options.length % 2 ? 'grid-cols-3' : 'grid-cols-2'}
-      >
-        {options.map((option) => (
-          <RadioCardItem
-            key={option}
-            value={option}
-            className="flex items-center gap-1.5 text-xs cursor-pointer data-[state=checked]:bg-primary/5 data-[state=checked]:text-primary-700"
-          >
-            <RadioCardIndicator />
-            {labels[option] ?? option[0] + option.slice(1).toLowerCase()}
-          </RadioCardItem>
-        ))}
-      </RadioCardGroup>
-    </fieldset>
-  );
-}
-
-export function OralCheck({ draft, update }: StepProps) {
+const OralCheck: React.FC<Props> = ({ draft, update }) => {
   return (
     <>
       {findings.map(([key, label]) => (
-        <Choices
+        <OralCheckChoices
           key={key}
           label={label}
           options={oralCheckSchema.shape[key].options}
@@ -75,7 +37,7 @@ export function OralCheck({ draft, update }: StepProps) {
       ))}
       {details.map(([key, flag, label, placeholder]) => (
         <div key={key} className="space-y-2">
-          <Choices
+          <OralCheckChoices
             label={label}
             options={['NO', 'YES']}
             value={draft[flag] === undefined ? '' : draft[flag] ? 'YES' : 'NO'}
@@ -117,4 +79,8 @@ export function OralCheck({ draft, update }: StepProps) {
       />
     </>
   );
-}
+};
+
+export { OralCheck };
+
+export default OralCheck;

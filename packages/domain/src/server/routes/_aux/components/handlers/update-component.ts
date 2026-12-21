@@ -1,5 +1,6 @@
-import type { HandlerType } from '@/server/types';
 import { z } from 'zod';
+
+import type { HandlerType } from '@/server/types';
 
 const inputSchema = z.object({
   id: z.string(),
@@ -30,4 +31,4 @@ const handler = async ({ input, ctx }: Params) => {
   return { status: 'SUCCESS' as const, id: updated.id };
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

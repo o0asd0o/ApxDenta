@@ -1,5 +1,6 @@
 import type { DayOff, StaffType } from '@repo/domain/db';
 import React, { useState } from 'react';
+
 import type { AllFormsType } from '../../__types';
 import { CreateStaffContext, createStaffFormStepper } from './context';
 
@@ -12,7 +13,9 @@ export const CreateStaffProvider: React.FC<Props> = ({ children, type }) => {
   const [{ useStepper, steps, utils }] = useState(
     createStaffFormStepper(type === 'DOCTOR'),
   );
+
   const [currentTab, setCurrentTab] = useState<number>(0);
+
   const [additionDayOff, setAdditionDayOff] = useState<Pick<DayOff, 'name'>[]>(
     [],
   );
@@ -24,7 +27,6 @@ export const CreateStaffProvider: React.FC<Props> = ({ children, type }) => {
   return (
     <CreateStaffContext.Provider
       value={{
-        // stepper management
         currentTab,
         setCurrentTab,
         steps,
@@ -32,11 +34,9 @@ export const CreateStaffProvider: React.FC<Props> = ({ children, type }) => {
         stepper,
         type,
 
-        // additional day off management
         additionDayOff,
         setAdditionDayOff,
 
-        // manage form values
         formValues,
         setFormValues,
       }}
@@ -45,3 +45,5 @@ export const CreateStaffProvider: React.FC<Props> = ({ children, type }) => {
     </CreateStaffContext.Provider>
   );
 };
+
+export default CreateStaffProvider;

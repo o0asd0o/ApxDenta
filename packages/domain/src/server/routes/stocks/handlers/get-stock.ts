@@ -1,6 +1,8 @@
+import { z } from 'zod';
+
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
-import { z } from 'zod';
+
 import { getStock } from './db-operations/queries/get-stock.query';
 
 const inputSchema = z.object({
@@ -34,4 +36,4 @@ const handler = async ({ ctx, input }: GetStockParams) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

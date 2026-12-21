@@ -1,7 +1,9 @@
-import type { DatabaseInstance } from '@/db/client';
 import { betterAuth, logger } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { createAuthMiddleware, organization } from 'better-auth/plugins';
+
+import type { DatabaseInstance } from '@/db/client';
+
 import { getOrganizationIdForUser } from './db-operations/organization';
 import {
   getInActiveStaffByEmail,
@@ -13,6 +15,8 @@ import { admin } from './permissions/admin';
 import { doctor } from './permissions/doctor';
 import { genStaff } from './permissions/genStaff';
 import { owner } from './permissions/owner';
+
+const SECONDS_PER_HOUR = 3600;
 
 export interface AuthOptions {
   webUrl: string;
@@ -76,7 +80,7 @@ export const createAuth: (_: AuthOptions) => ReturnType<typeof betterAuth> = ({
       updateAge: 60 * 60 * 4,
       cookieCache: {
         enabled: true,
-        maxAge: 1 * 60 * 60, // 1 hour
+        maxAge: SECONDS_PER_HOUR,
       },
     },
 
@@ -91,14 +95,14 @@ export const createAuth: (_: AuthOptions) => ReturnType<typeof betterAuth> = ({
       },
 
       sendOnSignUp: true,
-      expiresIn: 3600, // 1 hour
+      expiresIn: SECONDS_PER_HOUR,
     },
     emailAndPassword: {
       enabled: true,
       autoSignIn: true,
       minPasswordLength: 8,
       revokeSessionsOnPasswordReset: true,
-      resetPasswordTokenExpiresIn: 3600, // 1 hour
+      resetPasswordTokenExpiresIn: SECONDS_PER_HOUR,
       requireEmailVerification: true,
 
       async sendResetPassword({ user, token }) {
@@ -126,8 +130,10 @@ export const createAuth: (_: AuthOptions) => ReturnType<typeof betterAuth> = ({
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path.startsWith('/sign-in/email')) {
           const email = ctx.body.email;
+
           if (email) {
             const staff = await getInActiveStaffByEmail(db, email as string);
+
             if (staff?.id) {
               throw new APIError('UNAUTHORIZED', {
                 message:

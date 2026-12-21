@@ -1,10 +1,16 @@
+import React from 'react';
+
 import { describeService, initialDraft } from './__helpers';
 import type { CheckupData } from './__types';
 
-export function CheckupSummary({ data }: { data: CheckupData }) {
+type Props = { data: CheckupData };
+
+const CheckupSummary: React.FC<Props> = ({ data }) => {
   const saved = data.current;
+
   if (!saved) return null;
   const draft = initialDraft(data);
+
   return (
     <section className="space-y-3 text-sm break-words">
       <h3 className="font-semibold">
@@ -37,6 +43,7 @@ export function CheckupSummary({ data }: { data: CheckupData }) {
       <h3 className="font-semibold">Treatment plan</h3>
       {[...draft.medicalServices, ...draft.cosmeticServices].map((service) => {
         const { name, detail } = describeService(service, data);
+
         return (
           <div key={name + detail} className="border-t py-2">
             <strong>{name}</strong>
@@ -53,4 +60,8 @@ export function CheckupSummary({ data }: { data: CheckupData }) {
       })}
     </section>
   );
-}
+};
+
+export { CheckupSummary };
+
+export default CheckupSummary;

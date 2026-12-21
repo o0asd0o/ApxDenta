@@ -1,99 +1,30 @@
+import React from 'react';
+
 import { cn } from '@/lib/utils';
-import { Textarea } from '@repo/ui/components';
-import { Check, Clock3 } from 'lucide-react';
-import { ToothChart } from './ToothChart';
+
 import { archLabel, toothNames } from './__helpers';
-import type { Decision, StepProps } from './__types';
+import type { CheckupData, Draft } from './__types';
+import { DecisionControls } from './DecisionControls';
+import { ToothChart } from './ToothChart';
 
-const reasons = [
-  "Doesn't meet condition",
-  'Patient disagrees',
-  'Not enough time',
-];
+type Props = {
+  data: CheckupData;
+  draft: Draft;
+  update: (changes: Partial<Draft>, timing?: 'blur') => void;
+};
 
-function DecisionControls({
-  service,
-  decide,
-}: {
-  service: Decision;
-  decide: (changes: Partial<Decision>, timing?: 'blur') => void;
-}) {
-  const reason = service.unapprovedReason;
-  const other = reasons.includes(reason) ? '' : reason;
+const PlanAgreement: React.FC<Props> = ({ data, draft, update }) => {
   return (
     <>
-      <div className="grid grid-cols-2 gap-2">
-        {[true, false].map((approved) => (
-          <button
-            key={String(approved)}
-            type="button"
-            aria-pressed={service.approved === approved}
-            onClick={() =>
-              decide({ approved, unapprovedReason: approved ? '' : reason })
-            }
-            className={cn(
-              'flex items-center justify-center gap-2 cursor-pointer rounded-md border px-3 py-2 font-semibold',
-              service.approved !== approved
-                ? 'text-gray-700 hover:bg-gray-50'
-                : approved
-                  ? 'border-primary bg-primary/10 text-primary-700'
-                  : 'border-red-400 bg-red-50 text-red-700',
-            )}
-          >
-            {approved ? <Check size={15} /> : <Clock3 size={15} />}
-            {approved ? 'Approve' : 'Not now'}
-          </button>
-        ))}
-      </div>
-      {service.approved === false && (
-        <fieldset className="min-w-0 space-y-2">
-          <legend className="mb-2 font-semibold">Reason (optional)</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {reasons.map((option) => (
-              <button
-                type="button"
-                key={option}
-                aria-pressed={reason === option}
-                onClick={() =>
-                  decide({ unapprovedReason: reason === option ? '' : option })
-                }
-                className="rounded-md border px-2 py-1.5 cursor-pointer text-xs text-slate-600 aria-pressed:border-primary aria-pressed:text-primary-700 aria-pressed:bg-primary/5"
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-          <div className="block text-xs text-slate-600">
-            <span className="flex justify-between">
-              Other<span>{other.length}/200</span>
-            </span>
-            <Textarea
-              className="mt-1"
-              rows={2}
-              aria-label="Other reason"
-              maxLength={200}
-              placeholder="Type a reason"
-              value={other}
-              onChange={(e) =>
-                decide({ unapprovedReason: e.target.value }, 'blur')
-              }
-            />
-          </div>
-        </fieldset>
+      {draft.medicalServices.length > 0 && (
+        <ToothChart data={data} draft={draft} update={update} readOnly />
       )}
-    </>
-  );
-}
-
-export function PlanAgreement(props: StepProps) {
-  const { data, draft, update } = props;
-  return (
-    <>
-      {draft.medicalServices.length > 0 && <ToothChart {...props} readOnly />}
       <p className="text-gray-600">Choose a decision for each treatment.</p>
       {(['medicalServices', 'cosmeticServices'] as const).map((key) => {
         const services = draft[key];
+
         if (!services.length) return null;
+
         return (
           <section key={key} className="space-y-3">
             <h3 className="font-bold">
@@ -103,6 +34,7 @@ export function PlanAgreement(props: StepProps) {
             </h3>
             {[...new Set(services.map((s) => s.treatmentId))].map((id) => {
               const treatment = data.treatments.find((t) => t.id === id);
+
               return (
                 <div key={id} className="rounded-xl border divide-y">
                   <div className="p-3 space-y-2">
@@ -130,11 +62,13 @@ export function PlanAgreement(props: StepProps) {
                     .filter((s) => s.treatmentId === id)
                     .map((service) => {
                       const tooth = 'toothNumber' in service;
+
                       const condition =
                         tooth &&
                         data.conditions.find(
                           (c) => c.id === service.toothConditionId,
                         );
+
                       return (
                         <div
                           key={tooth ? service.toothNumber : service.rowId}
@@ -198,4 +132,8 @@ export function PlanAgreement(props: StepProps) {
       })}
     </>
   );
-}
+};
+
+export { PlanAgreement };
+
+export default PlanAgreement;

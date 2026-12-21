@@ -6,9 +6,11 @@ import {
   DialogTrigger,
   Input,
 } from '@repo/ui/components';
+import React from 'react';
+
 import { answerOptions } from '../add/forms/OralHygieneHabitsForm';
+import type { CheckupData, Draft } from './__types';
 import { HistoryList } from './HistoryList';
-import type { StepProps } from './__types';
 
 const habits = {
   lastDentalVisit: 'Last dental visit',
@@ -18,11 +20,17 @@ const habits = {
   changeToothBrushFrequency: 'Brush replacement',
 } as const;
 
-export function MedicalData({
+type Props = {
+  data: CheckupData;
+  draft: Draft;
+  update: (changes: Partial<Draft>, timing?: 'blur') => void;
+};
+
+const MedicalData: React.FC<Props> = ({
   data: { reservation },
   draft,
   update,
-}: StepProps) {
+}) => {
   return (
     <>
       <Dialog>
@@ -124,4 +132,8 @@ export function MedicalData({
       />
     </>
   );
-}
+};
+
+export { MedicalData };
+
+export default MedicalData;

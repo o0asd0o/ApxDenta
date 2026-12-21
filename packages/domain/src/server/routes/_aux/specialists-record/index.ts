@@ -1,4 +1,5 @@
 import { protectedProcedure, router } from '@/server/trpc';
+
 import * as createSpecialistRecord from './handlers/create-specialist-record';
 import * as getAllSpecialistRecords from './handlers/get-specialist-records';
 

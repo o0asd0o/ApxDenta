@@ -1,6 +1,8 @@
-import { useTRPC } from '@/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { Combobox } from './Combobox';
 
 type Props = {
@@ -8,8 +10,10 @@ type Props = {
   value: string;
   placeholder?: string;
 };
+
 const SpecialistInput: React.FC<Props> = (props) => {
   const trpc = useTRPC();
+
   const { data: specialists } = useQuery(
     trpc.specialistRecord.getAllSpecialistRecords.queryOptions(),
   );

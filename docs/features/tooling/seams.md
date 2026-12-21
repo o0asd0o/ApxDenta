@@ -8,7 +8,7 @@ Initial candidates to validate before documenting deeply:
 
 - Bun workspace and Turborepo task graph.
 - Shared TypeScript configs under `tools/tsconfig`.
-- Biome, Vitest, Lefthook, and package script conventions.
+- Oxlint, Oxfmt, Vitest, Husky + lint-staged, and package script conventions.
 
 ## Seam Entry Template
 

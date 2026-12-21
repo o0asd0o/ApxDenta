@@ -1,7 +1,5 @@
 'use client';
 
-import { DataTable } from '@/components/data-table/DataTable';
-import { useTRPC } from '@/lib/trpc';
 import {
   createStockOrderPdf,
   formatStockOrderDate,
@@ -10,20 +8,21 @@ import {
 import { Button, V2 } from '@repo/ui/components';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from '@tanstack/react-router';
-import { Building2, ChevronLeft, Download, MoreVertical } from 'lucide-react';
-import { type FC, useState } from 'react';
+import { ChevronLeft, Download, MoreVertical } from 'lucide-react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
-import { getStockOrderItemColumns } from '../../__columns';
-import {
-  calculateStockOrderTotals,
-  formatStockCurrency,
-} from '../../__helpers';
+
+import { useTRPC } from '@/lib/trpc';
+
+import { calculateStockOrderTotals } from '../../__helpers';
+import ReviewStockOrderArticle from './ReviewStockOrderArticle';
 import { SendStockOrderDialog } from './SendStockOrderDialog';
 
-const ReviewStockOrder: FC = () => {
+const ReviewStockOrder: React.FC = () => {
   const [downloading, setDownloading] = useState(false);
   const trpc = useTRPC();
   const queryClient = useQueryClient();
+
   const { orderId } = useParams({
     from: '/_protected/(physical-asset)/stocks/orders/$orderId',
   });
@@ -34,8 +33,8 @@ const ReviewStockOrder: FC = () => {
 
   const order = orderData?.data;
 
-  const refreshOrders = () =>
-    Promise.all([
+  const refreshOrders = async () => {
+    await Promise.all([
       queryClient.invalidateQueries({
         queryKey: trpc.stocks.getStockOrder.queryKey({ id: orderId }),
       }),
@@ -44,6 +43,7 @@ const ReviewStockOrder: FC = () => {
         refetchType: 'all',
       }),
     ]);
+  };
 
   const markSentMutation = useMutation(
     trpc.stocks.markStockOrderSent.mutationOptions({
@@ -90,8 +90,10 @@ const ReviewStockOrder: FC = () => {
   const vendor = order.vendor;
   const date = formatStockOrderDate(order.createdAt);
   const status = formatStockOrderStatus(order);
+
   const download = async () => {
     setDownloading(true);
+
     try {
       const pdf = await createStockOrderPdf(order);
       await pdf.download(`${order.orderNumber}.pdf`);
@@ -101,7 +103,9 @@ const ReviewStockOrder: FC = () => {
       setDownloading(false);
     }
   };
+
   const pending = markSentMutation.isPending || cancelMutation.isPending;
+
   return (
     <div className="mx-auto flex w-full max-w-[940px] flex-col gap-7 px-5 py-8 sm:px-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
@@ -166,51 +170,17 @@ const ReviewStockOrder: FC = () => {
           )}
         </div>
       </header>
-      <div className="min-w-0 rounded-lg bg-[#f3f5f7] p-3 sm:p-10">
-        <article className="min-w-0 space-y-6 rounded-md border bg-white p-4 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="break-all text-xl font-semibold sm:text-2xl">
-              #{order.orderNumber}
-            </h2>
-            <span className="text-sm text-muted-foreground">{status}</span>
-          </div>
-          <div className="flex flex-wrap items-end justify-between gap-4 text-sm text-muted-foreground">
-            <div className="min-w-0 space-y-1 break-words">
-              <p className="flex items-center gap-2 font-semibold text-foreground">
-                <Building2 className="size-4 text-grayish-blue" />
-                {vendor?.name}
-              </p>
-              <p>{vendor?.contactPerson}</p>
-              <p>{vendor?.address}</p>
-              <p>
-                {[vendor?.contactNumber, vendor?.email]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            </div>
-            <time>{date}</time>
-          </div>
-          <div className="[&_th]:bg-white [&_th]:text-[13px] [&_th]:font-semibold [&_th]:normal-case [&_th]:text-foreground [&_thead_tr]:border-b! [&_td]:h-14 [&_td]:text-[13px] [&_td:last-child]:text-right [&_th:last-child>div]:justify-end">
-            <DataTable columns={getStockOrderItemColumns()} data={items} />
-          </div>
-          <div className="ml-auto w-full max-w-80 space-y-4 text-sm">
-            <p className="flex justify-between">
-              <span>Subtotal</span>
-              {formatStockCurrency(totals.subtotal)}
-            </p>
-            <p className="flex justify-between border-t border-dashed pt-4 text-base font-semibold">
-              <span>Total</span>
-              {formatStockCurrency(totals.subtotal)}
-            </p>
-          </div>
-          {order.note && (
-            <p className="whitespace-pre-wrap break-words border-t pt-4 text-sm">
-              {order.note}
-            </p>
-          )}
-        </article>
-      </div>
+      <ReviewStockOrderArticle
+        orderNumber={order.orderNumber}
+        status={status}
+        date={date}
+        vendor={vendor}
+        items={items}
+        subtotal={totals.subtotal}
+        note={order.note}
+      />
     </div>
   );
 };
+
 export default ReviewStockOrder;

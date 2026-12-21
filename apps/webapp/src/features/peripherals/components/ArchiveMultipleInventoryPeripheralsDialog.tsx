@@ -7,19 +7,24 @@ import {
   DialogTitle,
 } from '@repo/ui/components';
 import React from 'react';
+
 import type { PeripheralProductColumnType } from '../__types';
 
-interface ArchiveMultipleInventoryPeripheralsDialogProps {
+type Props = {
   open: boolean;
   loading: boolean;
   setOpen: (open: boolean) => void;
   onArchive: () => void;
   products?: PeripheralProductColumnType[];
-}
+};
 
-const ArchiveMultipleInventoryPeripheralsDialog: React.FC<
-  ArchiveMultipleInventoryPeripheralsDialogProps
-> = ({ open, loading, setOpen, onArchive, products }) => {
+const ArchiveMultipleInventoryPeripheralsDialog: React.FC<Props> = ({
+  open,
+  loading,
+  setOpen,
+  onArchive,
+  products,
+}) => {
   const count = products?.length || 0;
 
   return (

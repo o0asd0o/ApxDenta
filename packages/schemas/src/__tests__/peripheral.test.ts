@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
+
+import {
+  type PeripheralUnit,
+  getPeripheralDisplayStatus,
+  getPeripheralUnitDisplayStatus,
+} from '../peripheral-status';
 import {
   peripheralProductCreateSchema,
   peripheralProductUpdateSchema,
   peripheralSetCreateSchema,
 } from '../peripheral.schema';
-import {
-  getPeripheralDisplayStatus,
-  getPeripheralUnitDisplayStatus,
-  type PeripheralUnit,
-} from '../peripheral-status';
 
 const VENDOR_ID = '11111111-1111-1111-1111-111111111111';
 const ROOM_ID = '22222222-2222-2222-2222-222222222222';
@@ -45,6 +46,7 @@ describe('peripheralProductCreateSchema', () => {
       ...baseProductPayload,
       units: makeUnits(10),
     };
+
     const result = peripheralProductCreateSchema.safeParse(payload);
     expect(result.success).toBe(true);
   });
@@ -54,10 +56,15 @@ describe('peripheralProductCreateSchema', () => {
       ...baseProductPayload,
       name: '',
     };
+
     const result = peripheralProductCreateSchema.safeParse(payload);
     expect(result.success).toBe(false);
+
     if (!result.success) {
-      const nameError = result.error.issues.find((i) => i.path.includes('name'));
+      const nameError = result.error.issues.find((i) =>
+        i.path.includes('name'),
+      );
+
       expect(nameError).toBeDefined();
     }
   });
@@ -66,16 +73,27 @@ describe('peripheralProductCreateSchema', () => {
     const payload = {
       ...baseProductPayload,
       units: [
-        { identifier: 'UNIT-001', serialNumber: 'SN-1', lifecycleStatus: 'ACTIVE' },
-        { identifier: 'UNIT-001', serialNumber: 'SN-2', lifecycleStatus: 'ACTIVE' },
+        {
+          identifier: 'UNIT-001',
+          serialNumber: 'SN-1',
+          lifecycleStatus: 'ACTIVE',
+        },
+        {
+          identifier: 'UNIT-001',
+          serialNumber: 'SN-2',
+          lifecycleStatus: 'ACTIVE',
+        },
       ],
     };
+
     const result = peripheralProductCreateSchema.safeParse(payload);
     expect(result.success).toBe(false);
+
     if (!result.success) {
       const dupError = result.error.issues.find((i) =>
         i.message.includes('Duplicate unit identifier'),
       );
+
       expect(dupError).toBeDefined();
     }
   });
@@ -85,12 +103,15 @@ describe('peripheralProductCreateSchema', () => {
       ...baseProductPayload,
       quantity: 0,
     };
+
     const result = peripheralProductCreateSchema.safeParse(payload);
     expect(result.success).toBe(false);
+
     if (!result.success) {
       const qtyError = result.error.issues.find((i) =>
         i.message.includes('Quantity must be at least 1'),
       );
+
       expect(qtyError).toBeDefined();
     }
   });
@@ -99,8 +120,10 @@ describe('peripheralProductCreateSchema', () => {
     const payload = {
       ...baseProductPayload,
     };
+
     const result = peripheralProductCreateSchema.safeParse(payload);
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.units).toEqual([]);
     }
@@ -111,6 +134,7 @@ describe('peripheralProductCreateSchema', () => {
       ...baseProductPayload,
       units: [{ identifier: '', lifecycleStatus: 'ACTIVE' }],
     };
+
     const result = peripheralProductCreateSchema.safeParse(payload);
     expect(result.success).toBe(false);
   });
@@ -120,6 +144,7 @@ describe('peripheralProductCreateSchema', () => {
       ...baseProductPayload,
       units: [{ identifier: '   ', lifecycleStatus: 'ACTIVE' }],
     };
+
     const result = peripheralProductCreateSchema.safeParse(payload);
     expect(result.success).toBe(false);
   });
@@ -145,6 +170,7 @@ describe('peripheralProductUpdateSchema', () => {
         { identifier: 'UNIT-002', lifecycleStatus: 'DRAFT' },
       ],
     };
+
     const result = peripheralProductUpdateSchema.safeParse(payload);
     expect(result.success).toBe(true);
   });
@@ -156,6 +182,7 @@ describe('peripheralProductUpdateSchema', () => {
         { identifier: 'UNIT-001', lifecycleStatus: 'DRAFT' },
       ],
     };
+
     const result = peripheralProductUpdateSchema.safeParse(payload);
     expect(result.success).toBe(false);
   });
@@ -176,6 +203,7 @@ describe('peripheralProductUpdateSchema', () => {
         },
       ],
     };
+
     const result = peripheralProductUpdateSchema.safeParse(payload);
     expect(result.success).toBe(true);
   });
@@ -190,6 +218,7 @@ describe('peripheralProductUpdateSchema', () => {
         },
       ],
     };
+
     const result = peripheralProductUpdateSchema.safeParse(payload);
     expect(result.success).toBe(false);
   });
@@ -208,6 +237,7 @@ describe('peripheralProductUpdateSchema', () => {
         },
       ],
     };
+
     const result = peripheralProductUpdateSchema.safeParse(payload);
     expect(result.success).toBe(true);
   });
@@ -223,6 +253,7 @@ describe('peripheralSetCreateSchema', () => {
         '66666666-6666-6666-6666-666666666666',
       ],
     };
+
     const result = peripheralSetCreateSchema.safeParse(payload);
     expect(result.success).toBe(true);
   });
@@ -231,17 +262,15 @@ describe('peripheralSetCreateSchema', () => {
     const payload = {
       name: 'Empty Set',
     };
+
     const result = peripheralSetCreateSchema.safeParse(payload);
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.data.unitIds).toEqual([]);
     }
   });
 });
-
-// ----------------------------------------------------------------
-// Status helpers
-// ----------------------------------------------------------------
 
 const makeUnit = (overrides: Partial<PeripheralUnit> = {}): PeripheralUnit => ({
   id: 'unit-1',
@@ -257,6 +286,7 @@ describe('getPeripheralDisplayStatus', () => {
       makeUnit({ lifecycleStatus: 'DRAFT', isActive: true }),
       makeUnit({ lifecycleStatus: 'ARCHIVED', isActive: false }),
     ];
+
     expect(getPeripheralDisplayStatus(units)).toBe('DRAFT');
   });
 
@@ -266,33 +296,69 @@ describe('getPeripheralDisplayStatus', () => {
 
   it('returns USED when product has at least one active assigned unit', () => {
     const units: PeripheralUnit[] = [
-      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: SET_ID }),
-      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: null }),
+      makeUnit({
+        lifecycleStatus: 'ACTIVE',
+        isActive: true,
+        peripheralSetId: SET_ID,
+      }),
+      makeUnit({
+        lifecycleStatus: 'ACTIVE',
+        isActive: true,
+        peripheralSetId: null,
+      }),
     ];
+
     expect(getPeripheralDisplayStatus(units)).toBe('USED');
   });
 
   it('returns USED when product has mixed DRAFT + active-assigned + active-unassigned units', () => {
     const units: PeripheralUnit[] = [
-      makeUnit({ lifecycleStatus: 'DRAFT', isActive: true, peripheralSetId: null }),
-      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: SET_ID }),
-      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: null }),
+      makeUnit({
+        lifecycleStatus: 'DRAFT',
+        isActive: true,
+        peripheralSetId: null,
+      }),
+      makeUnit({
+        lifecycleStatus: 'ACTIVE',
+        isActive: true,
+        peripheralSetId: SET_ID,
+      }),
+      makeUnit({
+        lifecycleStatus: 'ACTIVE',
+        isActive: true,
+        peripheralSetId: null,
+      }),
     ];
+
     expect(getPeripheralDisplayStatus(units)).toBe('USED');
   });
 
   it('returns NOT_USED when product has active unassigned units only', () => {
     const units: PeripheralUnit[] = [
-      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: null }),
-      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: true, peripheralSetId: null }),
+      makeUnit({
+        lifecycleStatus: 'ACTIVE',
+        isActive: true,
+        peripheralSetId: null,
+      }),
+      makeUnit({
+        lifecycleStatus: 'ACTIVE',
+        isActive: true,
+        peripheralSetId: null,
+      }),
     ];
+
     expect(getPeripheralDisplayStatus(units)).toBe('NOT_USED');
   });
 
   it('returns NOT_USED when product has only ACTIVE-but-archived units', () => {
     const units: PeripheralUnit[] = [
-      makeUnit({ lifecycleStatus: 'ACTIVE', isActive: false, peripheralSetId: null }),
+      makeUnit({
+        lifecycleStatus: 'ACTIVE',
+        isActive: false,
+        peripheralSetId: null,
+      }),
     ];
+
     expect(getPeripheralDisplayStatus(units)).toBe('DRAFT');
   });
 });

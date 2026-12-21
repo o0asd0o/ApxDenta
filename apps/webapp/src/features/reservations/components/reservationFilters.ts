@@ -1,4 +1,5 @@
 import type { ReservationStatus } from '@repo/domain/db';
+
 import type { Reservation } from './types';
 
 export type ReservationTimeOfDay = 'morning' | 'afternoon';
@@ -13,9 +14,9 @@ export type ReservationFilterType = {
 export const hasReservationFilters = (filters: ReservationFilterType) =>
   Boolean(
     filters.statuses?.length ||
-      filters.treatmentIds?.length ||
-      filters.timeOfDay?.length ||
-      filters.hasNotes,
+    filters.treatmentIds?.length ||
+    filters.timeOfDay?.length ||
+    filters.hasNotes,
   );
 
 export const reservationMatchesFilters = (

@@ -1,5 +1,7 @@
-import { GET_DETAULT_DATES } from '@/server/utils/helpers';
 import dayjs from 'dayjs';
+
+import { GET_DETAULT_DATES } from '@/server/utils/helpers';
+
 import { createDb } from './client';
 import { dentalTreatments } from './seeder-fixtures/dental-treatments';
 import { PH_HOLIDAYS } from './seeder-fixtures/ph-holidays';
@@ -7,6 +9,7 @@ import { specialistRecords } from './seeder-fixtures/specialist-records';
 
 const db = createDb({ databaseUrl: process.env.SERVER_POSTGRES_URL as string });
 
+// oxlint-disable-next-line no-unused-vars -- wired into main once fixture data is confirmed
 const createSpecialistRecords = async () => {
   await db
     .insertInto('SpecialistsRecord')
@@ -33,6 +36,7 @@ const createTreatments = async () => {
       type: 'MEDICAL',
     })),
   ];
+
   await db
     .insertInto('Treatment')
     .values(
@@ -54,6 +58,7 @@ const createTreatments = async () => {
     .execute();
 };
 
+// oxlint-disable-next-line no-unused-vars -- wired into main once holiday fixtures are confirmed
 const createDefaultHolidays = async () => {
   return Promise.all(
     PH_HOLIDAYS.map((i) => {
@@ -70,10 +75,9 @@ const createDefaultHolidays = async () => {
     }),
   );
 };
+
 const main = async () => {
-  // await createSpecialistRecords();
   await createTreatments();
-  // await createDefaultHolidays();
 };
 
 main().then(async () => {

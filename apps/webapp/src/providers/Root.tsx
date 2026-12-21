@@ -1,9 +1,10 @@
-import ImagePreloader from '@/components/ImagePreloader';
-import { TrpcProvider } from '@/providers/TrpcProvider';
 import { AuthQueryProvider } from '@daveyplate/better-auth-tanstack';
 import { Toaster } from '@repo/ui/components';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type React from 'react';
+
+import ImagePreloader from '@/components/ImagePreloader';
+import { TrpcProvider } from '@/providers/TrpcProvider';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,7 +24,11 @@ export function getContext() {
   return { queryClient };
 }
 
-export function RootProvider({ children }: { children: React.JSX.Element }) {
+type Props = {
+  children: React.JSX.Element;
+};
+
+export const RootProvider: React.FC<Props> = ({ children }) => {
   return (
     <QueryClientProvider client={queryClient}>
       <TrpcProvider queryClient={queryClient}>
@@ -58,4 +63,6 @@ export function RootProvider({ children }: { children: React.JSX.Element }) {
       />
     </QueryClientProvider>
   );
-}
+};
+
+export default RootProvider;

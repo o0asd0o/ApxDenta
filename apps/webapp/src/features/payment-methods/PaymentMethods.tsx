@@ -1,19 +1,22 @@
-import { useTRPC } from '@/lib/trpc';
 import { Button, Skeleton } from '@repo/ui/components';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Building2, CheckCircle2, Landmark, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import type React from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { DeleteBankAccount } from './DeleteBankAccount';
-import { SaveBankAccount } from './SaveBankAccount';
-import { SaveCashMethod } from './SaveCashMethod';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { useRefreshPaymentMethods } from './__common/queries';
 import type { PaymentMethodActions, PaymentMethodPanel } from './__types';
 import { BankAccountsList } from './components/BankAccountsList';
 import { CashMethodCard } from './components/CashMethodCard';
-import { SummaryStat } from './components/SummaryStat';
+import { PaymentMethodsSummary } from './components/PaymentMethodsSummary';
+import { DeleteBankAccount } from './DeleteBankAccount';
+import { SaveBankAccount } from './SaveBankAccount';
+import { SaveCashMethod } from './SaveCashMethod';
 
-export default function PaymentMethods() {
+const PaymentMethods: React.FC = () => {
   const trpc = useTRPC();
   const [panel, setPanel] = useState<PaymentMethodPanel>();
   const close = () => setPanel(undefined);
@@ -110,26 +113,12 @@ export default function PaymentMethods() {
         </div>
       )}
 
-      <div className="grid gap-y-4 border-b border-gray-100 pb-6 @min-[42rem]:grid-cols-3 @min-[42rem]:divide-x @min-[42rem]:divide-gray-100 @min-[42rem]:py-5 @min-[42rem]:pb-8">
-        <SummaryStat
-          title="Active methods"
-          value={summary.activeCount}
-          detail="Cash + enabled banks"
-          icon={<CheckCircle2 className="size-5" />}
-        />
-        <SummaryStat
-          title="Bank accounts"
-          value={summary.bankAccountCount}
-          detail={`${activeBanks.length} enabled`}
-          icon={<Building2 className="size-5" />}
-        />
-        <SummaryStat
-          title="Linked to Clinic Accounts"
-          value={summary.linkedCount}
-          detail={`of ${1 + summary.bankAccountCount} total`}
-          icon={<Landmark className="size-5" />}
-        />
-      </div>
+      <PaymentMethodsSummary
+        activeCount={summary.activeCount}
+        bankAccountCount={summary.bankAccountCount}
+        linkedCount={summary.linkedCount}
+        enabledBankCount={activeBanks.length}
+      />
 
       <CashMethodCard
         cash={cash}
@@ -198,4 +187,6 @@ export default function PaymentMethods() {
       )}
     </div>
   );
-}
+};
+
+export default PaymentMethods;

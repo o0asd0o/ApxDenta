@@ -1,4 +1,3 @@
-import { useTRPC } from '@/lib/trpc';
 import {
   Badge,
   Card,
@@ -9,14 +8,18 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Image as ImageIcon, MessageSquare } from 'lucide-react';
 import React from 'react';
+
+import { useTRPC } from '@/lib/trpc';
+
 import { formatDate } from './__helpers';
 
-interface ReviewsTabProps {
+type Props = {
   treatmentId: string;
-}
+};
 
-const ReviewsTab: React.FC<ReviewsTabProps> = ({ treatmentId }) => {
+const ReviewsTab: React.FC<Props> = ({ treatmentId }) => {
   const trpc = useTRPC();
+
   const { data: reviewsData, isLoading } = useQuery(
     trpc.treatments.getTreatmentReviews.queryOptions({
       treatmentId,

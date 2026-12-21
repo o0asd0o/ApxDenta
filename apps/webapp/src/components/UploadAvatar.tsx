@@ -8,9 +8,7 @@ type Props = {
 
 export const UploadAvatar: React.FC<Props> = ({ name, onChange, value }) => {
   const [avatar, setAvatar] = useState<string | undefined>(
-    value && typeof value !== 'string'
-      ? URL.createObjectURL(value as File)
-      : value || undefined,
+    value instanceof File ? URL.createObjectURL(value) : value || undefined,
   );
 
   const imageAvatar = avatar || value;
@@ -74,3 +72,5 @@ export const UploadAvatar: React.FC<Props> = ({ name, onChange, value }) => {
     </div>
   );
 };
+
+export default UploadAvatar;

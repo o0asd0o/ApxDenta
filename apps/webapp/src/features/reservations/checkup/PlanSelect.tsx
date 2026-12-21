@@ -5,6 +5,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@repo/ui/components';
+import React from 'react';
 
 type Props = {
   label: string;
@@ -13,7 +14,7 @@ type Props = {
   options: { id: string; name: string; code?: string; visitType?: string }[];
 };
 
-export function PlanSelect({ label, value, onChange, options }: Props) {
+const PlanSelect: React.FC<Props> = ({ label, value, onChange, options }) => {
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger aria-label={label}>
@@ -36,4 +37,8 @@ export function PlanSelect({ label, value, onChange, options }: Props) {
       </SelectContent>
     </Select>
   );
-}
+};
+
+export { PlanSelect };
+
+export default PlanSelect;

@@ -1,14 +1,25 @@
-import Tooth from '@/assets/tooth';
 import { Button, Checkbox, Textarea } from '@repo/ui/components';
 import { Plus, Trash2 } from 'lucide-react';
-import { PlanSelect } from './PlanSelect';
-import type { ArchPlan, StepProps } from './__types';
+import React from 'react';
 
-export function CosmeticServices({ data, draft, update }: StepProps) {
+import Tooth from '@/assets/tooth';
+
+import type { ArchPlan, CheckupData, Draft } from './__types';
+import { PlanSelect } from './PlanSelect';
+
+type Props = {
+  data: CheckupData;
+  draft: Draft;
+  update: (changes: Partial<Draft>, timing?: 'blur') => void;
+};
+
+const CosmeticServices: React.FC<Props> = ({ data, draft, update }) => {
   const services = draft.cosmeticServices;
+
   const options = data.treatments.filter(
     (t) => t.category === 'COSMETIC_SERVICE',
   );
+
   const change = (index: number, changes: Partial<ArchPlan>, timing?: 'blur') =>
     update(
       {
@@ -20,12 +31,14 @@ export function CosmeticServices({ data, draft, update }: StepProps) {
       },
       timing,
     );
+
   if (!options.length && !services.length)
     return (
       <p className="text-center text-gray-500">
         No cosmetic treatments assigned to this doctor.
       </p>
     );
+
   return (
     <>
       {!services.length && (
@@ -118,4 +131,8 @@ export function CosmeticServices({ data, draft, update }: StepProps) {
       </Button>
     </>
   );
-}
+};
+
+export { CosmeticServices };
+
+export default CosmeticServices;

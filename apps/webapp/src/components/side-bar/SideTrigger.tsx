@@ -1,6 +1,7 @@
-import { cn } from '@/lib/utils';
 import { SidebarTrigger, useSidebar } from '@repo/ui/components';
 import type React from 'react';
+
+import { cn } from '@/lib/utils';
 
 export const SideTrigger: React.FC = () => {
   const { open, openMobile } = useSidebar();
@@ -16,3 +17,5 @@ export const SideTrigger: React.FC = () => {
     />
   );
 };
+
+export default SideTrigger;

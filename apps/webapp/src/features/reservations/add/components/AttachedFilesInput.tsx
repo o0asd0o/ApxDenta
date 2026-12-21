@@ -2,6 +2,7 @@ import { FormControl, FormField, FormItem } from '@repo/ui/components';
 import { FileUp } from 'lucide-react';
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
+
 import type {
   AttachedReservationFile,
   TreatmentAndDentistFormValues,
@@ -38,6 +39,7 @@ const AttachedFilesInput: React.FC<Props> = ({ form }) => {
 
     const interval = window.setInterval(() => {
       const currentFiles = form.getValues('attachedFiles') ?? [];
+
       const nextFiles = currentFiles.map((file) => {
         if (file.status !== 'uploading') return file;
 

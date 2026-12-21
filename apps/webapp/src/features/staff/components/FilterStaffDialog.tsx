@@ -1,6 +1,3 @@
-import CheckboxCard from '@/components/CheckCard';
-import MultiSelect from '@/components/MultiSelect';
-import { useTRPC } from '@/lib/trpc';
 import type { StaffType } from '@repo/domain/db';
 import {
   Button,
@@ -12,15 +9,16 @@ import {
 } from '@repo/ui/components';
 import { useQueries } from '@tanstack/react-query';
 import { produce } from 'immer';
-import {
-  CalendarSearch,
-  ShieldPlus,
-  Stethoscope,
-  UserSearch,
-} from 'lucide-react';
+import { CalendarSearch, UserSearch } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
+
+import CheckboxCard from '@/components/CheckCard';
+import MultiSelect from '@/components/MultiSelect';
+import { useTRPC } from '@/lib/trpc';
+
 import { EMPLOYEE_STATUS, EMPLOYEE_WORKDAYS } from '../__helpers';
 import type { StaffFilterType } from '../__types';
+import FilterStaffDoctorFields from './FilterStaffDoctorFields';
 
 type Props = {
   type: StaffType;
@@ -29,6 +27,7 @@ type Props = {
   applyFilters: (filters: StaffFilterType) => void;
   defaultFilters: StaffFilterType;
 };
+
 const FilterStaffDialog: React.FC<Props> = ({
   open,
   setOpen,
@@ -37,6 +36,7 @@ const FilterStaffDialog: React.FC<Props> = ({
   type,
 }) => {
   const trpc = useTRPC();
+
   const [
     { data: assignedServices, isLoading: isLoadingAssignedServices },
     { data: specialistRecords, isLoading: isLoadingSpecialistRecords },
@@ -71,7 +71,6 @@ const FilterStaffDialog: React.FC<Props> = ({
 
   const [filters, setFilters] = useState<StaffFilterType>(defaultFilters);
 
-  // set local filters on mount
   useEffect(() => {
     if (open) setFilters(defaultFilters);
   }, [open, defaultFilters]);
@@ -135,80 +134,19 @@ const FilterStaffDialog: React.FC<Props> = ({
             />
           </div>
           {type === 'DOCTOR' && (
-            <>
-              <div>
-                <label
-                  htmlFor="assignedServices"
-                  className="flex text-[13px] items-center font-semibold text-gray-600 uppercase mb-3 gap-1.5"
-                >
-                  <ShieldPlus className="size-4" />
-                  <span>Assigned Treatment</span>
-                </label>
-                <MultiSelect
-                  items={assignedServicesList}
-                  loading={isLoadingAssignedServices}
-                  onSelect={(value) => {
-                    setFilters(
-                      produce((draft) => {
-                        draft.assignedServices = [
-                          ...(draft.assignedServices || []),
-                          value,
-                        ];
-                      }),
-                    );
-                  }}
-                  onUnselect={(value) => {
-                    setFilters(
-                      produce((draft) => {
-                        draft.assignedServices = (
-                          draft.assignedServices || []
-                        ).filter((v) => v !== value);
-                      }),
-                    );
-                  }}
-                  selectedKeys={filters.assignedServices}
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="specialistRecord"
-                  className="flex text-[13px] items-center font-semibold text-gray-600 uppercase mb-3 gap-1.5"
-                >
-                  <Stethoscope className="size-4" />
-                  <span>Specialist Record</span>
-                </label>
-                <MultiSelect
-                  items={specialistRecordsList}
-                  loading={isLoadingSpecialistRecords}
-                  onSelect={(value) => {
-                    setFilters(
-                      produce((draft) => {
-                        draft.specialists = [
-                          ...(draft.specialists || []),
-                          value,
-                        ];
-                      }),
-                    );
-                  }}
-                  onUnselect={(value) => {
-                    setFilters(
-                      produce((draft) => {
-                        draft.specialists = (draft.specialists || []).filter(
-                          (v) => v !== value,
-                        );
-                      }),
-                    );
-                  }}
-                  selectedKeys={filters.specialists}
-                />
-              </div>
-            </>
+            <FilterStaffDoctorFields
+              filters={filters}
+              setFilters={setFilters}
+              assignedServicesList={assignedServicesList}
+              specialistRecordsList={specialistRecordsList}
+              isLoadingAssignedServices={isLoadingAssignedServices}
+              isLoadingSpecialistRecords={isLoadingSpecialistRecords}
+            />
           )}
         </div>
         <DialogFooter>
           <Button
             onClick={() => {
-              // You can add your filter logic here, e.g., refetch with filters
               applyFilters(filters);
               setOpen(false);
             }}

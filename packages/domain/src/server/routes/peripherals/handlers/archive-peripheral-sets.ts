@@ -1,7 +1,9 @@
-import * as errors from '@/server/common/errors';
-import type { HandlerType } from '@/server/types';
 import { peripheralSetArchiveManySchema } from '@repo/schemas';
 import type { z } from 'zod';
+
+import * as errors from '@/server/common/errors';
+import type { HandlerType } from '@/server/types';
+
 import { archivePeripheralSets } from './db-operations/commands/archive-peripheral-set.command';
 
 const inputSchema = peripheralSetArchiveManySchema;
@@ -26,9 +28,10 @@ const handler = async ({ ctx, input }: ArchivePeripheralSetsParams) => {
     if (error instanceof Error && 'code' in error) {
       throw error;
     }
+
     console.error('Error archiving peripheral sets:', error);
     throw errors.serverError('Failed to archive peripheral sets');
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

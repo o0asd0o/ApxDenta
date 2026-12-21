@@ -4,6 +4,7 @@ import type {
   ReservationOralHygieneHabitsFormType,
   ReservationTreatmentAndDentistFormType,
 } from '@repo/schemas';
+
 import type {
   Doctor,
   Patient,
@@ -32,9 +33,12 @@ export type PeripheralSetOption = PeripheralSet & {
 };
 
 export type AttachedReservationFile = AttachedReservationFileType;
+
 export type TreatmentAndDentistFormValues =
   ReservationTreatmentAndDentistFormType;
+
 export type BasicInformationFormValues = ReservationBasicInformationFormType;
+
 export type OralHygieneHabitsFormValues = ReservationOralHygieneHabitsFormType;
 
 export type WaitlistFormValues = {

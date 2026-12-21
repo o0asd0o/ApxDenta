@@ -1,16 +1,17 @@
 'use client';
 
-import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
 import { Link } from '@tanstack/react-router';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Armchair, Edit3 } from 'lucide-react';
+
+import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
+
+import { PERIPHERAL_CATEGORY_LABELS, formatAssetValue } from './__helpers';
 import {
   PeripheralRowActions,
   SortableHeader,
   selectionColumn,
 } from './__renderers';
-
-import { PERIPHERAL_CATEGORY_LABELS, formatAssetValue } from './__helpers';
 import type { PeripheralProductColumnType } from './__types';
 import { PeripheralStatusBadge } from './components/PeripheralStatusBadge';
 
@@ -30,6 +31,7 @@ export const getPeripheralInventoryColumns = (handlers: {
     ),
     cell: ({ row }) => {
       const product = row.original;
+
       return (
         <div className="flex min-w-48 items-center gap-3">
           <AssetThumbnail category={product.category} url={product.imageUrl} />
@@ -73,6 +75,7 @@ export const getPeripheralInventoryColumns = (handlers: {
     ),
     cell: ({ row }) => {
       const product = row.original;
+
       const sets = new Map(
         product.units
           .filter(
@@ -84,9 +87,12 @@ export const getPeripheralInventoryColumns = (handlers: {
           )
           .map((unit) => [unit.peripheralSetId, unit.setName]),
       );
+
       const names = [...sets.values()].sort();
+
       if (!names.length)
         return <span className="text-muted-foreground">Unassigned</span>;
+
       return (
         <span
           className="inline-flex items-center gap-1.5"

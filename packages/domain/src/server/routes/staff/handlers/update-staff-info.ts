@@ -1,5 +1,3 @@
-import * as errors from '@/server/common/errors';
-import type { HandlerType } from '@/server/types';
 import {
   additionalDaysOffSchema,
   assignedServicesSchema,
@@ -8,6 +6,10 @@ import {
   workingHoursSchema,
 } from '@repo/schemas';
 import { z } from 'zod';
+
+import * as errors from '@/server/common/errors';
+import type { HandlerType } from '@/server/types';
+
 import { updateStaffAssignedServices } from './db-operations/commands/update-assigned-services.command';
 import { updateStaffDayOffs } from './db-operations/commands/update-days-off.command';
 import { updateStaffInfo } from './db-operations/commands/update-staff-info.command';
@@ -62,4 +64,4 @@ const handler = async ({ input, ctx }: UpdateStaffParams) => {
   }
 };
 
-export { inputSchema, handler };
+export { handler, inputSchema };

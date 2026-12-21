@@ -121,11 +121,13 @@ export const mockDoctors: Doctor[] = [
 ];
 
 const today = new Date();
+
 today.setHours(0, 0, 0, 0);
 
 const createDate = (hour: number, minute = 0) => {
   const date = new Date(today);
   date.setHours(hour, minute, 0, 0);
+
   return date;
 };
 
@@ -191,7 +193,6 @@ export const mockReservations: Reservation[] = [
     patient: { id: 'p6', name: 'Raihan' },
     treatment: { id: 't6', name: 'Filling' },
   },
-  // Doctor 4 - Simon Riley
   {
     id: '7',
     startTime: createDate(8, 0),
@@ -222,7 +223,6 @@ export const mockReservations: Reservation[] = [
     patient: { id: 'p9', name: 'Budi Santoso' },
     treatment: { id: 't9', name: 'Orthodontic Consultation' },
   },
-  // Doctor 5 - John Price
   {
     id: '10',
     startTime: createDate(7, 0),
@@ -243,7 +243,6 @@ export const mockReservations: Reservation[] = [
     patient: { id: 'p11', name: 'Eko Prasetyo' },
     treatment: { id: 't11', name: 'Dental Implant' },
   },
-  // Doctor 6 - Kyle Garrick
   {
     id: '12',
     startTime: createDate(6, 30),
@@ -294,7 +293,6 @@ export const mockReservations: Reservation[] = [
     patient: { id: 'p16', name: 'Joko Widodo' },
     treatment: { id: 't16', name: 'Crown Fitting' },
   },
-  // Doctor 7 - Alex Mason
   {
     id: '17',
     startTime: createDate(9, 0),
@@ -315,7 +313,6 @@ export const mockReservations: Reservation[] = [
     patient: { id: 'p18', name: 'Lukman Hakim' },
     treatment: { id: 't18', name: 'Pulp Therapy' },
   },
-  // Doctor 9 - Helen Park
   {
     id: '19',
     startTime: createDate(7, 30),
@@ -356,7 +353,6 @@ export const mockReservations: Reservation[] = [
     patient: { id: 'p22', name: 'Putri Ayu' },
     treatment: { id: 't22', name: 'Evening Checkup' },
   },
-  // Doctor 10 - Samantha Maxis
   {
     id: '23',
     startTime: createDate(8, 0),
@@ -387,7 +383,6 @@ export const mockReservations: Reservation[] = [
     patient: { id: 'p25', name: 'Sinta (child)' },
     treatment: { id: 't25', name: 'Cavity Filling' },
   },
-  // Doctor 11 - Russell Adler
   {
     id: '26',
     startTime: createDate(10, 0),
@@ -398,7 +393,6 @@ export const mockReservations: Reservation[] = [
     patient: { id: 'p26', name: 'Tono Sucipto' },
     treatment: { id: 't26', name: 'Denture Fitting' },
   },
-  // Doctor 12 - Lazar Azoulay
   {
     id: '27',
     startTime: createDate(8, 30),
@@ -421,15 +415,12 @@ export const mockReservations: Reservation[] = [
   },
 ];
 
-// Break time configuration
 export const BREAK_TIME = {
   start: 13,
   end: 14,
   label: 'BREAK TIME',
 };
 
-// UI-only design fixture for payment/visual state. Keep this sidecar out of
-// Reservation so reservation data remains workflow/domain-shaped.
 export const mockReservationVisualStates = {
   '1': 'unpaid',
   '2': 'paid',

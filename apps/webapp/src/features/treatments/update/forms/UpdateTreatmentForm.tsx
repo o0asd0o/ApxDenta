@@ -1,6 +1,6 @@
-import React from 'react';
+import type React from 'react';
 
-const UpdateTreatmentForm = () => {
+const UpdateTreatmentForm: React.FC = () => {
   return <div>UpdateTreatmentForm</div>;
 };
 

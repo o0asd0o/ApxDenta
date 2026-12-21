@@ -1,10 +1,12 @@
-import { cn } from '@/lib/utils';
 import { useDraggable } from '@dnd-kit/core';
 import { Badge } from '@repo/ui/components';
 import React from 'react';
+
+import { cn } from '@/lib/utils';
+
+import ReservationVisualIcon from './ReservationVisualIcon';
 import {
   ReservationStatusPill,
-  ReservationVisualIcon,
   type ReservationVisualStateMap,
   getReservationDisplayVisualState,
   getReservationVisualMeta,
@@ -12,12 +14,12 @@ import {
 import type { Reservation } from './types';
 import { HOUR_HEIGHT } from './types';
 
-interface Props {
+type Props = {
   reservation: Reservation;
   startHour: number;
   onSelectReservation?: (reservation: Reservation) => void;
   visualStates?: ReservationVisualStateMap;
-}
+};
 
 const formatTime = (date: Date) => {
   return date.toLocaleTimeString('en-US', {
@@ -29,6 +31,7 @@ const formatTime = (date: Date) => {
 
 const getDisplayHeight = (duration: number) => {
   const durationHeight = (duration / 60) * HOUR_HEIGHT;
+
   const clampedHeight =
     duration <= 60 ? HOUR_HEIGHT : Math.min(durationHeight, HOUR_HEIGHT);
 
@@ -48,14 +51,15 @@ const ReservationCard: React.FC<Props> = ({
     reservation,
     visualStates,
   );
+
   const visual = getReservationVisualMeta(visualState);
+
   const { attributes, isDragging, listeners, setNodeRef, transform } =
     useDraggable({
       id: `reservation:${reservation.id}`,
       data: { reservation },
     });
 
-  // Calculate position and height based on time
   const startMinutes = startTime.getHours() * 60 + startTime.getMinutes();
   const startOffset = startMinutes - startHour * 60;
   const top = (startOffset / 60) * HOUR_HEIGHT;

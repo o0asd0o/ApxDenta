@@ -1,6 +1,6 @@
 import { Button, Checkbox, Input } from '@repo/ui/components';
 import { Plus } from 'lucide-react';
-import { useId } from 'react';
+import React, { useId } from 'react';
 
 type Props = {
   title: string;
@@ -11,25 +11,30 @@ type Props = {
   onChange: (values: string[]) => void;
 };
 
-export function HistoryList({
+const HistoryList: React.FC<Props> = ({
   title,
   options,
   selected,
   other,
   onOtherChange,
   onChange,
-}: Props) {
+}) => {
   const id = useId();
+
   const add = () => {
     const value = other.trim();
+
     if (!value) return;
+
     const existing = options.find(
       (o) => o.toLowerCase() === value.toLowerCase(),
     );
+
     if (!selected.some((o) => o.toLowerCase() === value.toLowerCase()))
       onChange([...selected, existing ?? value]);
     else onOtherChange('');
   };
+
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 font-semibold">{title}</legend>
@@ -78,4 +83,8 @@ export function HistoryList({
       </div>
     </fieldset>
   );
-}
+};
+
+export { HistoryList };
+
+export default HistoryList;

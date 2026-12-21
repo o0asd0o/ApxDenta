@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from '@repo/ui/components';
 import React from 'react';
+
 import type { ReservationRescheduleRequest } from './__types';
 
 type Props = {
@@ -33,6 +34,7 @@ const RescheduleReservationDialog: React.FC<Props> = ({
   isSaving = false,
 }) => {
   const patientName = request?.reservation.patient.name;
+
   const doctorName = request
     ? `Drg ${request.doctor.firstName} ${request.doctor.lastName}`
     : '';

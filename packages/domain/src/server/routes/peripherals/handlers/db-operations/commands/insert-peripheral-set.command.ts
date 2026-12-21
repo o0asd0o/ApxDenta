@@ -1,6 +1,8 @@
-import type { DatabaseInstance, DB } from '@/db';
-import { badRequest, notFound } from '@/server/common/errors';
 import type { Transaction } from 'kysely';
+
+import type { DB, DatabaseInstance } from '@/db';
+import { badRequest, notFound } from '@/server/common/errors';
+
 import type { CreatePeripheralSetParams } from '../../create-peripheral-set';
 import { assignPeripheralUnitToSet } from './assign-peripheral-unit-to-set.command';
 
@@ -22,6 +24,7 @@ export const insertPeripheralSet = async (
     .executeTakeFirstOrThrow();
 
   const uniqueUnitIds = [...new Set(params.unitIds ?? [])];
+
   if (uniqueUnitIds.length === 0) {
     return created;
   }
@@ -40,6 +43,7 @@ export const insertPeripheralSet = async (
   }
 
   const inactiveUnit = units.find((unit) => !unit.isActive);
+
   if (inactiveUnit) {
     throw badRequest(
       'PERIPHERAL_UNIT_INACTIVE',

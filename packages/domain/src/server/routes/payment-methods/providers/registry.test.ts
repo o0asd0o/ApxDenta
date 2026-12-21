@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
+
 import { PaymentGatewayRegistry } from './registry';
 import type { PaymentGatewayAdapter } from './types';
+import { paymentGatewayConfigSchema } from './types';
 
 const createStubAdapter = (code: string): PaymentGatewayAdapter => ({
   code,
   displayName: code.toUpperCase(),
   supportedCurrencies: ['PHP'],
-  validateConfig: (raw) => (raw && typeof raw === 'object' ? { ...raw } : {}),
+  validateConfig: (raw) => {
+    const parsed = paymentGatewayConfigSchema.safeParse(raw);
+
+    return parsed.success ? { ...parsed.data } : {};
+  },
   testConnection: async () => ({ ok: true }),
   createPaymentIntent: async (_ctx, input) => ({
     externalId: `ext_${input.referenceId}`,

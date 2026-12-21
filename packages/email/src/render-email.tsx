@@ -22,4 +22,5 @@ const renderEmail = <T extends keyof typeof templateMap>(
 type RenderEmail = typeof renderEmail;
 
 export { renderEmail, templateMap };
+
 export type { RenderEmail };

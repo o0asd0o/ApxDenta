@@ -1,6 +1,7 @@
-import ViewStaffPage from '@/features/staff/view/ViewStaffPage';
 import { createFileRoute } from '@tanstack/react-router';
 import z from 'zod';
+
+import ViewStaffPage from '@/features/staff/view/ViewStaffPage';
 
 export const Route = createFileRoute(
   '/_protected/(clinic)/staff-list/$staffId',

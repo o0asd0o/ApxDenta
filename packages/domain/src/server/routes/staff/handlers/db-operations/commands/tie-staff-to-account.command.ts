@@ -1,6 +1,7 @@
+import dayjs from 'dayjs';
+
 import type { DatabaseInstance } from '@/db';
 import * as errors from '@/server/common/errors';
-import dayjs from 'dayjs';
 
 export const tieStaffToAccount = async (
   db: DatabaseInstance,

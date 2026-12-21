@@ -1,13 +1,14 @@
 import { protectedProcedure, router } from '@/server/trpc';
+
 import * as archiveTreatment from './handlers/archive-treatments';
 import * as createTreatment from './handlers/create-treatment';
 import * as duplicateTreatment from './handlers/duplicate-treatment';
 import * as getAllTreatments from './handlers/get-all-treatments';
+import * as getReservationTreatmentOptions from './handlers/get-reservation-treatment-options';
 import * as getTotalTreatments from './handlers/get-total-treatments';
 import * as getTreatment from './handlers/get-treatment';
 import * as getTreatmentRatings from './handlers/get-treatment-ratings';
 import * as getTreatmentReviews from './handlers/get-treatment-reviews';
-import * as getReservationTreatmentOptions from './handlers/get-reservation-treatment-options';
 import * as updateTreatment from './handlers/update-treatment';
 
 const treatments = router({

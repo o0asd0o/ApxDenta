@@ -8,20 +8,26 @@ import {
 } from '@repo/ui/components';
 import { DotIcon } from 'lucide-react';
 import React from 'react';
+
 import type { TreatmentColumnType } from '../__types';
 
-interface ArchiveMultipleTreatmentDialogProps {
+type Props = {
   open: boolean;
   loading: boolean;
   setOpen: (open: boolean) => void;
   onArchive: () => void;
   treatments?: TreatmentColumnType[];
-}
+};
 
-const ArchiveMultipleTreatmentDialog: React.FC<
-  ArchiveMultipleTreatmentDialogProps
-> = ({ open, loading, setOpen, onArchive, treatments }) => {
+const ArchiveMultipleTreatmentDialog: React.FC<Props> = ({
+  open,
+  loading,
+  setOpen,
+  onArchive,
+  treatments,
+}) => {
   const count = treatments?.length || 0;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
@@ -46,6 +52,7 @@ const ArchiveMultipleTreatmentDialog: React.FC<
             <ul className="mt-4 text-xs text-gray-600 list-disc list-inside">
               {treatments.map((treatment) => {
                 const name = `${treatment.name}`;
+
                 return (
                   <li
                     key={treatment.id}

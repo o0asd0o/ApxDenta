@@ -1,4 +1,3 @@
-import { cn } from '@/lib/utils';
 import {
   Avatar,
   AvatarFallback,
@@ -7,11 +6,14 @@ import {
 } from '@repo/ui/components';
 import { MoreHorizontal } from 'lucide-react';
 import React from 'react';
+
+import { cn } from '@/lib/utils';
+
 import type { Doctor } from './types';
 
-interface Props {
+type Props = {
   doctor: Doctor;
-}
+};
 
 const getInitials = (firstName: string, lastName: string) => {
   return `${firstName[0]}${lastName[0]}`.toUpperCase();
@@ -20,6 +22,7 @@ const getInitials = (firstName: string, lastName: string) => {
 const DoctorColumn: React.FC<Props> = ({ doctor }) => {
   const { firstName, lastName, avatar, todayAppointments, isAvailable } =
     doctor;
+
   const fullName = `Drg ${firstName} ${lastName}`;
 
   return (

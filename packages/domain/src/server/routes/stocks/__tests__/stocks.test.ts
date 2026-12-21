@@ -1,6 +1,8 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { type DatabaseInstance, createDb } from '@/db';
 import { createStockOrderPdf } from '@/stock-order';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import { handler as cancelStockOrderHandler } from '../handlers/cancel-stock-order';
 import { handler as createStockHandler } from '../handlers/create-stock';
 import { handler as createStockOrderHandler } from '../handlers/create-stock-order';
@@ -12,14 +14,21 @@ import { handler as getStocksHandler } from '../handlers/get-stocks';
 import { handler as markStockOrderSentHandler } from '../handlers/mark-stock-order-sent';
 import { handler as sendStockOrderHandler } from '../handlers/send-stock-order';
 
-vi.mock('@/env', () => ({
-  env: {
-    SERVER_RESEND_EMAIL: 'orders@example.com',
-    SERVER_RESEND_API_KEY: 're_test',
-  },
-}));
+vi.hoisted(() => {
+  process.env.SERVER_AUTH_SECRET = 'test-auth-secret';
+  process.env.SERVER_GOOGLE_CLIENT_ID = 'test-google-client-id';
+  process.env.SERVER_GOOGLE_CLIENT_SECRET = 'test-google-client-secret';
+  process.env.SERVER_RESEND_EMAIL = 'orders@example.com';
+  process.env.SERVER_RESEND_API_KEY = 're_test';
+  process.env.AWS_BUCKET_REGION = 'us-east-1';
+  process.env.AWS_BUCKET_NAME = 'test-bucket';
+  process.env.AWS_ACCESS_KEY = 'test-access-key';
+  process.env.AWS_ACCESS_KEY_SECRET = 'test-access-key-secret';
+  process.env.PUBLIC_WEB_URL = 'http://localhost:3000';
+});
 
 const dbUrl = process.env.SERVER_POSTGRES_URL;
+
 if (!dbUrl) {
   throw new Error(
     'SERVER_POSTGRES_URL is not set. Run tests with `bun run test` from packages/domain so dotenv-cli loads the database environment.',
@@ -79,6 +88,7 @@ const insertVendor = async (organizationId: string, suffix: string) => {
     .executeTakeFirstOrThrow();
 
   createdVendorIds.push(vendor.id);
+
   return vendor;
 };
 
@@ -167,6 +177,7 @@ describe('stocks handlers', () => {
         fileId: null,
       },
     });
+
     const beta = await createStockHandler({
       ctx,
       input: {
@@ -181,6 +192,7 @@ describe('stocks handlers', () => {
         fileId: null,
       },
     });
+
     const gamma = await createStockHandler({
       ctx,
       input: {
@@ -214,7 +226,6 @@ describe('stocks handlers', () => {
 
     expect(filtered.data).toHaveLength(1);
     expect(filtered.data[0]?.id).toBe(beta.data.id);
-    // Only Beta belongs to this vendor. Gamma matches the category alone.
     expect(filtered.hasNextPage).toBe(false);
     expect(filtered.data[0]?.vendors[0]?.name).toBe(vendor.name);
     expect(filtered.count).toBe(1);
@@ -229,9 +240,11 @@ describe('stocks handlers', () => {
         excludeTotalCount: false,
       },
     });
+
     expect(byValue.data[0]?.id).toBe(beta.data.id);
     expect(byValue.count).toBe(2);
     expect(byValue.hasNextPage).toBe(true);
+
     const byVendor = await getStocksHandler({
       ctx,
       input: {
@@ -242,6 +255,7 @@ describe('stocks handlers', () => {
         excludeTotalCount: false,
       },
     });
+
     expect(byVendor.data[0]?.id).toBe(beta.data.id);
 
     const pageTwo = await getStocksHandler({
@@ -327,12 +341,14 @@ describe('stocks handlers', () => {
         fileId: null,
       },
     });
+
     createdStockIds.push(createdStock.data.id);
 
     const beforeSend = await getStockHandler({
       ctx,
       input: { id: createdStock.data.id },
     });
+
     expect(beforeSend.data.quantity).toBe(25);
 
     const createdOrder = await createStockOrderHandler({
@@ -371,6 +387,7 @@ describe('stocks handlers', () => {
       ctx,
       input: { id: createdOrder.data.id },
     });
+
     expect(fetchedOrder.data.vendor?.id).toBe(vendor.id);
     expect(fetchedOrder.data.items).toHaveLength(1);
 
@@ -378,6 +395,7 @@ describe('stocks handlers', () => {
       ctx,
       input: { id: createdOrder.data.id, status: 'SENT' },
     });
+
     expect(sent.data.status).toBe('SENT');
     expect(sent.data.sentAt).toBeTruthy();
 
@@ -385,12 +403,14 @@ describe('stocks handlers', () => {
       ctx,
       input: { id: createdStock.data.id },
     });
+
     expect(afterSend.data.quantity).toBe(25);
 
     const cancelled = await cancelStockOrderHandler({
       ctx,
       input: { id: createdOrder.data.id, status: 'CANCELLED' },
     });
+
     expect(cancelled.data.status).toBe('CANCELLED');
     expect(cancelled.data.cancelledAt).toBeTruthy();
 
@@ -398,12 +418,14 @@ describe('stocks handlers', () => {
       ctx,
       input: { id: createdStock.data.id },
     });
+
     expect(afterCancel.data.quantity).toBe(25);
   });
 
   it('emails the downloadable PDF only to the confirmed vendor and records provider acceptance once', async () => {
     const ctx = makeCtx(ORG_A);
     const vendor = await insertVendor(ORG_A, `mail-${RUN_ID}`);
+
     const { data: order } = await createStockOrderHandler({
       ctx,
       input: {
@@ -421,19 +443,23 @@ describe('stocks handlers', () => {
         ],
       },
     });
+
     createdOrderIds.push(order.id);
+
     const input = {
       id: order.id,
       expectedEmail: vendor.email,
       expectedSentAt: null,
       timeZone: 'Asia/Manila',
     };
+
     const provider = vi
       .spyOn(globalThis, 'fetch')
       .mockImplementation(async () => Response.json({ id: 'accepted' }))
       .mockResolvedValueOnce(
         Response.json({ message: 'Rejected' }, { status: 422 }),
       );
+
     try {
       await expect(
         sendStockOrderHandler({ ctx: makeCtx(ORG_B), input }),
@@ -449,10 +475,12 @@ describe('stocks handlers', () => {
       await expect(sendStockOrderHandler({ ctx, input })).rejects.toMatchObject(
         { code: 'INTERNAL_SERVER_ERROR' },
       );
+
       const unchanged = await getStockOrderHandler({
         ctx,
         input: { id: order.id },
       });
+
       expect(unchanged.data).toMatchObject({
         status: 'REVIEWED',
         sentAt: null,
@@ -462,6 +490,7 @@ describe('stocks handlers', () => {
         sendStockOrderHandler({ ctx, input }),
         sendStockOrderHandler({ ctx, input }),
       ]);
+
       expect(
         attempts.filter((attempt) => attempt.status === 'fulfilled'),
       ).toHaveLength(1);
@@ -478,19 +507,23 @@ describe('stocks handlers', () => {
       ).toBe('%PDF-');
       const download = await createStockOrderPdf(order, input.timeZone);
       expect(attachment.content === (await download.getBase64())).toBe(true);
+
       const key = (index: number) =>
         new Headers(provider.mock.calls[index]?.[1]?.headers).get(
           'Idempotency-Key',
         );
+
       expect(key(1)).toBeTruthy();
       expect(key(1)).toEqual(key(0));
 
       const sent = await getStockOrderHandler({ ctx, input: { id: order.id } });
       expect(sent.data.status).toBe('SENT');
+
       const resend = {
         ...input,
         expectedSentAt: sent.data.sentAt?.toISOString() ?? null,
       };
+
       await sendStockOrderHandler({ ctx, input: resend });
       expect(key(2)).not.toEqual(key(1));
       await cancelStockOrderHandler({
@@ -526,6 +559,7 @@ describe('stocks handlers', () => {
         fileId: null,
       },
     });
+
     createdStockIds.push(stockA.data.id);
 
     const orderA = await createStockOrderHandler({
@@ -545,12 +579,14 @@ describe('stocks handlers', () => {
         ],
       },
     });
+
     createdOrderIds.push(orderA.data.id);
 
     const vendorList = await getStockVendorsHandler({
       ctx: ctxA,
       input: {},
     });
+
     expect(vendorList.data.map((item: { id: string }) => item.id)).toContain(
       vendorA.id,
     );

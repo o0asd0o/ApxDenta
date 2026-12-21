@@ -1,7 +1,8 @@
-import { cn } from '@/lib/utils';
 import { Button } from '@repo/ui/components';
 import { Minus, Plus } from 'lucide-react';
 import React from 'react';
+
+import { cn } from '@/lib/utils';
 
 type Props = {
   value?: number;
@@ -16,11 +17,13 @@ const NumberButtonInput: React.FC<Props> = ({ value, onChange, className }) => {
     if (onChange) {
       onChange(quantity ?? 0);
     }
+
     setQuantity(quantity);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value === '' ? 0 : Number(e.target.value);
+
     if (!Number.isNaN(value) && value >= 0) {
       handleQuantity(value);
     }

@@ -1,19 +1,19 @@
-import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { Button } from '@repo/ui/components';
+import React from 'react';
+
+import { DialogDrawer } from '@/components/dialog/DialogDrawer';
+
 import { toothNames } from './__helpers';
 import type { CheckupData } from './__types';
 
-export function ToothHistory({
-  data,
-  tooth,
-  onAdd,
-  onClose,
-}: {
+type Props = {
   data: CheckupData;
   tooth: number;
   onAdd: () => void;
   onClose: () => void;
-}) {
+};
+
+const ToothHistory: React.FC<Props> = ({ data, tooth, onAdd, onClose }) => {
   return (
     <DialogDrawer
       open
@@ -72,4 +72,8 @@ export function ToothHistory({
       </ol>
     </DialogDrawer>
   );
-}
+};
+
+export { ToothHistory };
+
+export default ToothHistory;

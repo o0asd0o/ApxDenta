@@ -10,17 +10,18 @@ import {
   DialogTitle,
 } from '@repo/ui/components';
 import React from 'react';
+
 import type { StaffColumnType } from '../__types';
 
-interface ArchiveMultipleStaffDialogProps {
+type Props = {
   open: boolean;
   loading: boolean;
   setOpen: (open: boolean) => void;
   onArchive: () => void;
   staffs?: StaffColumnType[];
-}
+};
 
-const ArchiveMultipleStaffDialog: React.FC<ArchiveMultipleStaffDialogProps> = ({
+const ArchiveMultipleStaffDialog: React.FC<Props> = ({
   open,
   loading,
   setOpen,
@@ -28,6 +29,7 @@ const ArchiveMultipleStaffDialog: React.FC<ArchiveMultipleStaffDialogProps> = ({
   staffs,
 }) => {
   const count = staffs?.length || 0;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
@@ -52,6 +54,7 @@ const ArchiveMultipleStaffDialog: React.FC<ArchiveMultipleStaffDialogProps> = ({
             <ul className="mt-4 text-xs text-gray-600 list-disc list-inside">
               {staffs.map((staff) => {
                 const name = `${staff.firstName} ${staff.lastName}`;
+
                 return (
                   <li key={staff.id} className="flex items-center gap-3 py-2">
                     <Avatar className="size-9">

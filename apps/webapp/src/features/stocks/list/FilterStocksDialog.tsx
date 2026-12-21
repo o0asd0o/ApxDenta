@@ -1,7 +1,5 @@
 'use client';
 
-import { SelectField } from '@/components/SelectField';
-import { useTRPC } from '@/lib/trpc';
 import type { StockCategory, StockStatus } from '@repo/schemas';
 import {
   Button,
@@ -15,6 +13,10 @@ import {
 } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import React, { useEffect, useState } from 'react';
+
+import { SelectField } from '@/components/SelectField';
+import { useTRPC } from '@/lib/trpc';
+
 import { STOCK_CATEGORY_OPTIONS, STOCK_STATUS_OPTIONS } from '../__helpers';
 import type { StockListFilterType } from '../__types';
 
@@ -32,14 +34,18 @@ const FilterStocksDialog: React.FC<Props> = ({
   defaultFilters,
 }) => {
   const trpc = useTRPC();
+
   const { data } = useQuery({
     ...trpc.stocks.getStockVendors.queryOptions({ search: '' }),
     enabled: open,
   });
+
   const [vendorId, setVendorId] = useState(defaultFilters.vendorId);
+
   const [categoryIn, setCategoryIn] = useState<StockCategory[]>(
     defaultFilters.categoryIn ?? [],
   );
+
   const [statusIn, setStatusIn] = useState<StockStatus[]>(
     defaultFilters.statusIn ?? [],
   );

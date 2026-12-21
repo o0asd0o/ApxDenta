@@ -1,30 +1,43 @@
+import { Button } from '@repo/ui/components';
+import type React from 'react';
+import { useState } from 'react';
+
 import Tooth from '@/assets/tooth';
 import PillTabs from '@/components/PillTabs';
 import { cn } from '@/lib/utils';
-import { Button } from '@repo/ui/components';
-import { useState } from 'react';
+
 import type { Checkup } from '../__types';
 import Odontogram from './Odontogram';
 import ServiceTimeline from './ServiceTimeline';
 import { getCosmeticEntries, getMedicalEntries, getTooth } from './teeth';
 
-export default function MedicalRecord({ checkups }: { checkups: Checkup[] }) {
+type Props = {
+  checkups: Checkup[];
+};
+
+const MedicalRecord: React.FC<Props> = ({ checkups }) => {
   const [service, setService] = useState<'medical' | 'cosmetic'>('medical');
   const medical = getMedicalEntries(checkups);
+
   const [selected, setSelected] = useState<number | null>(
     () => medical.find((entry) => entry.tooth)?.toothNumber ?? 11,
   );
+
   const tooth = getTooth(selected);
+
   const recorded = new Set(
     medical.flatMap((item) => (item.tooth ? [item.tooth.number] : [])),
   );
+
   const general = medical.filter((item) => !item.tooth);
   const isMedical = service === 'medical';
+
   const entries = isMedical
     ? tooth
       ? medical.filter((item) => item.toothNumber === selected)
       : general
     : getCosmeticEntries(checkups);
+
   return (
     <section className="pb-5">
       <div className="flex items-center gap-4 pt-2 pb-4">
@@ -93,4 +106,6 @@ export default function MedicalRecord({ checkups }: { checkups: Checkup[] }) {
       </div>
     </section>
   );
-}
+};
+
+export default MedicalRecord;

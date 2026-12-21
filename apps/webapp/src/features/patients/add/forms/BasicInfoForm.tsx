@@ -1,5 +1,3 @@
-import { UploadAvatar } from '@/components/UploadAvatar';
-import AddressInput from '@/components/maps/AddressInput';
 import type { PatientBasicInfoFormType } from '@repo/schemas';
 import {
   FormControl,
@@ -16,8 +14,12 @@ import { Mail, Phone } from 'lucide-react';
 import React from 'react';
 import { type UseFormReturn, useWatch } from 'react-hook-form';
 
+import AddressInput from '@/components/maps/AddressInput';
+import { UploadAvatar } from '@/components/UploadAvatar';
+
+import BasicInfoNameFields from './BasicInfoNameFields';
+
 type Props = {
-  // biome-ignore lint/suspicious/noExplicitAny: Flexible form type for create/update
   form: UseFormReturn<PatientBasicInfoFormType, any, any>;
 };
 
@@ -46,34 +48,7 @@ const BasicInfoForm: React.FC<Props> = ({ form }) => {
         )}
       />
 
-      <div className="flex gap-2">
-        <FormField
-          control={form.control}
-          name="firstName"
-          render={({ field }) => (
-            <FormItem className="flex flex-col w-full">
-              <FormLabel>First name</FormLabel>
-              <FormControl>
-                <Input placeholder="Enter first name" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="lastName"
-          render={({ field }) => (
-            <FormItem className="flex flex-col w-full">
-              <FormLabel>Last name</FormLabel>
-              <FormControl>
-                <Input placeholder="Enter last name" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
+      <BasicInfoNameFields form={form} />
 
       <div className="flex gap-2">
         <FormField

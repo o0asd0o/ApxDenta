@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import {
   cleanup,
   fireEvent,
@@ -7,6 +6,7 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
 import type { PeripheralSetOption } from '../../components/__types';
 import PeripheralSetInput from './PeripheralSetInput';
 
@@ -18,6 +18,7 @@ beforeAll(() => {
       disconnect() {}
     };
   }
+
   if (!Element.prototype.scrollIntoView) {
     Element.prototype.scrollIntoView = () => {};
   }
@@ -117,13 +118,16 @@ describe('PeripheralSetInput', () => {
     const dupOptions = options.filter((opt) =>
       opt.textContent?.includes('Updated PeripheralSet Name'),
     );
+
     expect(dupOptions).toHaveLength(2);
 
     const secondDup = dupOptions[1];
     expect(secondDup).toBeDefined();
+
     if (secondDup) {
       fireEvent.pointerMove(secondDup);
     }
+
     expect(dupOptions[0]?.getAttribute('data-selected')).toBe('false');
     expect(dupOptions[1]?.getAttribute('data-selected')).toBe('true');
   });
@@ -138,6 +142,7 @@ describe('PeripheralSetInput', () => {
     const searchInput = screen.getByPlaceholderText(
       /search peripheral set or unit/i,
     );
+
     fireEvent.change(searchInput, { target: { value: 'SN-4042' } });
 
     const options = screen.getAllByRole('option');
@@ -147,6 +152,7 @@ describe('PeripheralSetInput', () => {
 
   it('selects the exact peripheral set and renders its assigned units below the input', () => {
     const onChange = vi.fn();
+
     const { rerender } = render(
       <PeripheralSetInput peripheralSets={sampleSets} onChange={onChange} />,
     );
@@ -154,12 +160,15 @@ describe('PeripheralSetInput', () => {
     fireEvent.click(
       screen.getByRole('button', { name: /select peripheral set/i }),
     );
+
     const targetOption = screen
       .getByText(
         '2 units · Treatment Chair (CH-01), Ultrasonic Scaler (SN-4042)',
       )
       .closest('[role="option"]');
+
     expect(targetOption).not.toBeNull();
+
     if (targetOption) {
       fireEvent.click(targetOption);
     }
@@ -191,6 +200,7 @@ describe('PeripheralSetInput', () => {
     );
 
     const options = screen.getAllByRole('option');
+
     for (const option of options) {
       const contentWrapper = option.firstElementChild;
       expect(contentWrapper?.className).toContain('min-w-0');

@@ -1,8 +1,5 @@
 'use client';
-import { Contact } from '@/components/Contact';
-import { PersonalInfo } from '@/components/PersonalInfo';
-import { EMPLOYMENT_TYPE_BADGES } from '@/constants/badges';
-import { STAFF_LIST } from '@/constants/options';
+
 import type { EmploymentType, StaffType, WorkingDay } from '@repo/domain/db';
 import {
   Button,
@@ -12,6 +9,12 @@ import {
   TooltipTrigger,
 } from '@repo/ui/components';
 import type { ColumnDef } from '@tanstack/react-table';
+
+import { Contact } from '@/components/Contact';
+import { PersonalInfo } from '@/components/PersonalInfo';
+import { EMPLOYMENT_TYPE_BADGES } from '@/constants/badges';
+import { STAFF_LIST } from '@/constants/options';
+
 import { RenderStaffActions, renderWorkingDays } from './__renderers';
 import type { StaffColumnType } from './__types';
 
@@ -60,6 +63,7 @@ export const getStaffColumns = (
     },
     cell: ({ row }) => {
       const staff = row.original;
+
       return (
         <PersonalInfo
           id={staff.id}
@@ -91,6 +95,7 @@ export const getStaffColumns = (
     header: 'Working Days',
     cell: ({ cell }) => {
       const value = cell.getValue<{ day: WorkingDay }[]>();
+
       return renderWorkingDays(value, 'flex-nowrap');
     },
   },
@@ -105,6 +110,7 @@ export const getStaffColumns = (
           cell: ({ cell }) => {
             const assignedTreatments =
               cell.getValue<{ name: string; id: string }[]>();
+
             return (
               <div className="w-full items-center gap-1">
                 <span className="text-[13px]">
@@ -146,6 +152,7 @@ export const getStaffColumns = (
     size: 70,
     cell: ({ cell }) => {
       const value = cell.getValue<EmploymentType>();
+
       return EMPLOYMENT_TYPE_BADGES[value];
     },
   },

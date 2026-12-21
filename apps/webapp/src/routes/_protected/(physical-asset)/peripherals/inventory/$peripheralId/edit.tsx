@@ -1,11 +1,11 @@
-import LoadingCard from '@/components/LoaderCard';
-import { EditInventoryProductForm } from '@/features/peripherals/add/EditInventoryProductForm';
-import { useTRPC } from '@/lib/trpc';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useRouter } from '@tanstack/react-router';
 import React from 'react';
-
 import z from 'zod';
+
+import LoadingCard from '@/components/LoaderCard';
+import { EditInventoryProductForm } from '@/features/peripherals/add/EditInventoryProductForm';
+import { useTRPC } from '@/lib/trpc';
 
 const InventoryEditPage = () => {
   const { peripheralId } = Route.useParams();
@@ -51,6 +51,7 @@ const InventoryEditPage = () => {
   }
 
   const detail = data.data;
+
   return (
     <div className="flex flex-1 flex-col gap-6 px-5 py-5 md:px-6 md:py-6">
       <React.Suspense

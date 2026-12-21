@@ -1,7 +1,9 @@
-import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
 import { Link } from '@tanstack/react-router';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Edit3 } from 'lucide-react';
+
+import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
+
 import {
   PeripheralRowActions,
   SortableHeader,

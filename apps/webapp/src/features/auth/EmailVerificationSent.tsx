@@ -1,4 +1,3 @@
-import { Route } from '@/routes/(auth)/verification-sent';
 import {
   Button,
   Card,
@@ -9,9 +8,12 @@ import {
 import React from 'react';
 import { toast } from 'sonner';
 
+import { Route } from '@/routes/(auth)/verification-sent';
+
 const EmailVerificationSent: React.FC = () => {
   const { email } = Route.useSearch();
   const navigate = Route.useNavigate();
+
   return (
     <div className="flex flex-col items-center justify-center min-h-dvh py-8 overflow-y-auto bg-white xs:bg-card">
       <div className="flex items-center justify-center mb-6 gap-2">

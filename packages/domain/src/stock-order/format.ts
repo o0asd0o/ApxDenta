@@ -25,6 +25,7 @@ export function formatStockOrderStatus(
 ) {
   const date = order.cancelledAt ?? order.sentAt;
   const label = STOCK_ORDER_STATUS_LABELS[order.status];
+
   return date ? `${label} ${formatStockOrderDate(date, timeZone)}` : label;
 }
 
@@ -78,6 +79,7 @@ export const calculateStockOrderTotals = (
       acc.totalItems += 1;
       acc.totalQuantity += normalizeFiniteNumber(item.quantity);
       acc.subtotal += calculateStockOrderLineTotal(item);
+
       return acc;
     },
     {

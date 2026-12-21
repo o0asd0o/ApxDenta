@@ -10,29 +10,27 @@ import {
 import React from 'react';
 
 export const TEMP_ITEMS: { name: string; description: string }[] = [
-  ...[
-    'teeth-whitening',
-    'veneers',
-    'implants',
-    'crowns-bridges',
-    'dental-bonding',
-    'inlays-onlays',
-    'dental-filling',
-    'gum-recontouring',
-    'smile-design',
-    'teeth-contouring',
-  ]
-    .slice(0, 15)
-    .map((type) => ({
-      name: type,
-      description: type
-        .replace(/-/g, ' ')
-        .replace(
-          /\w\S*/g,
-          (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase(),
-        ),
-    })),
-];
+  'teeth-whitening',
+  'veneers',
+  'implants',
+  'crowns-bridges',
+  'dental-bonding',
+  'inlays-onlays',
+  'dental-filling',
+  'gum-recontouring',
+  'smile-design',
+  'teeth-contouring',
+]
+  .slice(0, 15)
+  .map((type) => ({
+    name: type,
+    description: type
+      .replace(/-/g, ' ')
+      .replace(
+        /\w\S*/g,
+        (txt) => txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase(),
+      ),
+  }));
 
 type Props = {
   name: string;
@@ -94,3 +92,5 @@ export const CollapsibeSelection: React.FC<Props> = ({
     </Accordion>
   );
 };
+
+export default CollapsibeSelection;
