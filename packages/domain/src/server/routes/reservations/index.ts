@@ -9,9 +9,13 @@ import * as rescheduleReservation from './handlers/reschedule-reservation';
 import * as saveCheckupDraft from './handlers/save-checkup-draft';
 import * as saveMedicalCheckup from './handlers/save-medical-checkup';
 import * as saveMedicalRecord from './handlers/save-medical-record';
+import * as saveRecordDraft from './handlers/save-record-draft';
 import * as updateReservationDetails from './handlers/update-reservation-details';
 
 const reservations = router({
+  saveRecordDraft: protectedProcedure
+    .input(saveRecordDraft.inputSchema)
+    .mutation(saveRecordDraft.handler),
   getRecordOptions: protectedProcedure
     .input(getRecordOptions.inputSchema)
     .query(getRecordOptions.handler),

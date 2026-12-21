@@ -11,6 +11,7 @@ import type { CheckupData } from './__types';
 import type { SubmittedCheckup } from './record';
 
 type Props = {
+  hasDraft: boolean;
   checkup: SubmittedCheckup;
   treatments: CheckupData['treatments'];
   reservationId: string;
@@ -42,6 +43,7 @@ const actions = [
 ] as const;
 
 const FinishTreatment: React.FC<Props> = ({
+  hasDraft,
   checkup,
   treatments,
   reservationId,
@@ -127,6 +129,12 @@ const FinishTreatment: React.FC<Props> = ({
                 Tooth {s.toothNumber} · {s.name}
               </label>
             ))}
+          {hasDraft && (
+            <p className="text-sm text-amber-800">
+              Finishing discards your draft and keeps the last saved medical
+              record. Cancel to resume your edits.
+            </p>
+          )}
           <p className="text-xs text-slate-500">
             Finishing locks the record. Follow-up advice is saved without
             booking another visit.

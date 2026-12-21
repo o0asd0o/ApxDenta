@@ -1,5 +1,6 @@
 import {
   checkupProgressSchema,
+  recordProgressSchema,
   medicalRecordSchema,
   type MedicalRecordData,
 } from '@repo/schemas';
@@ -111,6 +112,23 @@ export async function getCheckupDraft(
     .executeTakeFirst();
 
   return row && checkupProgressSchema.parse(row.progress);
+}
+
+export async function getRecordDraft(
+  db: DatabaseInstance,
+  organizationId: string,
+  checkupId: string,
+  userId: string,
+) {
+  const row = await db
+    .selectFrom('MedicalRecordDraft')
+    .select('progress')
+    .where('organizationId', '=', organizationId)
+    .where('checkupId', '=', checkupId)
+    .where('userId', '=', userId)
+    .executeTakeFirst();
+
+  return row && recordProgressSchema.parse(row.progress);
 }
 
 export async function getCheckupContext(

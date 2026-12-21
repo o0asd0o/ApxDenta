@@ -8,13 +8,15 @@ const version = z.object({
   expectedUpdatedAt: z.date(),
 });
 
-const outcome = z
-  .object({
-    serviceId: id,
-    area: z.enum(['TOOTH', 'MAXILLA', 'MANDIBLE']),
-    done: z.boolean(),
-    reason: z.string().trim().max(200),
-  })
+const draftOutcome = z.object({
+  serviceId: id,
+  area: z.enum(['TOOTH', 'MAXILLA', 'MANDIBLE']),
+  done: z.boolean(),
+  reason: z.string().max(200),
+});
+
+const outcome = draftOutcome
+  .extend({ reason: z.string().trim().max(200) })
   .refine(
     (row) => !row.done || !row.reason,
     'Only unfinished work can have a reason.',
@@ -47,6 +49,20 @@ export const saveMedicalRecordSchema = version.extend({
   outcomes: z.array(outcome).max(232),
   summary: z.array(usage).max(132),
 });
+
+export const recordProgressSchema = z.object({
+  step: z.union([z.literal(0), z.literal(1)]),
+  outcomes: z.array(draftOutcome).max(232),
+  summary: z.array(usage.extend({ price: z.string().max(64) })).max(132),
+});
+
+export const saveRecordDraftSchema = version.extend({
+  progress: recordProgressSchema,
+});
+
+export type RecordProgress = z.infer<typeof recordProgressSchema>;
+
+export type SaveRecordDraftInput = z.infer<typeof saveRecordDraftSchema>;
 
 export const finishReservationSchema = version.extend({ advice });
 

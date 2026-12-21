@@ -1,6 +1,7 @@
 import type {
   FinishReservationInput,
   SaveMedicalRecordInput,
+  SaveRecordDraftInput,
   TreatmentUsage,
   MedicalRecordData,
 } from '@repo/schemas';
@@ -46,7 +47,17 @@ async function getVisit(
 
 type Checkup = Awaited<ReturnType<typeof getVisit>>['current'];
 
-function completedTreatments(current: Checkup, input: SaveMedicalRecordInput) {
+function completedTreatments(
+  current: Checkup,
+  outcomes: SaveMedicalRecordInput['outcomes'],
+  partial = false,
+) {
+  if (
+    !current.record &&
+    current.medicalServices.some((s) => s.status === 'DONE')
+  )
+    throw invalid('This visit already has completed services.');
+
   const expected = new Map<string, string>();
 
   for (const s of current.medicalServices) {
@@ -63,7 +74,7 @@ function completedTreatments(current: Checkup, input: SaveMedicalRecordInput) {
 
   const completed = new Set<string>();
 
-  for (const row of input.outcomes) {
+  for (const row of outcomes) {
     const key = row.area + ':' + row.serviceId;
     const treatment = expected.get(key);
 
@@ -73,7 +84,8 @@ function completedTreatments(current: Checkup, input: SaveMedicalRecordInput) {
     if (row.done) completed.add(treatment);
   }
 
-  if (expected.size) throw invalid('Record each approved tooth and arch.');
+  if (!partial && expected.size)
+    throw invalid('Record each approved tooth and arch.');
 
   return completed;
 }
@@ -94,6 +106,42 @@ function withNames(
   });
 }
 
+export const clearRecordDrafts = (
+  db: DatabaseInstance,
+  organizationId: string,
+  checkupId: string,
+) =>
+  db
+    .deleteFrom('MedicalRecordDraft')
+    .where('organizationId', '=', organizationId)
+    .where('checkupId', '=', checkupId)
+    .execute();
+
+export const saveRecordDraft = (
+  db: DatabaseInstance,
+  organizationId: string,
+  userId: string,
+  input: SaveRecordDraftInput,
+) =>
+  db.transaction().execute(async (trx) => {
+    const { current } = await getVisit(trx, organizationId, input);
+    const { checkupId, progress } = input;
+    completedTreatments(current, progress.outcomes, progress.step === 0);
+
+    await trx
+      .insertInto('MedicalRecordDraft')
+      .values({ checkupId, organizationId, userId, progress })
+      .onConflict((oc) =>
+        oc
+          .columns(['checkupId', 'userId'])
+          .doUpdateSet({ progress })
+          .where('MedicalRecordDraft.organizationId', '=', organizationId),
+      )
+      .execute();
+
+    return { reservationId: input.reservationId };
+  });
+
 export const saveMedicalRecord = (
   db: DatabaseInstance,
   organizationId: string,
@@ -103,12 +151,7 @@ export const saveMedicalRecord = (
   db.transaction().execute(async (trx) => {
     const { current } = await getVisit(trx, organizationId, input);
 
-    if (
-      !current.record &&
-      current.medicalServices.some((s) => s.status === 'DONE')
-    )
-      throw invalid('This visit already has completed services.');
-    const completed = completedTreatments(current, input);
+    const completed = completedTreatments(current, input.outcomes);
     const options = await getRecordOptions(trx, organizationId);
 
     const summary = input.summary.map((row) => {
@@ -151,6 +194,7 @@ export const saveMedicalRecord = (
           .execute();
     }
 
+    await clearRecordDrafts(trx, organizationId, current.id);
     await trx
       .deleteFrom('MedicalCheckupDraft')
       .where('reservationId', '=', input.reservationId)
@@ -194,6 +238,7 @@ export const finishReservation = (
     }
 
     const updatedAt = new Date();
+    await clearRecordDrafts(trx, organizationId, current.id);
     await trx
       .updateTable('MedicalCheckup')
       .set({ record, updatedAt })

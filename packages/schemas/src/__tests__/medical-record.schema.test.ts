@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import {
   finishReservationSchema,
   saveMedicalRecordSchema,
+  saveRecordDraftSchema,
 } from '../medical-record.schema';
 
 const version = {
@@ -21,6 +22,27 @@ const usage = {
 };
 
 const record = { ...version, outcomes: [outcome], summary: [usage] };
+
+it('allows incomplete prices in a record draft only and bounds the step', () => {
+  const progress = {
+    step: 1,
+    outcomes: [outcome],
+    summary: [{ ...usage, price: '50.' }],
+  };
+
+  expect(
+    saveRecordDraftSchema.safeParse({ ...version, progress }).success,
+  ).toBe(true);
+  expect(
+    saveMedicalRecordSchema.safeParse({ ...version, ...progress }).success,
+  ).toBe(false);
+  expect(
+    saveRecordDraftSchema.safeParse({
+      ...version,
+      progress: { ...progress, step: 2 },
+    }).success,
+  ).toBe(false);
+});
 
 it('keeps a reason of up to 200 characters only on unfinished work', () => {
   expect(saveMedicalRecordSchema.safeParse(record).success).toBe(true);

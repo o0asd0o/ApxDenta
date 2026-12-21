@@ -16,6 +16,7 @@ import {
   toMedicalCheckupValues,
   validateCheckupStep,
 } from './medicalCheckupValidation';
+import { useDraftAutosave } from './useDraftAutosave';
 
 type Props = {
   data: CheckupData;
@@ -44,25 +45,14 @@ const MedicalCheckup: React.FC<Props> = ({
   });
 
   const { page, fields: draft } = form.watch();
-  const [editingText, setEditingText] = useState(false);
-  const pending = useRef<(() => void) | undefined>(undefined);
 
-  const flush = () => {
-    pending.current?.();
-    pending.current = undefined;
-  };
-
-  useEffect(() => () => pending.current?.(), []);
-
-  const persist = () => {
-    setEditingText(false);
-    pending.current = undefined;
+  const { editingText, schedule, persist, flush } = useDraftAutosave(() => {
     onSaveDraft({
       reservationId,
       expectedUpdatedAt,
       progress: form.getValues(),
     });
-  };
+  });
 
   const index = [0, 1, 1, 2, 3, 3][page];
   const [error, setError] = useState('');
@@ -84,10 +74,7 @@ const MedicalCheckup: React.FC<Props> = ({
       { shouldDirty: true },
     );
 
-    if (timing === 'blur') {
-      pending.current = persist;
-      setEditingText(true);
-    } else persist();
+    schedule(timing);
     setError('');
   };
 

@@ -79,7 +79,11 @@ const ReservationOverviewFooter: React.FC<Props> = ({
           )}
         >
           <NotebookPen className="size-[18px] shrink-0 max-sm:hidden" />
-          {recorded ? 'Edit Medical Record' : 'Add Medical Record'}
+          {data.recordProgress
+            ? 'Resume Medical Record'
+            : recorded
+              ? 'Edit Medical Record'
+              : 'Add Medical Record'}
           {recorded && (
             <CheckCircle2 className="size-4 shrink-0 max-sm:hidden" />
           )}
