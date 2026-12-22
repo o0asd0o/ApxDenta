@@ -7,6 +7,7 @@
     "dev:auth:migrate": "dotenv -e .env.local -- bunx @better-auth/cli migrate --config ./src/auth/config-cli.ts",
     "prisma:generate": "dotenv -e .env.local -- prisma generate",
     "prisma:migrate": "dotenv -e .env.local -- prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:introspect": "dotenv -e .env.local -- prisma introspect",
     "prisma:studio": "dotenv -e .env.local -- prisma studio",
     "prisma:seed": "dotenv -e .env.local -- prisma db seed",

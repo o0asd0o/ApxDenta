@@ -3,6 +3,8 @@
   "scripts": {
     "dev": "dotenv -e .env.local -- bun run --hot src/index.ts --ignore-warnings",
     "start": "bun run dist/src/index.js --ignore-warnings",
+    "start:deploy": "bun run db:migrate:deploy && bun run start",
+    "db:migrate:deploy": "bun run --cwd ../../packages/domain prisma:migrate:deploy",
     "dev:migrate": "dotenv -e .env.local -- bunx  @better-auth/cli migrate",
     "build": "tsc -b",
     "build:dev": "tsc -b",
