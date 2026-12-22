@@ -96,16 +96,16 @@ const CalendarHeader: React.FC<Props> = ({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 max-sm:gap-x-1.5">
         <Tabs
           value={viewMode}
           onValueChange={(v) => onViewModeChange(v as ViewMode)}
         >
           <TabsList className="grid h-9 grid-cols-2">
-            <TabsTrigger value="Day" className="px-5 text-sm">
+            <TabsTrigger value="Day" className="px-5 text-sm max-[410px]:px-2">
               Day
             </TabsTrigger>
-            <TabsTrigger value="Week" className="px-5 text-sm">
+            <TabsTrigger value="Week" className="px-5 text-sm max-[410px]:px-2">
               Week
             </TabsTrigger>
           </TabsList>

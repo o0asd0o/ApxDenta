@@ -1,6 +1,8 @@
 import type { ReservationStatus } from '@repo/domain/db';
 import { z } from 'zod';
 
+import { assetFileUrl } from '@/components/inventory/asset-file-url';
+
 import type {
   OralHygieneHabitsFormValues,
   PeripheralSetOption,
@@ -67,6 +69,7 @@ type ApiDoctor = {
   firstName: string;
   lastName: string;
   position?: string | null;
+  specialistRecord?: { title: string } | null;
   status?: string | null;
   avatar?: ApiAvatar;
   assignedServices?: { id: string; name: string }[] | null;
@@ -157,17 +160,23 @@ const mapPatientOralHygieneHabits = (
   };
 };
 
-export const mapApiDoctorToReservationDoctor = (doctor: ApiDoctor): Doctor => ({
-  id: doctor.id,
-  firstName: doctor.firstName,
-  lastName: doctor.lastName,
-  avatar: getAvatarUrl(doctor.avatar),
-  position: doctor.position ?? 'Dentist',
-  todayAppointments: 0,
-  isAvailable: doctor.status ? doctor.status === 'ACTIVE' : true,
-  assignedTreatmentIds:
-    doctor.assignedServices?.map((treatment) => treatment.id) ?? [],
-});
+export const mapApiDoctorToReservationDoctor = (doctor: ApiDoctor): Doctor => {
+  const avatar = getAvatarUrl(doctor.avatar);
+  const position = doctor.position?.trim();
+
+  return {
+    id: doctor.id,
+    firstName: doctor.firstName,
+    lastName: doctor.lastName,
+    avatar: avatar ? assetFileUrl(avatar) : undefined,
+    position: position && position !== 'N/A' ? position : 'Dentist',
+    specialty: doctor.specialistRecord?.title.trim(),
+    todayAppointments: 0,
+    isAvailable: doctor.status ? doctor.status === 'ACTIVE' : true,
+    assignedTreatmentIds:
+      doctor.assignedServices?.map((treatment) => treatment.id) ?? [],
+  };
+};
 
 export const mapApiPatientToReservationPatient = (
   patient: ApiPatient,

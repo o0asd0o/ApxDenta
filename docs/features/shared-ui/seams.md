@@ -24,6 +24,10 @@ styles while the command handles keyboard selection.
 Omit dividers below headings and after the last action in kebab menus on
 list rows and detail headers.
 
+For searchable pickers, `Combobox` opens a popover by default. Pass
+`dialogTitle` on mobile to open the same list in a tall dialog. Initial
+focus goes to the title so the keyboard stays closed until staff tap search.
+
 Use `apps/webapp/src/components/SelectField.tsx` for single-select dropdowns in
 forms and filters (including Stocks and Peripherals). It renders a bordered,
 padded (`px-3 py-2`), full-width `SelectTrigger` with left-aligned icon/text

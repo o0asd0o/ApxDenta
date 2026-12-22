@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   formatTreatmentDuration,
@@ -54,6 +54,25 @@ const makeReservation = (overrides: Partial<Reservation>): Reservation => ({
 });
 
 describe('reservation API mapping helpers', () => {
+  it('resolves staff photo keys and handles missing specialty and position', () => {
+    vi.stubEnv('VITE_PUBLIC_CDN_URL', 'https://cdn.example.com/');
+
+    try {
+      const doctor = mapApiDoctorToReservationDoctor({
+        ...baseDoctor,
+        position: 'N/A',
+        specialistRecord: null,
+        avatar: { url: '/staff/photo.png' },
+      });
+
+      expect(doctor.avatar).toBe('https://cdn.example.com/staff/photo.png');
+      expect(doctor.position).toBe('Dentist');
+      expect(doctor.specialty).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('maps a calendar API reservation into the existing calendar DTO', () => {
     const startTime = new Date('2026-06-12T01:00:00.000Z');
     const endTime = new Date('2026-06-12T02:00:00.000Z');

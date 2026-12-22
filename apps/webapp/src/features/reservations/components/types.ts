@@ -11,6 +11,7 @@ export interface Doctor {
   lastName: string;
   avatar?: string;
   position: string;
+  specialty?: string;
   todayAppointments: number;
   isAvailable: boolean;
   assignedTreatmentIds: string[];
