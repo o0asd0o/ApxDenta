@@ -127,7 +127,10 @@ const data: CheckupData = {
 
 beforeEach(useDesktopViewport);
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('reservation details', () => {
   const reservation: Reservation = {
@@ -438,8 +441,27 @@ describe('reservation details', () => {
   });
 
   it('issues a treatment bill on the selected finished visit and returns from the cash receipt', async () => {
+    vi.stubGlobal('innerWidth', 320);
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    Element.prototype.scrollIntoView ??= vi.fn();
+
     const client = new QueryClient();
-    const account = { id: 'account', name: 'Register', isActive: true };
+
+    const account = {
+      id: 'account',
+      name: 'Register',
+      icon: 'wallet',
+      color: 'blue',
+      isActive: true,
+    };
+
     const visit = { ...data.reservation, status: 'DONE' } as const;
 
     const bill = {
@@ -472,6 +494,24 @@ describe('reservation details', () => {
                   return respond({ ...data, reservation: visit, bills });
                 case 'assets.getAllAssets':
                   return respond({ accounts: [account] });
+                case 'billing.treatments':
+                  return respond({
+                    baseId: 'filling',
+                    options: [
+                      {
+                        id: 'filling',
+                        name: 'Tooth filling',
+                        duration: 1,
+                        startingPrice: 300,
+                      },
+                      {
+                        id: 'cleaning',
+                        name: 'Cleaning',
+                        duration: 0.5,
+                        startingPrice: 100,
+                      },
+                    ],
+                  });
                 case 'billing.issue':
                   issue(op.input);
                   bills = [
@@ -517,18 +557,61 @@ describe('reservation details', () => {
       </QueryClientProvider>,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Issue bill' }));
-    await screen.findByText('Register');
+    await screen.findAllByText('Register');
     expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
-    fireEvent.change(screen.getByLabelText('Line total (₱)'), {
-      target: { value: '500' },
+    expect(
+      screen
+        .getByLabelText('Clinic account')
+        .querySelector('[data-account-icon="wallet"]'),
+    ).toBeTruthy();
+    expect(
+      ((await screen.findByLabelText('Line total (₱)')) as HTMLInputElement)
+        .value,
+    ).toBe('300.00');
+    expect(screen.queryByLabelText('Item name')).toBeNull();
+    fireEvent.click(screen.getByText('Add item'));
+    expect(screen.getByRole('combobox', { name: 'Category' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Treatment' }));
+
+    const picker = await screen.findByRole('dialog', {
+      name: 'Select treatment',
+    });
+
+    expect(picker.contains(document.activeElement)).toBe(true);
+    fireEvent.click(await screen.findByText('Cleaning'));
+    expect(
+      screen.queryByRole('dialog', { name: 'Select treatment' }),
+    ).toBeNull();
+    expect(
+      (screen.getAllByLabelText('Line total (₱)')[1] as HTMLInputElement).value,
+    ).toBe('100.00');
+    fireEvent.change(screen.getAllByLabelText('Quantity')[1], {
+      target: { value: '2' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Issue bill ·/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Cash' }));
+    expect(
+      screen
+        .getByLabelText('Receiving account')
+        .querySelector('[data-account-icon="wallet"]'),
+    ).toBeTruthy();
     expect(issue).toHaveBeenCalledWith(
       expect.objectContaining({
         reservationId: 'visit',
         billType: 'TREATMENT_FEE',
         amount: '500.00',
+        items: [
+          expect.objectContaining({
+            treatmentId: 'filling',
+            name: 'Tooth filling',
+            amount: '300.00',
+          }),
+          expect.objectContaining({
+            treatmentId: 'cleaning',
+            name: 'Cleaning',
+            amount: '200.00',
+          }),
+        ],
       }),
     );
     fireEvent.click(screen.getByRole('button', { name: /Pay ·/ }));

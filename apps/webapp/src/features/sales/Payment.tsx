@@ -5,6 +5,7 @@ import { Banknote, CreditCard, Landmark, ChevronRight } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
 
+import ClinicAccountSelect from '@/components/ClinicAccountSelect';
 import { useTRPC } from '@/lib/trpc';
 
 import { money } from '../accounts/__helpers';
@@ -57,22 +58,16 @@ const Payment: React.FC<Props> = ({ bill, busy, submit }) => {
 
   return (
     <fieldset className="min-w-0 space-y-4" disabled={busy}>
-      <label className="block">
+      <div className="grid gap-1">
         Receiving account
-        <select
-          className={field}
-          disabled={!!method?.assetId}
+        <ClinicAccountSelect
+          aria-label="Receiving account"
+          disabled={busy || !!method?.assetId}
           value={available ? assetId : ''}
-          onChange={(event) => setAccount(event.target.value)}
-        >
-          <option value="">Select account</option>
-          {data.availableAccounts.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          accounts={data.availableAccounts}
+          onValueChange={setAccount}
+        />
+      </div>
       <label className="block">
         Payment note (optional)
         <textarea

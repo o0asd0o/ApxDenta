@@ -203,12 +203,39 @@ describe.skipIf(!databaseUrl)('Sales settlement', () => {
       issuedTypes: ['RESERVATION_FEE'],
     });
 
+    expect((await api.treatments({ reservationId: id })).data).toMatchObject({
+      baseId: id,
+      options: [{ id, name: 'Cleaning', startingPrice: 15000 }],
+    });
+    await expect(
+      api.issue({
+        ...visit,
+        billType: 'TREATMENT_FEE',
+        amount: '500',
+        items: [
+          {
+            category: 'Treatment',
+            treatmentId: id,
+            name: 'Edited',
+            quantity: 1,
+            amount: '500',
+          },
+        ],
+      }),
+    ).rejects.toThrow('Treatment changed');
+
     const treatment = await api.issue({
       ...visit,
       billType: 'TREATMENT_FEE',
       amount: '500',
       items: [
-        { category: 'Treatment', name: 'Cleaning', quantity: 1, amount: '500' },
+        {
+          category: 'Treatment',
+          treatmentId: id,
+          name: 'Cleaning',
+          quantity: 1,
+          amount: '500',
+        },
       ],
     });
 

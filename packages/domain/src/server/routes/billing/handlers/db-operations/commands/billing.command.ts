@@ -5,7 +5,7 @@ import { sql } from 'kysely';
 import * as errors from '@/server/common/errors';
 import type { Access } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
 
-import { reservations } from '../queries/sales.query';
+import { reservations, treatmentOptions } from '../queries/sales.query';
 
 export async function issueBill(access: Access, input: IssueBillInput) {
   const { db, organizationId } = access;
@@ -16,6 +16,7 @@ export async function issueBill(access: Access, input: IssueBillInput) {
       .where('r.id', '=', reservationId)
       .where('r.isArchived', '=', false)
       .where('r.status', 'not in', ['CANCELLED', 'NO_SHOW'])
+      .select(['r.initialTreatmentId', 'r.staffId'])
       .forUpdate('r')
       .executeTakeFirst();
 
@@ -45,6 +46,35 @@ export async function issueBill(access: Access, input: IssueBillInput) {
         'Bill',
         'This fee has already been billed for this reservation.',
       );
+
+    if (items) {
+      const treatments = items.filter((item) => item.category === 'Treatment');
+      const ids = treatments.map((item) => item.treatmentId ?? '');
+
+      if (ids[0] !== visit.initialTreatmentId)
+        throw errors.invalid(
+          'Treatment',
+          'Include the reservation treatment first.',
+        );
+
+      const catalog = await treatmentOptions({ ...access, db: tx }, visit)
+        .where('Treatment.id', 'in', ids)
+        .clearSelect()
+        .select(['Treatment.id', 'Treatment.name'])
+        .execute();
+
+      const names = new Map(catalog.map((item) => [item.id, item.name]));
+
+      if (
+        treatments.some(
+          (item) => names.get(item.treatmentId ?? '') !== item.name,
+        )
+      )
+        throw errors.invalid(
+          'Treatment',
+          'Treatment changed. Reopen the bill and review your selection.',
+        );
+    }
 
     return tx
       .insertInto('Bill')

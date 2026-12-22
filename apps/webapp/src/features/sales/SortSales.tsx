@@ -1,7 +1,8 @@
 import type { SalesInput } from '@repo/schemas';
-import { ChevronDown, ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import type React from 'react';
 
+import { SelectField } from '@/components/SelectField';
 import { cn } from '@/lib/utils';
 
 import { columns, grid } from './__helpers';
@@ -49,26 +50,13 @@ const SortSales: React.FC<Props> = ({ order, received, sortBy }) => {
       </div>
       <div className="flex items-center justify-end gap-2 text-sm lg:hidden">
         Sort by
-        <div className="relative">
-          <select
-            className="appearance-none rounded-md border bg-white py-2 pl-3 pr-9"
-            aria-label="Sort by"
-            value={order.sort}
-            onChange={(event) =>
-              sortBy(event.target.value as SalesInput['sort'])
-            }
-          >
-            {sortKeys.map((key) => (
-              <option key={key} value={key}>
-                {label(key)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            size={16}
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-          />
-        </div>
+        <SelectField
+          aria-label="Sort by"
+          className="w-auto"
+          value={order.sort}
+          onValueChange={sortBy}
+          options={sortKeys.map((key) => ({ value: key, label: label(key) }))}
+        />
         <button
           className="grid size-9 place-items-center rounded-md border"
           aria-label="Reverse sort"
