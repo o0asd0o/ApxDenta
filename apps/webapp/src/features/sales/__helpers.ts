@@ -1,6 +1,7 @@
 import type { IssueBillInput, SalesInput } from '@repo/schemas';
 
 import { money, timestamp } from '../accounts/__helpers';
+import type { TreatmentOption } from '../reservations/components/__types';
 import type { Candidate, Bill, Sale, Line } from './__types';
 
 export const fee = {
@@ -159,19 +160,26 @@ export function defaultType(visit?: Candidate): IssueBillInput['billType'] {
     : 'RESERVATION_FEE';
 }
 
-export function initialLines(visit?: Candidate): Line[] {
-  return visit
-    ? [
-        {
-          category: 'Treatment',
-          name: visit.treatment,
-          quantity: 1,
-          amount: '',
-        },
-      ]
-    : [];
+export function treatmentLine(treatment: TreatmentOption, quantity = 1): Line {
+  const cents = Math.round(treatment.pricePerDuration * 100);
+
+  return {
+    category: 'Treatment',
+    treatmentId: treatment.id,
+    name: treatment.name,
+    quantity,
+    amount: ((cents * quantity) / 100).toFixed(2),
+  };
 }
 
 export function bothIssued(types: Candidate['issuedTypes']) {
   return types.includes('TREATMENT_FEE') && types.includes('RESERVATION_FEE');
+}
+
+export function feeOptions(visit?: Candidate) {
+  return (Object.keys(fee) as IssueBillInput['billType'][]).map((value) => ({
+    value,
+    label: fee[value],
+    disabled: visit?.issuedTypes.includes(value),
+  }));
 }

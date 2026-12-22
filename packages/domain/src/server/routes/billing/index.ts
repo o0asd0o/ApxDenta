@@ -7,8 +7,12 @@ import * as issue from './handlers/issue';
 import * as list from './handlers/list';
 import * as overview from './handlers/overview';
 import * as pay from './handlers/pay';
+import * as treatments from './handlers/treatments';
 
 export default router({
+  treatments: protectedProcedure
+    .input(treatments.inputSchema)
+    .query(treatments.handler),
   list: protectedProcedure.input(list.inputSchema).query(list.handler),
   getBill: protectedProcedure.input(getBill.inputSchema).query(getBill.handler),
   findReservations: protectedProcedure

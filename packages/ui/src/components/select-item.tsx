@@ -22,6 +22,7 @@ export const SelectItem: React.FC<Props> = ({
         'grid cursor-pointer grid-cols-[1fr_20px] items-center gap-x-2 rounded-sm px-3 py-2 outline-hidden transition-colors data-[state=checked]:font-semibold sm:text-sm',
         'text-gray-900 dark:text-gray-50',
         'data-disabled:pointer-events-none data-disabled:text-gray-400 data-disabled:hover:bg-none dark:data-disabled:text-gray-600',
+        'data-[state=checked]:bg-gray-100 dark:data-[state=checked]:bg-gray-900',
         'focus-visible:bg-gray-100 dark:focus-visible:bg-gray-900',
         'hover:bg-gray-100 dark:hover:bg-gray-900',
         className,

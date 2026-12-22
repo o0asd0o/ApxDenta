@@ -43,6 +43,7 @@ Update this file when accounting rules, billing contracts, sales flows, purchase
 ## Sales
 
 - Finance create issues one booking fee and one itemized treatment bill per eligible reservation. Finance update collects payments and writes comments. Finance view opens bills and receipts.
+- Treatment bills start with the reservation’s original treatment, even if later archived. Additional treatments use the dentist’s waitlist choices. Catalog starting prices prefill line totals and quantity changes recalculate them. Finance can adjust amounts. Issuance validates catalog names and IDs and preserves the billed snapshot.
 - The Bill tab groups by reservation date. Payment received filters by settlement date. Partial payment means some bills on a reservation remain unpaid. Each individual bill settles in full.
 - Monthly revenue sums paid bills. Gross profit subtracts direct costs and stays unavailable when any paid bill lacks a cost. Enter zero for a known zero cost.
 - Cash and bank receipts use active PHP methods. Credit card records a payment approved on an external terminal. A linked method requires its linked active account. Settlement locks the bill and posts the account credit, receipt and history together.

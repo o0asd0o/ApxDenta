@@ -3,6 +3,10 @@ import { sql } from 'kysely';
 
 import type { BillStatus, BillType } from '@/db';
 import type { Access } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
+import {
+  getAverageDuration,
+  getStartingPrice,
+} from '@/server/routes/treatments/handlers/db-operations/queries/get-all-treatments.query';
 
 const patient = sql<string>`concat_ws(' ',p."firstName",p."lastName")`;
 
@@ -130,4 +134,38 @@ export function candidates(access: Access, search: string) {
     .orderBy('r.startTime', 'desc')
     .limit(30)
     .execute();
+}
+
+export function treatmentOptions(
+  { db, organizationId }: Access,
+  visit: { initialTreatmentId: string; staffId: string },
+) {
+  return db
+    .selectFrom('Treatment')
+    .where('Treatment.organizationId', '=', organizationId)
+    .where((eb) =>
+      eb.or([
+        eb('Treatment.id', '=', visit.initialTreatmentId),
+        eb.and([
+          eb('Treatment.isArchived', '=', false),
+          eb('Treatment.status', 'in', ['FINALIZED', 'SAMPLE']),
+          eb.exists(
+            eb
+              .selectFrom('_StaffAssignedTreatment')
+              .select('id')
+              .whereRef('B', '=', 'Treatment.id')
+              .where('A', '=', visit.staffId),
+          ),
+        ]),
+      ]),
+    )
+    .select([
+      'Treatment.id',
+      'Treatment.name',
+      'Treatment.duration',
+      'Treatment.pricePerDuration',
+    ])
+    .select((eb) => getAverageDuration(eb).as('averageDuration'))
+    .select((eb) => getStartingPrice(eb).as('startingPrice'))
+    .orderBy('Treatment.name');
 }

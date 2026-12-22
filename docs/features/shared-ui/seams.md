@@ -27,6 +27,9 @@ list rows and detail headers.
 For searchable pickers, `Combobox` opens a popover by default. Pass
 `dialogTitle` on mobile to open the same list in a tall dialog. Initial
 focus goes to the title so the keyboard stays closed until staff tap search.
+The waitlist and billing forms share `TreatmentInput`. Keep the complete
+treatment name visible in both the selected value and the options so staff
+can distinguish treatments with the same prefix. Show duration in the list.
 
 Use `apps/webapp/src/components/SelectField.tsx` for single-select dropdowns in
 forms and filters (including Stocks and Peripherals). It renders a bordered,

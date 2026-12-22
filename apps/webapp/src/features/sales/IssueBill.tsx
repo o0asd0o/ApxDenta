@@ -1,19 +1,31 @@
-import { issueBillInput, type IssueBillInput } from '@repo/schemas';
+import { issueBillInput } from '@repo/schemas';
 import { Button } from '@repo/ui/components';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type React from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import ClinicAccountSelect from '@/components/ClinicAccountSelect';
 import DialogDrawer from '@/components/dialog/DialogDrawer';
 import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
+import { SelectField } from '@/components/SelectField';
 import { useTRPC } from '@/lib/trpc';
 
 import { money } from '../accounts/__helpers';
-import { useBillingCandidates, useRefreshSales } from './__common/queries';
-import { defaultType, initialLines, field, lineTotal } from './__helpers';
-import type { Candidate } from './__types';
+import {
+  useBillTreatments,
+  useBillingCandidates,
+  useIssueBill,
+} from './__common/queries';
+import {
+  feeOptions,
+  defaultType,
+  treatmentLine,
+  field,
+  lineTotal,
+} from './__helpers';
+import type { Candidate, Line } from './__types';
 import LineEditor from './LineEditor';
 import ReservationPicker from './ReservationPicker';
 
@@ -26,7 +38,7 @@ type Props = {
 const IssueBill: React.FC<Props> = ({ close, issued, fixedVisit }) => {
   const { drawerProps } = useSheetDismiss(close);
   const trpc = useTRPC();
-  const refresh = useRefreshSales();
+  const issue = useIssueBill(issued);
   const [search, setSearch] = useState('');
   const [visit, setVisit] = useState(fixedVisit);
   const [asset, setAsset] = useState('');
@@ -35,7 +47,7 @@ const IssueBill: React.FC<Props> = ({ close, issued, fixedVisit }) => {
   const [type, setType] = useState(() => defaultType(fixedVisit));
 
   const [amount, setAmount] = useState('');
-  const [lines, setLines] = useState(() => initialLines(fixedVisit));
+  const [draft, setLines] = useState<Line[]>();
 
   const reservations = useBillingCandidates(search, !fixedVisit);
 
@@ -45,17 +57,13 @@ const IssueBill: React.FC<Props> = ({ close, issued, fixedVisit }) => {
     (account) => account.isActive,
   );
 
-  const issue = useMutation(
-    trpc.billing.issue.mutationOptions({
-      onSuccess: async (result) => {
-        await refresh();
-        issued(result.data.id);
-      },
-      onError: (error) => toast.error(error.message),
-    }),
+  const booking = type === 'RESERVATION_FEE';
+
+  const { base, treatments, pending } = useBillTreatments(
+    booking ? undefined : visit?.reservationId,
   );
 
-  const booking = type === 'RESERVATION_FEE';
+  const lines = draft ?? (base ? [treatmentLine(base)] : []);
   const total = booking ? Number(amount) : lineTotal(lines);
 
   return (
@@ -91,7 +99,11 @@ const IssueBill: React.FC<Props> = ({ close, issued, fixedVisit }) => {
           variant="primary"
           type="submit"
           disabled={
-            !visit || !active?.length || issue.isPending || !(total > 0)
+            !visit ||
+            (!booking && (!base || lines.some((line) => !line.name.trim()))) ||
+            !active?.length ||
+            issue.isPending ||
+            !(total > 0)
           }
         >
           Issue bill · {money(total || 0, true)}
@@ -115,48 +127,28 @@ const IssueBill: React.FC<Props> = ({ close, issued, fixedVisit }) => {
           setAmount('');
           setCost('');
           setType(defaultType(item));
-          setLines(initialLines(item));
+          setLines(undefined);
         }}
         locked={!!fixedVisit}
       />
-      <label>
+      <div className="grid gap-1">
         Clinic account
-        <select
-          className={field}
-          required
+        <ClinicAccountSelect
+          aria-label="Clinic account"
           value={asset || active?.[0]?.id || ''}
-          onChange={(event) => setAsset(event.target.value)}
-        >
-          {active?.map((account) => (
-            <option key={account.id} value={account.id}>
-              {account.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
+          accounts={active ?? []}
+          onValueChange={setAsset}
+        />
+      </div>
+      <div className="grid gap-1">
         Bill for
-        <select
-          className={field}
+        <SelectField
+          aria-label="Bill for"
           value={type}
-          onChange={(event) =>
-            setType(event.target.value as IssueBillInput['billType'])
-          }
-        >
-          <option
-            disabled={visit?.issuedTypes.includes('RESERVATION_FEE')}
-            value="RESERVATION_FEE"
-          >
-            Booking fee
-          </option>
-          <option
-            disabled={visit?.issuedTypes.includes('TREATMENT_FEE')}
-            value="TREATMENT_FEE"
-          >
-            Treatment
-          </option>
-        </select>
-      </label>
+          onValueChange={setType}
+          options={feeOptions(visit)}
+        />
+      </div>
       {booking ? (
         <label>
           Booking fee (₱)
@@ -171,7 +163,14 @@ const IssueBill: React.FC<Props> = ({ close, issued, fixedVisit }) => {
           />
         </label>
       ) : (
-        visit && <LineEditor lines={lines} change={setLines} />
+        visit &&
+        (base ? (
+          <LineEditor lines={lines} treatments={treatments} change={setLines} />
+        ) : pending ? (
+          <p>Loading treatments…</p>
+        ) : (
+          <p role="alert">Unable to load the reservation treatment.</p>
+        ))
       )}
       <label>
         Direct cost (₱, optional)

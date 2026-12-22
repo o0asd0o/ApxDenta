@@ -8,6 +8,7 @@ export const billKey = z.object({ billId: z.number().int().positive() });
 export const billItems = z
   .array(
     z.object({
+      treatmentId: id.optional(),
       category: z.enum(['Treatment', 'Component', 'Medicine']),
       name: z.string().trim().min(1).max(200),
       quantity: z.number().int().min(1).max(9999),

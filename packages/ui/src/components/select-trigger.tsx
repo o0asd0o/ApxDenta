@@ -37,7 +37,7 @@ export const SelectTrigger: React.FC<Props> = ({
       <SelectPrimitives.Icon asChild>
         <ChevronDown
           className={cn(
-            'opacity-50 size-4.5 shrink-0 transition-all duration-200 ease-out group-data-[state=open]:rotate-180',
+            'opacity-50 size-4.5 shrink-0 transition-all duration-200 ease-out group-data-[state=open]/trigger:rotate-180',
           )}
         />
       </SelectPrimitives.Icon>
