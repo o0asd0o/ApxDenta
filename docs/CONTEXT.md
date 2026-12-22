@@ -83,3 +83,11 @@ _Avoid_: Medical Checkup Draft, completed Medical Record
 **Treatment Summary**:
 The completed Treatments for one Reservation and the components and medicines used for each.
 _Avoid_: Treatment plan, bill
+
+**Bill**:
+A charge issued for a Reservation’s booking fee or itemized Treatment, payable in full to a Clinic Account.
+_Avoid_: Receipt, Treatment Summary
+
+**Balance due**:
+The sum of unpaid Bills issued for a Reservation. A paid booking fee does not imply that the Treatment has been billed.
+_Avoid_: Treatment estimate, total billed

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import * as errors from '@/server/common/errors';
+import { getFinanceAccess } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
 import type { HandlerType } from '@/server/types';
 
 import {
@@ -27,7 +28,7 @@ const handler = async ({ ctx, input }: Params) => {
     data.reservation.status === 'PENDING' ||
     data.reservation.status === 'ENCOUNTER';
 
-  const [progress, recordProgress] = await Promise.all([
+  const [progress, recordProgress, finance] = await Promise.all([
     data.editable
       ? getCheckupDraft(
           ctx.db,
@@ -44,11 +45,22 @@ const handler = async ({ ctx, input }: Params) => {
           ctx.session.user.id,
         )
       : undefined,
+    getFinanceAccess(ctx),
   ]);
+
+  const billingAccess = finance && {
+    canCreate: finance.canCreate,
+    canUpdate: finance.canUpdate,
+  };
+
+  const bills = data.bills.map((bill) => ({
+    ...bill,
+    amount: finance ? bill.amount : null,
+  }));
 
   return {
     status: 'SUCCESS' as const,
-    data: { ...data, progress, recordProgress },
+    data: { ...data, bills, progress, recordProgress, billingAccess },
     count: 1,
     endCursor: null,
   };

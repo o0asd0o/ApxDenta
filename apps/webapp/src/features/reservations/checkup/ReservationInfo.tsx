@@ -1,11 +1,11 @@
-import { BellRing, Clock3, Stethoscope } from 'lucide-react';
+import { Clock3, Stethoscope } from 'lucide-react';
 import React from 'react';
 
 import Tooth from '@/assets/tooth';
-import { cn } from '@/lib/utils';
 
 import type { Reservation } from '../components/types';
 import type { CheckupData } from './__types';
+import ReservationBilling from './ReservationBilling';
 
 type Props = {
   reservation: Reservation;
@@ -14,7 +14,7 @@ type Props = {
 
 const ReservationInfo: React.FC<Props> = ({ reservation, data }) => {
   const { startTime, endTime, treatment } = reservation;
-  const { reservation: patient, bills, dentist } = data;
+  const { reservation: patient, dentist } = data;
 
   const time = new Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
@@ -78,36 +78,7 @@ const ReservationInfo: React.FC<Props> = ({ reservation, data }) => {
           </div>
         ))}
       </dl>
-      <section className="flex flex-wrap items-start gap-2 border-y px-4 py-3 sm:px-6 sm:py-4 sm:items-center">
-        <h3 className="text-slate-500">Payment</h3>
-        {!bills.length && <span className="text-sm">No bill issued</span>}
-        <div className="flex-1 space-y-2">
-          {bills.map((bill) => (
-            <div key={bill.id} className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">Bill #{bill.id}</span>
-              <span
-                className={cn(
-                  'rounded-full px-2 py-1 text-[10px] font-semibold',
-                  bill.status === 'PAID'
-                    ? 'bg-emerald-50 text-emerald-700'
-                    : 'bg-rose-50 text-rose-600',
-                )}
-              >
-                {bill.status}
-              </span>
-              {bill.status === 'UNPAID' && patient.email && (
-                <a
-                  className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs hover:bg-slate-50 sm:ml-auto"
-                  title="Open a draft in your email app"
-                  href={`mailto:${encodeURIComponent(patient.email)}?subject=${encodeURIComponent(`Payment reminder for bill #${bill.id}`)}`}
-                >
-                  <BellRing className="size-4 text-amber-500" /> Send Reminder
-                </a>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
+      <ReservationBilling reservation={reservation} data={data} />
       <section className="px-4 py-5 sm:px-6">
         <h3 className="mb-4 font-semibold">General info</h3>
         <dl className="grid grid-cols-2 gap-x-5 gap-y-4">

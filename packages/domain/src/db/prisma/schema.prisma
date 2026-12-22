@@ -664,6 +664,8 @@ model PeripheralUnit {
 }
 
 model BillHistory {
+  actorName          String?
+  replyToId          String?
   id                 String          @id @default(dbgenerated("gen_random_uuid()"))
   createdAt          DateTime        @default(now())
   billId             Int?
@@ -678,9 +680,16 @@ model BillHistory {
   processedByPatient Patient?        @relation(fields: [patientId], references: [id])
   reservation        Reservation?    @relation(fields: [reservationId], references: [id])
   processedByStaff   Staff?          @relation(fields: [staffId], references: [id])
+
+  @@index([billId, createdAt])
 }
 
 model Bill {
+  paidAt          DateTime?
+  tendered        Decimal?       @db.Decimal(15, 2)
+  directCost      Decimal?       @db.Decimal(15, 2)
+  items           Json?
+  methodName      String?
   id              Int            @id @default(autoincrement())
   createdAt       DateTime       @default(now())
   assetId         String
@@ -696,6 +705,8 @@ model Bill {
   billHistory     BillHistory[]
 
   @@index([paymentMethodId], map: "idx_bill_payment_method")
+  @@index([reservationId])
+  @@index([paidAt])
 }
 
 model PaymentMethod {
@@ -914,6 +925,7 @@ enum BillStatus {
 }
 
 enum PaymentType {
+  CREDIT_CARD
   CASH
   E_WALLET
   BANK_TRANSFER

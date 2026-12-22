@@ -4,7 +4,6 @@ import ScrollContainer from 'react-indiana-drag-scroll';
 import { cn } from '@/lib/utils';
 
 import type { ReservationAddSlot } from './__types';
-import { mockDoctors, mockReservations } from './mockData';
 import type { Doctor, Reservation } from './types';
 import WeekViewDayCell from './WeekViewDayCell';
 import WeekViewDoctorHeader from './WeekViewDoctorHeader';
@@ -27,8 +26,8 @@ type Props = {
 
 const WeekView: React.FC<Props> = ({
   startDate,
-  doctors = mockDoctors,
-  reservations = mockReservations,
+  doctors,
+  reservations,
   validationReservations = reservations,
   onAddSlot,
   onSelectReservation,

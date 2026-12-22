@@ -104,8 +104,7 @@ const Accounts: React.FC = () => {
       <div className="grid gap-y-4 border-b border-gray-100 pb-6 @min-[42rem]:grid-cols-3 @min-[42rem]:divide-x @min-[42rem]:divide-gray-100 @min-[42rem]:py-5 @min-[42rem]:pb-10">
         <StatCard
           title="Total asset value"
-          value={total}
-          pesos={physicalPHP}
+          value={total + physicalPHP}
           icon={<Wallet className="size-5" />}
         />
         <StatCard
@@ -115,8 +114,7 @@ const Accounts: React.FC = () => {
         />
         <StatCard
           title="Physical assets value"
-          value={physical}
-          pesos={physicalPHP}
+          value={physical + physicalPHP}
           icon={<Boxes className="size-5" />}
         />
       </div>

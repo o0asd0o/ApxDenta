@@ -10,10 +10,11 @@ const permissions = new Map<string, readonly string[]>([
   ['owner', owner.statements.finance],
 ]);
 
-export async function getAccess(
-  { db, session, organizationId }: TrpcContextSession,
-  action: 'view' | 'create' | 'update',
-) {
+export async function getFinanceAccess({
+  db,
+  session,
+  organizationId,
+}: TrpcContextSession) {
   if (!organizationId || !session) throw errors.forbidden();
   const userId = session.user.id;
 
@@ -43,9 +44,9 @@ export async function getAccess(
     !role ||
     member.isArchived ||
     (member.staffId && member.status !== 'ACTIVE') ||
-    !role.includes(action)
+    !role.includes('view')
   )
-    throw errors.forbidden();
+    return null;
 
   return {
     db,
@@ -55,6 +56,22 @@ export async function getAccess(
     canCreate: role.includes('create'),
     canUpdate: role.includes('update'),
   };
+}
+
+export async function getAccess(
+  ctx: TrpcContextSession,
+  action: 'view' | 'create' | 'update',
+) {
+  const access = await getFinanceAccess(ctx);
+
+  if (
+    !access ||
+    (action === 'create' && !access.canCreate) ||
+    (action === 'update' && !access.canUpdate)
+  )
+    throw errors.forbidden();
+
+  return access;
 }
 
 export type Access = Awaited<ReturnType<typeof getAccess>>;

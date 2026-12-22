@@ -43,7 +43,7 @@ type CheckupContext = {
       | 'usingMouthWash'
       | 'usingDentalFloss'
     >;
-  bills: Pick<Selectable<Bill>, 'id' | 'status'>[];
+  bills: Pick<Selectable<Bill>, 'id' | 'status' | 'billType' | 'amount'>[];
   dentist: { firstName: string; lastName: string };
   current:
     | (Omit<Selectable<MedicalCheckup>, 'record'> & {
@@ -181,7 +181,7 @@ export async function getCheckupContext(
     ? []
     : await db
         .selectFrom('Bill')
-        .select(['id', 'status'])
+        .select(['id', 'status', 'billType', 'amount'])
         .where('reservationId', '=', reservationId)
         .orderBy('id', 'desc')
         .execute();

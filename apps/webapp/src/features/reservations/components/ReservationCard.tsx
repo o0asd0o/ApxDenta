@@ -7,8 +7,7 @@ import { cn } from '@/lib/utils';
 import ReservationVisualIcon from './ReservationVisualIcon';
 import {
   ReservationStatusPill,
-  type ReservationVisualStateMap,
-  getReservationDisplayVisualState,
+  getReservationVisualState,
   getReservationVisualMeta,
 } from './reservationVisuals';
 import type { Reservation } from './types';
@@ -18,7 +17,6 @@ type Props = {
   reservation: Reservation;
   startHour: number;
   onSelectReservation?: (reservation: Reservation) => void;
-  visualStates?: ReservationVisualStateMap;
 };
 
 const formatTime = (date: Date) => {
@@ -42,15 +40,11 @@ const ReservationCard: React.FC<Props> = ({
   reservation,
   startHour,
   onSelectReservation,
-  visualStates,
 }) => {
   const { startTime, endTime, duration, status, patient, treatment } =
     reservation;
 
-  const visualState = getReservationDisplayVisualState(
-    reservation,
-    visualStates,
-  );
+  const visualState = getReservationVisualState(reservation);
 
   const visual = getReservationVisualMeta(visualState);
 
@@ -95,11 +89,7 @@ const ReservationCard: React.FC<Props> = ({
     >
       <div className="mb-1 flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-1.5">
-          <ReservationVisualIcon
-            reservation={reservation}
-            visualState={visualState}
-            className="size-5"
-          />
+          <ReservationVisualIcon visualState={visualState} className="size-5" />
           <div className="min-w-0">
             <p className="truncate text-xs font-semibold leading-4 text-gray-900">
               {patient.name}

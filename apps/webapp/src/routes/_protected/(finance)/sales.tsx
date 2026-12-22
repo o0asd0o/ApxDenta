@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import UnderDevelopment from '@/components/UnderDevelopment';
+import Sales from '@/features/sales/Sales';
 
 export const Route = createFileRoute('/_protected/(finance)/sales')({
-  component: UnderDevelopment,
+  component: Sales,
 });

@@ -9,7 +9,7 @@ import type {
   ReservationRangeValidationContext,
   TreatmentOption,
 } from './__types';
-import { BREAK_TIME } from './mockData';
+import { BREAK_TIME } from './types';
 import type {
   Doctor,
   Patient,
@@ -51,6 +51,7 @@ type ApiReservationPeripheralSet = {
 
 type ApiReservation = {
   hasMedicalRecord?: boolean;
+  hasPaidBill?: boolean;
   hasUnpaidBill?: boolean;
   id: string;
   startTime: Date | string;
@@ -272,6 +273,7 @@ export const mapApiReservationToReservation = (
     duration: reservation.duration,
     status: reservation.status,
     hasMedicalRecord: reservation.hasMedicalRecord,
+    hasPaidBill: reservation.hasPaidBill,
     hasUnpaidBill: reservation.hasUnpaidBill,
     note: reservation.note ?? undefined,
     doctor: mapApiDoctorToReservationDoctor(reservation.doctor),

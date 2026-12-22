@@ -42,6 +42,16 @@ export const reservationListQuery = (
         )
         .$castTo<boolean>()
         .as('hasUnpaidBill'),
+      eb
+        .exists(
+          eb
+            .selectFrom('Bill')
+            .select('id')
+            .whereRef('reservationId', '=', 'Reservation.id')
+            .where('status', '=', 'PAID'),
+        )
+        .$castTo<boolean>()
+        .as('hasPaidBill'),
     ])
     .select((eb) =>
       jsonObjectFrom(
