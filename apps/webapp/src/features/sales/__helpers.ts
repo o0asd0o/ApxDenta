@@ -1,8 +1,8 @@
 import type { IssueBillInput, SalesInput } from '@repo/schemas';
 
-import { money, timestamp } from '../accounts/__helpers';
+import { timestamp } from '../accounts/__helpers';
 import type { TreatmentOption } from '../reservations/components/__types';
-import type { Candidate, Bill, Sale, Line } from './__types';
+import type { Candidate, Sale, Line } from './__types';
 
 export const fee = {
   RESERVATION_FEE: 'Booking fee',
@@ -30,7 +30,7 @@ export const columns: Record<SalesInput['sort'], string> = {
   paid: 'Payment',
 };
 
-function download(blob: Blob, name: string) {
+export function download(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -79,76 +79,6 @@ export function exportSales(rows: Sale[], received: boolean) {
     new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
     received ? 'payments.csv' : 'bills.csv',
   );
-}
-
-export function documentFor(bill: Bill, action: 'print' | 'download') {
-  const title = (bill.status === 'PAID' ? 'Receipt' : 'Bill') + ' #' + bill.id;
-
-  const lines = [
-    title,
-    '',
-    bill.patient,
-    bill.address,
-    'Reservation ' + shortId(bill.reservationId),
-    timestamp(bill.createdAt),
-    '',
-    fee[bill.billType],
-    ...bill.items.map(
-      (item) =>
-        item.category +
-        ' · ' +
-        item.name +
-        ' × ' +
-        item.quantity +
-        '   ' +
-        money(item.amount, true),
-    ),
-    '',
-    'Total   ' + money(bill.amount, true),
-    bill.status,
-  ];
-
-  if (bill.paidAt)
-    lines.push(
-      timestamp(bill.paidAt),
-      bill.methodName ?? bill.paymentType ?? '',
-    );
-
-  if (bill.tendered)
-    lines.push(
-      'Received   ' + money(bill.tendered, true),
-      'Change   ' + money(Number(bill.tendered) - Number(bill.amount), true),
-    );
-  const doc = document.implementation.createHTMLDocument(title);
-  const charset = doc.createElement('meta');
-  charset.setAttribute('charset', 'utf-8');
-  doc.head.prepend(charset);
-  const body = doc.createElement('pre');
-  body.style.cssText =
-    'white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.65 system-ui;max-width:32rem;margin:2rem auto';
-  body.textContent = lines.join('\n');
-  doc.body.append(body);
-
-  if (action === 'download') {
-    download(
-      new Blob([doc.documentElement.outerHTML], {
-        type: 'text/html;charset=utf-8',
-      }),
-      title + '.html',
-    );
-
-    return;
-  }
-
-  const frame = document.createElement('iframe');
-  frame.style.cssText = 'position:fixed;width:0;height:0;border:0';
-  frame.onload = () => {
-    frame.contentWindow?.print();
-    setTimeout(() => frame.remove(), 60000);
-  };
-
-  frame.srcdoc = doc.documentElement.outerHTML;
-  document.body.append(frame);
 }
 
 export function defaultType(visit?: Candidate): IssueBillInput['billType'] {

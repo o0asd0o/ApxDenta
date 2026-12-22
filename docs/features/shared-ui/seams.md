@@ -105,3 +105,10 @@ Keep the content mounted when closed so form values persist.
 Show a short preview when readers need context before opening a section.
 Use distinct labels and values for expanded summaries, wrap long values on
 narrow screens, and label missing data explicitly.
+
+## Print documents
+
+Bills, receipts and unsigned treatment summaries share `PrintLayout` and
+`renderDocument` in `apps/webapp/src/components/print`. Keep styles and SVG
+icons inline so printed pages and downloaded bills work offline. Render patient
+and staff input as text. Keep internal comments out of patient copies.

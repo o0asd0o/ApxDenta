@@ -47,3 +47,4 @@ Update this file when accounting rules, billing contracts, sales flows, purchase
 - The Bill tab groups by reservation date. Payment received filters by settlement date. Partial payment means some bills on a reservation remain unpaid. Each individual bill settles in full.
 - Monthly revenue sums paid bills. Gross profit subtracts direct costs and stays unavailable when any paid bill lacks a cost. Enter zero for a known zero cost.
 - Cash and bank receipts use active PHP methods. Credit card records a payment approved on an external terminal. A linked method requires its linked active account. Settlement locks the bill and posts the account credit, receipt and history together.
+- Bills and receipts use the current Organization name and address. A booking fee has quantity one. Itemized charges show unit prices only when the total divides evenly into centavos.

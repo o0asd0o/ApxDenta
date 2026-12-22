@@ -7,8 +7,9 @@ import { useTRPCClient } from '@/lib/trpc';
 import { cn, getInitials } from '@/lib/utils';
 
 import { money } from '../accounts/__helpers';
-import { documentFor, fee, grid, shortId } from './__helpers';
+import { fee, grid, shortId } from './__helpers';
 import type { Sale } from './__types';
+import { documentFor } from './document';
 
 type Props = { row: Sale; open: (id: number) => void; canUpdate: boolean };
 

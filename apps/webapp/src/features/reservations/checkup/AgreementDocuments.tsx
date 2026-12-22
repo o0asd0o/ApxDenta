@@ -1,6 +1,17 @@
 import { Button } from '@repo/ui/components';
-import { FileCheck2, FileX2, Printer } from 'lucide-react';
+import {
+  CircleCheck,
+  CircleMinus,
+  FileCheck2,
+  FileX2,
+  PenLine,
+  Printer,
+  Stethoscope,
+} from 'lucide-react';
 import React, { useRef } from 'react';
+
+import { renderDocument } from '@/components/print/document';
+import PrintLayout from '@/components/print/PrintLayout';
 
 import { describeService } from './__helpers';
 import type { ArchPlan, CheckupData, Draft, ToothPlan } from './__types';
@@ -8,51 +19,97 @@ import type { ArchPlan, CheckupData, Draft, ToothPlan } from './__types';
 function printSummary(
   frame: HTMLIFrameElement,
   data: CheckupData,
-  title: string,
+  approved: boolean,
+  reservationId: string,
   services: (ToothPlan | ArchPlan)[],
 ) {
   const doc = frame.contentDocument;
 
   if (!doc) return;
   const { reservation, dentist } = data;
-  doc.title = title;
-  doc.body.replaceChildren();
-  doc.body.style.cssText =
-    'font: 12pt/1.5 sans-serif; margin: 2rem; overflow-wrap:anywhere; white-space:pre-wrap;';
+  const patient = reservation.firstName + ' ' + reservation.lastName;
+  const doctor = 'Dr. ' + dentist.firstName + ' ' + dentist.lastName;
+  const title = approved ? 'Informed Consent' : 'Informed Refusal';
+  renderDocument(
+    doc,
+    title,
+    <PrintLayout
+      title={title}
+      patient={patient}
+      badge={
+        <span className="badge">
+          <PenLine />
+          For signature
+        </span>
+      }
+      details={
+        <>
+          <h2>
+            <Stethoscope />
+            Dentist
+          </h2>
+          <strong>{doctor}</strong>
+          <p>
+            Visit{' '}
+            {reservation.startTime.toLocaleDateString('en-US', {
+              dateStyle: 'medium',
+            })}
+          </p>
+        </>
+      }
+    >
+      <h2>
+        Treatment decisions · Reservation #
+        {reservationId.slice(0, 8).toUpperCase()}
+      </h2>
+      {services.map((service, index) => {
+        const { name, detail } = describeService(service, data);
 
-  const line = (tag: string, text: string) => {
-    const node = doc.createElement(tag);
-    node.textContent = text;
-    doc.body.append(node);
-  };
-
-  line('h1', title);
-  line('p', 'Medical Checkup · Unsigned treatment decision summary');
-  line(
-    'p',
-    `Patient · ${reservation.firstName} ${reservation.lastName}\nDentist · Dr. ${dentist.firstName} ${dentist.lastName}\nVisit · ${reservation.startTime.toLocaleDateString('en-US', { dateStyle: 'long' })}`,
-  );
-
-  for (const service of services) {
-    const { name, detail } = describeService(service, data);
-    line('h3', name ?? 'Treatment');
-    line('p', detail);
-    line(
-      'p',
-      service.approved
-        ? 'Approved'
-        : ['Not now', service.unapprovedReason].filter(Boolean).join(' · '),
-    );
-  }
-
-  line(
-    'p',
-    '\nPatient signature ________________________  Date __________\n\nDentist signature ________________________  Date __________',
+        return (
+          <section key={index} className="decision">
+            <strong className="label">
+              {service.approved ? <CircleCheck /> : <CircleMinus />}
+              {name ?? 'Treatment'}
+            </strong>
+            <p>{detail}</p>
+            <p>
+              <b>Decision · {approved ? 'Approved' : 'Not now'}</b>
+            </p>
+            {!approved && service.unapprovedReason && (
+              <p>Reason · {service.unapprovedReason}</p>
+            )}
+          </section>
+        );
+      })}
+      <footer>
+        <h2>
+          <PenLine />
+          Acknowledgment
+        </h2>
+        <p>
+          {approved
+            ? 'I approve the treatments listed above.'
+            : 'I decline the treatments listed above at this time.'}{' '}
+          My signature confirms the decisions recorded in this summary.
+        </p>
+        <div className="signatures">
+          <span>
+            Patient signature<small>{patient}</small>
+          </span>
+          <span>Date</span>
+          <span>
+            Dentist signature<small>{doctor}</small>
+          </span>
+          <span>Date</span>
+        </div>
+      </footer>
+    </PrintLayout>,
   );
   frame.contentWindow?.print();
 }
 
 type Props = {
+  reservationId: string;
   data: CheckupData;
   draft: Draft;
   saved?: boolean;
@@ -61,6 +118,7 @@ type Props = {
 const AgreementDocuments: React.FC<Props> = ({
   data,
   draft,
+  reservationId,
   saved = false,
 }) => {
   const frame = useRef<HTMLIFrameElement>(null);
@@ -98,7 +156,13 @@ const AgreementDocuments: React.FC<Props> = ({
               aria-label={`Print ${title}`}
               onClick={() => {
                 if (frame.current)
-                  printSummary(frame.current, data, title, services);
+                  printSummary(
+                    frame.current,
+                    data,
+                    approved,
+                    reservationId,
+                    services,
+                  );
               }}
             >
               <Printer size={16} /> Print Document

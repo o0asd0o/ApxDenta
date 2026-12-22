@@ -1,5 +1,6 @@
 import type React from 'react';
 
+import ReservationId from '@/components/ReservationId';
 import SearchInput from '@/components/SearchInput';
 
 import { timestamp } from '../accounts/__helpers';
@@ -38,7 +39,8 @@ const ReservationPicker: React.FC<Props> = ({
           )}
           <b>{visit.patient}</b>
           <p>
-            {shortId(visit.reservationId)} · {timestamp(visit.startTime)}
+            <ReservationId id={visit.reservationId} /> ·{' '}
+            {timestamp(visit.startTime)}
           </p>
         </div>
       ) : (

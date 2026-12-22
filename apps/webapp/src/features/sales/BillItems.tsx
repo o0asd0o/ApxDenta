@@ -1,9 +1,10 @@
 import type React from 'react';
 
 import DisclosureSection from '@/components/DisclosureSection';
+import ReservationId from '@/components/ReservationId';
 
 import { money } from '../accounts/__helpers';
-import { fee, lineTotal, shortId } from './__helpers';
+import { fee, lineTotal } from './__helpers';
 import type { Bill } from './__types';
 
 type Props = { bill: Bill };
@@ -11,9 +12,9 @@ type Props = { bill: Bill };
 const BillItems: React.FC<Props> = ({ bill }) => {
   return (
     <div className="overflow-hidden rounded-xl border">
-      <div className="flex justify-between bg-slate-50 px-3 py-2 font-medium">
+      <div className="flex flex-wrap items-center justify-between bg-slate-50 px-3 py-2 font-medium">
         <span>{fee[bill.billType]}</span>
-        <span>{shortId(bill.reservationId)}</span>
+        <ReservationId id={bill.reservationId} />
       </div>
       <div className="divide-y px-3">
         {(['Treatment', 'Component', 'Medicine'] as const).map((category) => {

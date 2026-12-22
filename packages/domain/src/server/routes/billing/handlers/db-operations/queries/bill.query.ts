@@ -9,12 +9,15 @@ export async function bill(access: Access, billId: number) {
   const { db, organizationId } = access;
 
   const row = await reservations(access, '')
+    .innerJoin('organization as clinic', 'clinic.id', 'r.organizationId')
     .innerJoin('Bill as b', 'b.reservationId', 'r.id')
     .innerJoin('Asset as a', 'a.id', 'b.assetId')
     .where('a.organizationId', '=', organizationId)
     .where('b.id', '=', billId)
     .select([
       'p.address',
+      'clinic.name as clinicName',
+      'clinic.address as clinicAddress',
       'a.name as account',
       'b.id',
       'b.assetId',
