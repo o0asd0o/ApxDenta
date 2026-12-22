@@ -51,7 +51,14 @@ describe.skipIf(!databaseUrl)('Sales settlement', () => {
         .execute();
       await tx
         .insertInto('organization')
-        .values({ id, name: id, slug: id, createdAt: now, slogan: '' })
+        .values({
+          id,
+          name: id,
+          slug: id,
+          createdAt: now,
+          slogan: '',
+          address: 'Clinic address',
+        })
         .execute();
       await tx
         .insertInto('member')
@@ -323,6 +330,8 @@ describe.skipIf(!databaseUrl)('Sales settlement', () => {
     expect(paidTreatment.items[0]?.name).toBe('Cleaning');
     await api.comment({ billId, description: 'Confirmed' });
     const receipt = (await api.getBill({ billId })).data;
+    expect(receipt.clinicName).toBe(id);
+    expect(receipt.clinicAddress).toBe('Clinic address');
     expect(receipt.history).toHaveLength(2);
     expect(receipt.tendered).toBe('200.00');
     await expect(

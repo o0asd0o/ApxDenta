@@ -1060,7 +1060,13 @@ describe('medical checkup drawer', () => {
         unapprovedReason: 'Not enough time',
       },
     ];
-    render(<AgreementDocuments data={data} draft={draft} />);
+    render(
+      <AgreementDocuments
+        reservationId="abcd1234-extra"
+        data={data}
+        draft={draft}
+      />,
+    );
     const frame = screen.getByTitle('Print preview') as HTMLIFrameElement;
 
     const print = vi
@@ -1079,6 +1085,9 @@ describe('medical checkup drawer', () => {
     );
     expect(body?.textContent).toContain('Tooth 34');
     expect(body?.textContent).toContain('Not enough time');
+    expect(body?.textContent).toContain('#ABCD1234');
+    expect(body?.textContent).toContain('I decline');
+    expect(body?.textContent).not.toContain('I approve');
     expect(body?.textContent).not.toContain('Tooth 18');
     expect(print).toHaveBeenCalledTimes(2);
   });

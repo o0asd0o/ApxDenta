@@ -2,6 +2,7 @@ import { Button } from '@repo/ui/components';
 import { FilePlus, Hospital, Monitor, Notebook, Pencil } from 'lucide-react';
 import React, { useState } from 'react';
 
+import ReservationId from '@/components/ReservationId';
 import { cn } from '@/lib/utils';
 
 import type { Reservation } from '../components/types';
@@ -84,14 +85,11 @@ const ReservationOverview: React.FC<Props> = ({
         ))}
       </nav>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-t-2xl bg-white sm:rounded-l-3xl">
-        <div className="flex min-h-14 items-center gap-2 px-4 sm:px-6 sm:pr-16 sm:min-h-[68px]">
+        <div className="flex min-h-14 flex-wrap items-center gap-1 sm:gap-2 px-4 sm:px-6 sm:pr-16 sm:min-h-[68px]">
           <span className="text-slate-500">Reservation ID</span>
-          <span
-            title={reservation.id}
-            className="font-bold text-base uppercase"
-          >
-            #{reservation.id.slice(0, 8)}
-          </span>
+          <strong className="text-base">
+            <ReservationId id={reservation.id} />
+          </strong>
           <span className="hidden sm:flex items-center gap-2 text-[10px] uppercase font-semibold text-slate-500">
             <span>•</span> <Monitor size={15} /> Manual appointment
           </span>
@@ -129,6 +127,7 @@ const ReservationOverview: React.FC<Props> = ({
                 <CheckupSummary data={data} />
               ) : (
                 <AgreementDocuments
+                  reservationId={reservation.id}
                   data={data}
                   draft={initialDraft(data)}
                   saved

@@ -9,6 +9,7 @@ import { CheckupPages } from './TreatmentPlan';
 import { TreatmentPlan } from './TreatmentPlan';
 
 type Props = {
+  reservationId: string;
   data: CheckupData;
   draft: Draft;
   update: (changes: Partial<Draft>, timing?: 'blur') => void;
@@ -19,6 +20,7 @@ type Props = {
 };
 
 const MedicalCheckupStepContent: React.FC<Props> = ({
+  reservationId,
   data,
   draft,
   update,
@@ -65,7 +67,13 @@ const MedicalCheckupStepContent: React.FC<Props> = ({
           medical record draft.
         </p>
       )}
-      {page === 5 && <AgreementDocuments data={data} draft={draft} />}
+      {page === 5 && (
+        <AgreementDocuments
+          reservationId={reservationId}
+          data={data}
+          draft={draft}
+        />
+      )}
     </>
   );
 };

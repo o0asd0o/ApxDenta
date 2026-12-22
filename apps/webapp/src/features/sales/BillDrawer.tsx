@@ -17,8 +17,8 @@ import { useTRPC } from '@/lib/trpc';
 
 import { money, timestamp } from '../accounts/__helpers';
 import { useRefreshSales } from './__common/queries';
-import { documentFor } from './__helpers';
 import BillItems from './BillItems';
+import { documentFor } from './document';
 import History from './History';
 import Payment from './Payment';
 
@@ -49,9 +49,15 @@ const BillDrawer: React.FC<Props> = ({ billId, close, fromReservation }) => {
   return (
     <DialogDrawer
       {...drawerProps}
-      title={history ? 'History & comments' : 'Bill #' + billId}
+      title={
+        history ? (
+          <span className="max-[360px]:text-base">History &amp; comments</span>
+        ) : (
+          'Bill #' + billId
+        )
+      }
       busy={pay.isPending}
-      bodyClassName="text-sm text-[#233248]"
+      bodyClassName="max-sm:px-4 text-sm text-[#233248]"
       headerAction={
         <button
           type="button"
@@ -134,7 +140,7 @@ const BillDrawer: React.FC<Props> = ({ billId, close, fromReservation }) => {
                 <Payment bill={bill} busy={pay.isPending} submit={pay.mutate} />
               )
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2 max-[360px]:grid-cols-1">
               <Button
                 variant="outline"
                 className="gap-2"
@@ -153,7 +159,11 @@ const BillDrawer: React.FC<Props> = ({ billId, close, fromReservation }) => {
               </Button>
             </div>
             {paid && fromReservation && (
-              <Button variant="outline" onClick={close}>
+              <Button
+                variant="outline"
+                className="max-sm:w-full"
+                onClick={close}
+              >
                 Back to reservation
               </Button>
             )}
