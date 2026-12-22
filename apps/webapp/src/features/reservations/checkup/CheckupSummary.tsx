@@ -1,5 +1,7 @@
 import React from 'react';
 
+import DisclosureSection from '@/components/DisclosureSection';
+
 import { describeService, initialDraft } from './__helpers';
 import type { CheckupData } from './__types';
 import RecordSummary from './RecordSummary';
@@ -10,7 +12,24 @@ const CheckupSummary: React.FC<Props> = ({ data }) => {
   const saved = data.current;
 
   if (!saved) return null;
+
   const draft = initialDraft(data);
+
+  const occlusion =
+    saved.occlusi.charAt(0).toUpperCase() +
+    saved.occlusi.slice(1).toLowerCase();
+
+  const oralFindings = [
+    ['Occlusion', occlusion],
+    ['Torus palatinus', saved.torusPalatinus.toLowerCase()],
+    ['Torus mandibularis', saved.torusMandibularis.toLowerCase()],
+    ['Palatum', saved.palatum.toLowerCase()],
+    ['Diastema', saved.diastema],
+    ['Anomalous teeth', saved.anomalous],
+    ...(saved.othersNotListed
+      ? [['Other findings', saved.othersNotListed]]
+      : []),
+  ];
 
   return (
     <section className="space-y-3 text-sm break-words">
@@ -27,20 +46,24 @@ const CheckupSummary: React.FC<Props> = ({ data }) => {
         <dt>Allergies</dt>
         <dd>{saved.allergies.join(', ') || 'None recorded'}</dd>
       </dl>
-      <details>
-        <summary className="cursor-pointer text-primary font-medium">
-          Oral check
-        </summary>
-        <p className="mt-2">Occlusion · {saved.occlusi.toLowerCase()}</p>
-        <p>Torus palatinus · {saved.torusPalatinus.toLowerCase()}</p>
-        <p>Torus mandibularis · {saved.torusMandibularis.toLowerCase()}</p>
-        <p>Palatum · {saved.palatum.toLowerCase()}</p>
-        <p>Diastema · {saved.diastema || '—'}</p>
-        <p>Anomalies · {saved.anomalous || '—'}</p>
-        {saved.othersNotListed && (
-          <p>Other findings · {saved.othersNotListed}</p>
-        )}
-      </details>
+      <DisclosureSection
+        title="Oral check"
+        preview={occlusion ? `Occlusion: ${occlusion}` : undefined}
+      >
+        <dl className="mt-1 divide-y rounded-xl border bg-muted/40 px-3 text-sm">
+          {oralFindings.map(([label, value]) => (
+            <div
+              key={label}
+              className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 py-2.5 wrap-anywhere"
+            >
+              <dt className="font-medium text-slate-600">{label}</dt>
+              <dd className="whitespace-pre-wrap first-letter:uppercase">
+                {value?.trim() ? value : 'Not recorded'}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </DisclosureSection>
       {saved.record && <RecordSummary current={saved} />}
       <h3 className="font-semibold">Treatment plan</h3>
       {[...draft.medicalServices, ...draft.cosmeticServices].map((service) => {

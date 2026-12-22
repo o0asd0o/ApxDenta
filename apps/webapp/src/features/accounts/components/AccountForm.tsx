@@ -19,6 +19,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { SheetFormLayout } from '@/components/dialog/SheetFormLayout';
+import DisclosureSection from '@/components/DisclosureSection';
 
 import type { Account } from '../__types';
 import { AccountNote } from './AccountNote';
@@ -139,13 +140,7 @@ export const AccountForm: React.FC<Props> = ({
             name="openingAmount"
             render={({ field, fieldState }) => (
               <FormItem className="space-y-0">
-                <details>
-                  <summary className="cursor-pointer text-sm font-medium text-primary-500">
-                    Opening balance{' '}
-                    <span className="font-normal text-slate-500">
-                      (optional)
-                    </span>
-                  </summary>
+                <DisclosureSection title="Opening balance (optional)">
                   <FormControl>
                     <Input
                       {...field}
@@ -159,7 +154,7 @@ export const AccountForm: React.FC<Props> = ({
                     />
                   </FormControl>
                   <FormMessage role="alert" className="mt-2 text-sm" />
-                </details>
+                </DisclosureSection>
               </FormItem>
             )}
           />

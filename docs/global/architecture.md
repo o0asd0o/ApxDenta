@@ -18,6 +18,7 @@ ApxDenta is a Bun/Turborepo monorepo for a dental management platform.
 - Prefer shared packages for cross-app contracts instead of duplicating types or UI primitives in app folders.
 - Check `docs/global/coding-standards.md` for established pagination, feature file organization, and current feature/page coding patterns; the staff feature is the reference shape for list/card/detail/create/update/archive pages.
 - Do not add dependencies for routine UI or data-flow work without a clear need; use existing packages first.
+- Use the shared [section disclosure pattern](../features/shared-ui/seams.md#section-disclosures) for expandable content in webapp pages and drawers.
 - Keep feature-specific knowledge under `docs/features/<feature>/` and reserve this file for cross-repo truths.
 
 ## Verification Shape

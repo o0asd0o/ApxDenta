@@ -86,3 +86,15 @@ Initial candidates to validate before documenting deeply:
 - Invariants:
 - Extension points:
 - Avoid:
+
+## Section Disclosures
+
+Use [DisclosureSection](../../../apps/webapp/src/components/DisclosureSection.tsx)
+for expandable sections in pages, drawers, and forms. Follow the Accounts
+Active and Inactive List pattern with a neutral label, a divider, and a
+trailing circular chevron. The entire header is a keyboard-accessible toggle.
+Keep the content mounted when closed so form values persist.
+
+Show a short preview when readers need context before opening a section.
+Use distinct labels and values for expanded summaries, wrap long values on
+narrow screens, and label missing data explicitly.
