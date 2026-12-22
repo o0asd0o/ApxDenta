@@ -11,6 +11,13 @@ Reservation cards currently use a two-layer visual model:
 
 Do not collapse these into one status without checking product intent. A finished workflow can still need an unpaid visual treatment.
 
+### Dentist Filter
+
+Calendar and Log History share the doctor list from `staffs.getAllStaffs`.
+Use `specialistRecord.title` for the specialty. Older records may have only a
+position, and newly created staff can have the placeholder position `N/A`.
+Keep the doctor ID as the selection value even when names match.
+
 ### Scope Boundary
 
 Frontend-only visual state may be acceptable for mock or presentation alignment work. Backend/domain schema changes require explicit product need and matching updates to domain routes, schemas, and persistence.
