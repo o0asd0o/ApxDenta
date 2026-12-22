@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 
 import { money } from '../__helpers';
 
-type Props = { title: string; value: number; icon: ReactNode; pesos?: number };
+type Props = { title: string; value: number; icon: ReactNode };
 
-const StatCard: React.FC<Props> = ({ title, value, icon, pesos }) => {
+const StatCard: React.FC<Props> = ({ title, value, icon }) => {
   return (
     <div className="flex items-start gap-3 @min-[42rem]:px-5 @min-[42rem]:first:pl-0">
       <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500">
@@ -19,18 +19,6 @@ const StatCard: React.FC<Props> = ({ title, value, icon, pesos }) => {
           <span className="text-2xl font-bold tracking-tight break-all">
             {money(value)}
           </span>
-          {!!pesos && (
-            <span
-              className="text-sm font-medium text-slate-500 break-all"
-              title="Peripheral value in PHP"
-            >
-              +{' '}
-              {pesos.toLocaleString('en-PH', {
-                style: 'currency',
-                currency: 'PHP',
-              })}
-            </span>
-          )}
         </div>
       </div>
     </div>

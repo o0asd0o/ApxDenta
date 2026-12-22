@@ -8,16 +8,12 @@ import type { Reservation } from './types';
 type ReservationStatus = Reservation['status'];
 
 export {
-  getReservationDisplayVisualState,
   getReservationVisualMeta,
   getReservationVisualState,
   getWorkflowStatusVisual,
 } from './reservationVisualHelpers';
 
-export type {
-  ReservationVisualState,
-  ReservationVisualStateMap,
-} from './reservationVisualHelpers';
+export type { ReservationVisualState } from './reservationVisualHelpers';
 
 export { default as ReservationVisualIcon } from './ReservationVisualIcon';
 

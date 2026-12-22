@@ -6,8 +6,7 @@ import { cn } from '@/lib/utils';
 import {
   ReservationStatusPill,
   ReservationVisualIcon,
-  type ReservationVisualStateMap,
-  getReservationDisplayVisualState,
+  getReservationVisualState,
   getReservationVisualMeta,
 } from './reservationVisuals';
 import type { Reservation } from './types';
@@ -16,18 +15,13 @@ import { formatTime } from './weekViewHelpers';
 type Props = {
   reservation: Reservation;
   onSelectReservation?: (reservation: Reservation) => void;
-  visualStates?: ReservationVisualStateMap;
 };
 
 const WeekReservationCard: React.FC<Props> = ({
   reservation,
-  visualStates,
   onSelectReservation,
 }) => {
-  const visualState = getReservationDisplayVisualState(
-    reservation,
-    visualStates,
-  );
+  const visualState = getReservationVisualState(reservation);
 
   const visual = getReservationVisualMeta(visualState);
 
@@ -44,7 +38,6 @@ const WeekReservationCard: React.FC<Props> = ({
       <div className="mb-1.5 flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-1.5">
           <ReservationVisualIcon
-            reservation={reservation}
             visualState={visualState}
             className="size-[18px]"
           />

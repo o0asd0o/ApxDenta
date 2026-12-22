@@ -16,6 +16,8 @@ export * from './stock.schema';
 
 export * from './asset.schema';
 
+export * from './billing.schema';
+
 export * from './payment-method.schema';
 
 export * from './medical-checkup.schema';

@@ -43,6 +43,7 @@ export interface PeripheralSet {
 
 export interface Reservation {
   hasMedicalRecord?: boolean;
+  hasPaidBill?: boolean;
   hasUnpaidBill?: boolean;
   id: string;
   startTime: Date;
@@ -73,3 +74,9 @@ export const TIME_SLOTS: TimeSlot[] = Array.from({ length: 12 }, (_, i) => {
 });
 
 export const HOUR_HEIGHT = 80;
+
+export const BREAK_TIME = {
+  start: 13,
+  end: 14,
+  label: 'BREAK TIME',
+};

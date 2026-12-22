@@ -29,13 +29,20 @@ Update this file when accounting rules, billing contracts, sales flows, purchase
 ## Clinic Accounts
 
 - `/accounts` uses the protected `assets` router. Finance view permits reads, create permits opening an account, and update permits editing, activation and transfers.
-- Liquid assets include inactive balances. Physical assets include stock and active peripheral products valued at quantity times unit price. Stock and account totals use USD. Peripheral values stay separate in PHP. Historic valuation snapshots are unavailable.
+- Liquid assets include inactive balances. Physical assets include stock and active peripheral products valued at quantity times unit price. Accounts and Sales display PHP. Combine equipment and stock in the physical value shown on Accounts. Historic valuation snapshots are unavailable.
 - Opening balances are entered once. Edits change presentation only. An Account Transfer locks the two accounts in ID order and posts both changes and history in one transaction. Retries reuse the transfer ID.
-- Activity combines transfers and paid bills. Transfer links open the other Clinic Account by ID. Paid bills link to the protected placeholder at `/bills/$billId`. The Accounts page does not post bill payments.
+- Activity combines transfers and paid bills. Transfer links open the other Clinic Account by ID. Paid bills link to the bill drawer at `/bills/$billId`. The Accounts page does not post bill payments.
 
 ## Payment Methods
 
 - `/payment-methods` uses the protected `paymentMethods` router. `owner` and `admin` manage payment methods; `genStaff` has read-only view access; other roles without `finance:view` are rejected.
 - Every Organization automatically gets one built-in `CASH` method in PHP (`₱500`, `₱1,000`, `₱2,000`, `₱5,000` default quick-amount presets, up to 6 customizable presets). `CASH` is always enabled and cannot be disabled or deleted.
 - Receiving `BANK_ACCOUNT` methods store bank name, account name, account number, optional logo/QR image (`File`), and optional payment instructions. They can be enabled/disabled and hard-deleted when unreferenced by any `Bill` (disabled-only once linked to a `Bill`).
-- Any Payment Method may optionally link to an active `Clinic Account` (`Asset`) for future automatic settlement at billing. If that `Clinic Account` is later deactivated on `/accounts`, the link is preserved and displayed with an inactive warning badge.
+- Any Payment Method may optionally link to an active `Clinic Account` (`Asset`) for automatic settlement at billing. If that `Clinic Account` is later deactivated on `/accounts`, the link is preserved and displayed with an inactive warning badge.
+
+## Sales
+
+- Finance create issues one booking fee and one itemized treatment bill per eligible reservation. Finance update collects payments and writes comments. Finance view opens bills and receipts.
+- The Bill tab groups by reservation date. Payment received filters by settlement date. Partial payment means some bills on a reservation remain unpaid. Each individual bill settles in full.
+- Monthly revenue sums paid bills. Gross profit subtracts direct costs and stays unavailable when any paid bill lacks a cost. Enter zero for a known zero cost.
+- Cash and bank receipts use active PHP methods. Credit card records a payment approved on an external terminal. A linked method requires its linked active account. Settlement locks the bill and posts the account credit, receipt and history together.

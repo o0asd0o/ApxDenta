@@ -9,11 +9,10 @@ import {
   getReservationsForDoctor,
   getSlotDropId,
 } from './dayViewHelpers';
-import { BREAK_TIME, mockReservationVisualStates } from './mockData';
 import ReservationCard from './ReservationCard';
 import ReservationSlotDropTarget from './ReservationSlotDropTarget';
 import type { Doctor, Reservation } from './types';
-import { HOUR_HEIGHT, TIME_SLOTS } from './types';
+import { BREAK_TIME, HOUR_HEIGHT, TIME_SLOTS } from './types';
 
 type Props = {
   doctor: Doctor;
@@ -82,7 +81,6 @@ const DayViewDoctorColumn: React.FC<Props> = ({
           reservation={reservation}
           onSelectReservation={onSelectReservation}
           startHour={startHour}
-          visualStates={mockReservationVisualStates}
         />
       ))}
 

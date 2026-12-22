@@ -134,7 +134,7 @@ export const TransferForm: React.FC<Props> = ({
                   <Input
                     {...field}
                     inputMode="decimal"
-                    icon={<span>$</span>}
+                    icon={<span>₱</span>}
                     placeholder="0"
                     className="mt-2"
                     inputClassName="rounded-lg border-gray-200 py-3"

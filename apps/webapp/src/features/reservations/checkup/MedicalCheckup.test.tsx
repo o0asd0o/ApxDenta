@@ -59,6 +59,7 @@ const useDesktopViewport = () => {
 const data: CheckupData = {
   progress: undefined,
   recordProgress: undefined,
+  billingAccess: { canCreate: true, canUpdate: true },
   bills: [],
   reservation: {
     age: 30,
@@ -357,6 +358,7 @@ describe('reservation details', () => {
     fireEvent.click(await screen.findByText('Just Finish'));
     fireEvent.click(screen.getByRole('button', { name: 'Finish Treatment' }));
     await screen.findByText('Finished');
+    expect(screen.getByRole('button', { name: 'Issue bill' })).toBeTruthy();
     expect(screen.queryByText('Edit Medical Record')).toBeNull();
   });
 
@@ -435,6 +437,157 @@ describe('reservation details', () => {
     expect(screen.getByLabelText('Systolic').getAttribute('value')).toBe('123');
   });
 
+  it('issues a treatment bill on the selected finished visit and returns from the cash receipt', async () => {
+    const client = new QueryClient();
+    const account = { id: 'account', name: 'Register', isActive: true };
+    const visit = { ...data.reservation, status: 'DONE' } as const;
+
+    const bill = {
+      id: 8,
+      reservationId: reservation.id,
+      billType: 'TREATMENT_FEE',
+      assetId: account.id,
+      amount: '500.00',
+      createdAt: new Date(),
+      items: [],
+      canUpdate: true,
+    } as const;
+
+    let bills: CheckupData['bills'] = [];
+    const issue = vi.fn();
+    const pay = vi.fn();
+
+    const trpcClient = createTRPCClient<AppRouter>({
+      links: [
+        () =>
+          ({ op }) =>
+            observable((observer) => {
+              const respond = <T,>(result: T) => {
+                observer.next({ result: { data: { data: result } } });
+                observer.complete();
+              };
+
+              switch (op.path) {
+                case 'reservations.getMedicalCheckup':
+                  return respond({ ...data, reservation: visit, bills });
+                case 'assets.getAllAssets':
+                  return respond({ accounts: [account] });
+                case 'billing.issue':
+                  issue(op.input);
+                  bills = [
+                    {
+                      id: bill.id,
+                      amount: 500,
+                      status: 'UNPAID',
+                      billType: bill.billType,
+                    },
+                  ];
+
+                  return respond({ id: bill.id });
+                case 'billing.getBill':
+                  return respond({ ...bill, status: bills[0].status });
+                case 'paymentMethods.getAllPaymentMethods':
+                  return respond({
+                    cash: {
+                      id: 'cash',
+                      name: 'Cash',
+                      kind: 'CASH',
+                      cashPresets: [],
+                    },
+                    bankAccounts: [],
+                    availableAccounts: [account],
+                  });
+                case 'billing.pay':
+                  pay(op.input);
+                  bills = [{ ...bills[0], status: 'PAID' }];
+
+                  return respond({ id: bill.id });
+                default:
+                  throw new Error(op.path);
+              }
+            }),
+      ],
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <TRPCProvider queryClient={client} trpcClient={trpcClient}>
+          <ReservationDetail reservation={reservation} open setOpen={vi.fn()} />
+        </TRPCProvider>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Issue bill' }));
+    await screen.findByText('Register');
+    expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Line total (₱)'), {
+      target: { value: '500' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Issue bill ·/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cash' }));
+    expect(issue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        reservationId: 'visit',
+        billType: 'TREATMENT_FEE',
+        amount: '500.00',
+      }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Pay ·/ }));
+    await screen.findByText('Payment successful');
+    expect(pay).toHaveBeenCalledWith(
+      expect.objectContaining({ billId: 8, methodId: 'cash' }),
+    );
+    fireEvent.click(screen.getByText('Back to reservation'));
+    await screen.findByText('Fully paid');
+    expect(screen.getByRole('button', { name: 'View receipt' })).toBeTruthy();
+  });
+
+  it('names the paid booking fee while treatment remains unbilled', () => {
+    render(
+      <ReservationOverview
+        {...props}
+        data={{
+          ...data,
+          reservation: { ...data.reservation, status: 'DONE' },
+          bills: [
+            { id: 1, amount: 500, billType: 'RESERVATION_FEE', status: 'PAID' },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText('Booking fee paid')).toBeTruthy();
+    expect(screen.queryByText('Fully paid')).toBeNull();
+    expect(screen.getByText('₱0.00')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Issue treatment bill' }),
+    ).toBeTruthy();
+  });
+
+  it('keeps finance actions out of a clinical-only visit', () => {
+    render(
+      <ReservationOverview
+        {...props}
+        data={{
+          ...data,
+          billingAccess: null,
+          bills: [
+            {
+              id: 15,
+              amount: null,
+              status: 'UNPAID',
+              billType: 'RESERVATION_FEE',
+            },
+          ],
+        }}
+      />,
+    );
+    expect(
+      screen.queryByRole('button', {
+        name: /Issue bill|Set payment|View bill/,
+      }),
+    ).toBeNull();
+    expect(screen.getByText('Bill #15')).toBeTruthy();
+  });
+
   it('shows real bill status, patient details and checkup actions for the visit', () => {
     render(
       <ReservationOverview
@@ -442,14 +595,29 @@ describe('reservation details', () => {
         data={{
           ...data,
           bills: [
-            { id: 15, status: 'UNPAID' },
-            { id: 12, status: 'PAID' },
+            {
+              id: 15,
+              amount: 1250.25,
+              billType: 'TREATMENT_FEE',
+              status: 'UNPAID',
+            },
+            {
+              id: 12,
+              amount: 500,
+              billType: 'RESERVATION_FEE',
+              status: 'PAID',
+            },
           ],
         }}
       />,
     );
     expect(screen.getByText('test@example.invalid')).toBeTruthy();
     expect(screen.getByText('Bill #15')).toBeTruthy();
+    expect(screen.getByText('Partially paid')).toBeTruthy();
+    expect(screen.getAllByText('₱1,250.25')).toHaveLength(2);
+    expect(screen.getByText('₱500.00')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Set payment' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Issue bill' })).toBeNull();
     expect(
       screen.getByRole('link', { name: 'Send Reminder' }).getAttribute('href'),
     ).toContain('%2315');

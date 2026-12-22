@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 
 type Props = {
   title: string;
-  heading?: 'h2' | 'h3' | 'h4';
+  heading?: 'div' | 'h2' | 'h3' | 'h4';
   preview?: string;
   defaultOpen?: boolean;
   children: React.ReactNode;

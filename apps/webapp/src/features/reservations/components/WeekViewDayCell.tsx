@@ -5,7 +5,6 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 import type { ReservationAddSlot } from './__types';
-import { mockReservationVisualStates } from './mockData';
 import type { Doctor, Reservation } from './types';
 import WeekReservationCard from './WeekReservationCard';
 
@@ -56,7 +55,6 @@ const WeekViewDayCell: React.FC<Props> = ({
             key={reservation.id}
             reservation={reservation}
             onSelectReservation={onSelectReservation}
-            visualStates={mockReservationVisualStates}
           />
         ))}
         {dayReservations.length > 3 && (

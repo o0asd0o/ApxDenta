@@ -1,4 +1,12 @@
-import { Check, Clock3, DollarSign, Hourglass, X } from 'lucide-react';
+import {
+  Contrast,
+  ReceiptText,
+  Check,
+  Clock3,
+  PhilippinePeso,
+  Hourglass,
+  X,
+} from 'lucide-react';
 import type React from 'react';
 
 import type { Reservation } from './types';
@@ -6,6 +14,8 @@ import type { Reservation } from './types';
 type ReservationStatus = Reservation['status'];
 
 export type ReservationVisualState =
+  | 'unbilled'
+  | 'partial'
   | 'paid'
   | 'unpaid'
   | 'inTreatment'
@@ -19,6 +29,7 @@ interface WorkflowStatusVisual {
 }
 
 interface PaymentVisual {
+  label?: string;
   cardClassName: string;
   iconWrapClassName: string;
   iconClassName: string;
@@ -58,14 +69,14 @@ export const getWorkflowStatusVisual = (
 };
 
 export const getReservationVisualState = (
-  reservation: Reservation,
-  visualState?: ReservationVisualState,
+  reservation: Pick<Reservation, 'status' | 'hasPaidBill' | 'hasUnpaidBill'>,
 ): ReservationVisualState => {
-  if (visualState) return visualState;
-
   switch (reservation.status) {
     case 'DONE':
-      return reservation.hasUnpaidBill ? 'unpaid' : 'paid';
+      return billingState(
+        !!reservation.hasPaidBill,
+        !!reservation.hasUnpaidBill,
+      );
     case 'ENCOUNTER':
       return 'inTreatment';
     case 'PENDING':
@@ -77,23 +88,42 @@ export const getReservationVisualState = (
   }
 };
 
-export type ReservationVisualStateMap = Partial<
-  Record<Reservation['id'], ReservationVisualState>
->;
+export function billingState(paid: boolean, unpaid: boolean) {
+  if (paid) return unpaid ? 'partial' : 'paid';
 
-export const getReservationDisplayVisualState = (
-  reservation: Reservation,
-  visualStates?: ReservationVisualStateMap,
-): ReservationVisualState => {
-  return getReservationVisualState(reservation, visualStates?.[reservation.id]);
+  return unpaid ? 'unpaid' : 'unbilled';
+}
+
+export const billingLabels = {
+  unbilled: 'Not billed',
+  unpaid: 'Unpaid',
+  partial: 'Partially paid',
+  paid: 'Fully paid',
 };
 
 export const getReservationVisualMeta = (
   visualState: ReservationVisualState,
 ): PaymentVisual => {
   switch (visualState) {
+    case 'partial':
+      return {
+        label: billingLabels.partial,
+        cardClassName: 'bg-amber-50 border-amber-200',
+        iconWrapClassName: 'bg-amber-600 text-white',
+        iconClassName: 'size-3',
+        Icon: Contrast,
+      };
+    case 'unbilled':
+      return {
+        label: billingLabels.unbilled,
+        cardClassName: 'bg-slate-50 border-slate-200',
+        iconWrapClassName: 'bg-slate-500 text-white',
+        iconClassName: 'size-3',
+        Icon: ReceiptText,
+      };
     case 'paid':
       return {
+        label: 'Issued bills paid',
         cardClassName: 'bg-emerald-50 border-emerald-200',
         iconWrapClassName: 'bg-emerald-500 text-white',
         iconClassName: 'size-3',
@@ -101,10 +131,11 @@ export const getReservationVisualMeta = (
       };
     case 'unpaid':
       return {
+        label: billingLabels.unpaid,
         cardClassName: 'bg-rose-50 border-rose-200',
         iconWrapClassName: 'bg-pink-500 text-white',
         iconClassName: 'size-3',
-        Icon: DollarSign,
+        Icon: PhilippinePeso,
       };
     case 'inTreatment':
       return {

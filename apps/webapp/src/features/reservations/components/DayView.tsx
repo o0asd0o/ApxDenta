@@ -25,7 +25,6 @@ import {
 } from './dayViewHelpers';
 import DayViewTimeGutter from './DayViewTimeGutter';
 import DoctorColumn from './DoctorColumn';
-import { mockDoctors, mockReservations } from './mockData';
 import type { Doctor, Reservation } from './types';
 import { TIME_SLOTS } from './types';
 
@@ -41,8 +40,8 @@ type Props = {
 
 const DayView: React.FC<Props> = ({
   date,
-  doctors = mockDoctors,
-  reservations = mockReservations,
+  doctors,
+  reservations,
   validationReservations = reservations,
   onAddSlot,
   onSelectReservation,

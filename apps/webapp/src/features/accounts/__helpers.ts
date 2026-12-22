@@ -1,12 +1,12 @@
-const whole = new Intl.NumberFormat('en-US', {
+const whole = new Intl.NumberFormat('en-PH', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'PHP',
   maximumFractionDigits: 0,
 });
 
-const cents = new Intl.NumberFormat('en-US', {
+const cents = new Intl.NumberFormat('en-PH', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'PHP',
 });
 
 export const money = (value: number | string, fixed = false) =>
