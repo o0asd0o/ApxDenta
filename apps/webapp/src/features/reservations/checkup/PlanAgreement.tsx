@@ -1,5 +1,6 @@
 import React from 'react';
 
+import DisclosureSection from '@/components/DisclosureSection';
 import { cn } from '@/lib/utils';
 
 import { archLabel, toothNames } from './__helpers';
@@ -40,22 +41,27 @@ const PlanAgreement: React.FC<Props> = ({ data, draft, update }) => {
                   <div className="p-3 space-y-2">
                     <strong>{treatment?.name}</strong>
                     {treatment?.visitType === 'MULTIPLE_VISIT' && (
-                      <details className="text-xs">
-                        <summary className="cursor-pointer font-semibold text-primary">
-                          View schedule
-                        </summary>
-                        <ol className="space-y-2 pt-2 list-decimal pl-4">
-                          {treatment.visits.map((v) => (
-                            <li key={v.sequence}>
-                              {v.name}
-                              {v.gracePeriod && v.gracePeriodUnit
-                                ? ` · Grace period ${v.gracePeriod} ${v.gracePeriodUnit.toLowerCase()}`
-                                : ''}
-                            </li>
-                          ))}
-                        </ol>
-                        {!treatment.visits.length && 'No visits configured.'}
-                      </details>
+                      <DisclosureSection title="Visit schedule">
+                        {treatment.visits.length ? (
+                          <ol className="list-decimal space-y-2 pl-5 text-sm wrap-anywhere">
+                            {treatment.visits.map((visit) => (
+                              <li key={visit.sequence}>
+                                <p className="font-medium">{visit.name}</p>
+                                {visit.gracePeriod && visit.gracePeriodUnit ? (
+                                  <p className="text-slate-600">
+                                    Grace period {visit.gracePeriod}{' '}
+                                    {visit.gracePeriodUnit.toLowerCase()}
+                                  </p>
+                                ) : null}
+                              </li>
+                            ))}
+                          </ol>
+                        ) : (
+                          <p className="text-sm text-slate-600">
+                            No visits configured.
+                          </p>
+                        )}
+                      </DisclosureSection>
                     )}
                   </div>
                   {services

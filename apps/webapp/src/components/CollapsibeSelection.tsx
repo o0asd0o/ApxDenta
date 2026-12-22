@@ -1,13 +1,7 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-  Badge,
-  Checkbox,
-  Label,
-} from '@repo/ui/components';
+import { Checkbox, Label } from '@repo/ui/components';
 import React from 'react';
+
+import DisclosureSection from './DisclosureSection';
 
 export const TEMP_ITEMS: { name: string; description: string }[] = [
   'teeth-whitening',
@@ -48,48 +42,32 @@ export const CollapsibeSelection: React.FC<Props> = ({
   onSelect,
 }) => {
   return (
-    <Accordion
-      type="single"
-      collapsible
-      className="border border-border rounded-lg"
+    <DisclosureSection
+      title={label}
+      preview={selections.length ? `${selections.length} selected` : undefined}
     >
-      <AccordionItem value="item-1">
-        <AccordionTrigger className="px-4 hover:no-underline flex items-center">
-          <div className="flex gap-2">
-            <span className="h-[22px]">{label}</span>
-            {selections.length !== 0 && (
-              <Badge
-                variant="default"
-                className="bg-gray-300 text-gray-500 capitalize rounded-sm text-xs font-medium"
-              >
-                {selections.length} Selected
-              </Badge>
-            )}
-          </div>
-        </AccordionTrigger>
-        <AccordionContent className="border-t border-border pb-0">
-          {items.map((item) => {
-            return (
-              <Label
-                key={`${name}-${item.name}`}
-                htmlFor={`${name}-${item.name}`}
-                className="flex items-center gap-2 px-3 py-4 not-[:last-child]:border-b border-border cursor-pointer font-medium"
-              >
-                <Checkbox
-                  id={`${name}-${item.name}`}
-                  checked={selections.includes(item.name)}
-                  onCheckedChange={(selected) =>
-                    onSelect(item.name, selected as boolean)
-                  }
-                  className="size-5"
-                />
-                {item.description}
-              </Label>
-            );
-          })}
-        </AccordionContent>
-      </AccordionItem>
-    </Accordion>
+      <div className="mt-1 divide-y rounded-lg border">
+        {items.map((item) => {
+          return (
+            <Label
+              key={`${name}-${item.name}`}
+              htmlFor={`${name}-${item.name}`}
+              className="flex cursor-pointer items-center gap-2 px-3 py-4 font-medium wrap-anywhere"
+            >
+              <Checkbox
+                id={`${name}-${item.name}`}
+                checked={selections.includes(item.name)}
+                onCheckedChange={(selected) =>
+                  onSelect(item.name, selected as boolean)
+                }
+                className="size-5 shrink-0"
+              />
+              {item.description}
+            </Label>
+          );
+        })}
+      </div>
+    </DisclosureSection>
   );
 };
 

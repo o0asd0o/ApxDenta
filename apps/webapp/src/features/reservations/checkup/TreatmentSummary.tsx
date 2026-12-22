@@ -3,6 +3,8 @@ import { Input } from '@repo/ui/components';
 import { Info } from 'lucide-react';
 import React from 'react';
 
+import DisclosureSection from '@/components/DisclosureSection';
+
 import type { RecordGroup, RecordOptions } from './record';
 import RecordSupplies from './RecordSupplies';
 
@@ -30,15 +32,12 @@ const TreatmentSummary: React.FC<Props> = ({
         <p>No treatments completed. Save this outcome, then select Finish.</p>
       )}
       {groups.map((group, index) => (
-        <details
-          open
-          className="rounded-xl border bg-white"
+        <DisclosureSection
           key={group.treatmentId}
+          title={group.name}
+          defaultOpen
         >
-          <summary className="cursor-pointer break-words p-4 font-semibold">
-            {group.name}
-          </summary>
-          <div className="space-y-3 border-t px-4 py-3">
+          <div className="mt-1 space-y-3 rounded-xl border bg-white px-4 py-3">
             <label className="flex flex-wrap items-center justify-between gap-2 font-medium">
               Treatment price
               <Input
@@ -84,7 +83,7 @@ const TreatmentSummary: React.FC<Props> = ({
               />
             ))}
           </div>
-        </details>
+        </DisclosureSection>
       ))}
     </>
   );
