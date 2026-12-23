@@ -48,3 +48,11 @@ Update this file when accounting rules, billing contracts, sales flows, purchase
 - Monthly revenue sums paid bills. Gross profit subtracts direct costs and stays unavailable when any paid bill lacks a cost. Enter zero for a known zero cost.
 - Cash and bank receipts use active PHP methods. Credit card records a payment approved on an external terminal. A linked method requires its linked active account. Settlement locks the bill and posts the account credit, receipt and history together.
 - Bills and receipts use the current Organization name and address. A booking fee has quantity one. Itemized charges show unit prices only when the total divides evenly into centavos.
+
+## Purchases
+
+- `/purchases` uses the protected `purchases` router (`finance:view` for reads, `finance:create` for creating purchases and vendors, `finance:update` for editing/paying/cancelling purchases, settling stock orders, and editing/deleting vendors).
+- Unifies four clinic spending views in PHP (`₱`): general `Purchase` records (`UNPAID`, `PAID`, `CANCELLED`), `StockOrder` supply orders, active `Peripheral` equipment purchases, and the `Vendor` supplier directory.
+- Settling an unpaid `Purchase` or a non-cancelled unpaid `StockOrder` locks the record and active `Clinic Account`, verifies sufficient funds, debits `Asset.currentAmount` in one transaction, and surfaces the disbursement in Clinic Account activity on `/accounts`.
+- Unpaid purchases can be edited or cancelled; paid purchases remain immutable financial records with receipt attachments.
+- Vendors linked to any `Purchase`, `StockOrder`, `Peripheral`, or `Stock` cannot be deleted.

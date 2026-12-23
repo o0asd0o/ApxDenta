@@ -60,7 +60,9 @@ export async function getAsset(
       't.createdAt',
       't.amount',
       't.note',
-      sql<'account' | 'bill'>`'account'::text`.as('targetType'),
+      sql<'account' | 'bill' | 'purchase' | 'stockOrder'>`'account'::text`.as(
+        'targetType',
+      ),
       sql<string>`case when src.id = ${id} then dest.id else src.id end`.as(
         'targetId',
       ),
@@ -114,7 +116,9 @@ export async function getAsset(
       sql<Date>`coalesce(payment."createdAt",b."createdAt")`.as('createdAt'),
       sql<string>`b.amount::numeric`.as('amount'),
       sql<string | null>`null::text`.as('note'),
-      sql<'account' | 'bill'>`'bill'::text`.as('targetType'),
+      sql<'account' | 'bill' | 'purchase' | 'stockOrder'>`'bill'::text`.as(
+        'targetType',
+      ),
       sql<string>`b.id::text`.as('targetId'),
       sql<string>`case when b."billType" = 'TREATMENT_FEE' then 'Treatment payment from' else 'Booking fee from' end`.as(
         'label',
@@ -123,9 +127,75 @@ export async function getAsset(
       'payment.actor',
     ]);
 
+  const purchasePayments = db
+    .selectFrom('Purchase as p')
+    .leftJoin('user as u', 'u.id', 'p.userId')
+    .leftJoin('Staff as s', (j) =>
+      j
+        .onRef('s.id', '=', 'p.staffId')
+        .on('s.organizationId', '=', organizationId),
+    )
+    .where('p.organizationId', '=', organizationId)
+    .where('p.assetId', '=', id)
+    .where('p.status', '=', 'PAID')
+    .select([
+      sql<string>`concat('purchase-', p.id)`.as('id'),
+      sql<Date>`coalesce(p."paidAt", p."createdAt")`.as('createdAt'),
+      sql<string>`p.amount::numeric`.as('amount'),
+      'p.paymentReference as note',
+      sql<'account' | 'bill' | 'purchase' | 'stockOrder'>`'purchase'::text`.as(
+        'targetType',
+      ),
+      'p.id as targetId',
+      sql<string>`'Paid purchase'`.as('label'),
+      sql<string>`concat(p."purchaseNumber", ' · ', p.title)`.as('party'),
+      sql<
+        string | null
+      >`coalesce(u.name, nullif(concat_ws(' ', s."firstName", s."lastName"), ''))`.as(
+        'actor',
+      ),
+    ]);
+
+  const stockOrderPayments = db
+    .selectFrom('StockOrder as so')
+    .leftJoin('user as u', 'u.id', 'so.paidByUserId')
+    .leftJoin('Staff as s', (j) =>
+      j
+        .onRef('s.id', '=', 'so.paidByStaffId')
+        .on('s.organizationId', '=', organizationId),
+    )
+    .where('so.organizationId', '=', organizationId)
+    .where('so.assetId', '=', id)
+    .where('so.paidAt', 'is not', null)
+    .select([
+      sql<string>`concat('stock-order-', so.id)`.as('id'),
+      sql<Date>`coalesce(so."paidAt", so."createdAt")`.as('createdAt'),
+      sql<string>`coalesce((select sum(round(i."unitCost"::numeric, 2) * i.quantity) from "StockOrderItem" i where i."orderId" = so.id), 0)`.as(
+        'amount',
+      ),
+      'so.paymentReference as note',
+      sql<
+        'account' | 'bill' | 'purchase' | 'stockOrder'
+      >`'stockOrder'::text`.as('targetType'),
+      'so.id as targetId',
+      sql<string>`'Paid stock order'`.as('label'),
+      'so.orderNumber as party',
+      sql<
+        string | null
+      >`coalesce(u.name, nullif(concat_ws(' ', s."firstName", s."lastName"), ''))`.as(
+        'actor',
+      ),
+    ]);
+
   const history = await executeWithOffsetPagination(
     db
-      .selectFrom(transfers.unionAll(payments).as('activity'))
+      .selectFrom(
+        transfers
+          .unionAll(payments)
+          .unionAll(purchasePayments)
+          .unionAll(stockOrderPayments)
+          .as('activity'),
+      )
       .selectAll()
       .orderBy('createdAt', 'desc')
       .orderBy('id', 'desc'),
