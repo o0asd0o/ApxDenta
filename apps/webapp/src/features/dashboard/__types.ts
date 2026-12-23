@@ -7,6 +7,8 @@ export type DashboardOverview = DashboardOutputs['getOverview']['data'];
 
 export type DashboardFinance = NonNullable<DashboardOverview['finance']>;
 
+export type DashboardGranularity = DashboardFinance['granularity'];
+
 export type DashboardCashflow = DashboardFinance['cashflow'];
 
 export type DashboardIncomeExpense = DashboardFinance['incomeExpense'];

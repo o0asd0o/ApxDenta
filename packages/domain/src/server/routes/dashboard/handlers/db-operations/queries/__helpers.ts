@@ -1,12 +1,13 @@
 import type { PurchaseCategory } from '@/db';
 
-export type DashboardGranularity = 'day' | 'week' | 'month';
+export type DashboardGranularity = 'day' | 'week' | 'month' | 'year';
 
 export type ExpenseCategoryKey = PurchaseCategory | 'STOCK_ORDERS';
 
 export type TimeBucket = {
   key: string;
   label: string;
+  rangeLabel: string;
 };
 
 export type ExpenseCategoryItem = {
@@ -16,6 +17,9 @@ export type ExpenseCategoryItem = {
 };
 
 const DAY_MS = 86_400_000;
+const THREE_WEEKS_DAYS = 21;
+const THREE_MONTHS_DAYS = 92;
+const THREE_YEARS_DAYS = 1096;
 
 const MONTH_SHORT = [
   'JAN',
@@ -47,6 +51,21 @@ const MONTH_TITLE = [
   'Dec',
 ] as const;
 
+const MONTH_FULL = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+] as const;
+
 export const resolveGranularity = (
   from: Date,
   until: Date,
@@ -56,11 +75,13 @@ export const resolveGranularity = (
     Math.round((until.getTime() - from.getTime()) / DAY_MS),
   );
 
-  if (daySpan <= 31) return 'day';
+  if (daySpan <= THREE_WEEKS_DAYS) return 'day';
 
-  if (daySpan <= 92) return 'week';
+  if (daySpan <= THREE_MONTHS_DAYS) return 'week';
 
-  return 'month';
+  if (daySpan <= THREE_YEARS_DAYS) return 'month';
+
+  return 'year';
 };
 
 export const getPreviousPeriod = (from: Date, until: Date) => {
@@ -125,6 +146,41 @@ const toMondayUtc = (date: Date) => {
   );
 };
 
+const formatWeekBucketLabels = (start: Date, end: Date) => {
+  const startMonth = MONTH_TITLE[start.getUTCMonth()] ?? '';
+  const startDay = start.getUTCDate();
+  const startYear = start.getUTCFullYear();
+  const endMonth = MONTH_TITLE[end.getUTCMonth()] ?? '';
+  const endDay = end.getUTCDate();
+  const endYear = end.getUTCFullYear();
+
+  if (start.getTime() === end.getTime()) {
+    return {
+      label: `${startMonth} ${startDay}`,
+      rangeLabel: `${startMonth} ${startDay}, ${startYear}`,
+    };
+  }
+
+  if (startYear === endYear && startMonth === endMonth) {
+    return {
+      label: `${startMonth} ${startDay}–${endDay}`,
+      rangeLabel: `${startMonth} ${startDay} – ${endMonth} ${endDay}, ${endYear}`,
+    };
+  }
+
+  if (startYear === endYear) {
+    return {
+      label: `${startMonth} ${startDay}–${endMonth} ${endDay}`,
+      rangeLabel: `${startMonth} ${startDay} – ${endMonth} ${endDay}, ${endYear}`,
+    };
+  }
+
+  return {
+    label: `${startMonth} ${startDay}–${endMonth} ${endDay}`,
+    rangeLabel: `${startMonth} ${startDay}, ${startYear} – ${endMonth} ${endDay}, ${endYear}`,
+  };
+};
+
 export const buildTimeBuckets = (
   from: Date,
   until: Date,
@@ -152,9 +208,12 @@ export const buildTimeBuckets = (
 
     while (cursor.getTime() <= endUtc.getTime()) {
       const monthName = MONTH_TITLE[cursor.getUTCMonth()] ?? '';
+      const day = cursor.getUTCDate();
+      const year = cursor.getUTCFullYear();
       buckets.push({
         key: formatIsoDate(cursor),
-        label: `${monthName} ${cursor.getUTCDate()}`,
+        label: `${monthName} ${day}`,
+        rangeLabel: `${monthName} ${day}, ${year}`,
       });
       cursor.setUTCDate(cursor.getUTCDate() + 1);
     }
@@ -166,12 +225,43 @@ export const buildTimeBuckets = (
     const cursor = toMondayUtc(startUtc);
 
     while (cursor.getTime() <= endUtc.getTime()) {
-      const monthName = MONTH_TITLE[cursor.getUTCMonth()] ?? '';
+      const sunday = new Date(
+        Date.UTC(
+          cursor.getUTCFullYear(),
+          cursor.getUTCMonth(),
+          cursor.getUTCDate() + 6,
+        ),
+      );
+
+      const clampedStart =
+        cursor.getTime() < startUtc.getTime() ? startUtc : cursor;
+
+      const clampedEnd = sunday.getTime() > endUtc.getTime() ? endUtc : sunday;
+
+      const { label, rangeLabel } = formatWeekBucketLabels(
+        clampedStart,
+        clampedEnd,
+      );
+
       buckets.push({
         key: formatIsoDate(cursor),
-        label: `${monthName} ${cursor.getUTCDate()}`,
+        label,
+        rangeLabel,
       });
       cursor.setUTCDate(cursor.getUTCDate() + 7);
+    }
+
+    return buckets;
+  }
+
+  if (granularity === 'year') {
+    for (let year = startParts.year; year <= endParts.year; year += 1) {
+      const paddedYear = String(year).padStart(4, '0');
+      buckets.push({
+        key: `${paddedYear}-01-01`,
+        label: String(year),
+        rangeLabel: String(year),
+      });
     }
 
     return buckets;
@@ -181,11 +271,15 @@ export const buildTimeBuckets = (
   const endMonth = new Date(Date.UTC(endParts.year, endParts.month - 1, 1));
 
   while (cursor.getTime() <= endMonth.getTime()) {
-    const monthName = MONTH_SHORT[cursor.getUTCMonth()] ?? '';
-    const shortYear = String(cursor.getUTCFullYear()).slice(-2);
+    const monthIndex = cursor.getUTCMonth();
+    const monthName = MONTH_SHORT[monthIndex] ?? '';
+    const fullMonthName = MONTH_FULL[monthIndex] ?? '';
+    const fullYear = cursor.getUTCFullYear();
+    const shortYear = String(fullYear).slice(-2);
     buckets.push({
       key: formatIsoDate(cursor),
       label: spansMultipleYears ? `${monthName} ${shortYear}` : monthName,
+      rangeLabel: `${fullMonthName} ${fullYear}`,
     });
     cursor.setUTCMonth(cursor.getUTCMonth() + 1);
   }

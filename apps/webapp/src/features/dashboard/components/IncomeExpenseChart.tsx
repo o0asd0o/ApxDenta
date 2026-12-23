@@ -15,26 +15,45 @@ import {
   formatCompactAxisCurrency,
   formatDashboardCurrency,
 } from '../__helpers';
-import type { DashboardIncomeExpense } from '../__types';
+import type { DashboardGranularity, DashboardIncomeExpense } from '../__types';
 import IncomeExpenseTooltip from './IncomeExpenseTooltip';
+
+const GRANULARITY_LABELS: Record<DashboardGranularity, string> = {
+  day: 'Daily',
+  week: 'Weekly',
+  month: 'Monthly',
+  year: 'Yearly',
+};
 
 type Props = {
   data?: DashboardIncomeExpense;
+  granularity?: DashboardGranularity;
   isLoading: boolean;
 };
 
-const IncomeExpenseChart: React.FC<Props> = ({ data, isLoading }) => {
+const IncomeExpenseChart: React.FC<Props> = ({
+  data,
+  granularity,
+  isLoading,
+}) => {
   const series = data?.series ?? [];
   const totalIncome = data?.totalIncome ?? 0;
   const totalExpense = data?.totalExpense ?? 0;
   const incomeChange = data?.incomeChangePercent ?? null;
   const expenseChange = data?.expenseChangePercent ?? null;
   const hasActivity = totalIncome > 0 || totalExpense > 0;
+  const isDenseSeries = series.length > 12;
+  const granularityLabel = granularity ? GRANULARITY_LABELS[granularity] : null;
 
   return (
     <Card className="gap-4 p-4 h-full">
       <CardHeader className="flex flex-row items-center justify-between pb-2 pl-1 pr-0">
         <p className="text-sm font-semibold text-gray-900">Income & Expense</p>
+        {granularityLabel && !isLoading && (
+          <span className="text-xs font-medium text-gray-500">
+            {granularityLabel}
+          </span>
+        )}
       </CardHeader>
       <CardContent className="space-y-4 px-0 @container">
         <div className="flex flex-col @[270px]:items-center @[270px]:flex-row items-baseline w-full justify-between gap-4 @[270px]:gap-2 px-2">
@@ -119,14 +138,19 @@ const IncomeExpenseChart: React.FC<Props> = ({ data, isLoading }) => {
               <BarChart
                 data={series}
                 margin={{ top: 10, right: 10, left: 4, bottom: 0 }}
-                barGap={4}
+                barGap={isDenseSeries ? 2 : 4}
+                barCategoryGap={isDenseSeries ? '16%' : '22%'}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                <CartesianGrid
+                  vertical={false}
+                  strokeDasharray="3 3"
+                  stroke="#f0f0f0"
+                />
                 <XAxis
                   dataKey="label"
                   axisLine={false}
                   tickLine={false}
-                  minTickGap={20}
+                  minTickGap={16}
                   tick={{ fontSize: 11, fill: '#6b7280' }}
                 />
                 <YAxis
@@ -146,7 +170,7 @@ const IncomeExpenseChart: React.FC<Props> = ({ data, isLoading }) => {
                   dataKey="income"
                   fill="#10b981"
                   radius={[4, 4, 0, 0]}
-                  maxBarSize={20}
+                  maxBarSize={24}
                   isAnimationActive={false}
                   name="Income"
                 />
@@ -154,7 +178,7 @@ const IncomeExpenseChart: React.FC<Props> = ({ data, isLoading }) => {
                   dataKey="expense"
                   fill="#f59e0b"
                   radius={[4, 4, 0, 0]}
-                  maxBarSize={20}
+                  maxBarSize={24}
                   isAnimationActive={false}
                   name="Expense"
                 />

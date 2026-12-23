@@ -152,6 +152,7 @@ const Dashboard: React.FC = () => {
           <div className="min-h-[370px]">
             <IncomeExpenseChart
               data={overview?.finance?.incomeExpense}
+              granularity={overview?.finance?.granularity}
               isLoading={isPending}
             />
           </div>
