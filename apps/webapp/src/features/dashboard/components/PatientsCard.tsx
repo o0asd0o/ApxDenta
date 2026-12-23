@@ -1,101 +1,99 @@
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@repo/ui/components';
-import React, { useState } from 'react';
+import { Card, CardContent, CardHeader, Skeleton } from '@repo/ui/components';
+import React from 'react';
 
-const patientsData = {
-  newPatients: 21,
-  newPatientsPercent: 36.52,
-  returningPatients: 142,
-  returningPatientsPercent: 61.41,
+import { toStripeCount } from '../__helpers';
+import type { DashboardPatients } from '../__types';
+
+type Props = {
+  data?: DashboardPatients;
+  isLoading: boolean;
 };
 
-const PatientsCard: React.FC = () => {
-  const [period, setPeriod] = useState('month');
+const STRIPE_SLOTS = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+] as const;
 
-  const generateStripes = (count: number, filled: boolean, prefix: string) => {
-    return Array.from({ length: count }, (_, i) => (
-      <div
-        key={`${prefix}-${i}`}
-        className={`w-1 h-3 rounded-[2px] ${
-          filled ? 'bg-blue-500' : 'bg-gray-200'
-        }`}
-      />
-    ));
-  };
+const PatientsCard: React.FC<Props> = ({ data, isLoading }) => {
+  const newPatients = data?.newPatients ?? 0;
+  const newPatientsPercent = data?.newPatientsPercent ?? 0;
+  const returningPatients = data?.returningPatients ?? 0;
+  const returningPatientsPercent = data?.returningPatientsPercent ?? 0;
 
-  const newPatientsStripes = Math.round(patientsData.newPatientsPercent / 5);
-
-  const returningPatientsStripes = Math.round(
-    patientsData.returningPatientsPercent / 3,
-  );
+  const newPatientsStripes = toStripeCount(newPatientsPercent);
+  const returningPatientsStripes = toStripeCount(returningPatientsPercent);
 
   return (
     <Card className="gap-2 p-4">
       <CardHeader className="flex flex-row items-center justify-between pb-2 pl-1 pr-0">
         <p className="text-sm font-semibold text-gray-900">Patients</p>
-        <Select value={period} onValueChange={setPeriod}>
-          <SelectTrigger className="w-[140px] h-7 text-xs">
-            <SelectValue placeholder="Select period" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="week">This week</SelectItem>
-            <SelectItem value="month">This month</SelectItem>
-            <SelectItem value="year">This year</SelectItem>
-          </SelectContent>
-        </Select>
       </CardHeader>
       <CardContent className="px-0">
-        <div className="flex">
-          <div className="flex-1 pr-4 border-r border-gray-200">
-            <p className="text-2xl font-semibold text-gray-900">
-              {patientsData.newPatients}
-            </p>
-            <div className="mt-2 space-y-1">
-              <p className="text-xs text-gray-500">
-                {patientsData.newPatientsPercent}%
-              </p>
-              <p className="text-xs text-gray-400 font-medium">New patients</p>
+        {isLoading ? (
+          <div className="flex">
+            <div className="flex-1 pr-4 border-r border-gray-200 space-y-2">
+              <Skeleton className="h-8 w-14" />
+              <Skeleton className="h-3.5 w-20" />
+              <Skeleton className="h-3 w-full" />
             </div>
-            <div className="flex gap-0.5 mt-3">
-              {generateStripes(newPatientsStripes, true, 'new-filled')}
-              {generateStripes(20 - newPatientsStripes, false, 'new-empty')}
+            <div className="flex-1 pl-4 space-y-2">
+              <Skeleton className="h-8 w-14" />
+              <Skeleton className="h-3.5 w-24" />
+              <Skeleton className="h-3 w-full" />
             </div>
           </div>
+        ) : (
+          <div className="flex">
+            <div className="flex-1 pr-4 border-r border-gray-200">
+              <p className="text-2xl font-semibold text-gray-900 tabular-nums">
+                {newPatients.toLocaleString()}
+              </p>
+              <div className="mt-2 space-y-1">
+                <p className="text-xs text-gray-500 tabular-nums">
+                  {newPatientsPercent.toFixed(2)}%
+                </p>
+                <p className="text-xs text-gray-500 font-medium">
+                  New patients
+                </p>
+              </div>
+              <div className="flex gap-0.5 mt-3">
+                {STRIPE_SLOTS.map((slot) => (
+                  <div
+                    key={`new-${slot}`}
+                    className={`w-1 h-3 rounded-[2px] ${
+                      slot <= newPatientsStripes ? 'bg-blue-500' : 'bg-gray-200'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
 
-          <div className="flex-1 pl-4">
-            <p className="text-2xl font-semibold text-gray-900">
-              {patientsData.returningPatients}
-            </p>
-            <div className="mt-2 space-y-1">
-              <p className="text-xs text-gray-500">
-                {patientsData.returningPatientsPercent}%
+            <div className="flex-1 pl-4">
+              <p className="text-2xl font-semibold text-gray-900 tabular-nums">
+                {returningPatients.toLocaleString()}
               </p>
-              <p className="text-xs text-gray-400 font-medium">
-                Returning patients
-              </p>
-            </div>
-            <div className="flex gap-0.5 mt-3">
-              {generateStripes(
-                returningPatientsStripes,
-                true,
-                'returning-filled',
-              )}
-              {generateStripes(
-                20 - returningPatientsStripes,
-                false,
-                'returning-empty',
-              )}
+              <div className="mt-2 space-y-1">
+                <p className="text-xs text-gray-500 tabular-nums">
+                  {returningPatientsPercent.toFixed(2)}%
+                </p>
+                <p className="text-xs text-gray-500 font-medium">
+                  Returning patients
+                </p>
+              </div>
+              <div className="flex gap-0.5 mt-3">
+                {STRIPE_SLOTS.map((slot) => (
+                  <div
+                    key={`returning-${slot}`}
+                    className={`w-1 h-3 rounded-[2px] ${
+                      slot <= returningPatientsStripes
+                        ? 'bg-blue-500'
+                        : 'bg-gray-200'
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </CardContent>
     </Card>
   );
