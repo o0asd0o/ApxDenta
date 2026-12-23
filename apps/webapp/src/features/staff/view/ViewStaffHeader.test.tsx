@@ -1,0 +1,169 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { ViewStaffDetails } from './__view-staff-helpers';
+import ViewStaffHeader from './ViewStaffHeader';
+
+const baseStaff: ViewStaffDetails = {
+  firstName: 'Terrance',
+  lastName: 'Daniel',
+  type: 'DOCTOR',
+  email: 'terrance@example.com',
+  contactNumber: '09170000000',
+  avatar: null,
+  status: 'ACTIVE',
+  specialist: { title: 'Oral Medicine', code: 'SP.OM' },
+  createdAt: new Date('2026-01-01T00:00:00Z'),
+  updatedAt: new Date('2026-01-01T00:00:00Z'),
+  isArchived: false,
+};
+
+const renderHeader = async ({
+  isMobile,
+  staff = baseStaff,
+  staffId = 'doctor-1',
+}: {
+  isMobile: boolean;
+  staff?: ViewStaffDetails;
+  staffId?: string;
+}) => {
+  const rootRoute = createRootRoute();
+
+  const staffListRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/staff-list',
+    component: () => <div>Staff List Page</div>,
+  });
+
+  const staffDetailsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/staff-list/$staffId',
+    component: () => (
+      <ViewStaffHeader
+        name={`${staff.firstName} ${staff.lastName}`}
+        profile="/avatars/placeholder.png"
+        staff={staff}
+        staffId={staffId}
+        isMobile={isMobile}
+        onArchiveSuccess={vi.fn()}
+      />
+    ),
+  });
+
+  const reservationsRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/reservations',
+    component: () => <div>Reservations Page</div>,
+  });
+
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([
+      staffListRoute,
+      staffDetailsRoute,
+      reservationsRoute,
+    ]),
+    history: createMemoryHistory({
+      initialEntries: [`/staff-list/${staffId}`],
+    }),
+  });
+
+  render(<RouterProvider router={router} />);
+  await screen.findByText('Staff Details');
+
+  return { router };
+};
+
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  window.HTMLElement.prototype.hasPointerCapture ??= () => false;
+  window.HTMLElement.prototype.releasePointerCapture ??= () => {};
+
+  window.HTMLElement.prototype.scrollIntoView ??= () => {};
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe('ViewStaffHeader', () => {
+  it('navigates to reservations filtered by doctor from the mobile actions menu', async () => {
+    const { router } = await renderHeader({
+      isMobile: true,
+      staffId: 'doctor-42',
+    });
+
+    const menuTrigger = screen.getByRole('button', { name: 'Open menu' });
+    fireEvent.keyDown(menuTrigger, { key: 'Enter' });
+
+    const createItem = await screen.findByRole('menuitem', {
+      name: /Create appointment/i,
+    });
+
+    fireEvent.click(createItem);
+
+    await screen.findByText('Reservations Page');
+    expect(router.state.location.pathname).toBe('/reservations');
+    expect(router.state.location.searchStr).toBe('?doctorId=doctor-42');
+  });
+
+  it('navigates to reservations filtered by doctor from the desktop button', async () => {
+    const { router } = await renderHeader({
+      isMobile: false,
+      staffId: 'doctor-99',
+    });
+
+    const createLink = screen.getByRole('link', {
+      name: /Create appointment/i,
+    });
+
+    fireEvent.click(createLink);
+
+    await screen.findByText('Reservations Page');
+    expect(router.state.location.pathname).toBe('/reservations');
+    expect(router.state.location.searchStr).toBe('?doctorId=doctor-99');
+  });
+
+  it('hides Create appointment for general staff and inactive doctors', async () => {
+    await renderHeader({
+      isMobile: false,
+      staff: { ...baseStaff, type: 'STAFF', specialist: null },
+    });
+    expect(
+      screen.queryByRole('link', { name: /Create appointment/i }),
+    ).toBeNull();
+
+    cleanup();
+
+    await renderHeader({
+      isMobile: true,
+      staff: { ...baseStaff, status: 'INACTIVE' },
+    });
+
+    const menuTrigger = screen.getByRole('button', { name: 'Open menu' });
+    fireEvent.keyDown(menuTrigger, { key: 'Enter' });
+
+    await screen.findByRole('menuitem', { name: /Update staff/i });
+    expect(
+      screen.queryByRole('menuitem', { name: /Create appointment/i }),
+    ).toBeNull();
+  });
+});

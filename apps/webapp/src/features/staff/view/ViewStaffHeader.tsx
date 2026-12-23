@@ -11,7 +11,7 @@ import {
   Button,
   V2,
 } from '@repo/ui/components';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { ArchiveIcon, EditIcon, MoreVertical, PlusIcon } from 'lucide-react';
 import React from 'react';
 
@@ -42,6 +42,11 @@ const ViewStaffHeader: React.FC<Props> = ({
   onShowArchiveModal,
   onArchiveSuccess,
 }) => {
+  const navigate = useNavigate();
+
+  const canCreateAppointment =
+    staff.type === 'DOCTOR' && (!staff.status || staff.status === 'ACTIVE');
+
   return (
     <>
       <div className="flex px-5 py-3 border-b">
@@ -86,10 +91,12 @@ const ViewStaffHeader: React.FC<Props> = ({
             </div>
           </div>
           <div className="flex gap-2 items-start">
-            {!isMobile && (
-              <Button variant="primary" className="gap-2">
-                <PlusIcon className="size-5" />
-                Create appointment
+            {!isMobile && canCreateAppointment && (
+              <Button variant="primary" className="gap-2" asChild>
+                <Link to="/reservations" search={{ doctorId: staffId }}>
+                  <PlusIcon className="size-5" />
+                  Create appointment
+                </Link>
               </Button>
             )}
             <V2.DropdownMenu modal={false}>
@@ -102,9 +109,14 @@ const ViewStaffHeader: React.FC<Props> = ({
               <V2.DropdownMenuContent className="min-w-36">
                 <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
                 <V2.DropdownMenuGroup>
-                  {isMobile && (
+                  {isMobile && canCreateAppointment && (
                     <V2.DropdownMenuItem
-                      onClick={() => console.log('Create appointment')}
+                      onSelect={() => {
+                        void navigate({
+                          to: '/reservations',
+                          search: { doctorId: staffId },
+                        });
+                      }}
                     >
                       <span className="flex items-center gap-x-2">
                         <PlusIcon className="size-5 text-inherit" />
