@@ -1,7 +1,7 @@
 'use client';
 
 import * as PopoverPrimitives from '@radix-ui/react-popover';
-import { RiSubtractFill } from '@remixicon/react';
+import { useIsMobile } from '@repo/ui/hooks/use-mobile';
 import { cn } from '@repo/ui/lib/utils';
 import { enUS } from 'date-fns/locale';
 import * as React from 'react';
@@ -10,7 +10,8 @@ import { Button } from './button';
 import { Calendar as CalendarPrimitive } from './calendar';
 import { CalendarPopover } from './date-picker';
 import { PresetContainer } from './date-picker-preset-container';
-import { TimeInput } from './date-picker-time-input';
+import { RangeDatePickerDialog } from './date-picker-range-dialog';
+import { RangeTimeInputs } from './date-picker-range-time';
 import { Trigger } from './date-picker-trigger';
 import type { DateRange, RangeProps } from './date-picker-types';
 import { useRangeDatePicker } from './date-picker-use-range';
@@ -35,6 +36,8 @@ export const RangeDatePicker: React.FC<Props> = ({
   className,
   ...props
 }) => {
+  const isMobile = useIsMobile();
+
   const {
     open,
     range,
@@ -43,6 +46,7 @@ export const RangeDatePicker: React.FC<Props> = ({
     startTime,
     endTime,
     onRangeChange,
+    onPresetSelect,
     onCancel,
     onOpenChange,
     onTimeChange,
@@ -56,119 +60,130 @@ export const RangeDatePicker: React.FC<Props> = ({
     locale,
   });
 
+  const triggerProps = {
+    placeholder,
+    disabled,
+    className,
+    hasError,
+    'aria-required': props.required || props['aria-required'],
+    'aria-invalid': props['aria-invalid'],
+    'aria-label': props['aria-label'],
+    'aria-labelledby': props['aria-labelledby'],
+  };
+
+  const handlePresetSelect = (nextValue: Date | DateRange) => {
+    onPresetSelect(nextValue as DateRange | undefined);
+  };
+
+  const timePickerSection = showTimePicker && (
+    <RangeTimeInputs
+      range={range}
+      startTime={startTime}
+      endTime={endTime}
+      onTimeChange={onTimeChange}
+      required={props.required}
+      translations={translations}
+    />
+  );
+
+  const calendarProps = {
+    mode: 'range' as const,
+    selected: range,
+    onSelect: (nextRange: DateRange | undefined) => onRangeChange(nextRange),
+    month,
+    onMonthChange: setMonth,
+    disabled: disabledDays,
+    disableNavigation,
+    enableYearNavigation,
+    locale,
+    ...props,
+  };
+
+  if (isMobile) {
+    return (
+      <RangeDatePickerDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        triggerProps={triggerProps}
+        displayRange={displayRange}
+        presets={presets}
+        range={range}
+        onPresetSelect={handlePresetSelect}
+        translations={translations}
+        onCancel={onCancel}
+        onApply={onApply}
+      >
+        <div className="flex justify-center">
+          <CalendarPrimitive {...calendarProps} numberOfMonths={1} />
+        </div>
+        {timePickerSection}
+      </RangeDatePickerDialog>
+    );
+  }
+
   return (
     <PopoverPrimitives.Root
       tremor-id="tremor-raw"
       open={open}
       onOpenChange={onOpenChange}
     >
-      <Trigger
-        placeholder={placeholder}
-        disabled={disabled}
-        className={className}
-        hasError={hasError}
-        aria-required={props.required || props['aria-required']}
-        aria-invalid={props['aria-invalid']}
-        aria-label={props['aria-label']}
-        aria-labelledby={props['aria-labelledby']}
-      >
-        {displayRange}
-      </Trigger>
+      <Trigger {...triggerProps}>{displayRange}</Trigger>
       <CalendarPopover align={align}>
-        <div className="flex">
-          <div className="flex flex-col overflow-x-auto sm:flex-row sm:items-start">
-            {presets && presets.length > 0 && (
-              <div
-                className={cn(
-                  'relative flex h-16 w-full items-center sm:h-full sm:w-40',
-                  'border-b border-gray-300 sm:border-r sm:border-b-0 dark:border-gray-800',
-                  'overflow-auto',
-                )}
-              >
-                <div className="absolute px-3 sm:inset-0 sm:left-0 sm:p-2">
-                  <PresetContainer
-                    currentValue={range}
-                    presets={presets}
-                    onSelect={(value) =>
-                      onRangeChange(value as DateRange | undefined)
-                    }
-                  />
-                </div>
+        <div className="flex min-h-0 flex-1 flex-row">
+          {presets && presets.length > 0 && (
+            <div
+              className={cn(
+                'relative w-40 shrink-0',
+                'border-r border-gray-300 dark:border-gray-800',
+              )}
+            >
+              <div className="absolute inset-0 overflow-y-auto p-2">
+                <PresetContainer
+                  currentValue={range}
+                  presets={presets}
+                  orientation="vertical"
+                  onSelect={handlePresetSelect}
+                />
               </div>
-            )}
-            <div className="overflow-x-auto">
+            </div>
+          )}
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 overflow-auto">
               <CalendarPrimitive
-                mode="range"
-                selected={range}
-                onSelect={onRangeChange}
-                month={month}
-                onMonthChange={setMonth}
+                {...calendarProps}
                 numberOfMonths={2}
-                disabled={disabledDays}
-                disableNavigation={disableNavigation}
-                enableYearNavigation={enableYearNavigation}
-                locale={locale}
                 initialFocus
                 classNames={{
                   months:
                     'flex flex-row divide-x divide-gray-200 dark:divide-gray-800 overflow-x-auto',
                 }}
-                {...props}
               />
-              {showTimePicker && (
-                <div className="flex items-center justify-evenly gap-x-3 border-t border-gray-300 p-3 dark:border-gray-800">
-                  <div className="flex flex-1 items-center gap-x-2">
-                    <span className="dark:text-gray-30 text-gray-700">
-                      {translations?.start ?? 'Start'}:
-                    </span>
-                    <TimeInput
-                      value={startTime}
-                      onChange={(v) => onTimeChange(v, 'start')}
-                      aria-label="Start date time"
-                      isDisabled={!range?.from}
-                      isRequired={props.required}
-                    />
-                  </div>
-                  <RiSubtractFill className="size-4 shrink-0 text-gray-400" />
-                  <div className="flex flex-1 items-center gap-x-2">
-                    <span className="dark:text-gray-30 text-gray-700">
-                      {translations?.end ?? 'End'}:
-                    </span>
-                    <TimeInput
-                      value={endTime}
-                      onChange={(v) => onTimeChange(v, 'end')}
-                      aria-label="End date time"
-                      isDisabled={!range?.to}
-                      isRequired={props.required}
-                    />
-                  </div>
-                </div>
-              )}
-              <div className="border-t border-gray-300 p-3 sm:flex sm:items-center sm:justify-between dark:border-gray-800">
-                <p className="text-gray-900 tabular-nums dark:text-gray-50">
-                  <span className="text-gray-700 dark:text-gray-300">
-                    {translations?.range ?? 'Range'}:
-                  </span>{' '}
-                  <span className="font-medium">{displayRange}</span>
-                </p>
-                <div className="mt-2 flex items-center gap-x-2 sm:mt-0">
-                  <Button
-                    variant="secondary"
-                    className="h-8 w-full sm:w-fit"
-                    type="button"
-                    onClick={onCancel}
-                  >
-                    {translations?.cancel ?? 'Cancel'}
-                  </Button>
-                  <Button
-                    variant="primary"
-                    className="h-8 w-full sm:w-fit"
-                    type="button"
-                    onClick={onApply}
-                  >
-                    {translations?.apply ?? 'Apply'}
-                  </Button>
-                </div>
+              {timePickerSection}
+            </div>
+            <div className="flex shrink-0 items-center justify-between gap-x-3 border-t border-gray-300 p-3 dark:border-gray-800">
+              <p className="text-gray-900 tabular-nums dark:text-gray-50">
+                <span className="text-gray-700 dark:text-gray-300">
+                  {translations?.range ?? 'Range'}:
+                </span>{' '}
+                <span className="font-medium">{displayRange}</span>
+              </p>
+              <div className="flex items-center gap-x-2">
+                <Button
+                  variant="secondary"
+                  className="h-8 w-fit"
+                  type="button"
+                  onClick={onCancel}
+                >
+                  {translations?.cancel ?? 'Cancel'}
+                </Button>
+                <Button
+                  variant="primary"
+                  className="h-8 w-fit"
+                  type="button"
+                  onClick={onApply}
+                >
+                  {translations?.apply ?? 'Apply'}
+                </Button>
               </div>
             </div>
           </div>

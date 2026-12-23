@@ -222,7 +222,6 @@ describe('Dashboard', () => {
 
     fireEvent.click(screen.getByLabelText('Dashboard date range'));
     fireEvent.click(screen.getByLabelText('Select Last 7 days'));
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     await waitFor(() => {
       expect(requests).toHaveLength(2);

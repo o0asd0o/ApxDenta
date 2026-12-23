@@ -13,12 +13,14 @@ type Props = {
   presets: (DatePreset | DateRangePreset)[];
   onSelect: (value: Date | DateRange) => void;
   currentValue?: Date | DateRange;
+  orientation?: 'horizontal' | 'vertical';
 };
 
 export const PresetContainer: React.FC<Props> = ({
   presets,
   onSelect,
   currentValue,
+  orientation,
 }) => {
   const isDateRangePresets = (
     preset: DatePreset | DateRangePreset,
@@ -94,16 +96,36 @@ export const PresetContainer: React.FC<Props> = ({
     return false;
   };
 
+  const isHorizontal = orientation === 'horizontal';
+  const isVertical = orientation === 'vertical';
+
   return (
-    <ul className="flex items-start gap-x-2 sm:flex-col">
+    <ul
+      className={cn(
+        'flex items-start gap-x-2',
+        isHorizontal && 'w-max items-center',
+        isVertical && 'flex-col',
+        !orientation && 'sm:flex-col',
+      )}
+    >
       {presets.map((preset) => {
         return (
-          <li key={`preset-${preset.label}`} className="sm:w-full sm:py-px">
+          <li
+            key={`preset-${preset.label}`}
+            className={cn(
+              isVertical && 'w-full py-px',
+              !orientation && 'sm:w-full sm:py-px',
+            )}
+          >
             <button
               type="button"
               title={preset.label}
               className={cn(
-                'relative w-full overflow-hidden rounded-sm border px-2.5 py-1.5 text-left text-base text-ellipsis whitespace-nowrap shadow-xs outline-hidden transition-all sm:border-none sm:py-2 sm:text-sm sm:shadow-none',
+                'relative w-full overflow-hidden rounded-sm text-left text-ellipsis whitespace-nowrap outline-hidden transition-all',
+                isHorizontal && 'border px-2.5 py-1.5 text-sm shadow-xs',
+                isVertical && 'border-none px-2.5 py-2 text-sm shadow-none',
+                !orientation &&
+                  'border px-2.5 py-1.5 text-base shadow-xs sm:border-none sm:py-2 sm:text-sm sm:shadow-none',
                 'text-gray-700 dark:text-gray-300',
                 'border-gray-300 dark:border-gray-800',
                 focusRing,

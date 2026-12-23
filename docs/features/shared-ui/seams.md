@@ -25,8 +25,14 @@ Use `DateRangePicker` from `@repo/ui/components` for date-range filters. It
 ships with the standard inclusive local presets (`Today`, `Yesterday`,
 `Last 7 days`, `Last 30 days`, `This week`, `Last week`, `This month`,
 `Last month`) via `getDefaultDateRangePresets()` whenever `presets` is omitted,
-and normalizes single-day selections to `{ from, to: from }` on apply. Pass a
-custom `presets` array to override or `presets={[]}` to hide presets.
+applies selected presets immediately and closes the picker without requiring
+Apply, and normalizes single-day selections to `{ from, to: from }` on apply.
+Below `768px` it opens in a centered single-month modal dialog (`z-[52]`
+overlay, `z-[53]` content) with a pinned Cancel/Apply footer so iOS Safari's
+bottom toolbar and short pages cannot hide the Apply button; wider viewports
+keep the two-month `CalendarPopover` with viewport-clamped height and a pinned
+footer. Pass a custom `presets` array to override or `presets={[]}` to hide
+presets.
 
 Omit dividers below headings and after the last action in kebab menus on
 list rows and detail headers.
