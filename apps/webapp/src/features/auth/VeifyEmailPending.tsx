@@ -7,19 +7,15 @@ import {
 } from '@repo/ui/components';
 import type React from 'react';
 
+import { ApxDentaLogo } from '@/components/ApxDentaLogo';
+
 const VeifyEmailPending: React.FC = () => {
   return (
     <div className="flex flex-col items-center justify-center min-h-dvh py-8 overflow-y-auto bg-white xs:bg-card">
-      <div className="flex items-center justify-center mb-6 gap-2">
-        <img
-          className="w-[40px]  xs:w-[50px] xs:mt-[-5px]"
-          src="/images/apxdenta-logo.png"
-          alt="ApxDenta Logo"
-        />
-        <img
-          className="w-[140px] xs:w-[160px]"
-          src="/images/apx-denta-string-only.png"
-          alt="ApxDenta Logo Text"
+      <div className="flex items-center justify-center mb-6">
+        <ApxDentaLogo
+          iconClassName="size-9 xs:size-11"
+          textClassName="text-2xl xs:text-[26px]"
         />
       </div>
       <Card className="max-w-md w-full bg-white border-none shadow-none xs:border xs:shadow-sm">

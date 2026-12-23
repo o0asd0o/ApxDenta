@@ -1,13 +1,5 @@
 import { Button } from '@repo/ui/components';
-import {
-  CircleCheck,
-  CircleMinus,
-  FileCheck2,
-  FileX2,
-  PenLine,
-  Printer,
-  Stethoscope,
-} from 'lucide-react';
+import { FileCheck2, FileX2, Printer } from 'lucide-react';
 import React, { useRef } from 'react';
 
 import { renderDocument } from '@/components/print/document';
@@ -37,20 +29,15 @@ function printSummary(
       title={title}
       patient={patient}
       badge={
-        <span className="badge">
-          <PenLine />
-          For signature
+        <span className={approved ? 'badge success' : 'badge'}>
+          {approved ? 'Approved' : 'Declined'}
         </span>
       }
       details={
         <>
-          <h2>
-            <Stethoscope />
-            Dentist
-          </h2>
+          <h2>Dentist</h2>
           <strong>{doctor}</strong>
           <p>
-            Visit{' '}
             {reservation.startTime.toLocaleDateString('en-US', {
               dateStyle: 'medium',
             })}
@@ -58,47 +45,33 @@ function printSummary(
         </>
       }
     >
-      <h2>
-        Treatment decisions · Reservation #
-        {reservationId.slice(0, 8).toUpperCase()}
-      </h2>
+      <h2>Treatments · #{reservationId.slice(0, 8).toUpperCase()}</h2>
       {services.map((service, index) => {
         const { name, detail } = describeService(service, data);
 
         return (
           <section key={index} className="decision">
-            <strong className="label">
-              {service.approved ? <CircleCheck /> : <CircleMinus />}
-              {name ?? 'Treatment'}
-            </strong>
-            <p>{detail}</p>
-            <p>
-              <b>Decision · {approved ? 'Approved' : 'Not now'}</b>
-            </p>
+            <strong>{name ?? 'Treatment'}</strong>
+            {detail && <p>{detail}</p>}
             {!approved && service.unapprovedReason && (
-              <p>Reason · {service.unapprovedReason}</p>
+              <p>Reason: {service.unapprovedReason}</p>
             )}
           </section>
         );
       })}
       <footer>
-        <h2>
-          <PenLine />
-          Acknowledgment
-        </h2>
-        <p>
+        <p className="note">
           {approved
             ? 'I approve the treatments listed above.'
-            : 'I decline the treatments listed above at this time.'}{' '}
-          My signature confirms the decisions recorded in this summary.
+            : 'I decline the treatments listed above at this time.'}
         </p>
         <div className="signatures">
           <span>
-            Patient signature<small>{patient}</small>
+            Patient<small>{patient}</small>
           </span>
           <span>Date</span>
           <span>
-            Dentist signature<small>{doctor}</small>
+            Dentist<small>{doctor}</small>
           </span>
           <span>Date</span>
         </div>

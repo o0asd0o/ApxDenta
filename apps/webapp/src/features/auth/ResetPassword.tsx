@@ -19,6 +19,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { ApxDentaIcon } from '@/components/ApxDentaIcon';
+import { ApxDentaLogo } from '@/components/ApxDentaLogo';
 import { resetPassword } from '@/lib/auth-client';
 import { Route } from '@/routes/(auth)/reset-password';
 
@@ -75,25 +77,12 @@ export const ResetPasswordForm: React.FC = () => {
 
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 lg:px-16 py-8 overflow-y-auto">
         <div className="max-w-md w-full mx-auto">
-          <div className="flex items-center justify-center mb-8 lg:hidden gap-2">
-            <img
-              className="w-[40px]"
-              src="/images/apxdenta-logo.png"
-              alt="ApxDenta Logo"
-            />
-            <img
-              className="w-[140px]"
-              src="/images/apx-denta-string-only.png"
-              alt="ApxDenta Logo Text"
-            />
+          <div className="flex items-center justify-center mb-8 lg:hidden">
+            <ApxDentaLogo iconClassName="size-9" textClassName="text-2xl" />
           </div>
 
           <div className="hidden lg:block mb-8">
-            <img
-              className="w-8 h-8"
-              src="/images/apxdenta-logo.png"
-              alt="ApxDenta Logo"
-            />
+            <ApxDentaIcon className="size-8" />
           </div>
 
           <div className="mb-8">

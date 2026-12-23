@@ -1,8 +1,8 @@
 import { Button } from '@repo/ui/components';
-import { BadgeCheck } from 'lucide-react';
 import type React from 'react';
 
 import { ClinicAccountIcon } from '@/components/ClinicAccountIcon';
+import { StatusIllustration } from '@/components/StatusIllustration';
 import { cn } from '@/lib/utils';
 
 import { money, timestamp } from '../__helpers';
@@ -33,38 +33,11 @@ export const TransferSummary: React.FC<Props> = ({
     <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-12 pb-6 text-center sm:pt-20">
       <div className="mx-auto max-w-88">
         {completedAt ? (
-          <div
-            aria-live="polite"
-            className="relative mx-auto mb-8 grid size-36 place-items-center"
-          >
-            <span className="sr-only">Transfer successful</span>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 144 144"
-              className="absolute inset-0 text-emerald-400"
-              fill="currentColor"
-            >
-              <path
-                d="M10 18q12 11 7 13t-4-4 12 4m96 86q11 0 12 10t9 2M20 116l-8 8m109-89 6-9"
-                stroke="currentColor"
-                strokeWidth="3"
-                fill="none"
-                strokeLinecap="round"
-              />
-              <circle cx="5" cy="74" r="3" />
-              <circle cx="40" cy="15" r="2" />
-              <circle cx="109" cy="10" r="3" />
-              <circle cx="137" cy="62" r="2" />
-              <circle cx="126" cy="96" r="3" />
-              <circle cx="93" cy="137" r="2" />
-              <circle cx="29" cy="99" r="2" />
-              <circle cx="44" cy="131" r="3" />
-            </svg>
-            <BadgeCheck
-              className="size-32 fill-[#16bfa4] text-white"
-              strokeWidth={1.4}
-            />
-          </div>
+          <StatusIllustration
+            variant="success"
+            label="Transfer successful"
+            className="mb-8 size-36"
+          />
         ) : (
           <h2 className="mx-auto mb-8 max-w-64 text-2xl leading-tight font-bold">
             Are you sure you want to transfer?
