@@ -1,8 +1,9 @@
-import type { StaffStatus } from '@repo/domain/db';
+import type { StaffStatus, StaffType } from '@repo/domain/db';
 
 export type ViewStaffDetails = {
   firstName: string;
   lastName: string;
+  type: StaffType;
   email?: string | null;
   contactNumber: string;
   avatar: { url: string } | null;

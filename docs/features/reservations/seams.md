@@ -131,6 +131,10 @@ determines whether a time slot is bookable; the doctor is a separate axis.
 
 `/reservations?patientId=…` loads the selected Patient independently of list pagination. Choosing a calendar slot prefills the waitlist form. Cancel on the calendar or successful creation clears the patient selection. Creation and rescheduling invalidate the patient record query.
 
+## Booking from staff details
+
+`/reservations?doctorId=…` initializes the calendar dentist filter to that Doctor (falling back to all dentists if the ID is not a non-archived Doctor in the list). Staff Details only exposes "Create appointment" for active `DOCTOR` staff, and reservation creation/rescheduling invalidates staff appointments, overview, and patients queries.
+
 ## Medical Checkup
 
 Day and Week cards open the same drawer stack as Treatments. The reservation

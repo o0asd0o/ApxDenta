@@ -58,7 +58,11 @@ export const useReservationsCalendar = () => {
 
   const [viewMode, setViewMode] = useState<ViewMode>('Day');
   const [selectedDate, setSelectedDate] = useState(new Date());
-  const [selectedDoctorId, setSelectedDoctorId] = useState('all');
+
+  const [selectedDoctorId, setSelectedDoctorId] = useQueryState('doctorId', {
+    defaultValue: 'all',
+  });
+
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState<ReservationFilterType>({});
   const waitlist = useDeferredDisclosure<ReservationAddSlot>();
@@ -77,7 +81,7 @@ export const useReservationsCalendar = () => {
     }),
   );
 
-  const { data: staffList } = useQuery(
+  const { data: staffList, isLoading: doctorsLoading } = useQuery(
     trpc.staffs.getAllStaffs.queryOptions({ type: 'DOCTOR' }),
   );
 
@@ -164,6 +168,15 @@ export const useReservationsCalendar = () => {
       queryClient.invalidateQueries({
         queryKey: trpc.patients.getPatientRecord.queryKey(),
       }),
+      queryClient.invalidateQueries({
+        queryKey: trpc.staffs.getStaffAppointments.queryKey(),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: trpc.staffs.getStaffOverview.queryKey(),
+      }),
+      queryClient.invalidateQueries({
+        queryKey: trpc.staffs.getStaffPatients.queryKey(),
+      }),
       invalidatePatientsList(queryClient, trpc),
     ]);
   };
@@ -186,21 +199,27 @@ export const useReservationsCalendar = () => {
 
   const hasActiveFilters = hasReservationFilters(filters);
 
+  const effectiveDoctorId =
+    selectedDoctorId === 'all' ||
+    doctors.some((doctor) => doctor.id === selectedDoctorId)
+      ? selectedDoctorId
+      : 'all';
+
   const filteredReservations = useMemo(() => {
     return reservations.filter((reservation) => {
       const matchesDoctor =
-        selectedDoctorId === 'all' ||
-        reservation.doctor.id === selectedDoctorId;
+        effectiveDoctorId === 'all' ||
+        reservation.doctor.id === effectiveDoctorId;
 
       return matchesDoctor && reservationMatchesFilters(reservation, filters);
     });
-  }, [selectedDoctorId, filters, reservations]);
+  }, [effectiveDoctorId, filters, reservations]);
 
   const filteredDoctors = useMemo(() => {
     const visibleDoctors =
-      selectedDoctorId === 'all'
+      effectiveDoctorId === 'all'
         ? doctors
-        : doctors.filter((doctor) => doctor.id === selectedDoctorId);
+        : doctors.filter((doctor) => doctor.id === effectiveDoctorId);
 
     const appointmentCounts = new Map<string, number>();
 
@@ -215,7 +234,7 @@ export const useReservationsCalendar = () => {
       ...doctor,
       todayAppointments: appointmentCounts.get(doctor.id) ?? 0,
     }));
-  }, [selectedDoctorId, filteredReservations, doctors]);
+  }, [effectiveDoctorId, filteredReservations, doctors]);
 
   const weekStartDate = useMemo(
     () => getWeekStart(selectedDate),
@@ -274,7 +293,7 @@ export const useReservationsCalendar = () => {
     setViewMode,
     selectedDate,
     setSelectedDate,
-    selectedDoctorId,
+    selectedDoctorId: effectiveDoctorId,
     setSelectedDoctorId,
     filterOpen,
     setFilterOpen,
@@ -283,7 +302,7 @@ export const useReservationsCalendar = () => {
     waitlist,
     rescheduleRequest,
     setRescheduleRequest,
-    reservationsLoading,
+    reservationsLoading: reservationsLoading || doctorsLoading,
     treatmentsLoading,
     isCreatingReservation,
     isReschedulingReservation,
