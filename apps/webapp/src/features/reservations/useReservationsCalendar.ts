@@ -82,7 +82,17 @@ export const useReservationsCalendar = () => {
   );
 
   const { data: staffList, isLoading: doctorsLoading } = useQuery(
-    trpc.staffs.getAllStaffs.queryOptions({ type: 'DOCTOR' }),
+    trpc.staffs.getAllStaffs.queryOptions(
+      { type: 'DOCTOR', statusIn: ['ACTIVE'] },
+      { enabled: calendarActive },
+    ),
+  );
+
+  const { data: historyStaffList } = useQuery(
+    trpc.staffs.getAllStaffs.queryOptions(
+      { type: 'DOCTOR' },
+      { enabled: !calendarActive },
+    ),
   );
 
   const { data: patientList } = useQuery({
@@ -111,8 +121,14 @@ export const useReservationsCalendar = () => {
   }, [reservationList?.data]);
 
   const doctors = useMemo(() => {
-    return (staffList?.data ?? []).map(mapApiDoctorToReservationDoctor);
+    return (staffList?.data ?? [])
+      .map(mapApiDoctorToReservationDoctor)
+      .filter((doctor) => doctor.isAvailable);
   }, [staffList?.data]);
+
+  const historyDoctors = useMemo(() => {
+    return (historyStaffList?.data ?? []).map(mapApiDoctorToReservationDoctor);
+  }, [historyStaffList?.data]);
 
   const patientOptions = useMemo(() => {
     if (patientId)
@@ -206,14 +222,17 @@ export const useReservationsCalendar = () => {
       : 'all';
 
   const filteredReservations = useMemo(() => {
+    const activeDoctorIds = new Set(doctors.map((doctor) => doctor.id));
+
     return reservations.filter((reservation) => {
       const matchesDoctor =
-        effectiveDoctorId === 'all' ||
-        reservation.doctor.id === effectiveDoctorId;
+        effectiveDoctorId === 'all'
+          ? activeDoctorIds.has(reservation.doctor.id)
+          : reservation.doctor.id === effectiveDoctorId;
 
       return matchesDoctor && reservationMatchesFilters(reservation, filters);
     });
-  }, [effectiveDoctorId, filters, reservations]);
+  }, [doctors, effectiveDoctorId, filters, reservations]);
 
   const filteredDoctors = useMemo(() => {
     const visibleDoctors =
@@ -308,6 +327,7 @@ export const useReservationsCalendar = () => {
     isReschedulingReservation,
     reservations,
     doctors,
+    historyDoctors,
     patientOptions,
     treatmentOptions,
     peripheralSetOptions,

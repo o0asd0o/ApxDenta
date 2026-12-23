@@ -47,6 +47,7 @@ const Reservations: React.FC = () => {
     isReschedulingReservation,
     reservations,
     doctors,
+    historyDoctors,
     patientOptions,
     treatmentOptions,
     peripheralSetOptions,
@@ -161,7 +162,7 @@ const Reservations: React.FC = () => {
         </TabContent>
         <TabContent value="log" className="py-5 flex-1 min-h-0 overflow-auto">
           <ReservationHistory
-            doctors={doctors}
+            doctors={historyDoctors}
             onSelectReservation={detail.show}
           />
         </TabContent>
