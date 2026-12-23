@@ -91,3 +91,11 @@ _Avoid_: Receipt, Treatment Summary
 **Balance due**:
 The sum of unpaid Bills issued for a Reservation. A paid booking fee does not imply that the Treatment has been billed.
 _Avoid_: Treatment estimate, total billed
+
+**Purchase**:
+A recorded clinic expense or non-inventory acquisition, payable from an active Clinic Account and optionally linked to a Vendor.
+_Avoid_: Bill, stock order, expense entry
+
+**Vendor**:
+An external supplier that provides supplies, stock orders, or Peripherals to the Organization.
+_Avoid_: Supplier, merchant, partner

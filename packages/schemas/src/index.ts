@@ -20,6 +20,8 @@ export * from './billing.schema';
 
 export * from './payment-method.schema';
 
+export * from './purchase.schema';
+
 export * from './medical-checkup.schema';
 
 export * from './medical-record.schema';

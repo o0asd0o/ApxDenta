@@ -55,6 +55,8 @@ model user {
   createdAssets         Asset[]
   createdTransfers      AssetTransfer[]
   createdPaymentMethods PaymentMethod[]
+  createdPurchases      Purchase[]
+  paidStockOrders       StockOrder[]
   checkupDrafts         MedicalCheckupDraft[]
   recordDrafts          MedicalRecordDraft[]
   recordedCheckups      MedicalCheckup[]
@@ -115,6 +117,7 @@ model organization {
   peripherals      Peripheral[]
   peripheralSets   PeripheralSet[]
   peripheralUnits  PeripheralUnit[]
+  purchases        Purchase[]
   reservations     Reservation[]
   staffs           Staff[]
   stocks           Stock[]
@@ -151,6 +154,8 @@ model Staff {
   createdAssets            Asset[]
   createdAssetTransfer     AssetTransfer[]
   createdPaymentMethods    PaymentMethod[]
+  createdPurchases         Purchase[]
+  paidStockOrders          StockOrder[]
   processedBillHistory     BillHistory[]
   createdPeripherals       Peripheral[]
   reservations             Reservation[]
@@ -340,6 +345,7 @@ model File {
   paymentMethods        PaymentMethod[] @relation("PaymentMethodImage")
   peripherals           Peripheral[] @relation("PeripheralPhoto")
   peripheralAttachments Peripheral[] @relation("PeripheralAttachment")
+  purchaseAttachments   Purchase[]   @relation("PurchaseAttachment")
   staffs        Staff[]
   stocks        Stock[]
 }
@@ -523,6 +529,7 @@ model Vendor {
   organizationId String?
   Peripheral     Peripheral[]
   organization   organization? @relation(fields: [organizationId], references: [id])
+  purchases      Purchase[]
   stock          Stock[]       @relation("VendorStock")
   stockOrders    StockOrder[]
 }
@@ -547,24 +554,67 @@ model Stock {
 }
 
 model StockOrder {
-  id             String           @id @default(dbgenerated("gen_random_uuid()"))
-  orderNumber    String
-  vendorId       String
-  organizationId String?
-  status         StockOrderStatus @default(REVIEWED)
-  note           String?
-  reviewedAt     DateTime?
-  sentAt         DateTime?
-  cancelledAt    DateTime?
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @default(now()) @updatedAt
-  vendor         Vendor           @relation(fields: [vendorId], references: [id], onDelete: Restrict)
-  organization   organization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
-  items          StockOrderItem[]
+  id               String           @id @default(dbgenerated("gen_random_uuid()"))
+  orderNumber      String
+  vendorId         String
+  organizationId   String?
+  status           StockOrderStatus @default(REVIEWED)
+  note             String?
+  reviewedAt       DateTime?
+  sentAt           DateTime?
+  cancelledAt      DateTime?
+  paidAt           DateTime?
+  assetId          String?
+  paidByUserId     String?
+  paidByStaffId    String?
+  paymentReference String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @default(now()) @updatedAt
+  vendor           Vendor           @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  organization     organization?    @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  asset            Asset?           @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  paidByUser       user?            @relation(fields: [paidByUserId], references: [id], onDelete: Restrict)
+  paidByStaff      Staff?           @relation(fields: [paidByStaffId], references: [id], onDelete: Restrict)
+  items            StockOrderItem[]
 
   @@unique([organizationId, orderNumber], map: "uniq_stock_order_org_order_number")
   @@index([organizationId, status], map: "idx_stock_order_org_status")
   @@index([vendorId], map: "idx_stock_order_vendor")
+  @@index([assetId], map: "idx_stock_order_asset")
+}
+
+model Purchase {
+  id               String           @id @default(dbgenerated("gen_random_uuid()"))
+  purchaseNumber   String
+  title            String
+  category         PurchaseCategory
+  amount           Decimal          @db.Decimal(15, 2)
+  purchaseDate     DateTime
+  invoiceNumber    String?
+  note             String?
+  status           PurchaseStatus   @default(UNPAID)
+  paidAt           DateTime?
+  paymentReference String?
+  vendorId         String?
+  assetId          String?
+  attachmentId     String?
+  userId           String?
+  staffId          String?
+  organizationId   String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @default(now()) @updatedAt
+  vendor           Vendor?          @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  asset            Asset?           @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  attachment       File?            @relation("PurchaseAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  initiatedBy      user?            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdBy        Staff?           @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  organization     organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, purchaseNumber], map: "uniq_purchase_org_purchase_number")
+  @@index([organizationId, status], map: "idx_purchase_org_status")
+  @@index([organizationId, purchaseDate], map: "idx_purchase_org_date")
+  @@index([vendorId], map: "idx_purchase_vendor")
+  @@index([assetId], map: "idx_purchase_asset")
 }
 
 model StockOrderItem {
@@ -782,6 +832,8 @@ model Asset {
   toAssetTransfers   AssetTransfer[] @relation("ToAsset")
   bills              Bill[]
   paymentMethods     PaymentMethod[]
+  purchases          Purchase[]
+  stockOrders        StockOrder[]
 
   @@index([organizationId, isActive])
 }
@@ -1025,4 +1077,23 @@ enum GracePeriodUnit {
   DAYS
   WEEKS
   MONTHS
+}
+
+enum PurchaseCategory {
+  SUPPLIES
+  LAB_FEES
+  UTILITIES
+  RENT
+  MAINTENANCE
+  SOFTWARE
+  EQUIPMENT
+  OFFICE
+  MARKETING
+  OTHER
+}
+
+enum PurchaseStatus {
+  UNPAID
+  PAID
+  CANCELLED
 }

@@ -1,6 +1,5 @@
 import { Button, Skeleton } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import { ArrowLeftRight, Pencil, Power } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
@@ -12,6 +11,7 @@ import { useTRPC } from '@/lib/trpc';
 
 import { money } from '../__helpers';
 import type { Account, AccountActions } from '../__types';
+import AccountActivityLink from './AccountActivityLink';
 import ActivityRow from './ActivityRow';
 
 type Props = {
@@ -117,35 +117,27 @@ const AccountDetail: React.FC<Props> = ({ id, accounts, actions, onClose }) => {
                 <ActivityRow
                   key={item.id}
                   account={
-                    item.targetType === 'bill'
+                    item.targetType === 'bill' || item.targetType === 'purchase'
                       ? { icon: 'receipt', color: account.color }
-                      : (accounts.find((other) => other.id === item.targetId) ??
-                        account)
+                      : item.targetType === 'stockOrder'
+                        ? { icon: 'supplies', color: account.color }
+                        : (accounts.find(
+                            (other) => other.id === item.targetId,
+                          ) ?? account)
                   }
                   date={item.createdAt}
                   actor={item.actor}
                   note={item.note}
                 >
                   {item.label}{' '}
-                  {item.targetType === 'bill' ? (
-                    <Link
-                      className={linkStyle}
-                      to="/bills/$billId"
-                      params={{ billId: item.targetId }}
-                    >
-                      {item.party}
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      className={linkStyle}
-                      onClick={() =>
-                        actions.open({ kind: 'detail', id: item.targetId })
-                      }
-                    >
-                      {item.party}
-                    </button>
-                  )}
+                  <AccountActivityLink
+                    targetType={item.targetType}
+                    targetId={item.targetId}
+                    party={item.party}
+                    onOpenAccount={(targetId) =>
+                      actions.open({ kind: 'detail', id: targetId })
+                    }
+                  />
                   {' · '}
                   <strong>{money(item.amount, true)}</strong>
                 </ActivityRow>
@@ -190,9 +182,6 @@ const AccountDetail: React.FC<Props> = ({ id, accounts, actions, onClose }) => {
     </DialogDrawer>
   );
 };
-
-const linkStyle =
-  'max-w-full cursor-pointer break-words text-left font-semibold text-primary-500 underline decoration-dashed underline-offset-4 hover:decoration-solid';
 
 export default AccountDetail;
 
