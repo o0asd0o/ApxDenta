@@ -46,6 +46,8 @@ CalendarPopover.displayName = 'DatePicker.CalendarPopover';
 
 export { DateRangePicker } from './date-picker-date-range-picker';
 
+export { getDefaultDateRangePresets } from './date-picker-helpers';
+
 export { DatePicker } from './date-picker-date-picker';
 
 export {

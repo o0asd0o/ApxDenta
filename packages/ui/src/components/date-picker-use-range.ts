@@ -66,7 +66,12 @@ export const useRangeDatePicker = ({
   }, [open]);
 
   const onRangeChange = (range: DateRange | undefined) => {
-    const newRange = range;
+    const newRange = range
+      ? {
+          from: range.from ? new Date(range.from.getTime()) : undefined,
+          to: range.to ? new Date(range.to.getTime()) : undefined,
+        }
+      : undefined;
 
     if (showTimePicker) {
       if (newRange?.from && !startTime) {
@@ -204,8 +209,13 @@ export const useRangeDatePicker = ({
   }, [range, locale, showTimePicker]);
 
   const onApply = () => {
+    const normalizedRange = range?.from
+      ? { from: range.from, to: range.to ?? range.from }
+      : undefined;
+
+    setRange(normalizedRange);
     setOpen(false);
-    onChange?.(range);
+    onChange?.(normalizedRange);
   };
 
   return {

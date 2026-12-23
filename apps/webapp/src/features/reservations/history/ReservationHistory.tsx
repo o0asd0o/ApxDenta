@@ -20,7 +20,6 @@ import {
 } from '../components/reservationFilters';
 import type { Doctor, Reservation } from '../components/types';
 import { historyColumns } from './__columns';
-import { historyDatePresets } from './__helpers';
 import HistorySummary from './HistorySummary';
 
 type Props = {
@@ -104,14 +103,9 @@ const ReservationHistory: React.FC<Props> = ({
           placeholder="All dates through today"
           className="sm:w-auto"
           disabledDays={{ after: today }}
-          presets={historyDatePresets(today)}
           value={range}
           onChange={(next) => {
-            setRange(
-              next?.from
-                ? { from: next.from, to: next.to ?? next.from }
-                : undefined,
-            );
+            setRange(next);
             firstPage();
           }}
         />
