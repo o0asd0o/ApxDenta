@@ -23,10 +23,11 @@ export const CalendarPopover: React.FC<Props> = ({
         side="bottom"
         align={align}
         avoidCollisions
+        collisionPadding={12}
         onOpenAutoFocus={(e) => e.preventDefault()}
         className={cn(
-          'pointer-events-auto relative z-[52] w-fit rounded-md border text-sm shadow-xl shadow-black/[2.5%]',
-          'max-w-[95vw] min-w-[calc(var(--radix-select-trigger-width)-2px)]',
+          'pointer-events-auto relative z-[52] flex w-fit flex-col overflow-hidden rounded-md border text-sm shadow-xl shadow-black/[2.5%]',
+          'max-h-[min(var(--radix-popover-content-available-height),calc(100dvh-1.5rem))] max-w-[95vw] min-w-[calc(var(--radix-select-trigger-width)-2px)]',
           'border-gray-300 dark:border-gray-800',
           'bg-white dark:bg-gray-950',
           'will-change-[transform,opacity]',

@@ -102,7 +102,6 @@ describe('Sales date range filter', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Filter dates' }));
     fireEvent.click(screen.getByRole('button', { name: 'Select Last 7 days' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     await waitFor(() => {
       expect(listInputs.at(-1)).toMatchObject({

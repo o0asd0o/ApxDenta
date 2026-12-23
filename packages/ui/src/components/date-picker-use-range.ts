@@ -50,26 +50,14 @@ export const useRangeDatePicker = ({
   }, [open]);
 
   React.useEffect(() => {
-    setRange(value ?? defaultValue ?? undefined);
-  }, [value, defaultValue]);
-
-  React.useEffect(() => {
-    if (range) {
-      setMonth(range.from);
-    }
-  }, [range]);
-
-  React.useEffect(() => {
-    if (!open) {
-      setMonth(range?.from);
-    }
+    setMonth(range?.from);
   }, [open]);
 
-  const onRangeChange = (range: DateRange | undefined) => {
-    const newRange = range
+  const normalizeRange = (nextRange: DateRange | undefined) => {
+    const newRange = nextRange
       ? {
-          from: range.from ? new Date(range.from.getTime()) : undefined,
-          to: range.to ? new Date(range.to.getTime()) : undefined,
+          from: nextRange.from ? new Date(nextRange.from.getTime()) : undefined,
+          to: nextRange.to ? new Date(nextRange.to.getTime()) : undefined,
         }
       : undefined;
 
@@ -93,7 +81,24 @@ export const useRangeDatePicker = ({
       }
     }
 
-    setRange(newRange);
+    return newRange;
+  };
+
+  const onRangeChange = (nextRange: DateRange | undefined) => {
+    setRange(normalizeRange(nextRange));
+  };
+
+  const onPresetSelect = (nextRange: DateRange | undefined) => {
+    const prepared = normalizeRange(nextRange);
+
+    const normalizedRange = prepared?.from
+      ? { from: prepared.from, to: prepared.to ?? prepared.from }
+      : undefined;
+
+    setRange(normalizedRange);
+    setMonth(normalizedRange?.from);
+    setOpen(false);
+    onChange?.(normalizedRange);
   };
 
   const onCancel = () => {
@@ -177,7 +182,9 @@ export const useRangeDatePicker = ({
   };
 
   React.useEffect(() => {
-    setRange(value ?? defaultValue ?? undefined);
+    const nextRange = value ?? defaultValue ?? undefined;
+    setRange(nextRange);
+    setMonth(nextRange?.from);
 
     setStartTime(
       value?.from
@@ -227,6 +234,7 @@ export const useRangeDatePicker = ({
     startTime,
     endTime,
     onRangeChange,
+    onPresetSelect,
     onCancel,
     onOpenChange,
     onTimeChange,

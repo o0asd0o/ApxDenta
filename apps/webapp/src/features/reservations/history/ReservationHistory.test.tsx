@@ -156,7 +156,6 @@ describe('Reservation history', () => {
       screen.getByRole('button', { name: 'Reservation date range' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Select Today' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
     await screen.findByText('Alex Lee');
     const today = new Date();
     today.setHours(0, 0, 0, 0);

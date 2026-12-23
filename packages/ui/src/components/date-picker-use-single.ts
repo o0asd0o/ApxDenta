@@ -74,8 +74,8 @@ export const useSingleDatePicker = ({
     setOpen(open);
   };
 
-  const onDateChange = (date: Date | undefined) => {
-    const newDate = date;
+  const prepareDate = (nextDate: Date | undefined) => {
+    const newDate = nextDate ? new Date(nextDate.getTime()) : undefined;
 
     if (showTimePicker) {
       if (newDate && !time) {
@@ -88,7 +88,19 @@ export const useSingleDatePicker = ({
       }
     }
 
-    setDate(newDate);
+    return newDate;
+  };
+
+  const onDateChange = (nextDate: Date | undefined) => {
+    setDate(prepareDate(nextDate));
+  };
+
+  const onPresetSelect = (nextDate: Date | undefined) => {
+    const prepared = prepareDate(nextDate);
+    setDate(prepared);
+    setMonth(prepared);
+    setOpen(false);
+    onChange?.(prepared);
   };
 
   const onTimeChange = (time: TimeValue | null) => {
@@ -145,6 +157,7 @@ export const useSingleDatePicker = ({
     onCancel,
     onOpenChange,
     onDateChange,
+    onPresetSelect,
     onTimeChange,
     formattedDate,
     onApply,

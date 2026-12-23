@@ -43,6 +43,7 @@ export const SingleDatePicker: React.FC<Props> = ({
     onCancel,
     onOpenChange,
     onDateChange,
+    onPresetSelect,
     onTimeChange,
     formattedDate,
     onApply,
@@ -73,28 +74,28 @@ export const SingleDatePicker: React.FC<Props> = ({
         {formattedDate}
       </Trigger>
       <CalendarPopover align={align}>
-        <div className="flex">
-          <div className="flex flex-col sm:flex-row sm:items-start">
-            {presets && presets.length > 0 && (
-              <div
-                className={cn(
-                  'relative flex h-14 w-full items-center sm:h-full sm:w-40',
-                  'border-b border-gray-300 sm:border-r sm:border-b-0 dark:border-gray-800',
-                  'overflow-auto',
-                )}
-              >
-                <div className="absolute px-2 pr-2 sm:inset-0 sm:left-0 sm:py-2">
-                  <PresetContainer
-                    currentValue={date}
-                    presets={presets}
-                    onSelect={(value) =>
-                      onDateChange(value as Date | undefined)
-                    }
-                  />
-                </div>
+        <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+          {presets && presets.length > 0 && (
+            <div
+              className={cn(
+                'relative flex h-14 w-full shrink-0 items-center sm:h-auto sm:w-40',
+                'border-b border-gray-300 sm:border-r sm:border-b-0 dark:border-gray-800',
+                'overflow-auto',
+              )}
+            >
+              <div className="absolute px-2 pr-2 sm:inset-0 sm:left-0 sm:py-2">
+                <PresetContainer
+                  currentValue={date}
+                  presets={presets}
+                  onSelect={(value) =>
+                    onPresetSelect(value as Date | undefined)
+                  }
+                />
               </div>
-            )}
-            <div>
+            </div>
+          )}
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 overflow-y-auto">
               <CalendarPrimitive
                 mode="single"
                 month={month}
@@ -119,24 +120,24 @@ export const SingleDatePicker: React.FC<Props> = ({
                   />
                 </div>
               )}
-              <div className="flex items-center gap-x-2 border-t border-gray-300 p-3 dark:border-gray-800">
-                <Button
-                  variant="secondary"
-                  className="h-8 w-full"
-                  type="button"
-                  onClick={onCancel}
-                >
-                  {translations?.cancel ?? 'Cancel'}
-                </Button>
-                <Button
-                  variant="primary"
-                  className="h-8 w-full"
-                  type="button"
-                  onClick={onApply}
-                >
-                  {translations?.apply ?? 'Apply'}
-                </Button>
-              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-x-2 border-t border-gray-300 p-3 dark:border-gray-800">
+              <Button
+                variant="secondary"
+                className="h-8 w-full"
+                type="button"
+                onClick={onCancel}
+              >
+                {translations?.cancel ?? 'Cancel'}
+              </Button>
+              <Button
+                variant="primary"
+                className="h-8 w-full"
+                type="button"
+                onClick={onApply}
+              >
+                {translations?.apply ?? 'Apply'}
+              </Button>
             </div>
           </div>
         </div>

@@ -2,10 +2,25 @@ import {
   DateRangePicker,
   getDefaultDateRangePresets,
 } from '@repo/ui/components';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const setViewportWidth = (width: number) => {
+  Object.defineProperty(window, 'innerWidth', {
+    configurable: true,
+    writable: true,
+    value: width,
+  });
+};
+
 beforeEach(() => {
+  setViewportWidth(1024);
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -18,6 +33,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  setViewportWidth(1024);
   vi.unstubAllGlobals();
 });
 
@@ -50,7 +66,7 @@ describe('getDefaultDateRangePresets', () => {
 });
 
 describe('DateRangePicker', () => {
-  it('renders the standard presets by default and applies a selected preset', () => {
+  it('renders the standard presets by default and applies a selected preset immediately', () => {
     const onChange = vi.fn();
 
     const expected = getDefaultDateRangePresets().find(
@@ -77,9 +93,9 @@ describe('DateRangePicker', () => {
     }
 
     fireEvent.click(screen.getByRole('button', { name: 'Select Last 7 days' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     expect(onChange).toHaveBeenCalledWith(expected?.dateRange);
+    expect(screen.queryByRole('button', { name: 'Apply' })).toBeNull();
   });
 
   it('allows overriding presets or opting out with an empty array', () => {
@@ -126,5 +142,110 @@ describe('DateRangePicker', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
 
     expect(onChange).toHaveBeenCalledWith({ from: day, to: day });
+  });
+
+  it('opens a single-month modal dialog on mobile and keeps Apply visible after setting a range', () => {
+    setViewportWidth(390);
+    const onChange = vi.fn();
+
+    const firstRange = {
+      from: new Date(2026, 10, 24),
+      to: new Date(2026, 11, 23),
+    };
+
+    const { rerender } = render(
+      <DateRangePicker
+        aria-label="Mobile range"
+        presets={[
+          { label: 'Last 30 days', dateRange: firstRange },
+          {
+            label: 'Last month',
+            dateRange: {
+              from: new Date(2026, 10, 1),
+              to: new Date(2026, 10, 30),
+            },
+          },
+        ]}
+        onChange={onChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mobile range' }));
+
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getAllByRole('grid')).toHaveLength(1);
+    expect(
+      within(dialog).getByRole('button', { name: 'Go to previous month' }),
+    ).toBeTruthy();
+    expect(
+      within(dialog).getByRole('button', { name: 'Go to next month' }),
+    ).toBeTruthy();
+
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Select Last 30 days' }),
+    );
+
+    expect(onChange).toHaveBeenCalledWith(firstRange);
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    rerender(
+      <DateRangePicker
+        aria-label="Mobile range"
+        value={firstRange}
+        presets={[
+          { label: 'Last 30 days', dateRange: firstRange },
+          {
+            label: 'Last month',
+            dateRange: {
+              from: new Date(2026, 10, 1),
+              to: new Date(2026, 10, 30),
+            },
+          },
+        ]}
+        onChange={onChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mobile range' }));
+    const reopenedDialog = screen.getByRole('dialog');
+    expect(within(reopenedDialog).getByText('November 2026')).toBeTruthy();
+    expect(
+      within(reopenedDialog).getByRole('button', { name: 'Apply' }),
+    ).toBeTruthy();
+    expect(
+      within(reopenedDialog).getByRole('button', { name: 'Cancel' }),
+    ).toBeTruthy();
+  });
+
+  it('keeps the selected end month visible when picking a cross-month range on mobile', () => {
+    setViewportWidth(390);
+    const onChange = vi.fn();
+
+    render(
+      <DateRangePicker
+        aria-label="Cross month range"
+        defaultValue={{ from: new Date(2026, 10, 10), to: undefined }}
+        presets={[]}
+        onChange={onChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cross month range' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText('November 2026')).toBeTruthy();
+
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: 'Go to next month' }),
+    );
+    expect(within(dialog).getByText('December 2026')).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole('gridcell', { name: '15' }));
+    expect(within(dialog).getByText('December 2026')).toBeTruthy();
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Apply' }));
+    expect(onChange).toHaveBeenCalledWith({
+      from: new Date(2026, 10, 10),
+      to: new Date(2026, 11, 15),
+    });
   });
 });
