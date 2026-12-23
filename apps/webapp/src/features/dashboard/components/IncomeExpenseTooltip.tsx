@@ -5,6 +5,7 @@ import { formatDashboardCurrency } from '../__helpers';
 type PayloadItem = {
   payload?: {
     label: string;
+    rangeLabel?: string;
     income: number;
     expense: number;
     net: number;
@@ -27,7 +28,7 @@ const IncomeExpenseTooltip: React.FC<Props> = ({ active, label, payload }) => {
   return (
     <div className="min-w-[196px] rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 shadow-lg">
       <p className="border-b border-gray-100 pb-1.5 text-xs font-semibold text-gray-900">
-        {label ?? point.label}
+        {point.rangeLabel ?? label ?? point.label}
       </p>
       <div className="mt-2 space-y-1.5 text-xs">
         <div className="flex items-center justify-between gap-4">

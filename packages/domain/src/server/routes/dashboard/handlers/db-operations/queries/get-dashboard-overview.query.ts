@@ -254,6 +254,7 @@ const queryFinanceOverview = async (
     return {
       key: bucket.key,
       label: bucket.label,
+      rangeLabel: bucket.rangeLabel,
       income,
       expense,
       net,

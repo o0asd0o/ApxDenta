@@ -46,6 +46,7 @@ const buildOverview = (canViewFinance: boolean): DashboardOverview => ({
             {
               key: '2026-11-01',
               label: 'NOV',
+              rangeLabel: 'November 2026',
               income: 30000,
               expense: 10000,
               net: 20000,
@@ -53,6 +54,7 @@ const buildOverview = (canViewFinance: boolean): DashboardOverview => ({
             {
               key: '2026-12-01',
               label: 'DEC',
+              rangeLabel: 'December 2026',
               income: 32000,
               expense: 10000,
               net: 22000,
@@ -70,6 +72,7 @@ const buildOverview = (canViewFinance: boolean): DashboardOverview => ({
             {
               key: '2026-11-01',
               label: 'NOV',
+              rangeLabel: 'November 2026',
               income: 30000,
               expense: 10000,
               net: 20000,
@@ -77,6 +80,7 @@ const buildOverview = (canViewFinance: boolean): DashboardOverview => ({
             {
               key: '2026-12-01',
               label: 'DEC',
+              rangeLabel: 'December 2026',
               income: 32000,
               expense: 10000,
               net: 22000,

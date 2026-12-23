@@ -11,17 +11,29 @@ import {
 import { inputSchema } from './handlers/get-overview';
 
 describe('dashboard overview helpers', () => {
-  it('selects day, week, or month granularity from the date span', () => {
+  it('selects day, week, month, or year granularity from the date span', () => {
     expect(
       resolveGranularity(
         new Date('2026-12-01T00:00:00Z'),
-        new Date('2026-12-08T00:00:00Z'),
+        new Date('2026-12-22T00:00:00Z'),
       ),
     ).toBe('day');
     expect(
       resolveGranularity(
-        new Date('2026-10-01T00:00:00Z'),
         new Date('2026-12-01T00:00:00Z'),
+        new Date('2026-12-23T00:00:00Z'),
+      ),
+    ).toBe('week');
+    expect(
+      resolveGranularity(
+        new Date('2026-11-24T00:00:00Z'),
+        new Date('2026-12-24T00:00:00Z'),
+      ),
+    ).toBe('week');
+    expect(
+      resolveGranularity(
+        new Date('2026-10-01T00:00:00Z'),
+        new Date('2027-01-01T00:00:00Z'),
       ),
     ).toBe('week');
     expect(
@@ -30,6 +42,18 @@ describe('dashboard overview helpers', () => {
         new Date('2026-12-24T00:00:00Z'),
       ),
     ).toBe('month');
+    expect(
+      resolveGranularity(
+        new Date('2024-01-01T00:00:00Z'),
+        new Date('2027-01-01T00:00:00Z'),
+      ),
+    ).toBe('month');
+    expect(
+      resolveGranularity(
+        new Date('2023-01-01T00:00:00Z'),
+        new Date('2027-01-01T00:00:00Z'),
+      ),
+    ).toBe('year');
   });
 
   it('builds contiguous day buckets in the requested timezone', () => {
@@ -41,9 +65,9 @@ describe('dashboard overview helpers', () => {
     );
 
     expect(buckets).toEqual([
-      { key: '2026-12-21', label: 'Dec 21' },
-      { key: '2026-12-22', label: 'Dec 22' },
-      { key: '2026-12-23', label: 'Dec 23' },
+      { key: '2026-12-21', label: 'Dec 21', rangeLabel: 'Dec 21, 2026' },
+      { key: '2026-12-22', label: 'Dec 22', rangeLabel: 'Dec 22, 2026' },
+      { key: '2026-12-23', label: 'Dec 23', rangeLabel: 'Dec 23, 2026' },
     ]);
   });
 
@@ -56,9 +80,9 @@ describe('dashboard overview helpers', () => {
     );
 
     expect(sameYear).toEqual([
-      { key: '2026-07-01', label: 'JUL' },
-      { key: '2026-08-01', label: 'AUG' },
-      { key: '2026-09-01', label: 'SEP' },
+      { key: '2026-07-01', label: 'JUL', rangeLabel: 'July 2026' },
+      { key: '2026-08-01', label: 'AUG', rangeLabel: 'August 2026' },
+      { key: '2026-09-01', label: 'SEP', rangeLabel: 'September 2026' },
     ]);
 
     const crossYear = buildTimeBuckets(
@@ -69,24 +93,62 @@ describe('dashboard overview helpers', () => {
     );
 
     expect(crossYear).toEqual([
-      { key: '2025-11-01', label: 'NOV 25' },
-      { key: '2025-12-01', label: 'DEC 25' },
-      { key: '2026-01-01', label: 'JAN 26' },
+      { key: '2025-11-01', label: 'NOV 25', rangeLabel: 'November 2025' },
+      { key: '2025-12-01', label: 'DEC 25', rangeLabel: 'December 2025' },
+      { key: '2026-01-01', label: 'JAN 26', rangeLabel: 'January 2026' },
     ]);
   });
 
-  it('aligns week buckets to ISO Mondays', () => {
+  it('aligns week buckets to ISO Mondays with clamped date-range labels', () => {
     const buckets = buildTimeBuckets(
-      new Date('2026-12-09T00:00:00Z'),
-      new Date('2026-12-23T00:00:00Z'),
+      new Date('2026-11-24T00:00:00Z'),
+      new Date('2026-12-24T00:00:00Z'),
       'UTC',
       'week',
     );
 
     expect(buckets).toEqual([
-      { key: '2026-12-07', label: 'Dec 7' },
-      { key: '2026-12-14', label: 'Dec 14' },
-      { key: '2026-12-21', label: 'Dec 21' },
+      {
+        key: '2026-11-23',
+        label: 'Nov 24–29',
+        rangeLabel: 'Nov 24 – Nov 29, 2026',
+      },
+      {
+        key: '2026-11-30',
+        label: 'Nov 30–Dec 6',
+        rangeLabel: 'Nov 30 – Dec 6, 2026',
+      },
+      {
+        key: '2026-12-07',
+        label: 'Dec 7–13',
+        rangeLabel: 'Dec 7 – Dec 13, 2026',
+      },
+      {
+        key: '2026-12-14',
+        label: 'Dec 14–20',
+        rangeLabel: 'Dec 14 – Dec 20, 2026',
+      },
+      {
+        key: '2026-12-21',
+        label: 'Dec 21–23',
+        rangeLabel: 'Dec 21 – Dec 23, 2026',
+      },
+    ]);
+  });
+
+  it('builds year buckets when the date span exceeds three years', () => {
+    const buckets = buildTimeBuckets(
+      new Date('2023-03-01T00:00:00Z'),
+      new Date('2026-12-24T00:00:00Z'),
+      'UTC',
+      'year',
+    );
+
+    expect(buckets).toEqual([
+      { key: '2023-01-01', label: '2023', rangeLabel: '2023' },
+      { key: '2024-01-01', label: '2024', rangeLabel: '2024' },
+      { key: '2025-01-01', label: '2025', rangeLabel: '2025' },
+      { key: '2026-01-01', label: '2026', rangeLabel: '2026' },
     ]);
   });
 
