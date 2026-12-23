@@ -1,12 +1,3 @@
-import {
-  Banknote,
-  CalendarDays,
-  CircleCheck,
-  Clock,
-  CreditCard,
-  Landmark,
-  ReceiptText,
-} from 'lucide-react';
 import type React from 'react';
 
 import PrintLayout from '@/components/print/PrintLayout';
@@ -21,13 +12,6 @@ const BillDocument: React.FC<Props> = ({ bill, title }) => {
   const paid = bill.status === 'PAID';
   const booking = bill.billType === 'RESERVATION_FEE';
 
-  const PaymentIcon =
-    bill.paymentType === 'CASH'
-      ? Banknote
-      : bill.paymentType === 'CREDIT_CARD'
-        ? CreditCard
-        : Landmark;
-
   return (
     <PrintLayout
       title={title}
@@ -36,31 +20,18 @@ const BillDocument: React.FC<Props> = ({ bill, title }) => {
       clinic={bill.clinicName}
       clinicAddress={bill.clinicAddress}
       badge={
-        paid ? (
-          <span className="badge success">
-            <CircleCheck /> Paid
-          </span>
-        ) : (
-          <span className="badge">
-            <Clock /> Unpaid
-          </span>
-        )
+        <span className={paid ? 'badge success' : 'badge'}>
+          {paid ? 'Paid' : 'Unpaid'}
+        </span>
       }
       details={
         <>
-          <h2>
-            <CalendarDays />
-            Reservation
-          </h2>
+          <h2>Reservation</h2>
           <strong>{shortId(bill.reservationId)}</strong>
-          <p>Issued {timestamp(bill.createdAt)}</p>
+          <p>{timestamp(bill.createdAt)}</p>
         </>
       }
     >
-      <h2>
-        <ReceiptText />
-        Charges
-      </h2>
       <table>
         <thead>
           <tr>
@@ -103,15 +74,12 @@ const BillDocument: React.FC<Props> = ({ bill, title }) => {
       </table>
       <footer>
         <div className="row total">
-          {paid ? 'Total paid' : 'Total due'}
+          <span>{paid ? 'Total paid' : 'Total due'}</span>
           <strong>{money(bill.amount, true)}</strong>
         </div>
         {paid ? (
           <div className="payment">
-            <h2>
-              <PaymentIcon />
-              Payment details
-            </h2>
+            <h2>Payment details</h2>
             <div className="row">
               <b>{bill.methodName ?? bill.paymentType}</b>
               {bill.paidAt && <p>{timestamp(bill.paidAt)}</p>}
@@ -119,10 +87,11 @@ const BillDocument: React.FC<Props> = ({ bill, title }) => {
             {bill.tendered && (
               <>
                 <div className="row">
-                  Received<span>{money(bill.tendered, true)}</span>
+                  <span>Received</span>
+                  <span>{money(bill.tendered, true)}</span>
                 </div>
                 <div className="row">
-                  Change
+                  <span>Change</span>
                   <span>
                     {money(Number(bill.tendered) - Number(bill.amount), true)}
                   </span>
@@ -131,9 +100,7 @@ const BillDocument: React.FC<Props> = ({ bill, title }) => {
             )}
           </div>
         ) : (
-          <p className="payment">
-            Please quote bill #{bill.id} when arranging payment with the clinic.
-          </p>
+          <p className="payment">Reference Bill #{bill.id} when paying.</p>
         )}
       </footer>
     </PrintLayout>

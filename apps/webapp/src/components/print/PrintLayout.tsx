@@ -1,5 +1,6 @@
-import { Cross, UserRound } from 'lucide-react';
 import type React from 'react';
+
+import { ApxDentaIcon } from '@/components/ApxDentaIcon';
 
 type Props = React.PropsWithChildren<{
   title: string;
@@ -23,20 +24,21 @@ const PrintLayout: React.FC<Props> = ({
 }) => (
   <main>
     <header>
-      <div>
-        <div className="brand">
-          <Cross /> {clinic || 'Apx Denta'}
+      <div className="brand-block">
+        <ApxDentaIcon className="brand-icon" />
+        <div>
+          <div className="brand">{clinic || 'ApxDenta'}</div>
+          {clinicAddress && <p className="clinic-address">{clinicAddress}</p>}
         </div>
-        {clinicAddress && <p>{clinicAddress}</p>}
-        <h1>{title}</h1>
       </div>
-      {badge}
+      <div className="title-block">
+        <h1>{title}</h1>
+        {badge}
+      </div>
     </header>
     <section className="meta">
       <div>
-        <h2>
-          <UserRound /> Patient
-        </h2>
+        <h2>Patient</h2>
         <strong>{patient}</strong>
         {address && <p>{address}</p>}
       </div>

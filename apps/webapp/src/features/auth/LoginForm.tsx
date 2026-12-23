@@ -7,6 +7,8 @@ import type React from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
+import { ApxDentaIcon } from '@/components/ApxDentaIcon';
+import { ApxDentaLogo } from '@/components/ApxDentaLogo';
 import { signIn, useSession } from '@/lib/auth-client';
 import { Route } from '@/routes/(auth)/login';
 
@@ -89,25 +91,12 @@ export const LoginForm: React.FC = () => {
 
       <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 lg:px-16 py-8 overflow-y-auto">
         <div className="max-w-md w-full mx-auto">
-          <div className="flex items-center justify-center mb-8 lg:hidden gap-2">
-            <img
-              className="w-[35px]"
-              src="/images/apxdenta-logo.png"
-              alt="ApxDenta Logo"
-            />
-            <img
-              className="w-[120px]"
-              src="/images/apx-denta-string-only.png"
-              alt="ApxDenta Logo Text"
-            />
+          <div className="flex items-center justify-center mb-8 lg:hidden">
+            <ApxDentaLogo iconClassName="size-8" textClassName="text-xl" />
           </div>
 
           <div className="hidden lg:block mb-8">
-            <img
-              className="w-7 h-7"
-              src="/images/apxdenta-logo.png"
-              alt="ApxDenta Logo"
-            />
+            <ApxDentaIcon className="size-8" />
           </div>
 
           <div className="mb-8">
