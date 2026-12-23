@@ -21,6 +21,7 @@ const request = z.object({
   page: z.number(),
   perPage: z.number(),
   search: z.string().optional(),
+  from: z.date().optional(),
   until: z.date(),
   hasNotes: z.boolean().optional(),
 });
@@ -146,5 +147,19 @@ describe('Reservation history', () => {
     fireEvent.click(screen.getByText('Apply Filters'));
     await screen.findByText('Review');
     expect(requests.at(-1)).toMatchObject({ hasNotes: true, page: 1 });
+  });
+
+  it('applies a default date range preset from the range picker', async () => {
+    const { requests } = renderHistory();
+    await screen.findByText('Alex Lee');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Reservation date range' }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Select Today' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    await screen.findByText('Alex Lee');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    expect(requests.at(-1)).toMatchObject({ from: today, page: 1 });
   });
 });

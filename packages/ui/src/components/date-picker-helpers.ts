@@ -1,10 +1,48 @@
-import { type Locale, format } from 'date-fns';
+import {
+  type Locale,
+  format,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+  subDays,
+  subMonths,
+  subWeeks,
+} from 'date-fns';
 
 import type {
   DatePreset,
   DateRangePreset,
   PickerProps,
 } from './date-picker-types';
+
+export const getDefaultDateRangePresets = (
+  referenceDate: Date = new Date(),
+): DateRangePreset[] => {
+  const today = startOfDay(referenceDate);
+  const yesterday = subDays(today, 1);
+  const weekStart = startOfWeek(today, { weekStartsOn: 1 });
+  const monthStart = startOfMonth(today);
+
+  const preset = (
+    label: string,
+    from: Date,
+    to: Date = today,
+  ): DateRangePreset => ({
+    label,
+    dateRange: { from, to },
+  });
+
+  return [
+    preset('Today', today),
+    preset('Yesterday', yesterday, yesterday),
+    preset('Last 7 days', subDays(today, 6)),
+    preset('Last 30 days', subDays(today, 29)),
+    preset('This week', weekStart),
+    preset('Last week', subWeeks(weekStart, 1), subDays(weekStart, 1)),
+    preset('This month', monthStart),
+    preset('Last month', subMonths(monthStart, 1), subDays(monthStart, 1)),
+  ];
+};
 
 export const isBrowserLocaleClockType24h = () => {
   const language =

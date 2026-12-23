@@ -2,7 +2,10 @@
 
 import * as React from 'react';
 
-import { validatePresets } from './date-picker-helpers';
+import {
+  getDefaultDateRangePresets,
+  validatePresets,
+} from './date-picker-helpers';
 import { RangeDatePicker } from './date-picker-range';
 import type { RangeDatePickerProps, RangeProps } from './date-picker-types';
 
@@ -13,7 +16,11 @@ export const DateRangePicker: React.FC<Props> = ({ presets, ...props }) => {
     validatePresets(presets, props);
   }
 
-  return <RangeDatePicker presets={presets} {...(props as RangeProps)} />;
+  const resolvedPresets = presets ?? getDefaultDateRangePresets();
+
+  return (
+    <RangeDatePicker presets={resolvedPresets} {...(props as RangeProps)} />
+  );
 };
 
 DateRangePicker.displayName = 'DateRangePicker';

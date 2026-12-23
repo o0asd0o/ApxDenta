@@ -21,6 +21,13 @@ search fields. For a product picker, compose it with `cmdk` via
 `Command.Input asChild` so the shared input owns the search icon and focus
 styles while the command handles keyboard selection.
 
+Use `DateRangePicker` from `@repo/ui/components` for date-range filters. It
+ships with the standard inclusive local presets (`Today`, `Yesterday`,
+`Last 7 days`, `Last 30 days`, `This week`, `Last week`, `This month`,
+`Last month`) via `getDefaultDateRangePresets()` whenever `presets` is omitted,
+and normalizes single-day selections to `{ from, to: from }` on apply. Pass a
+custom `presets` array to override or `presets={[]}` to hide presets.
+
 Omit dividers below headings and after the last action in kebab menus on
 list rows and detail headers.
 
