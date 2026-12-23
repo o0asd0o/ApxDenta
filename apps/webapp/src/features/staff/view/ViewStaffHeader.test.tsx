@@ -142,28 +142,38 @@ describe('ViewStaffHeader', () => {
     expect(router.state.location.searchStr).toBe('?doctorId=doctor-99');
   });
 
-  it('hides Create appointment for general staff and inactive doctors', async () => {
-    await renderHeader({
+  it('shows Create appointment for general staff and inactive doctors too', async () => {
+    const { router: generalRouter } = await renderHeader({
       isMobile: false,
+      staffId: 'staff-7',
       staff: { ...baseStaff, type: 'STAFF', specialist: null },
     });
-    expect(
-      screen.queryByRole('link', { name: /Create appointment/i }),
-    ).toBeNull();
+
+    fireEvent.click(screen.getByRole('link', { name: /Create appointment/i }));
+    await screen.findByText('Reservations Page');
+    expect(generalRouter.state.location.pathname).toBe('/reservations');
+    expect(generalRouter.state.location.searchStr).toBe('');
 
     cleanup();
 
-    await renderHeader({
+    const { router: inactiveRouter } = await renderHeader({
       isMobile: true,
+      staffId: 'doctor-inactive',
       staff: { ...baseStaff, status: 'INACTIVE' },
     });
 
     const menuTrigger = screen.getByRole('button', { name: 'Open menu' });
     fireEvent.keyDown(menuTrigger, { key: 'Enter' });
 
-    await screen.findByRole('menuitem', { name: /Update staff/i });
-    expect(
-      screen.queryByRole('menuitem', { name: /Create appointment/i }),
-    ).toBeNull();
+    const createItem = await screen.findByRole('menuitem', {
+      name: /Create appointment/i,
+    });
+
+    fireEvent.click(createItem);
+    await screen.findByText('Reservations Page');
+    expect(inactiveRouter.state.location.pathname).toBe('/reservations');
+    expect(inactiveRouter.state.location.searchStr).toBe(
+      '?doctorId=doctor-inactive',
+    );
   });
 });

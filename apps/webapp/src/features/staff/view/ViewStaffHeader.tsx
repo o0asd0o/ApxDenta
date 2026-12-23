@@ -44,8 +44,8 @@ const ViewStaffHeader: React.FC<Props> = ({
 }) => {
   const navigate = useNavigate();
 
-  const canCreateAppointment =
-    staff.type === 'DOCTOR' && (!staff.status || staff.status === 'ACTIVE');
+  const reservationSearch =
+    staff.type === 'DOCTOR' ? { doctorId: staffId } : {};
 
   return (
     <>
@@ -91,9 +91,9 @@ const ViewStaffHeader: React.FC<Props> = ({
             </div>
           </div>
           <div className="flex gap-2 items-start">
-            {!isMobile && canCreateAppointment && (
+            {!isMobile && (
               <Button variant="primary" className="gap-2" asChild>
-                <Link to="/reservations" search={{ doctorId: staffId }}>
+                <Link to="/reservations" search={reservationSearch}>
                   <PlusIcon className="size-5" />
                   Create appointment
                 </Link>
@@ -109,12 +109,12 @@ const ViewStaffHeader: React.FC<Props> = ({
               <V2.DropdownMenuContent className="min-w-36">
                 <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
                 <V2.DropdownMenuGroup>
-                  {isMobile && canCreateAppointment && (
+                  {isMobile && (
                     <V2.DropdownMenuItem
                       onSelect={() => {
                         void navigate({
                           to: '/reservations',
-                          search: { doctorId: staffId },
+                          search: reservationSearch,
                         });
                       }}
                     >
