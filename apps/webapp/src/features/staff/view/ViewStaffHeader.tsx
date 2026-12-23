@@ -15,6 +15,7 @@ import { Link, useNavigate } from '@tanstack/react-router';
 import { ArchiveIcon, EditIcon, MoreVertical, PlusIcon } from 'lucide-react';
 import React from 'react';
 
+import { EMPLOYEE_STATUS } from '../__helpers';
 import type { StaffColumnType } from '../__types';
 import {
   buildArchiveStaff,
@@ -46,6 +47,18 @@ const ViewStaffHeader: React.FC<Props> = ({
 
   const reservationSearch =
     staff.type === 'DOCTOR' ? { doctorId: staffId } : {};
+
+  const isUnavailableDoctor =
+    staff.type === 'DOCTOR' &&
+    Boolean(staff.status && staff.status !== 'ACTIVE');
+
+  const statusLabel = isUnavailableDoctor
+    ? EMPLOYEE_STATUS.find((item) => item.value === staff.status)?.label
+    : undefined;
+
+  const unavailableTitle = statusLabel
+    ? `Cannot create appointment for ${statusLabel.toLowerCase()} doctor`
+    : undefined;
 
   return (
     <>
@@ -91,14 +104,25 @@ const ViewStaffHeader: React.FC<Props> = ({
             </div>
           </div>
           <div className="flex gap-2 items-start">
-            {!isMobile && (
-              <Button variant="primary" className="gap-2" asChild>
-                <Link to="/reservations" search={reservationSearch}>
+            {!isMobile &&
+              (isUnavailableDoctor ? (
+                <Button
+                  variant="primary"
+                  className="gap-2"
+                  disabled
+                  title={unavailableTitle}
+                >
                   <PlusIcon className="size-5" />
                   Create appointment
-                </Link>
-              </Button>
-            )}
+                </Button>
+              ) : (
+                <Button variant="primary" className="gap-2" asChild>
+                  <Link to="/reservations" search={reservationSearch}>
+                    <PlusIcon className="size-5" />
+                    Create appointment
+                  </Link>
+                </Button>
+              ))}
             <V2.DropdownMenu modal={false}>
               <V2.DropdownMenuTrigger asChild>
                 <Button variant="outline" className="h-[38px] w-10 p-0">
@@ -111,7 +135,11 @@ const ViewStaffHeader: React.FC<Props> = ({
                 <V2.DropdownMenuGroup>
                   {isMobile && (
                     <V2.DropdownMenuItem
+                      disabled={isUnavailableDoctor}
+                      hint={statusLabel}
                       onSelect={() => {
+                        if (isUnavailableDoctor) return;
+
                         void navigate({
                           to: '/reservations',
                           search: reservationSearch,

@@ -133,7 +133,7 @@ determines whether a time slot is bookable; the doctor is a separate axis.
 
 ## Booking from staff details
 
-`/reservations?doctorId=…` initializes the calendar dentist filter to that Doctor (falling back to all dentists if the ID is not a non-archived Doctor in the list). Staff Details keeps "Create appointment" visible for all staff (pre-filtering `?doctorId=…` for `DOCTOR` staff and opening `/reservations` unfiltered for `STAFF`), and reservation creation/rescheduling invalidates staff appointments, overview, and patients queries.
+`/reservations?doctorId=…` initializes the calendar dentist filter to that Doctor (falling back to all dentists if the ID is not a non-archived Doctor in the list). Staff Details keeps "Create appointment" visible for all staff: active `DOCTOR` staff pre-filter `?doctorId=…`, non-active `DOCTOR` staff show the action disabled with their status label, and `STAFF` open `/reservations` unfiltered. Reservation creation/rescheduling invalidates staff appointments, overview, and patients queries.
 
 ## Medical Checkup
 

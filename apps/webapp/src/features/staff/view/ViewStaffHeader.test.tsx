@@ -142,7 +142,7 @@ describe('ViewStaffHeader', () => {
     expect(router.state.location.searchStr).toBe('?doctorId=doctor-99');
   });
 
-  it('shows Create appointment for general staff and inactive doctors too', async () => {
+  it('keeps Create appointment enabled for general staff and disables it for non-active doctors', async () => {
     const { router: generalRouter } = await renderHeader({
       isMobile: false,
       staffId: 'staff-7',
@@ -156,10 +156,27 @@ describe('ViewStaffHeader', () => {
 
     cleanup();
 
-    const { router: inactiveRouter } = await renderHeader({
+    await renderHeader({
+      isMobile: false,
+      staffId: 'doctor-terminated',
+      staff: { ...baseStaff, status: 'TERMINATED' },
+    });
+
+    const disabledButton = screen.getByRole('button', {
+      name: /Create appointment/i,
+    });
+
+    expect((disabledButton as HTMLButtonElement).disabled).toBe(true);
+    expect(disabledButton.getAttribute('title')).toBe(
+      'Cannot create appointment for terminated doctor',
+    );
+
+    cleanup();
+
+    const { router: terminatedRouter } = await renderHeader({
       isMobile: true,
-      staffId: 'doctor-inactive',
-      staff: { ...baseStaff, status: 'INACTIVE' },
+      staffId: 'doctor-terminated',
+      staff: { ...baseStaff, status: 'TERMINATED' },
     });
 
     const menuTrigger = screen.getByRole('button', { name: 'Open menu' });
@@ -169,11 +186,11 @@ describe('ViewStaffHeader', () => {
       name: /Create appointment/i,
     });
 
+    expect(createItem.getAttribute('aria-disabled')).toBe('true');
+    expect(createItem.textContent).toContain('Terminated');
     fireEvent.click(createItem);
-    await screen.findByText('Reservations Page');
-    expect(inactiveRouter.state.location.pathname).toBe('/reservations');
-    expect(inactiveRouter.state.location.searchStr).toBe(
-      '?doctorId=doctor-inactive',
+    expect(terminatedRouter.state.location.pathname).toBe(
+      '/staff-list/doctor-terminated',
     );
   });
 });
