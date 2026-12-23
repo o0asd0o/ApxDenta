@@ -32,6 +32,16 @@ const doctorsFixture = [
     avatar: null,
     assignedServices: [],
   },
+  {
+    id: 'doctor-terminated',
+    firstName: 'Sam',
+    lastName: 'Reyes',
+    position: 'Dentist',
+    status: 'TERMINATED',
+    specialistRecord: { title: 'Endodontics' },
+    avatar: null,
+    assignedServices: [],
+  },
 ];
 
 const renderCalendarHook = (searchParams: string) => {
@@ -39,14 +49,25 @@ const renderCalendarHook = (searchParams: string) => {
     defaultOptions: { queries: { retry: false } },
   });
 
+  const staffInputs: unknown[] = [];
+
   const trpcClient = createTRPCClient<AppRouter>({
     links: [
       () =>
         ({ op }) =>
           observable((observer) => {
             if (op.path === 'staffs.getAllStaffs') {
+              staffInputs.push(op.input);
+              const input = op.input as { statusIn?: string[] } | undefined;
+
+              const items = input?.statusIn?.length
+                ? doctorsFixture.filter((doctor) =>
+                    input.statusIn?.includes(doctor.status),
+                  )
+                : doctorsFixture;
+
               observer.next({
-                result: { data: { status: 'SUCCESS', data: doctorsFixture } },
+                result: { data: { status: 'SUCCESS', data: items } },
               });
             } else if (op.path === 'reservations.getAllReservations') {
               observer.next({
@@ -73,7 +94,10 @@ const renderCalendarHook = (searchParams: string) => {
     </NuqsTestingAdapter>
   );
 
-  return renderHook(() => useReservationsCalendar(), { wrapper: Wrapper });
+  return {
+    staffInputs,
+    ...renderHook(() => useReservationsCalendar(), { wrapper: Wrapper }),
+  };
 };
 
 afterEach(() => {
@@ -81,13 +105,22 @@ afterEach(() => {
 });
 
 describe('useReservationsCalendar doctorId query param', () => {
-  it('pre-filters the calendar to the doctor specified by doctorId', async () => {
-    const { result } = renderCalendarHook('?doctorId=doctor-1');
+  it('requests and exposes only active doctors on the calendar and pre-filters by doctorId', async () => {
+    const { result, staffInputs } = renderCalendarHook('?doctorId=doctor-1');
 
     await waitFor(() => {
       expect(result.current.doctors).toHaveLength(2);
     });
 
+    expect(staffInputs).toContainEqual({
+      type: 'DOCTOR',
+      statusIn: ['ACTIVE'],
+    });
+    expect(
+      result.current.doctors.some(
+        (doctor) => doctor.id === 'doctor-terminated',
+      ),
+    ).toBe(false);
     expect(result.current.selectedDoctorId).toBe('doctor-1');
     expect(result.current.filteredDoctors).toHaveLength(1);
     expect(result.current.filteredDoctors[0]?.id).toBe('doctor-1');
@@ -100,8 +133,8 @@ describe('useReservationsCalendar doctorId query param', () => {
     expect(result.current.filteredDoctors).toHaveLength(2);
   });
 
-  it('falls back to all doctors when doctorId does not match an active doctor', async () => {
-    const { result } = renderCalendarHook('?doctorId=unknown-staff');
+  it('falls back to all active doctors when doctorId is terminated or unknown', async () => {
+    const { result } = renderCalendarHook('?doctorId=doctor-terminated');
 
     await waitFor(() => {
       expect(result.current.doctors).toHaveLength(2);

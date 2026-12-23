@@ -13,7 +13,9 @@ Do not collapse these into one status without checking product intent. A finishe
 
 ### Dentist Filter
 
-Calendar and Log History share the doctor list from `staffs.getAllStaffs`.
+Calendar queries `staffs.getAllStaffs` with `statusIn: ['ACTIVE']` so only
+active doctors appear in the booking calendar and its dentist filter. Log
+History queries all non-archived doctors so historical visits remain filterable.
 Use `specialistRecord.title` for the specialty. Older records may have only a
 position, and newly created staff can have the placeholder position `N/A`.
 Keep the doctor ID as the selection value even when names match.
@@ -133,7 +135,7 @@ determines whether a time slot is bookable; the doctor is a separate axis.
 
 ## Booking from staff details
 
-`/reservations?doctorId=…` initializes the calendar dentist filter to that Doctor (falling back to all dentists if the ID is not a non-archived Doctor in the list). Staff Details keeps "Create appointment" visible for all staff: active `DOCTOR` staff pre-filter `?doctorId=…`, non-active `DOCTOR` staff show the action disabled with their status label, and `STAFF` open `/reservations` unfiltered. Reservation creation/rescheduling invalidates staff appointments, overview, and patients queries.
+`/reservations?doctorId=…` initializes the calendar dentist filter to that Doctor (falling back to all active doctors if the ID is not an active Doctor in the list). Staff Details keeps "Create appointment" visible for all staff: active `DOCTOR` staff pre-filter `?doctorId=…`, non-active `DOCTOR` staff show the action disabled with their status label, and `STAFF` open `/reservations` unfiltered. Reservation creation/rescheduling invalidates staff appointments, overview, and patients queries.
 
 ## Medical Checkup
 

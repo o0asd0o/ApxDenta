@@ -80,6 +80,10 @@ export const getAllStaff = async (context: GetAllStaffsProps) => {
     query = query.where('specialistsRecordId', 'in', input.specialistIn);
   }
 
+  if (input.statusIn?.length) {
+    query = query.where('Staff.status', 'in', input.statusIn);
+  }
+
   if (input.assignedServicesIn?.length) {
     query = query.where(({ selectFrom, exists }) => {
       return exists(
