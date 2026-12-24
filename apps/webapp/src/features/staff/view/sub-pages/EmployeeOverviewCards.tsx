@@ -2,6 +2,8 @@ import { Card, CardContent } from '@repo/ui/components';
 import { Briefcase, Calendar, Shield, User } from 'lucide-react';
 import React from 'react';
 
+import CompactValue from '@/components/CompactValue';
+
 import type { EmployeeOverviewStats } from './__employee-data-types';
 
 type Props = {
@@ -19,7 +21,7 @@ const EmployeeOverviewCards: React.FC<Props> = ({ stats }) => {
                 Total Appointments
               </p>
               <p className="text-2xl font-semibold mt-1">
-                {stats?.totalAppointments || 0}
+                <CompactValue value={stats?.totalAppointments ?? 0} />
               </p>
             </div>
             <div className="p-3 rounded-lg">
@@ -53,7 +55,7 @@ const EmployeeOverviewCards: React.FC<Props> = ({ stats }) => {
                 Active Patients
               </p>
               <p className="text-2xl font-semibold mt-1">
-                {stats?.activePatients || 0}
+                <CompactValue value={stats?.activePatients ?? 0} />
               </p>
             </div>
             <div className="p-3 rounded-lg">

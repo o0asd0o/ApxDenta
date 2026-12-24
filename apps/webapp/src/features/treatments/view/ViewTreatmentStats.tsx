@@ -2,6 +2,8 @@ import { Card, CardContent } from '@repo/ui/components';
 import { Clock, DollarSign, DoorOpen, Package } from 'lucide-react';
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
+
 type Props = {
   totalPrice: number;
   duration: number;
@@ -25,11 +27,11 @@ const ViewTreatmentStats: React.FC<Props> = ({
                 Starting Price
               </p>
               <p className="text-2xl font-semibold mt-1">
-                ₱
-                {new Intl.NumberFormat('en-PH', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }).format(totalPrice)}
+                <CompactValue
+                  value={totalPrice}
+                  format="currency"
+                  fixedDecimals
+                />
               </p>
             </div>
             <div className="p-3 rounded-lg">
@@ -78,7 +80,9 @@ const ViewTreatmentStats: React.FC<Props> = ({
               <p className="text-sm text-muted-foreground font-medium">
                 Components
               </p>
-              <p className="text-2xl font-semibold mt-1">{componentsCount}</p>
+              <p className="text-2xl font-semibold mt-1">
+                <CompactValue value={componentsCount} />
+              </p>
             </div>
             <div className="p-3 rounded-lg">
               <Package className="size-10 md:size-12 text-gray-200" />

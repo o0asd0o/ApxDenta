@@ -4,10 +4,11 @@ import { Link } from '@tanstack/react-router';
 import type React from 'react';
 import { useEffect, useMemo } from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
 
 import { buildInventoryReportDocument } from '../../__export-builders';
-import { formatPercentValue, formatReportMoney } from '../../__helpers';
+import { formatPercentValue } from '../../__helpers';
 import type { ReportMetricItem, ReportQueryRange } from '../../__types';
 import ReportErrorState from '../../components/ReportErrorState';
 import ReportMetricStrip from '../../components/ReportMetricStrip';
@@ -64,15 +65,30 @@ const InventoryReportTab: React.FC<Props> = ({
         id: 'physical-assets',
         label: 'Physical Asset Value',
         scopeLabel: 'As of today',
-        value: formatReportMoney(summary?.totalPhysicalAssetValue ?? 0),
-        detail: `Stocks ${formatReportMoney(summary?.stockValue ?? 0)}, Peripherals ${formatReportMoney(summary?.peripheralValue ?? 0)}`,
+        value: (
+          <CompactValue
+            value={summary?.totalPhysicalAssetValue ?? 0}
+            format="currency"
+          />
+        ),
+        detail: (
+          <>
+            Stocks{' '}
+            <CompactValue value={summary?.stockValue ?? 0} format="currency" />,
+            Peripherals{' '}
+            <CompactValue
+              value={summary?.peripheralValue ?? 0}
+              format="currency"
+            />
+          </>
+        ),
         tone: 'brand',
       },
       {
         id: 'stock-alerts',
         label: 'Reorder Alerts',
         scopeLabel: 'As of today',
-        value: alertSkus.toLocaleString(),
+        value: <CompactValue value={alertSkus} />,
         detail: `${summary?.lowStockCount ?? 0} low stock, ${summary?.outOfStockCount ?? 0} out of stock`,
         tone:
           (summary?.outOfStockCount ?? 0) > 0
@@ -85,14 +101,19 @@ const InventoryReportTab: React.FC<Props> = ({
         id: 'stock-orders',
         label: 'Stock Orders Spend',
         scopeLabel: 'In period',
-        value: formatReportMoney(summary?.stockOrdersSpend ?? 0),
+        value: (
+          <CompactValue
+            value={summary?.stockOrdersSpend ?? 0}
+            format="currency"
+          />
+        ),
         detail: orderSpendDetail,
       },
       {
         id: 'peripheral-units',
         label: 'Peripheral Units',
         scopeLabel: 'As of today',
-        value: (summary?.totalPeripheralUnits ?? 0).toLocaleString(),
+        value: <CompactValue value={summary?.totalPeripheralUnits ?? 0} />,
         detail: `${summary?.assignedPeripheralUnits ?? 0} assigned, ${summary?.sparePeripheralUnits ?? 0} spare`,
       },
     ];

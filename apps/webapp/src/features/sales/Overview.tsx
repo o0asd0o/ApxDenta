@@ -3,9 +3,8 @@ import dayjs from 'dayjs';
 import { Banknote, ChartNoAxesCombined } from 'lucide-react';
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
-
-import { money } from '../accounts/__helpers';
 
 const Overview: React.FC = () => {
   const month = dayjs().startOf('month');
@@ -42,7 +41,15 @@ const Overview: React.FC = () => {
               </p>
               <div className="mt-1 flex flex-wrap items-baseline gap-2">
                 <strong className="text-2xl tracking-tight">
-                  {value == null ? '—' : money(value, true)}
+                  {value == null ? (
+                    '—'
+                  ) : (
+                    <CompactValue
+                      value={value}
+                      format="currency"
+                      fixedDecimals
+                    />
+                  )}
                 </strong>
                 {value === null && (
                   <span className="text-xs text-slate-500">
@@ -57,8 +64,13 @@ const Overview: React.FC = () => {
                         : 'text-xs text-emerald-700'
                     }
                   >
-                    {delta > 0 ? '+' : ''}
-                    {money(delta, true)} vs last month
+                    <CompactValue
+                      value={delta}
+                      format="currency"
+                      signed
+                      fixedDecimals
+                    />{' '}
+                    vs last month
                   </span>
                 )}
               </div>

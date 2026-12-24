@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { AssetSummary } from '@/components/inventory/AssetSummary';
 import { useTRPC } from '@/lib/trpc';
 
-import { formatAssetValue } from '../__helpers';
 import type { PeripheralInventoryFilterType } from '../__types';
 
 type Props = {
@@ -22,7 +22,13 @@ const InventorySummaryMetrics: React.FC<Props> = ({ filters }) => {
 
   return (
     <AssetSummary
-      value={formatAssetValue(summary?.totalAssetValue ?? 0)}
+      value={
+        <CompactValue
+          value={summary?.totalAssetValue ?? 0}
+          format="currency"
+          fixedDecimals
+        />
+      }
       count={summary?.productCount ?? 0}
       loading={isLoading}
       error={isError}

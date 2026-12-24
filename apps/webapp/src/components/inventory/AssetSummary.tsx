@@ -1,13 +1,14 @@
 import { Armchair, Banknote } from 'lucide-react';
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import SummaryBreakdown, {
   type SummarySegment,
 } from '@/components/SummaryBreakdown';
 
 type Props = {
   kind?: 'products' | 'sets';
-  value: string;
+  value: React.ReactNode;
   count: number;
   segments: SummarySegment[];
   loading: boolean;
@@ -55,7 +56,7 @@ export const AssetSummary: React.FC<Props> = ({
       <div className="min-w-0 space-y-2.5">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <strong className="text-[21px] leading-6 font-semibold text-foreground">
-            {loading ? '—' : count}
+            {loading ? '—' : <CompactValue value={count} />}
           </strong>
           {noun}
           {count !== 1 && 's'}

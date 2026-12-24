@@ -59,8 +59,8 @@ describe('Sales date range filter', () => {
                   result: {
                     data: {
                       data: {
-                        current: { revenue: '0.00', profit: '0.00' },
-                        previous: { revenue: '0.00', profit: '0.00' },
+                        current: { revenue: '159000.00', profit: '110529.00' },
+                        previous: { revenue: '26000.00', profit: '20325.00' },
                       },
                     },
                   },
@@ -95,6 +95,17 @@ describe('Sales date range filter', () => {
     );
 
     await screen.findByText('No bills found.');
+
+    const revenueValue = await screen.findByText('₱159K');
+
+    expect(screen.getByText('+₱133K')).toBeTruthy();
+    expect(screen.getByText('₱110.5K')).toBeTruthy();
+    expect(screen.getByText('+₱90.2K')).toBeTruthy();
+
+    fireEvent.focus(revenueValue);
+    expect((await screen.findByRole('tooltip')).textContent).toBe(
+      '₱159,000.00',
+    );
 
     const expected = getDefaultDateRangePresets().find(
       (preset) => preset.label === 'Last 7 days',

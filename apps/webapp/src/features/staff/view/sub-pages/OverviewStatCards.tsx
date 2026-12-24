@@ -2,6 +2,8 @@ import { Card, CardContent } from '@repo/ui/components';
 import { CalendarDays, Clock, Star, TrendingUp, Users } from 'lucide-react';
 import React from 'react';
 
+import CompactValue from '@/components/CompactValue';
+
 import type { OverviewStats } from './__overview-types';
 
 type Props = {
@@ -12,13 +14,13 @@ const OverviewStatCards: React.FC<Props> = ({ stats }) => {
   const statsData = [
     {
       title: 'Total Appointments',
-      value: stats?.totalAppointments?.toString() || '0',
+      value: <CompactValue value={stats?.totalAppointments ?? 0} />,
       change: `${stats?.completionRate || 0}% completed`,
       icon: CalendarDays,
     },
     {
       title: 'Active Patients',
-      value: stats?.activePatients?.toString() || '0',
+      value: <CompactValue value={stats?.activePatients ?? 0} />,
       change: 'Unique patients',
       icon: Users,
     },

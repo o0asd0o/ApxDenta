@@ -11,11 +11,9 @@ import {
   YAxis,
 } from 'recharts';
 
-import {
-  formatCompactAxisCurrency,
-  formatDashboardCurrency,
-  formatDeltaPercent,
-} from '../__helpers';
+import CompactValue from '@/components/CompactValue';
+
+import { formatCompactAxisCurrency, formatDeltaPercent } from '../__helpers';
 import type { DashboardCashflow } from '../__types';
 import CashflowTooltip from './CashflowTooltip';
 
@@ -56,7 +54,7 @@ const CashflowChart: React.FC<Props> = ({
             <p className="text-xs text-gray-500">
               Accounts balance:{' '}
               <span className="font-medium text-gray-700">
-                {formatDashboardCurrency(liquidBalance)}
+                <CompactValue value={liquidBalance} format="currency" />
               </span>
             </p>
           )
@@ -73,7 +71,10 @@ const CashflowChart: React.FC<Props> = ({
             ) : (
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-3xl font-semibold text-gray-900 tabular-nums">
-                  {formatDashboardCurrency(data?.totalNetCashflow ?? 0)}
+                  <CompactValue
+                    value={data?.totalNetCashflow ?? 0}
+                    format="currency"
+                  />
                 </span>
                 {changePercent !== null && (
                   <span

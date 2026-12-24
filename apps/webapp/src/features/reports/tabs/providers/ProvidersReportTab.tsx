@@ -3,10 +3,11 @@ import { useQuery } from '@tanstack/react-query';
 import type React from 'react';
 import { useEffect, useMemo } from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
 
 import { buildProvidersReportDocument } from '../../__export-builders';
-import { formatPercentValue, formatReportMoney } from '../../__helpers';
+import { formatPercentValue } from '../../__helpers';
 import type { ReportMetricItem, ReportQueryRange } from '../../__types';
 import ReportErrorState from '../../components/ReportErrorState';
 import ReportMetricStrip from '../../components/ReportMetricStrip';
@@ -59,9 +60,14 @@ const ProvidersReportTab: React.FC<Props> = ({
           label: 'Billed / Chair Hr',
           value:
             summary?.averageBilledPerChairHour !== null &&
-            summary?.averageBilledPerChairHour !== undefined
-              ? formatReportMoney(summary.averageBilledPerChairHour)
-              : 'N/A',
+            summary?.averageBilledPerChairHour !== undefined ? (
+              <CompactValue
+                value={summary.averageBilledPerChairHour}
+                format="currency"
+              />
+            ) : (
+              'N/A'
+            ),
           detail: `${summary?.activePeripheralSetsCount ?? 0} active PeripheralSets`,
         }
       : {
@@ -90,7 +96,7 @@ const ProvidersReportTab: React.FC<Props> = ({
         id: 'cert-alerts',
         label: 'Certification Alerts',
         scopeLabel: 'As of today',
-        value: certAlertCount.toLocaleString(),
+        value: <CompactValue value={certAlertCount} />,
         detail: `${summary?.expiredCertificationsCount ?? 0} expired, ${summary?.expiringSoonCertificationsCount ?? 0} expiring soon`,
         tone:
           (summary?.expiredCertificationsCount ?? 0) > 0

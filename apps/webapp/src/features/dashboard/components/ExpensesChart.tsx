@@ -2,7 +2,9 @@ import { Card, CardContent, CardHeader, Skeleton } from '@repo/ui/components';
 import React from 'react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
-import { EXPENSE_CATEGORY_META, formatDashboardCurrency } from '../__helpers';
+import CompactValue from '@/components/CompactValue';
+
+import { EXPENSE_CATEGORY_META } from '../__helpers';
 import type { DashboardExpenses } from '../__types';
 import ExpensesTooltip from './ExpensesTooltip';
 
@@ -77,8 +79,8 @@ const ExpensesChart: React.FC<Props> = ({ data, isLoading }) => {
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
                   <p className="text-[10px] text-gray-500">Total Expense</p>
-                  <p className="text-sm font-semibold text-gray-900 tabular-nums">
-                    {formatDashboardCurrency(totalExpense)}
+                  <p className="pointer-events-auto text-sm font-semibold text-gray-900 tabular-nums">
+                    <CompactValue value={totalExpense} format="currency" />
                   </p>
                 </div>
               </div>
@@ -125,7 +127,10 @@ const ExpensesChart: React.FC<Props> = ({ data, isLoading }) => {
                         {expense.name}
                       </p>
                       <p className="text-sm font-semibold text-gray-900 tabular-nums truncate">
-                        {formatDashboardCurrency(expense.amount)}
+                        <CompactValue
+                          value={expense.amount}
+                          format="currency"
+                        />
                       </p>
                     </div>
                   </div>

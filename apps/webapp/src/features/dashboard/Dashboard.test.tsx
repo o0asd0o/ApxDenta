@@ -213,16 +213,19 @@ describe('Dashboard', () => {
 
     expect(await screen.findByText('Oral Prophylaxis')).toBeTruthy();
     expect(screen.getByText(/Maria!/)).toBeTruthy();
-    expect(screen.getByText('₱42,000')).toBeTruthy();
-    expect(screen.getByText('₱84,500')).toBeTruthy();
+    expect(screen.getByText('₱42K')).toBeTruthy();
+    expect(screen.getByText('₱84.5K')).toBeTruthy();
     expect(screen.getByText('Composite Resin')).toBeTruthy();
 
+    fireEvent.focus(screen.getByText('₱42K'));
+    expect((await screen.findByRole('tooltip')).textContent).toBe('₱42,000');
+
     fireEvent.click(screen.getByRole('button', { name: 'Income & Expense' }));
-    expect(screen.getByText('₱62,000')).toBeTruthy();
+    expect(screen.getByText('₱62K')).toBeTruthy();
     expect(screen.getByText('Total Income')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cashflow' }));
-    expect(screen.getByText('₱42,000')).toBeTruthy();
+    expect(screen.getByText('₱42K')).toBeTruthy();
 
     const viewAllLink = screen.getByRole('link', { name: 'View all' });
 

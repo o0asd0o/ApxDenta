@@ -1,12 +1,9 @@
 import { ShoppingCart } from 'lucide-react';
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import SummaryBreakdown from '@/components/SummaryBreakdown';
 
-import {
-  formatPurchaseCurrency,
-  formatWholePurchaseCurrency,
-} from '../__helpers';
 import type { PurchaseSummaryData } from '../__types';
 
 type Props = {
@@ -46,18 +43,33 @@ const PurchaseSummaryMetrics: React.FC<Props> = ({
             Total purchases
           </h2>
           <p className="mt-2 text-[28px] leading-9 font-semibold tracking-tight tabular-nums">
-            {loading
-              ? '—'
-              : formatWholePurchaseCurrency(summary?.totalSpend ?? 0)}
+            {loading ? (
+              '—'
+            ) : (
+              <CompactValue
+                value={summary?.totalSpend ?? 0}
+                format="currency"
+              />
+            )}
           </p>
           {!loading && summary && (
             <p className="mt-1 text-xs text-muted-foreground">
               <span className="font-medium text-teal-700">
-                {formatPurchaseCurrency(summary.paidSpend)} paid
+                <CompactValue
+                  value={summary.paidSpend}
+                  format="currency"
+                  fixedDecimals
+                />{' '}
+                paid
               </span>
               {' · '}
               <span className="font-medium text-amber-700">
-                {formatPurchaseCurrency(summary.unpaidSpend)} unpaid
+                <CompactValue
+                  value={summary.unpaidSpend}
+                  format="currency"
+                  fixedDecimals
+                />{' '}
+                unpaid
               </span>
             </p>
           )}
@@ -67,14 +79,14 @@ const PurchaseSummaryMetrics: React.FC<Props> = ({
       <div className="min-w-0 space-y-2.5">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-muted-foreground">
           <strong className="text-[21px] leading-6 font-semibold text-foreground">
-            {loading ? '—' : totalRecords.toLocaleString()}
+            {loading ? '—' : <CompactValue value={totalRecords} />}
           </strong>
           <span>
             record{totalRecords !== 1 && 's'}
             {!loading && (
               <>
                 {' · '}
-                {vendorCount.toLocaleString()} vendor
+                <CompactValue value={vendorCount} /> vendor
                 {vendorCount !== 1 && 's'}
               </>
             )}

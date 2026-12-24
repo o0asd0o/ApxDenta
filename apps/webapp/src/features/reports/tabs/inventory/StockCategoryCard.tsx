@@ -1,7 +1,9 @@
 import { Card, CardContent, CardHeader, Skeleton } from '@repo/ui/components';
 import type React from 'react';
 
-import { formatEnumLabel, formatReportMoney } from '../../__helpers';
+import CompactValue from '@/components/CompactValue';
+
+import { formatEnumLabel } from '../../__helpers';
 import type { InventoryReportData } from '../../__types';
 
 type Props = {
@@ -48,7 +50,11 @@ const StockCategoryCard: React.FC<Props> = ({ data, isLoading }) => {
                     {formatEnumLabel(cat.category)} ({cat.skuCount})
                   </span>
                   <span className="shrink-0 font-semibold text-slate-900 tabular-nums">
-                    {formatReportMoney(cat.totalValue, true)}
+                    <CompactValue
+                      value={cat.totalValue}
+                      format="currency"
+                      fixedDecimals
+                    />
                   </span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">

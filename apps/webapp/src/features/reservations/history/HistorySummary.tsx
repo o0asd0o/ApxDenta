@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import SummaryBreakdown from '@/components/SummaryBreakdown';
 
 import { STATUS_OPTIONS } from '../components/reservationFilterDialogHelpers';
@@ -34,7 +35,7 @@ const HistorySummary: React.FC<Props> = ({ count, summary }) => (
           Total reservations
         </h2>
         <p className="mt-2 text-[28px] leading-9 font-semibold tracking-tight tabular-nums">
-          {count?.toLocaleString() ?? '—'}
+          {count !== undefined ? <CompactValue value={count} /> : '—'}
         </p>
       </div>
     </div>

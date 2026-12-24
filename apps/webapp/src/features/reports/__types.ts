@@ -1,5 +1,6 @@
 import type { AppRouter } from '@repo/domain/server';
 import type { inferRouterOutputs } from '@trpc/server';
+import type React from 'react';
 
 type RouterOutputs = inferRouterOutputs<AppRouter>;
 
@@ -35,8 +36,8 @@ export type ReportMetricItem = {
   id: string;
   label: string;
   scopeLabel?: string;
-  value: string;
-  detail?: string;
+  value: React.ReactNode;
+  detail?: React.ReactNode;
   delta?: number | null;
   deltaInverted?: boolean;
   tone?: 'default' | 'brand' | 'success' | 'warning' | 'danger';

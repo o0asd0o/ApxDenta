@@ -116,6 +116,13 @@ Initial candidates to validate before documenting deeply:
 - Extension points:
 - Avoid:
 
+Use `apps/webapp/src/components/CompactValue.tsx` (backed by
+`apps/webapp/src/lib/compact-number.ts`) for summary KPI, dashboard, and report
+overview figures so values at or above `1,000` render in compact notation
+(`₱159K`, `₱110.5K`, `₱1.4M`, `1.3K`) while hovering or focusing reveals the
+exact full value in a `Tooltip`. Keep transactional rows, bills, receipts,
+form inputs, and PDF/Excel exports exact.
+
 ## Section Disclosures
 
 Use [DisclosureSection](../../../apps/webapp/src/components/DisclosureSection.tsx)

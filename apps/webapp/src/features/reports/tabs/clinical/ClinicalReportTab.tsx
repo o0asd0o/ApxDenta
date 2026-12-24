@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router';
 import type React from 'react';
 import { useEffect, useMemo } from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
 
 import { buildClinicalReportDocument } from '../../__export-builders';
@@ -56,7 +57,7 @@ const ClinicalReportTab: React.FC<Props> = ({
       {
         id: 'total-reservations',
         label: 'Total Reservations',
-        value: (summary?.totalReservations ?? 0).toLocaleString(),
+        value: <CompactValue value={summary?.totalReservations ?? 0} />,
         detail: `${summary?.completedReservations ?? 0} finished, ${summary?.activeReservations ?? 0} scheduled`,
         delta: summary?.reservationsChangePercent ?? null,
         tone: 'brand',

@@ -1,7 +1,8 @@
 import { Card, CardContent, CardHeader, Skeleton } from '@repo/ui/components';
 import type React from 'react';
 
-import { formatReportMoney } from '../../__helpers';
+import CompactValue from '@/components/CompactValue';
+
 import type { InventoryReportData } from '../../__types';
 
 type Props = {
@@ -93,7 +94,11 @@ const ClinicalUsageCard: React.FC<Props> = ({
                         {vendor.orderCount === 1 ? 'order' : 'orders'})
                       </span>
                       <span className="shrink-0 font-semibold text-slate-900 tabular-nums">
-                        {formatReportMoney(vendor.totalSpend, true)}
+                        <CompactValue
+                          value={vendor.totalSpend}
+                          format="currency"
+                          fixedDecimals
+                        />
                       </span>
                     </li>
                   ))}

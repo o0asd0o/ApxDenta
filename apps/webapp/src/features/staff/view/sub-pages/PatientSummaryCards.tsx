@@ -2,6 +2,8 @@ import { Card, CardContent, Skeleton } from '@repo/ui/components';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import React from 'react';
 
+import CompactValue from '@/components/CompactValue';
+
 type Props = {
   isLoading: boolean;
   totalPatients: number;
@@ -25,7 +27,11 @@ const PatientSummaryCards: React.FC<Props> = ({
                 Total Patients
               </p>
               <p className="text-2xl font-semibold mt-1">
-                {isLoading ? <Skeleton className="h-8 w-12" /> : totalPatients}
+                {isLoading ? (
+                  <Skeleton className="h-8 w-12" />
+                ) : (
+                  <CompactValue value={totalPatients} />
+                )}
               </p>
             </div>
             <div className="p-3 rounded-lg">
@@ -42,7 +48,11 @@ const PatientSummaryCards: React.FC<Props> = ({
                 Active Patients
               </p>
               <p className="text-2xl font-semibold mt-1">
-                {isLoading ? <Skeleton className="h-8 w-12" /> : activePatients}
+                {isLoading ? (
+                  <Skeleton className="h-8 w-12" />
+                ) : (
+                  <CompactValue value={activePatients} />
+                )}
               </p>
             </div>
             <div className="p-3 rounded-lg">
@@ -59,7 +69,11 @@ const PatientSummaryCards: React.FC<Props> = ({
                 New Patients
               </p>
               <p className="text-2xl font-semibold mt-1">
-                {isLoading ? <Skeleton className="h-8 w-12" /> : newPatients}
+                {isLoading ? (
+                  <Skeleton className="h-8 w-12" />
+                ) : (
+                  <CompactValue value={newPatients} />
+                )}
               </p>
             </div>
             <div className="p-3 rounded-lg">

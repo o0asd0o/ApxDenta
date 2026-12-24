@@ -1,11 +1,9 @@
 import { Card, CardContent, CardHeader, Skeleton } from '@repo/ui/components';
 import type React from 'react';
 
-import {
-  BILL_TYPE_LABELS,
-  formatReportMoney,
-  lookupText,
-} from '../../__helpers';
+import CompactValue from '@/components/CompactValue';
+
+import { BILL_TYPE_LABELS, lookupText } from '../../__helpers';
 import type { FinancialReportData } from '../../__types';
 
 type Props = {
@@ -54,7 +52,11 @@ const CollectionsBreakdownCard: React.FC<Props> = ({ data, isLoading }) => {
                           {item.method} ({item.count})
                         </span>
                         <span className="shrink-0 font-semibold text-slate-900 tabular-nums">
-                          {formatReportMoney(item.total, true)}
+                          <CompactValue
+                            value={item.total}
+                            format="currency"
+                            fixedDecimals
+                          />
                         </span>
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100">
@@ -91,14 +93,30 @@ const CollectionsBreakdownCard: React.FC<Props> = ({ data, isLoading }) => {
                           {lookupText(BILL_TYPE_LABELS, item.billType)}
                         </span>
                         <span className="shrink-0 whitespace-nowrap font-semibold text-[#047857] tabular-nums">
-                          {formatReportMoney(item.paidAmount, true)} paid
+                          <CompactValue
+                            value={item.paidAmount}
+                            format="currency"
+                            fixedDecimals
+                          />{' '}
+                          paid
                         </span>
                       </div>
                       <p className="mt-0.5 text-[11px] text-slate-600 tabular-nums">
                         {item.paidCount} paid
-                        {item.unpaidCount > 0
-                          ? ` · ${item.unpaidCount} unpaid (${formatReportMoney(item.unpaidAmount, true)})`
-                          : ' · 0 unpaid'}
+                        {item.unpaidCount > 0 ? (
+                          <>
+                            {' · '}
+                            {item.unpaidCount} unpaid (
+                            <CompactValue
+                              value={item.unpaidAmount}
+                              format="currency"
+                              fixedDecimals
+                            />
+                            )
+                          </>
+                        ) : (
+                          ' · 0 unpaid'
+                        )}
                       </p>
                     </div>
                   ))}
