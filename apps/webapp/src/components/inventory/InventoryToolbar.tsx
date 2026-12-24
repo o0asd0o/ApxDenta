@@ -25,16 +25,17 @@ export const InventoryToolbar: React.FC<Props> = ({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <SearchInput
         className="sm:max-w-[280px]"
+        inputClassName="min-h-11 sm:min-h-9"
         value={value}
         onChange={(e) => onSearch(e.target.value)}
         aria-label={placeholder}
         placeholder={placeholder}
       />
-      <div className="flex flex-wrap items-center gap-2 sm:gap-3 [&_button]:text-[13px] [&_a]:h-[38px] [&_a]:text-[13px]">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 [&_button]:min-h-11 sm:[&_button]:min-h-0 [&_button]:text-[13px] [&_a]:min-h-11 sm:[&_a]:min-h-0 sm:[&_a]:h-[38px] [&_a]:text-[13px]">
         <FilterButton
           onClick={onFilter}
           hasFilters={hasFilters}
-          className="rounded-md border-border shadow-none"
+          className="min-w-11 sm:min-w-0 rounded-md border-border shadow-none"
         />
         <div className="mx-1 hidden h-8 border-l sm:block" />
         {children}

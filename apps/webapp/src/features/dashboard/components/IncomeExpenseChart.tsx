@@ -14,6 +14,7 @@ import {
 import {
   formatCompactAxisCurrency,
   formatDashboardCurrency,
+  formatDeltaPercent,
 } from '../__helpers';
 import type { DashboardGranularity, DashboardIncomeExpense } from '../__types';
 import IncomeExpenseTooltip from './IncomeExpenseTooltip';
@@ -29,12 +30,14 @@ type Props = {
   data?: DashboardIncomeExpense;
   granularity?: DashboardGranularity;
   isLoading: boolean;
+  headerAction?: React.ReactNode;
 };
 
 const IncomeExpenseChart: React.FC<Props> = ({
   data,
   granularity,
   isLoading,
+  headerAction,
 }) => {
   const series = data?.series ?? [];
   const totalIncome = data?.totalIncome ?? 0;
@@ -45,10 +48,31 @@ const IncomeExpenseChart: React.FC<Props> = ({
   const isDenseSeries = series.length > 12;
   const granularityLabel = granularity ? GRANULARITY_LABELS[granularity] : null;
 
+  const summaryItems = [
+    {
+      label: 'Total Income',
+      dotClass: 'bg-emerald-500',
+      amount: totalIncome,
+      change: incomeChange,
+      isPositive: incomeChange !== null && incomeChange >= 0,
+    },
+    {
+      label: 'Total Expenses',
+      dotClass: 'bg-amber-500',
+      amount: totalExpense,
+      change: expenseChange,
+      isPositive: expenseChange !== null && expenseChange <= 0,
+    },
+  ];
+
   return (
     <Card className="gap-4 p-4 h-full">
-      <CardHeader className="flex flex-row items-center justify-between pb-2 pl-1 pr-0">
-        <p className="text-sm font-semibold text-gray-900">Income & Expense</p>
+      <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2 pb-2 pl-1 pr-0">
+        {headerAction ?? (
+          <p className="text-sm font-semibold text-gray-900">
+            Income & Expense
+          </p>
+        )}
         {granularityLabel && !isLoading && (
           <span className="text-xs font-medium text-gray-500">
             {granularityLabel}
@@ -56,74 +80,47 @@ const IncomeExpenseChart: React.FC<Props> = ({
         )}
       </CardHeader>
       <CardContent className="space-y-4 px-0 @container">
-        <div className="flex flex-col @[270px]:items-center @[270px]:flex-row items-baseline w-full justify-between gap-4 @[270px]:gap-2 px-2">
-          <div className="flex items-start gap-2 flex-col">
-            <div className="relative flex pl-5">
-              <span className="w-3 h-1 rounded-full bg-emerald-500 absolute left-0 top-1.5" />
-              <span className="text-xs text-gray-500 font-semibold uppercase">
-                Total Income
-              </span>
-            </div>
-            {isLoading ? (
-              <Skeleton className="ml-5 h-5 w-24" />
-            ) : (
-              <div className="flex items-center gap-1.5 pl-5">
-                <span className="text-sm font-semibold text-gray-900 tabular-nums">
-                  {formatDashboardCurrency(totalIncome)}
+        <div className="flex flex-col @[320px]:items-center @[320px]:flex-row items-baseline w-full justify-between gap-3 @[320px]:gap-2 px-1">
+          {summaryItems.map((item) => (
+            <div
+              key={item.label}
+              className="flex items-start gap-1.5 flex-col min-w-0"
+            >
+              <div className="relative flex pl-5">
+                <span
+                  className={`w-3 h-1 rounded-full ${item.dotClass} absolute left-0 top-1.5`}
+                />
+                <span className="text-xs text-gray-500 font-semibold uppercase">
+                  {item.label}
                 </span>
-                {incomeChange !== null && (
-                  <span
-                    className={
-                      incomeChange >= 0
-                        ? 'inline-flex items-center gap-0.5 text-xs font-medium text-emerald-700'
-                        : 'inline-flex items-center gap-0.5 text-xs font-medium text-rose-600'
-                    }
-                  >
-                    {incomeChange >= 0 ? (
-                      <TrendingUp className="size-3" />
-                    ) : (
-                      <TrendingDown className="size-3" />
-                    )}
-                    {Math.abs(incomeChange).toFixed(2)}%
-                  </span>
-                )}
               </div>
-            )}
-          </div>
-
-          <div className="flex items-start gap-2 flex-col">
-            <div className="relative flex pl-5">
-              <span className="w-3 h-1 rounded-full bg-amber-500 absolute left-0 top-1.5" />
-              <span className="text-xs text-gray-500 font-semibold uppercase">
-                Total Expenses
-              </span>
+              {isLoading ? (
+                <Skeleton className="ml-5 h-5 w-24" />
+              ) : (
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 pl-5">
+                  <span className="text-sm font-semibold text-gray-900 tabular-nums">
+                    {formatDashboardCurrency(item.amount)}
+                  </span>
+                  {item.change !== null && (
+                    <span
+                      className={
+                        item.isPositive
+                          ? 'inline-flex items-center gap-0.5 text-xs font-medium text-emerald-700'
+                          : 'inline-flex items-center gap-0.5 text-xs font-medium text-rose-600'
+                      }
+                    >
+                      {item.change >= 0 ? (
+                        <TrendingUp className="size-3" aria-hidden="true" />
+                      ) : (
+                        <TrendingDown className="size-3" aria-hidden="true" />
+                      )}
+                      {formatDeltaPercent(item.change, 2)}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
-            {isLoading ? (
-              <Skeleton className="ml-5 h-5 w-24" />
-            ) : (
-              <div className="flex items-center gap-1.5 pl-5">
-                <span className="text-sm font-semibold text-gray-900 tabular-nums">
-                  {formatDashboardCurrency(totalExpense)}
-                </span>
-                {expenseChange !== null && (
-                  <span
-                    className={
-                      expenseChange <= 0
-                        ? 'inline-flex items-center gap-0.5 text-xs font-medium text-emerald-700'
-                        : 'inline-flex items-center gap-0.5 text-xs font-medium text-rose-600'
-                    }
-                  >
-                    {expenseChange >= 0 ? (
-                      <TrendingUp className="size-3" />
-                    ) : (
-                      <TrendingDown className="size-3" />
-                    )}
-                    {Math.abs(expenseChange).toFixed(2)}%
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
+          ))}
         </div>
 
         <div className="h-[220px]">

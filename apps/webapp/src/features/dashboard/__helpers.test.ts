@@ -4,6 +4,7 @@ import {
   dashboardDatePresets,
   formatCompactAxisCurrency,
   formatDashboardCurrency,
+  formatDeltaPercent,
   formatRangeLabel,
   getDefaultDashboardRange,
   getFirstName,
@@ -59,6 +60,9 @@ describe('Dashboard helpers', () => {
     expect(formatCompactAxisCurrency(0)).toBe('₱0');
     expect(formatCompactAxisCurrency(2500)).toBe('₱2.5K');
     expect(formatCompactAxisCurrency(-1_500_000)).toBe('-₱1.5M');
+    expect(formatDeltaPercent(24.5, 1)).toBe('24.5%');
+    expect(formatDeltaPercent(5612.25, 2)).toBe('>999%');
+    expect(formatDeltaPercent(-1280, 1)).toBe('>999%');
   });
 
   it('formats readable date range labels and clamps stripe counts', () => {

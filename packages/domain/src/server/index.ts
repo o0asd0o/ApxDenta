@@ -13,6 +13,7 @@ import patients from './routes/patient';
 import paymentMethods from './routes/payment-methods';
 import peripherals from './routes/peripherals';
 import purchases from './routes/purchases';
+import reports from './routes/reports';
 import reservations from './routes/reservations';
 import staffs from './routes/staff';
 import stocks from './routes/stocks';
@@ -33,6 +34,7 @@ const routes = {
   paymentMethods,
   peripherals,
   purchases,
+  reports,
   reservations,
   staffs,
   stocks,

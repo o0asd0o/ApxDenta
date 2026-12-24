@@ -4,7 +4,6 @@ import {
   CircleUserRound,
   CreditCard,
   FileChartColumnIncreasing,
-  Headset,
   LayoutDashboard,
   PillBottle,
   ReceiptText,
@@ -98,12 +97,7 @@ export const MENU_LIST: MenuItem[] = [
 export const EXTRA_MENUS: MenuItem[] = [
   {
     title: 'Report',
-    path: '',
+    path: '/reports',
     icon: FileChartColumnIncreasing,
-  },
-  {
-    title: 'Customer Support',
-    path: '',
-    icon: Headset,
   },
 ];

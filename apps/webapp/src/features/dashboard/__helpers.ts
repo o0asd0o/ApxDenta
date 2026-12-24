@@ -143,17 +143,27 @@ export const toStripeCount = (percent: number) => {
   return Math.min(20, Math.max(0, Math.round(percent / 5)));
 };
 
+export const formatDeltaPercent = (value: number, decimals = 1) => {
+  const abs = Math.abs(value);
+
+  if (!Number.isFinite(abs)) return '0%';
+
+  if (abs > 999) return '>999%';
+
+  return `${abs.toFixed(decimals)}%`;
+};
+
 export const EXPENSE_CATEGORY_META: Record<
   DashboardExpenseCategory,
   { label: string; color: string }
 > = {
-  RENT: { label: 'Rent & Lease', color: '#2563eb' },
+  RENT: { label: 'Rent & Lease', color: '#0ea5e9' },
   SUPPLIES: { label: 'Dental Supplies', color: '#10b981' },
-  STOCK_ORDERS: { label: 'Stock Orders', color: '#0d9488' },
+  STOCK_ORDERS: { label: 'Stock Orders', color: '#4258eb' },
   EQUIPMENT: { label: 'Equipment', color: '#f59e0b' },
   LAB_FEES: { label: 'Lab Fees', color: '#ef4444' },
   UTILITIES: { label: 'Utilities', color: '#8b5cf6' },
-  MAINTENANCE: { label: 'Maintenance', color: '#0ea5e9' },
+  MAINTENANCE: { label: 'Maintenance', color: '#06b6d4' },
   SOFTWARE: { label: 'Software', color: '#6366f1' },
   OFFICE: { label: 'Office Supplies', color: '#ec4899' },
   MARKETING: { label: 'Marketing', color: '#f97316' },

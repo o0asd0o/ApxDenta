@@ -12,9 +12,9 @@ type Props = {
 };
 
 const STOCK_STATUS_TEXT_CLASS: Record<StockStatus, string> = {
-  IN_STOCK: 'text-teal-600',
-  LOW_STOCK: 'text-amber-600',
-  OUT_OF_STOCK: 'text-[#d45256]',
+  IN_STOCK: 'text-teal-700',
+  LOW_STOCK: 'text-amber-700',
+  OUT_OF_STOCK: 'text-[#be123c]',
 };
 
 const STOCK_STATUS_DOT_CLASS: Record<StockStatus, string> = {

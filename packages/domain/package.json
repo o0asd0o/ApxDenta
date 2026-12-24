@@ -48,6 +48,10 @@
       "types": "./dist/src/stock-order/index.d.ts",
       "default": "./src/stock-order/index.ts"
     },
+    "./reports": {
+      "types": "./dist/src/reports/index.d.ts",
+      "default": "./src/reports/index.ts"
+    },
     "./client": {
       "types": "./dist/src/api-client.d.ts",
       "default": "./src/api-client.ts"

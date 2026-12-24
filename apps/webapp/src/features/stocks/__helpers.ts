@@ -55,16 +55,16 @@ const buildCountMap = (): StockStatusCounts => ({
   OUT_OF_STOCK: 0,
 });
 
-const COMPACT_CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
+const COMPACT_CURRENCY_FORMATTER = new Intl.NumberFormat('en-PH', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'PHP',
   notation: 'compact',
   maximumFractionDigits: 1,
 });
 
-const WHOLE_CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
+const WHOLE_CURRENCY_FORMATTER = new Intl.NumberFormat('en-PH', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'PHP',
   minimumFractionDigits: 0,
   maximumFractionDigits: 0,
 });

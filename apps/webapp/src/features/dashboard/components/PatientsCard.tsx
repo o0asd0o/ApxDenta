@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, Skeleton } from '@repo/ui/components';
+import { Link } from '@tanstack/react-router';
 import React from 'react';
 
-import { toStripeCount } from '../__helpers';
 import type { DashboardPatients } from '../__types';
 
 type Props = {
@@ -9,90 +9,86 @@ type Props = {
   isLoading: boolean;
 };
 
-const STRIPE_SLOTS = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
-] as const;
-
 const PatientsCard: React.FC<Props> = ({ data, isLoading }) => {
   const newPatients = data?.newPatients ?? 0;
   const newPatientsPercent = data?.newPatientsPercent ?? 0;
   const returningPatients = data?.returningPatients ?? 0;
   const returningPatientsPercent = data?.returningPatientsPercent ?? 0;
 
-  const newPatientsStripes = toStripeCount(newPatientsPercent);
-  const returningPatientsStripes = toStripeCount(returningPatientsPercent);
-
   return (
-    <Card className="gap-2 p-4">
-      <CardHeader className="flex flex-row items-center justify-between pb-2 pl-1 pr-0">
+    <Card className="gap-3 p-4">
+      <CardHeader className="flex flex-row items-center justify-between pb-1 pl-1 pr-0">
         <p className="text-sm font-semibold text-gray-900">Patients</p>
+        <Link
+          to="/reports"
+          search={{ tab: 'patients' }}
+          className="inline-flex min-h-11 sm:min-h-0 items-center text-xs font-medium text-primary hover:underline"
+        >
+          Recall report
+        </Link>
       </CardHeader>
-      <CardContent className="px-0">
+      <CardContent className="px-0 space-y-3">
         {isLoading ? (
-          <div className="flex">
-            <div className="flex-1 pr-4 border-r border-gray-200 space-y-2">
-              <Skeleton className="h-8 w-14" />
-              <Skeleton className="h-3.5 w-20" />
-              <Skeleton className="h-3 w-full" />
+          <div className="space-y-3">
+            <div className="flex">
+              <div className="flex-1 pr-4 border-r border-gray-200 space-y-2">
+                <Skeleton className="h-8 w-14" />
+                <Skeleton className="h-3.5 w-20" />
+              </div>
+              <div className="flex-1 pl-4 space-y-2">
+                <Skeleton className="h-8 w-14" />
+                <Skeleton className="h-3.5 w-24" />
+              </div>
             </div>
-            <div className="flex-1 pl-4 space-y-2">
-              <Skeleton className="h-8 w-14" />
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-3 w-full" />
-            </div>
+            <Skeleton className="h-2.5 w-full rounded-full" />
           </div>
         ) : (
-          <div className="flex">
-            <div className="flex-1 pr-4 border-r border-gray-200">
-              <p className="text-2xl font-semibold text-gray-900 tabular-nums">
-                {newPatients.toLocaleString()}
-              </p>
-              <div className="mt-2 space-y-1">
-                <p className="text-xs text-gray-500 tabular-nums">
-                  {newPatientsPercent.toFixed(2)}%
+          <>
+            <div className="flex">
+              <div className="flex-1 pr-4 border-r border-gray-200">
+                <p className="text-2xl font-semibold text-gray-900 tabular-nums">
+                  {newPatients.toLocaleString()}
                 </p>
-                <p className="text-xs text-gray-500 font-medium">
-                  New patients
-                </p>
-              </div>
-              <div className="flex gap-0.5 mt-3">
-                {STRIPE_SLOTS.map((slot) => (
-                  <div
-                    key={`new-${slot}`}
-                    className={`w-1 h-3 rounded-[2px] ${
-                      slot <= newPatientsStripes ? 'bg-blue-500' : 'bg-gray-200'
-                    }`}
+                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-gray-600">
+                  <span
+                    className="size-2 rounded-full bg-primary shrink-0"
+                    aria-hidden="true"
                   />
-                ))}
+                  <span className="whitespace-nowrap">New patients</span>
+                  <span className="tabular-nums font-medium text-gray-900">
+                    ({newPatientsPercent.toFixed(1)}%)
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex-1 pl-4">
+                <p className="text-2xl font-semibold text-gray-900 tabular-nums">
+                  {returningPatients.toLocaleString()}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-gray-600">
+                  <span
+                    className="size-2 rounded-full bg-teal-500 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="whitespace-nowrap">Returning</span>
+                  <span className="tabular-nums font-medium text-gray-900">
+                    ({returningPatientsPercent.toFixed(1)}%)
+                  </span>
+                </div>
               </div>
             </div>
 
-            <div className="flex-1 pl-4">
-              <p className="text-2xl font-semibold text-gray-900 tabular-nums">
-                {returningPatients.toLocaleString()}
-              </p>
-              <div className="mt-2 space-y-1">
-                <p className="text-xs text-gray-500 tabular-nums">
-                  {returningPatientsPercent.toFixed(2)}%
-                </p>
-                <p className="text-xs text-gray-500 font-medium">
-                  Returning patients
-                </p>
-              </div>
-              <div className="flex gap-0.5 mt-3">
-                {STRIPE_SLOTS.map((slot) => (
-                  <div
-                    key={`returning-${slot}`}
-                    className={`w-1 h-3 rounded-[2px] ${
-                      slot <= returningPatientsStripes
-                        ? 'bg-blue-500'
-                        : 'bg-gray-200'
-                    }`}
-                  />
-                ))}
-              </div>
+            <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
+              <div
+                className="bg-primary transition-all duration-300"
+                style={{ width: `${newPatientsPercent}%` }}
+              />
+              <div
+                className="bg-teal-500 transition-all duration-300"
+                style={{ width: `${returningPatientsPercent}%` }}
+              />
             </div>
-          </div>
+          </>
         )}
       </CardContent>
     </Card>

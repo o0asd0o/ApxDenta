@@ -35,9 +35,9 @@ type StockOrderSummary = {
   subtotal: number;
 };
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
+const CURRENCY_FORMATTER = new Intl.NumberFormat('en-PH', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'PHP',
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });

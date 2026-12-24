@@ -30,20 +30,17 @@ const PopularTreatmentsCard: React.FC<Props> = ({ data, isLoading }) => {
             No treatments booked in this date range.
           </p>
         ) : (
-          <div className="space-y-3">
+          <div className="divide-y divide-gray-100">
             {treatments.map((treatment) => (
               <Link
                 key={treatment.id}
                 to="/treatments/$treatmentId"
                 params={{ treatmentId: treatment.id }}
-                className="flex items-center justify-between gap-3 rounded-md py-0.5 hover:bg-gray-50 transition-colors"
+                className="flex min-h-11 sm:min-h-0 items-center justify-between gap-3 rounded-md px-1 py-2 sm:py-2 hover:bg-gray-50 transition-colors"
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="h-4 w-[3px] rounded-full bg-blue-500 shrink-0" />
-                  <span className="text-sm text-gray-800 truncate">
-                    {treatment.name}
-                  </span>
-                </div>
+                <span className="min-w-0 text-sm text-gray-800 truncate">
+                  {treatment.name}
+                </span>
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="text-xs text-gray-500 tabular-nums">
                     {treatment.bookingsCount}{' '}
@@ -51,7 +48,10 @@ const PopularTreatmentsCard: React.FC<Props> = ({ data, isLoading }) => {
                   </span>
                   {treatment.averageRating !== null && (
                     <div className="flex items-center gap-1">
-                      <Star className="size-3.5 fill-yellow-400 text-yellow-400" />
+                      <Star
+                        className="size-3.5 fill-yellow-400 text-yellow-400"
+                        aria-hidden="true"
+                      />
                       <span className="text-sm font-medium text-gray-900 tabular-nums">
                         {treatment.averageRating.toFixed(1)}
                       </span>

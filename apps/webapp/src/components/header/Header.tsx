@@ -36,6 +36,7 @@ const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
   '/accounts': 'Accounts',
   '/bills/$billId': 'Bill Details',
   '/dashboard': 'Dashboard',
+  '/reports': 'Reports',
   '/peripherals/inventory/new': 'Create Peripheral',
   '/peripherals/peripheral-sets/new': 'Create Peripheral Set',
   '/peripherals/inventory/$peripheralId/edit': 'Edit Peripheral',

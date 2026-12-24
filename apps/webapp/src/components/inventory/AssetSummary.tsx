@@ -1,4 +1,4 @@
-import { Armchair, CircleDollarSign } from 'lucide-react';
+import { Armchair, Banknote } from 'lucide-react';
 import type React from 'react';
 
 import SummaryBreakdown, {
@@ -23,7 +23,7 @@ export const AssetSummary: React.FC<Props> = ({
   error,
 }: Props) => {
   const sets = kind === 'sets';
-  const Icon = sets ? Armchair : CircleDollarSign;
+  const Icon = sets ? Armchair : Banknote;
   const noun = sets ? 'set' : 'product';
 
   if (error)
