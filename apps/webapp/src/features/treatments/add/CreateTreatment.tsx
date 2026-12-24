@@ -29,8 +29,24 @@ const GET_TREATMENT_FORM_STACKS = (form: UseFormReturn<TreatmentFormType>) => [
   },
 ];
 
-const CreateTreatment: React.FC = () => {
-  const [drawerOpen, setDrawerOpen] = React.useState(false);
+type Props = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+};
+
+const CreateTreatment: React.FC<Props> = ({
+  open,
+  onOpenChange,
+  hideTrigger = false,
+}) => {
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const drawerOpen = open ?? internalOpen;
+
+  const setDrawerOpen = (nextOpen: boolean) => {
+    if (open === undefined) setInternalOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
 
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -82,9 +98,11 @@ const CreateTreatment: React.FC = () => {
           open={drawerOpen}
           setOpen={setDrawerOpen}
           className="ml-auto"
-          actionText="Add Treatment"
+          actionText={hideTrigger ? undefined : 'Add Treatment'}
           disabledTooltip={
-            !activeOrg ? 'You need to setup an organization first' : undefined
+            hideTrigger || activeOrg
+              ? undefined
+              : 'You need to setup an organization first'
           }
           mobileIcon={<PlusIcon className="size-5" />}
           onSubmit={(event, currentIndex) => {

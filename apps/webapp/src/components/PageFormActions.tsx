@@ -66,7 +66,7 @@ export const PageFormActions: React.FC<Props> = ({
         ref={actions}
         className={cn(
           className,
-          'sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 self-center justify-self-end md:top-4 md:bottom-auto',
+          'sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-3 self-center justify-self-end md:top-[calc(var(--app-header-visible-height,0px)+1rem)] md:bottom-auto md:transition-[top] md:duration-200 motion-reduce:transition-none',
         )}
       >
         <Button

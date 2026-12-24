@@ -11,7 +11,7 @@ export const SideTrigger: React.FC = () => {
   return (
     <SidebarTrigger
       className={cn(
-        'absolute right-[-14px] top-[23px] rounded-full border border-border bg-white ',
+        'absolute right-[-14px] top-[23px] rounded-full border border-border bg-background',
         closed && 'rotate-180',
       )}
     />

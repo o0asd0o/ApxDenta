@@ -9,13 +9,14 @@ export const HeaderSidebarTrigger: React.FC = () => {
 
   return (
     <Button
+      type="button"
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      className={cn('size-11 p-0 ml-auto flex md:hidden')}
+      className={cn('size-11 p-0 flex md:hidden')}
       onClick={toggleSidebar}
     >
-      <MenuIcon />
+      <MenuIcon aria-hidden="true" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );
