@@ -1,4 +1,5 @@
 import { Button } from '@repo/ui/components';
+import { focusWithinInput, hasErrorInput } from '@repo/ui/lib/utils';
 import { Minus, Plus } from 'lucide-react';
 import type React from 'react';
 
@@ -80,9 +81,9 @@ const NumberButtonInput: React.FC<Props> = ({
   return (
     <div
       className={cn(
-        'flex w-full min-w-28 items-center justify-between gap-2 rounded-md bg-accent p-1 transition-shadow',
-        'has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-primary-500/50',
-        invalid && 'ring-2 ring-red-500/50',
+        'flex w-full min-w-28 items-center justify-between gap-2 rounded-md border border-transparent bg-accent p-1 transition',
+        focusWithinInput,
+        invalid && hasErrorInput,
         disabled && 'opacity-60',
         className,
       )}

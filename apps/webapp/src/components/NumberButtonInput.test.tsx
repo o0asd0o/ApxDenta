@@ -109,8 +109,14 @@ describe('NumberButtonInput', () => {
     );
 
     const input = screen.getByLabelText('Order quantity *') as HTMLInputElement;
+    const container = input.parentElement?.parentElement;
+
     expect(input.value).toBe('4');
     expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(container?.className).toContain('focus-within:border-primary-500');
+    expect(container?.className).toContain('focus-within:ring-primary-200');
+    expect(container?.className).toContain('border-red-500');
+    expect(container?.className).toContain('ring-red-200');
     expect(screen.getByText('pcs')).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'Decrease Composite' }),
