@@ -9,10 +9,10 @@ import {
 import type React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
+import NumberButtonInput from '@/components/NumberButtonInput';
 import { SelectField } from '@/components/SelectField';
 
 import { STOCK_CATEGORY_OPTIONS, formatStockCurrency } from '../../__helpers';
-import { StockQuantityStepper } from '../../components/StockQuantityStepper';
 import type { ManualProductFormValues } from './AddManualProductSheetSchema';
 
 type Props = {
@@ -111,14 +111,15 @@ const ManualProductFields: React.FC<Props> = ({ form, unit, lineTotal }) => {
           render={({ field }) => (
             <FormItem className="flex flex-col space-y-2">
               <FormLabel>Order quantity *</FormLabel>
-              <div>
-                <StockQuantityStepper
+              <FormControl>
+                <NumberButtonInput
                   min={1}
                   value={field.value}
                   onChange={field.onChange}
+                  onBlur={field.onBlur}
                   unitLabel={unit.trim() || undefined}
                 />
-              </div>
+              </FormControl>
               <FormMessage />
             </FormItem>
           )}

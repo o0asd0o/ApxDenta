@@ -58,8 +58,11 @@ const TreatmentComponentRow: React.FC<Props> = ({
                 <FormItem className="flex flex-col w-full">
                   <FormControl>
                     <NumberButtonInput
+                      min={1}
                       value={field.value}
                       onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      aria-label="Component quantity"
                     />
                   </FormControl>
                   <FormMessage />

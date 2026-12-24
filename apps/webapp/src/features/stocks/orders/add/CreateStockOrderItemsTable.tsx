@@ -12,8 +12,8 @@ import { Trash2 } from 'lucide-react';
 import type React from 'react';
 
 import { AssetThumbnail } from '@/components/inventory/AssetThumbnail';
+import NumberButtonInput from '@/components/NumberButtonInput';
 
-import { StockQuantityStepper } from '../../components/StockQuantityStepper';
 import type { OrderLine } from './order-line';
 
 type Props = {
@@ -58,10 +58,14 @@ const CreateStockOrderItemsTable: React.FC<Props> = ({
             </TableCell>
             <TableCell>{item.sku}</TableCell>
             <TableCell>
-              <StockQuantityStepper
+              <NumberButtonInput
                 min={1}
                 value={item.quantity}
                 onChange={(quantity) => onChange(item.id, { quantity })}
+                aria-label={`Quantity for ${item.stockName}`}
+                decrementLabel={`Decrease quantity for ${item.stockName}`}
+                incrementLabel={`Increase quantity for ${item.stockName}`}
+                className="w-28"
               />
             </TableCell>
             <TableCell>

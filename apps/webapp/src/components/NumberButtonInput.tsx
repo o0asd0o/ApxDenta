@@ -1,62 +1,142 @@
 import { Button } from '@repo/ui/components';
 import { Minus, Plus } from 'lucide-react';
-import React from 'react';
+import type React from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { useNumberButtonInput } from './useNumberButtonInput';
+
 type Props = {
   value?: number;
-  onChange?: (value: number) => void;
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  unitLabel?: string;
+  id?: string;
+  name?: string;
+  disabled?: boolean;
+  hasError?: boolean;
   className?: string;
+  inputClassName?: string;
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: React.AriaAttributes['aria-invalid'];
+  decrementLabel?: string;
+  incrementLabel?: string;
+  onChange?: (value: number) => void;
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
+  ref?: React.Ref<HTMLInputElement>;
 };
 
-const NumberButtonInput: React.FC<Props> = ({ value, onChange, className }) => {
-  const [quantity, setQuantity] = React.useState(value || 0);
+const NumberButtonInput: React.FC<Props> = ({
+  value,
+  defaultValue,
+  min = 0,
+  max = 99_999,
+  step = 1,
+  unitLabel,
+  id,
+  name,
+  disabled = false,
+  hasError,
+  className,
+  inputClassName,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  decrementLabel = 'Decrease quantity',
+  incrementLabel = 'Increase quantity',
+  onChange,
+  onBlur,
+  ref,
+}) => {
+  const {
+    resolvedValue,
+    displayValue,
+    decrement,
+    increment,
+    handleInputChange,
+    handleBlur,
+    handleKeyDown,
+  } = useNumberButtonInput({
+    value,
+    defaultValue,
+    min,
+    max,
+    step,
+    disabled,
+    onChange,
+    onBlur,
+  });
 
-  const handleQuantity = (quantity: number) => {
-    if (onChange) {
-      onChange(quantity ?? 0);
-    }
+  const invalid = hasError ?? (ariaInvalid === true || ariaInvalid === 'true');
 
-    setQuantity(quantity);
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value === '' ? 0 : Number(e.target.value);
-
-    if (!Number.isNaN(value) && value >= 0) {
-      handleQuantity(value);
-    }
-  };
+  const resolvedAriaLabel =
+    ariaLabel ?? (id || ariaLabelledBy ? undefined : 'Quantity');
 
   return (
-    <div className="flex gap-5 bg-accent p-1 items-center rounded-md justify-between w-full">
+    <div
+      className={cn(
+        'flex w-full min-w-28 items-center justify-between gap-2 rounded-md bg-accent p-1 transition-shadow',
+        'has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-primary-500/50',
+        invalid && 'ring-2 ring-red-500/50',
+        disabled && 'opacity-60',
+        className,
+      )}
+    >
       <Button
         type="button"
-        onClick={() => handleQuantity(Math.max(0, (quantity ?? 0) - 1))}
         variant="secondary"
-        className="size-7 p-0 border-none text-gray-500 shadow-sm transition-all duration-50 ease-out active:scale-95 active:bg-gray-50"
+        aria-label={decrementLabel}
+        disabled={disabled || resolvedValue <= min}
+        onClick={decrement}
+        className="size-7 shrink-0 border-none p-0 text-gray-500 shadow-sm transition-all duration-150 ease-out active:scale-95 active:bg-gray-50 disabled:bg-white/60 disabled:text-gray-300 dark:text-gray-400 dark:disabled:bg-gray-950/60 dark:disabled:text-gray-600"
       >
-        <Minus className="w-4 h-4" />
+        <Minus className="size-4" aria-hidden="true" />
       </Button>
-      <input
-        type="text"
-        inputMode="numeric"
-        value={quantity}
-        max={99999}
-        onChange={handleInputChange}
-        className={cn(
-          'max-w-10 text-center font-medium text-sm bg-transparent border-none outline-none focus:ring-0 p-0',
-          className,
+      <div className="flex min-w-0 flex-1 items-center justify-center gap-1">
+        <input
+          ref={ref}
+          id={id}
+          name={name}
+          type="text"
+          role="spinbutton"
+          inputMode="numeric"
+          aria-label={resolvedAriaLabel}
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={resolvedValue}
+          value={displayValue}
+          disabled={disabled}
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+          onKeyDown={handleKeyDown}
+          className={cn(
+            'w-full min-w-8 max-w-14 border-0 bg-transparent p-0 text-center text-sm font-medium tabular-nums text-foreground shadow-none outline-none focus:ring-0 disabled:cursor-not-allowed',
+            inputClassName,
+          )}
+        />
+        {unitLabel && (
+          <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            {unitLabel}
+          </span>
         )}
-      />
+      </div>
       <Button
         type="button"
-        onClick={() => handleQuantity((quantity ?? 0) + 1)}
         variant="secondary"
-        className="size-7 p-0 border-none text-primary shadow-sm transition-all duration-50 ease-out active:scale-95 active:bg-gray-50"
+        aria-label={incrementLabel}
+        disabled={disabled || resolvedValue >= max}
+        onClick={increment}
+        className="size-7 shrink-0 border-none p-0 text-primary shadow-sm transition-all duration-150 ease-out active:scale-95 active:bg-gray-50 disabled:bg-white/60 disabled:text-primary/40 dark:disabled:bg-gray-950/60"
       >
-        <Plus className="w-4 h-4" />
+        <Plus className="size-4" aria-hidden="true" />
       </Button>
     </div>
   );
