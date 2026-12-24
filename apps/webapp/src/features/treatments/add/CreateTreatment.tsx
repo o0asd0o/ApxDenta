@@ -7,7 +7,6 @@ import React from 'react';
 import { type UseFormReturn, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import TreatmentSeeder from '@/components/@seeders/TreatmentSeeder';
 import { StackDialogDrawer } from '@/components/dialog/stacked/StackDialogDrawer';
 import StackProvider from '@/components/dialog/stacked/StackProvider';
 import { useActiveOrganization } from '@/lib/auth-client';
@@ -21,12 +20,7 @@ const GET_TREATMENT_FORM_STACKS = (form: UseFormReturn<TreatmentFormType>) => [
   {
     id: 'treatment-form-1',
     component: <TreatmentBaseForm form={form} />,
-    title: (
-      <span className="flex items-center">
-        <span>Add Treatment</span>
-        <TreatmentSeeder />
-      </span>
-    ),
+    title: 'Add Treatment',
   },
   {
     id: 'treatment-form-2',

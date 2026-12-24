@@ -17,8 +17,7 @@ single bookable facility and is the conflict boundary for reservations.
   with `_TreatmentPeripheralSets` join table to `Treatment`; inventory
   assignment is owned by `PeripheralUnit.peripheralSetId`, not a
   product-level `Peripheral` foreign key
-- `packages/domain/src/db/seeder-fixtures/peripheral-sets.ts` — sample
-  chair/suite records, each carrying a bundle of `Peripherals` to seed
+- `packages/domain/src/db/seeder-fixtures/peripheral-sets.ts` and `packages/domain/src/db/seeder-fixtures/stocks.ts` — backend seeder fixtures for `PeripheralSet` facilities, `Peripheral` products, `PeripheralUnit` instances (assigned, spare, and draft), `Stock` items, and `StockOrder` records seeded via `bun run db:seed`
 - `apps/webapp/src/features/reservations/**` — peripheral set is selected
   inside the Treatment & Dentist step of the reservation add flow and is
   used as the conflict boundary there

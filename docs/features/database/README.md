@@ -10,6 +10,8 @@ Prisma schema, migrations, database client exports, and seed fixtures under `pac
 - `packages/domain/src/db/client.ts`
 - `packages/domain/src/db/prisma/schema.prisma`
 - `packages/domain/src/db/prisma/migrations/**`
+- `packages/domain/src/db/seed.ts`
+- `packages/domain/src/db/seed/**`
 - `packages/domain/src/db/seeder-fixtures/**`
 
 ## Production Migrations
@@ -17,6 +19,13 @@ Prisma schema, migrations, database client exports, and seed fixtures under `pac
 - Prisma schema and migration history are owned by `@repo/domain` (`packages/domain/src/db/prisma/schema.prisma`) and read `SERVER_POSTGRES_URL` from the process environment.
 - Use `bun run db:migrate:deploy` (which runs `prisma migrate deploy` in `packages/domain` without `.env.local`) for CI/Coolify deployments — never `prisma migrate dev`.
 - Use `bun run build:server:deploy` to run `prisma migrate deploy` as a pre-build step before building `@repo/server...` (requires `SERVER_POSTGRES_URL` to be available and reachable at build time), or `bun run start:server:deploy` to run migrations right before starting `@repo/server`.
+
+## Development Seeding
+
+- In-app button seeders (`apps/webapp/src/components/@seeders`) and the `seeder` tRPC router have been removed; seeding lives exclusively in `@repo/domain` under `packages/domain/src/db/seed.ts`, `packages/domain/src/db/seed/**`, and `packages/domain/src/db/seeder-fixtures/**`.
+- Run `bun run db:seed` from the repo root, `apps/server`, or `packages/domain` (or `bun run --cwd packages/domain prisma:seed` / `prisma db seed`).
+- `ensureDefaultDemoAccount` persists the default `demo@gmail.com` / `demopassword123!` user, verified credential account, and owner `Organization` membership across runs.
+- Each run refreshes the demo `Organization`'s mock data in place inside a single transaction and anchors all time-bound records (PH holidays, `Staff` tenure/certifications, `Peripheral` purchases, `StockOrder`, `Purchase`, `Reservation`, `MedicalCheckup`, `Bill`, `BillHistory`, and `AssetTransfer`) to the run's `startedAt` timestamp.
 
 ## Reservation Conflict Boundary
 
