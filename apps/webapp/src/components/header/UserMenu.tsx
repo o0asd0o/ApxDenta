@@ -22,10 +22,22 @@ import {
 import type React from 'react';
 
 import { signOut, useSession } from '@/lib/auth-client';
+import { cn } from '@/lib/utils';
 
-export const UserMenu: React.FC = () => {
+type Props = {
+  compact?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
+
+export const UserMenu: React.FC<Props> = ({
+  compact = false,
+  onOpenChange,
+}) => {
   const { data: session, refetch } = useSession();
   const navigate = useNavigate();
+
+  const nameParts = session?.user.name?.split(' ') ?? [];
+  const initials = `${nameParts[0]?.at(0) ?? ''}${nameParts[1]?.at(0) ?? ''}`;
 
   const handleSignOut = async () => {
     await signOut({
@@ -39,31 +51,44 @@ export const UserMenu: React.FC = () => {
   };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <SidebarMenuButton
-          size="lg"
-          className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground w-fit!"
+          size={compact ? 'default' : 'lg'}
+          className={cn(
+            'data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground w-fit! transition-[height,padding] duration-200 ease-[cubic-bezier(.86,.33,.58,1)] motion-reduce:transition-none',
+            compact && 'h-9! px-2',
+          )}
         >
-          <Avatar className="h-8 w-8 rounded-lg grayscale">
+          <Avatar
+            className={cn(
+              'rounded-lg grayscale transition-[width,height] duration-200 ease-[cubic-bezier(.86,.33,.58,1)] motion-reduce:transition-none',
+              compact ? 'size-7' : 'size-8',
+            )}
+          >
             <AvatarImage
               src={session?.user.image as string}
               alt={session?.user.name}
             />
-            <AvatarFallback className="rounded-lg">
-              {session?.user.name.split(' ')[0].at(0)}
-              {session?.user.name.split(' ')[1].at(0)}
-            </AvatarFallback>
+            <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
           </Avatar>
           <div className="grid flex-1 text-left text-sm leading-tight">
             <span className="truncate font-medium">
               {session?.user.name as string}
             </span>
-            <span className="truncate text-xs text-gray-400">
+            <span
+              className={cn(
+                'truncate text-xs text-muted-foreground',
+                compact && 'hidden',
+              )}
+            >
               {session?.user.email || 'N/A'}
             </span>
           </div>
-          <ChevronDown className="ml-auto size-4! text-gray-400" />
+          <ChevronDown
+            aria-hidden="true"
+            className="ml-auto size-4! text-muted-foreground"
+          />
         </SidebarMenuButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -79,16 +104,13 @@ export const UserMenu: React.FC = () => {
                 src={session?.user.image as string}
                 alt={session?.user.name}
               />
-              <AvatarFallback className="rounded-lg">
-                {session?.user.name.split(' ')[0].at(0)}
-                {session?.user.name.split(' ')[1].at(0)}
-              </AvatarFallback>
+              <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
               <span className="truncate font-medium">
                 {session?.user.name || 'Unknown'}
               </span>
-              <span className="truncate text-xs text-gray-foreground">
+              <span className="truncate text-xs text-muted-foreground">
                 {session?.user.email || 'N/A'}
               </span>
             </div>

@@ -69,7 +69,32 @@ grids. Give the action group and its visibility anchor the same grid slot.
 Place that slot below the fields on mobile and in the title row on desktop.
 The shared component keeps one pair of controls for keyboard navigation,
 native submission, and loading states. Both placements use the same button
-variants and corner radii.
+variants and corner radii. On desktop, sticky `top` tracks
+`--app-header-visible-height` so action buttons glide below the compact fixed
+header on scroll-up and return to `1rem` when the header hides on scroll-down.
+
+`apps/webapp/src/components/header/Header.tsx` renders a fixed top header
+(`z-30`, below desktop `Sidebar` at `z-40` so `SideTrigger` stays unclipped)
+paired with a constant-height in-flow spacer (`h-15 md:h-18`) to prevent layout
+shift. `useHeaderScrollState` (`apps/webapp/src/components/header/use-header-scroll-state.ts`)
+drives three discrete states (`top`, `compact`, `hidden`), mirrors the active
+state to `document.documentElement.dataset.headerState` (updating
+`--app-header-visible-height` in `apps/webapp/src/styles.css`), clamps top and
+bottom elastic overscroll, and locks visibility while focus, `UserMenu`,
+`GlobalAddMenu`, or `GlobalSearchDialog` is active.
+
+Global Search (`GlobalSearchDialog.tsx` + `use-global-search.ts`) uses an
+input-styled `<button>` trigger on desktop (`⌘K` / `Ctrl K`) and a `44px`
+search icon button on mobile to open a `cmdk` command modal (`shouldFilter={false}`),
+combining instant role-scoped navigation/quick-add filtering with debounced live
+tRPC search across patients, doctors/staff, treatments, stocks, and peripherals.
+Global Add (`GlobalAddMenu.tsx` + `GlobalAddSheetHost.tsx` + `global-actions.ts`)
+renders on both desktop and mobile headers as a spring-animated dropdown grouped
+into Clinic, Finance, and Physical Asset; drawer-based flows (`CreatePatient`,
+`CreateStaff`, `CreateTreatment`, `SaveAccount`, `SaveExpenseSheet`,
+`SavePurchaseSheet`, `SaveVendorSheet`, `SaveBankAccount`) open directly over the
+current page via controlled sheet props, while full-page create flows navigate to
+their dedicated routes.
 
 Use `apps/webapp/src/components/dialog/DialogDrawer.tsx` as the single shell for
 offset form and detail sheets (floating `rounded-3xl` container on both mobile

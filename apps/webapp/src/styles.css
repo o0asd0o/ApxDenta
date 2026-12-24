@@ -60,6 +60,29 @@
 
 :root {
   --font-manrope: 'fontManrope', 'fontManrope Fallback';
+  --app-header-visible-height: 3.75rem;
+}
+
+:root[data-header-state='compact'] {
+  --app-header-visible-height: 3rem;
+}
+
+:root[data-header-state='hidden'] {
+  --app-header-visible-height: 0px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --app-header-visible-height: 4.5rem;
+  }
+
+  :root[data-header-state='compact'] {
+    --app-header-visible-height: 3.25rem;
+  }
+
+  :root[data-header-state='hidden'] {
+    --app-header-visible-height: 0px;
+  }
 }
 
 html {

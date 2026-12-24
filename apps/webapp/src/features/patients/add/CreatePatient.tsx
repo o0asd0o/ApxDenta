@@ -18,6 +18,7 @@ import { useUploadFile } from '@/hooks/upload/useUploadFile';
 import { useActiveOrganization } from '@/lib/auth-client';
 import { useTRPC } from '@/lib/trpc';
 
+import { buildCreatePatientPayload } from './__helpers';
 import type { PatientFormValuesType } from './__types';
 import {
   useFormStepper,
@@ -27,8 +28,30 @@ import {
 } from './context/context';
 import CreatePatientStepperContent from './CreatePatientStepperContent';
 
-const CreatePatient: React.FC = () => {
-  const [drawerOpen, setDrawerOpen] = React.useState(false);
+type Props = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onCloseComplete?: () => void;
+  hideTrigger?: boolean;
+};
+
+const CreatePatient: React.FC<Props> = ({
+  open,
+  onOpenChange,
+  onCloseComplete,
+  hideTrigger = false,
+}) => {
+  const [internalOpen, setInternalOpen] = React.useState(false);
+  const drawerOpen = open ?? internalOpen;
+
+  const setDrawerOpen = useCallback(
+    (nextOpen: boolean) => {
+      if (open === undefined) setInternalOpen(nextOpen);
+      onOpenChange?.(nextOpen);
+    },
+    [open, onOpenChange],
+  );
+
   const [submitting, setSubmitting] = useState<boolean>(false);
 
   const trpc = useTRPC();
@@ -107,25 +130,9 @@ const CreatePatient: React.FC = () => {
           avatarId = savedFile.id;
         }
 
-        await createPatient({
-          firstName: basicInfo.firstName,
-          lastName: basicInfo.lastName,
-          email: basicInfo.email,
-          phoneNumber: basicInfo.phoneNumber,
-          address: basicInfo.address,
-          lat: basicInfo.lat,
-          long: basicInfo.long,
-          age: basicInfo.age,
-          gender: basicInfo.gender,
-          avatarId,
-          dentalCareStart: oralHygiene.dentalCareStart,
-          lastDentalVisit: oralHygiene.lastDentalVisit,
-          oralHygieneDuration: oralHygiene.oralHygieneDuration,
-          washTeethFrequency: oralHygiene.washTeethFrequency,
-          changeToothBrushFrequency: oralHygiene.changeToothBrushFrequency,
-          usingDentalFloss: oralHygiene.usingDentalFloss,
-          usingMouthWash: oralHygiene.usingMouthWash,
-        });
+        await createPatient(
+          buildCreatePatientPayload(basicInfo, oralHygiene, avatarId),
+        );
       } else {
         stepper.next();
         form.clearErrors();
@@ -142,11 +149,14 @@ const CreatePatient: React.FC = () => {
       <DialogDrawer
         open={drawerOpen}
         setOpen={setDrawerOpen}
+        onCloseComplete={onCloseComplete}
         className="ml-auto"
         title="Add new Patient"
-        actionText="Add Patient"
+        actionText={hideTrigger ? undefined : 'Add Patient'}
         disabledTooltip={
-          !activeOrg ? 'You need to setup an organization first' : undefined
+          hideTrigger || activeOrg
+            ? undefined
+            : 'You need to setup an organization first'
         }
         mobileIcon={<PlusIcon className="size-5" />}
         onSubmit={form.handleSubmit((values) =>

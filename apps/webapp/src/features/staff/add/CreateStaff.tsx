@@ -20,8 +20,27 @@ import {
 import CreateStaffSteps from './CreateStaffSteps';
 import { useCreateStaffSubmit } from './useCreateStaffSubmit';
 
-const CreateStaff: React.FC = () => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
+type Props = {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onCloseComplete?: () => void;
+  hideTrigger?: boolean;
+};
+
+const CreateStaff: React.FC<Props> = ({
+  open,
+  onOpenChange,
+  onCloseComplete,
+  hideTrigger = false,
+}) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const drawerOpen = open ?? internalOpen;
+
+  const setDrawerOpen = (nextOpen: boolean) => {
+    if (open === undefined) setInternalOpen(nextOpen);
+    onOpenChange?.(nextOpen);
+  };
+
   const stepper = useFormStepper();
   const utils = useStepperUtls();
   const steps = useStepperSteps();
@@ -65,11 +84,14 @@ const CreateStaff: React.FC = () => {
       <DialogDrawer
         open={drawerOpen}
         setOpen={setDrawerOpen}
+        onCloseComplete={onCloseComplete}
         className="ml-auto"
         title={`Add new ${staffLabel}`}
-        actionText={`Add ${staffLabel}`}
+        actionText={hideTrigger ? undefined : `Add ${staffLabel}`}
         disabledTooltip={
-          !activeOrg ? 'You need to setup an organization first' : undefined
+          hideTrigger || activeOrg
+            ? undefined
+            : 'You need to setup an organization first'
         }
         mobileIcon={<PlusIcon className="size-5" />}
         onSubmit={form.handleSubmit((values) =>
