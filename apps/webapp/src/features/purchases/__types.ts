@@ -123,6 +123,9 @@ export type EquipmentPurchaseRow = {
   price: number;
   quantity: number;
   totalCost: number;
+  paidAt: Date | null;
+  assetId: string | null;
+  paymentReference: string | null;
   imageUrl: string | null;
   attachment: PurchaseAttachment | null;
   vendor: {
@@ -130,6 +133,12 @@ export type EquipmentPurchaseRow = {
     name: string;
     shortName: string;
     email: string;
+  } | null;
+  account: {
+    id: string;
+    name: string;
+    color: string;
+    icon: string;
   } | null;
 };
 
@@ -143,6 +152,7 @@ export type VendorRow = {
   address: string;
   createdAt: Date;
   purchaseCount: number;
+  expenseCount: number;
   stockOrderCount: number;
   equipmentCount: number;
   totalSpend: number;
@@ -165,11 +175,12 @@ export type StockOrderFilterState = {
 export type EquipmentFilterState = {
   search?: string;
   categoryIn?: PurchaseEquipmentCategory[];
+  paymentState: PurchasePaymentFilter;
   vendorId?: string;
 };
 
 export type SettlementTarget = {
-  kind: 'purchase' | 'stockOrder';
+  kind: 'purchase' | 'stockOrder' | 'equipment';
   id: string;
   referenceNumber: string;
   title: string;

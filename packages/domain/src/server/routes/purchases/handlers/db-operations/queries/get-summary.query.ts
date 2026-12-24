@@ -66,7 +66,19 @@ export async function getPurchaseSummary(access: Access) {
         sql<string>`coalesce(sum(round(price::numeric, 2) * quantity), 0)`.as(
           'total',
         ),
+        sql<string>`coalesce(sum(case when "paidAt" is not null then round(price::numeric, 2) * quantity else 0 end), 0)`.as(
+          'paidTotal',
+        ),
+        sql<string>`coalesce(sum(case when "paidAt" is null then round(price::numeric, 2) * quantity else 0 end), 0)`.as(
+          'unpaidTotal',
+        ),
         sql<number>`count(*)::int`.as('count'),
+        sql<number>`count(*) filter (where "paidAt" is not null)::int`.as(
+          'paidCount',
+        ),
+        sql<number>`count(*) filter (where "paidAt" is null)::int`.as(
+          'unpaidCount',
+        ),
       ])
       .executeTakeFirstOrThrow(),
     db
@@ -99,10 +111,12 @@ export async function getPurchaseSummary(access: Access) {
   const paidSpend =
     Number(purchaseAgg.paidTotal) +
     Number(stockOrderAgg.paidTotal) +
-    equipmentSpend;
+    Number(equipmentAgg.paidTotal);
 
   const unpaidSpend =
-    Number(purchaseAgg.unpaidTotal) + Number(stockOrderAgg.unpaidTotal);
+    Number(purchaseAgg.unpaidTotal) +
+    Number(stockOrderAgg.unpaidTotal) +
+    Number(equipmentAgg.unpaidTotal);
 
   return {
     totalSpend,
@@ -116,8 +130,11 @@ export async function getPurchaseSummary(access: Access) {
     stockOrdersCount: stockOrderAgg.count,
     equipmentCount: equipmentAgg.count,
     paidCount:
-      purchaseAgg.paidCount + stockOrderAgg.paidCount + equipmentAgg.count,
-    unpaidCount: purchaseAgg.unpaidCount + stockOrderAgg.unpaidCount,
+      purchaseAgg.paidCount + stockOrderAgg.paidCount + equipmentAgg.paidCount,
+    unpaidCount:
+      purchaseAgg.unpaidCount +
+      stockOrderAgg.unpaidCount +
+      equipmentAgg.unpaidCount,
     vendorCount: vendorCountRow.count,
     activeAccounts,
     vendors,

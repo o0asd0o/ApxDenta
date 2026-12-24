@@ -25,18 +25,7 @@ const validDateInput = z
     'Enter a valid purchase date.',
   );
 
-export const purchaseCategorySchema = z.enum([
-  'SUPPLIES',
-  'LAB_FEES',
-  'UTILITIES',
-  'RENT',
-  'MAINTENANCE',
-  'SOFTWARE',
-  'EQUIPMENT',
-  'OFFICE',
-  'MARKETING',
-  'OTHER',
-]);
+export const purchaseCategorySchema = z.enum(['SUPPLIES', 'OFFICE']);
 
 export const purchaseStatusSchema = z.enum(['UNPAID', 'PAID', 'CANCELLED']);
 
@@ -160,6 +149,7 @@ export const payStockOrderSchema = z.object({
 export const equipmentPurchaseFiltersSchema = z.object({
   search: z.string().trim().optional(),
   categoryIn: z.array(purchaseEquipmentCategorySchema).optional(),
+  paymentState: purchasePaymentFilterSchema.default('ALL'),
   vendorId: z
     .string()
     .uuid({ message: 'Vendor ID must be a valid UUID.' })
@@ -179,6 +169,12 @@ export const equipmentPurchaseFiltersSchema = z.object({
       direction: z.enum(['asc', 'desc']),
     })
     .optional(),
+});
+
+export const payEquipmentPurchaseSchema = z.object({
+  id: z.string().uuid({ message: 'Equipment ID must be a valid UUID.' }),
+  assetId: z.string().uuid({ message: 'Select a valid clinic account.' }),
+  paymentReference: z.string().trim().max(120).optional().nullable(),
 });
 
 const vendorBaseFields = {
@@ -241,6 +237,10 @@ export type PayStockOrderInput = z.infer<typeof payStockOrderSchema>;
 
 export type EquipmentPurchaseFilters = z.infer<
   typeof equipmentPurchaseFiltersSchema
+>;
+
+export type PayEquipmentPurchaseInput = z.infer<
+  typeof payEquipmentPurchaseSchema
 >;
 
 export type CreateVendorInput = z.infer<typeof createVendorSchema>;

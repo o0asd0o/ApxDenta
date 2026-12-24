@@ -14,6 +14,7 @@ import {
   ACCOUNT_TRANSFER_FIXTURES,
   BANK_PAYMENT_METHOD_FIXTURES,
   CLINIC_ACCOUNT_FIXTURES,
+  EXPENSE_FIXTURES,
   PURCHASE_FIXTURES,
 } from '../seeder-fixtures/finance';
 import {
@@ -263,6 +264,16 @@ describe('researched clinic fixture referential integrity', () => {
       expect(clinicAccountNames.has(transfer.fromAccountName)).toBe(true);
       expect(clinicAccountNames.has(transfer.toAccountName)).toBe(true);
       expect(transfer.fromAccountName).not.toBe(transfer.toAccountName);
+    }
+
+    for (const expense of EXPENSE_FIXTURES) {
+      if (expense.vendorShortName) {
+        expect(vendorShortNames.has(expense.vendorShortName)).toBe(true);
+      }
+
+      if (expense.accountName) {
+        expect(clinicAccountNames.has(expense.accountName)).toBe(true);
+      }
     }
 
     for (const purchase of PURCHASE_FIXTURES) {

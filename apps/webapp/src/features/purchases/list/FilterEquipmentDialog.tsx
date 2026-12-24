@@ -1,6 +1,9 @@
 'use client';
 
-import type { PurchaseEquipmentCategory } from '@repo/schemas';
+import type {
+  PurchaseEquipmentCategory,
+  PurchasePaymentFilter,
+} from '@repo/schemas';
 import {
   Button,
   Checkbox,
@@ -12,13 +15,16 @@ import {
   DialogTitle,
   Label,
 } from '@repo/ui/components';
-import { Building2 } from 'lucide-react';
+import { Building2, Wallet } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useState } from 'react';
 
 import { SelectField } from '@/components/SelectField';
 
-import { EQUIPMENT_CATEGORY_OPTIONS } from '../__helpers';
+import {
+  EQUIPMENT_CATEGORY_OPTIONS,
+  PAYMENT_FILTER_LABELS,
+} from '../__helpers';
 import type { EquipmentFilterState, PurchaseVendorOption } from '../__types';
 
 type Props = {
@@ -38,6 +44,10 @@ const FilterEquipmentDialog: React.FC<Props> = ({
 }) => {
   const [vendorId, setVendorId] = useState(defaultFilters.vendorId);
 
+  const [paymentState, setPaymentState] = useState<PurchasePaymentFilter>(
+    defaultFilters.paymentState,
+  );
+
   const [categoryIn, setCategoryIn] = useState<PurchaseEquipmentCategory[]>(
     defaultFilters.categoryIn ?? [],
   );
@@ -45,6 +55,7 @@ const FilterEquipmentDialog: React.FC<Props> = ({
   useEffect(() => {
     if (open) {
       setVendorId(defaultFilters.vendorId);
+      setPaymentState(defaultFilters.paymentState);
       setCategoryIn(defaultFilters.categoryIn ?? []);
     }
   }, [open, defaultFilters]);
@@ -53,6 +64,7 @@ const FilterEquipmentDialog: React.FC<Props> = ({
     applyFilters({
       ...defaultFilters,
       vendorId,
+      paymentState,
       categoryIn: categoryIn.length > 0 ? categoryIn : undefined,
     });
     setOpen(false);
@@ -60,8 +72,9 @@ const FilterEquipmentDialog: React.FC<Props> = ({
 
   const handleReset = () => {
     setVendorId(undefined);
+    setPaymentState('ALL');
     setCategoryIn([]);
-    applyFilters({});
+    applyFilters({ paymentState: 'ALL' });
     setOpen(false);
   };
 
@@ -71,7 +84,8 @@ const FilterEquipmentDialog: React.FC<Props> = ({
         <DialogHeader>
           <DialogTitle>Filter Equipment Purchases</DialogTitle>
           <DialogDescription>
-            Filter purchased clinic equipment by vendor and category.
+            Filter purchased clinic equipment by vendor, payment state, and
+            category.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4 py-2">
@@ -91,6 +105,19 @@ const FilterEquipmentDialog: React.FC<Props> = ({
                   label: vendor.name,
                 })),
               ]}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-xs">Payment status</Label>
+            <SelectField
+              aria-label="Payment status"
+              value={paymentState}
+              onValueChange={setPaymentState}
+              icon={<Wallet className="size-4 text-gray-600" />}
+              options={(['ALL', 'PAID', 'UNPAID'] as const).map((value) => ({
+                value,
+                label: PAYMENT_FILTER_LABELS[value],
+              }))}
             />
           </div>
           <div className="space-y-2">

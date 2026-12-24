@@ -17,16 +17,12 @@ import {
   FormMessage,
   Input,
 } from '@repo/ui/components';
-import { useMutation } from '@tanstack/react-query';
 import { Hash } from 'lucide-react';
 import type React from 'react';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { toast } from 'sonner';
 
-import { useTRPC } from '@/lib/trpc';
-
-import { useRefreshPurchases } from '../__common/queries';
+import { useSettlePurchase } from '../__common/use-settle-purchase';
 import { formatPurchaseCurrency } from '../__helpers';
 import type { PurchaseAccountOption, SettlementTarget } from '../__types';
 import { payFormSchema, type PayFormValues } from './purchase-form-schema';
@@ -39,8 +35,7 @@ type Props = {
 };
 
 const PayPurchaseDialog: React.FC<Props> = ({ target, accounts, onClose }) => {
-  const trpc = useTRPC();
-  const refresh = useRefreshPurchases();
+  const { pending, settle } = useSettlePurchase(onClose);
 
   const form = useForm<PayFormValues>({
     mode: 'onTouched',
@@ -61,34 +56,6 @@ const PayPurchaseDialog: React.FC<Props> = ({ target, accounts, onClose }) => {
   }, [target, accounts, form]);
 
   const assetId = useWatch({ control: form.control, name: 'assetId' });
-
-  const payPurchase = useMutation(
-    trpc.purchases.payPurchase.mutationOptions({
-      onSuccess: async () => {
-        await refresh();
-        toast.success('Purchase paid', {
-          description: 'Clinic account balance updated.',
-        });
-        onClose();
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
-
-  const payStockOrder = useMutation(
-    trpc.purchases.payStockOrder.mutationOptions({
-      onSuccess: async () => {
-        await refresh();
-        toast.success('Stock order paid', {
-          description: 'Clinic account balance updated.',
-        });
-        onClose();
-      },
-      onError: (error) => toast.error(error.message),
-    }),
-  );
-
-  const pending = payPurchase.isPending || payStockOrder.isPending;
   const selectedAccount = accounts.find((account) => account.id === assetId);
 
   const insufficient =
@@ -98,17 +65,11 @@ const PayPurchaseDialog: React.FC<Props> = ({ target, accounts, onClose }) => {
   const handleSubmit = form.handleSubmit((values) => {
     if (!target || pending || insufficient) return;
 
-    const payload = {
+    settle(target.kind, {
       id: target.id,
       assetId: values.assetId,
       paymentReference: values.paymentReference?.trim() || undefined,
-    };
-
-    if (target.kind === 'purchase') {
-      payPurchase.mutate(payload);
-    } else {
-      payStockOrder.mutate(payload);
-    }
+    });
   });
 
   return (

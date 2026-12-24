@@ -117,13 +117,17 @@ const AccountDetail: React.FC<Props> = ({ id, accounts, actions, onClose }) => {
                 <ActivityRow
                   key={item.id}
                   account={
-                    item.targetType === 'bill' || item.targetType === 'purchase'
+                    item.targetType === 'bill' ||
+                    item.targetType === 'purchase' ||
+                    item.targetType === 'expense'
                       ? { icon: 'receipt', color: account.color }
                       : item.targetType === 'stockOrder'
                         ? { icon: 'supplies', color: account.color }
-                        : (accounts.find(
-                            (other) => other.id === item.targetId,
-                          ) ?? account)
+                        : item.targetType === 'equipment'
+                          ? { icon: 'tools', color: account.color }
+                          : (accounts.find(
+                              (other) => other.id === item.targetId,
+                            ) ?? account)
                   }
                   date={item.createdAt}
                   actor={item.actor}

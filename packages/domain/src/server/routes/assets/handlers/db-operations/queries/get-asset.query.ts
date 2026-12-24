@@ -60,9 +60,9 @@ export async function getAsset(
       't.createdAt',
       't.amount',
       't.note',
-      sql<'account' | 'bill' | 'purchase' | 'stockOrder'>`'account'::text`.as(
-        'targetType',
-      ),
+      sql<
+        'account' | 'bill' | 'purchase' | 'expense' | 'stockOrder' | 'equipment'
+      >`'account'::text`.as('targetType'),
       sql<string>`case when src.id = ${id} then dest.id else src.id end`.as(
         'targetId',
       ),
@@ -116,9 +116,9 @@ export async function getAsset(
       sql<Date>`coalesce(payment."createdAt",b."createdAt")`.as('createdAt'),
       sql<string>`b.amount::numeric`.as('amount'),
       sql<string | null>`null::text`.as('note'),
-      sql<'account' | 'bill' | 'purchase' | 'stockOrder'>`'bill'::text`.as(
-        'targetType',
-      ),
+      sql<
+        'account' | 'bill' | 'purchase' | 'expense' | 'stockOrder' | 'equipment'
+      >`'bill'::text`.as('targetType'),
       sql<string>`b.id::text`.as('targetId'),
       sql<string>`case when b."billType" = 'TREATMENT_FEE' then 'Treatment payment from' else 'Booking fee from' end`.as(
         'label',
@@ -143,9 +143,9 @@ export async function getAsset(
       sql<Date>`coalesce(p."paidAt", p."createdAt")`.as('createdAt'),
       sql<string>`p.amount::numeric`.as('amount'),
       'p.paymentReference as note',
-      sql<'account' | 'bill' | 'purchase' | 'stockOrder'>`'purchase'::text`.as(
-        'targetType',
-      ),
+      sql<
+        'account' | 'bill' | 'purchase' | 'expense' | 'stockOrder' | 'equipment'
+      >`'purchase'::text`.as('targetType'),
       'p.id as targetId',
       sql<string>`'Paid purchase'`.as('label'),
       sql<string>`concat(p."purchaseNumber", ' · ', p.title)`.as('party'),
@@ -175,11 +175,69 @@ export async function getAsset(
       ),
       'so.paymentReference as note',
       sql<
-        'account' | 'bill' | 'purchase' | 'stockOrder'
+        'account' | 'bill' | 'purchase' | 'expense' | 'stockOrder' | 'equipment'
       >`'stockOrder'::text`.as('targetType'),
       'so.id as targetId',
       sql<string>`'Paid stock order'`.as('label'),
       'so.orderNumber as party',
+      sql<
+        string | null
+      >`coalesce(u.name, nullif(concat_ws(' ', s."firstName", s."lastName"), ''))`.as(
+        'actor',
+      ),
+    ]);
+
+  const expensePayments = db
+    .selectFrom('Expense as e')
+    .leftJoin('user as u', 'u.id', 'e.userId')
+    .leftJoin('Staff as s', (j) =>
+      j
+        .onRef('s.id', '=', 'e.staffId')
+        .on('s.organizationId', '=', organizationId),
+    )
+    .where('e.organizationId', '=', organizationId)
+    .where('e.assetId', '=', id)
+    .where('e.status', '=', 'PAID')
+    .select([
+      sql<string>`concat('expense-', e.id)`.as('id'),
+      sql<Date>`coalesce(e."paidAt", e."createdAt")`.as('createdAt'),
+      sql<string>`e.amount::numeric`.as('amount'),
+      'e.paymentReference as note',
+      sql<
+        'account' | 'bill' | 'purchase' | 'expense' | 'stockOrder' | 'equipment'
+      >`'expense'::text`.as('targetType'),
+      'e.id as targetId',
+      sql<string>`'Paid expense'`.as('label'),
+      sql<string>`concat(e."expenseNumber", ' · ', e.title)`.as('party'),
+      sql<
+        string | null
+      >`coalesce(u.name, nullif(concat_ws(' ', s."firstName", s."lastName"), ''))`.as(
+        'actor',
+      ),
+    ]);
+
+  const equipmentPayments = db
+    .selectFrom('Peripheral as per')
+    .leftJoin('user as u', 'u.id', 'per.paidByUserId')
+    .leftJoin('Staff as s', (j) =>
+      j
+        .onRef('s.id', '=', 'per.paidByStaffId')
+        .on('s.organizationId', '=', organizationId),
+    )
+    .where('per.organizationId', '=', organizationId)
+    .where('per.assetId', '=', id)
+    .where('per.paidAt', 'is not', null)
+    .select([
+      sql<string>`concat('equipment-', per.id)`.as('id'),
+      sql<Date>`coalesce(per."paidAt", per."createdAt")`.as('createdAt'),
+      sql<string>`round(per.price::numeric, 2) * per.quantity`.as('amount'),
+      'per.paymentReference as note',
+      sql<
+        'account' | 'bill' | 'purchase' | 'expense' | 'stockOrder' | 'equipment'
+      >`'equipment'::text`.as('targetType'),
+      'per.id as targetId',
+      sql<string>`'Paid equipment'`.as('label'),
+      sql<string>`concat(per.sku, ' · ', per.name)`.as('party'),
       sql<
         string | null
       >`coalesce(u.name, nullif(concat_ws(' ', s."firstName", s."lastName"), ''))`.as(
@@ -193,7 +251,9 @@ export async function getAsset(
         transfers
           .unionAll(payments)
           .unionAll(purchasePayments)
+          .unionAll(expensePayments)
           .unionAll(stockOrderPayments)
+          .unionAll(equipmentPayments)
           .as('activity'),
       )
       .selectAll()

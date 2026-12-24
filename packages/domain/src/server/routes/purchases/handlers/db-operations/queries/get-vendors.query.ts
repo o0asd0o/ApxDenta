@@ -50,12 +50,30 @@ export async function getPurchaseVendors(
     )
     .select((eb) =>
       eb
+        .selectFrom('Expense')
+        .select(sql<number>`count(*)::int`.as('count'))
+        .whereRef('Expense.vendorId', '=', 'Vendor.id')
+        .where('Expense.organizationId', '=', organizationId)
+        .where('Expense.status', '!=', 'CANCELLED')
+        .as('expenseCount'),
+    )
+    .select((eb) =>
+      eb
         .selectFrom('Purchase')
         .select(sql<string>`coalesce(sum("Purchase".amount), 0)`.as('spend'))
         .whereRef('Purchase.vendorId', '=', 'Vendor.id')
         .where('Purchase.organizationId', '=', organizationId)
         .where('Purchase.status', '!=', 'CANCELLED')
         .as('purchaseSpend'),
+    )
+    .select((eb) =>
+      eb
+        .selectFrom('Expense')
+        .select(sql<string>`coalesce(sum("Expense".amount), 0)`.as('spend'))
+        .whereRef('Expense.vendorId', '=', 'Vendor.id')
+        .where('Expense.organizationId', '=', organizationId)
+        .where('Expense.status', '!=', 'CANCELLED')
+        .as('expenseSpend'),
     )
     .select((eb) =>
       eb

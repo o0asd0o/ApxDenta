@@ -16,10 +16,17 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useTRPC } from '@/lib/trpc';
 
 import { getEquipmentPurchaseColumns } from '../__columns';
-import type { EquipmentFilterState, PurchaseVendorOption } from '../__types';
+import type {
+  EquipmentFilterState,
+  EquipmentPurchaseRow,
+  PurchaseAccountOption,
+  PurchaseVendorOption,
+  SettlementTarget,
+} from '../__types';
 import PurchaseListLoaderItem from '../components/PurchaseListLoaderItem';
 import EquipmentRowActions from './EquipmentRowActions';
 import FilterEquipmentDialog from './FilterEquipmentDialog';
+import PayPurchaseDialog from './PayPurchaseDialog';
 
 const ORDERABLE_FIELDS = [
   'name',
@@ -38,9 +45,15 @@ const isOrderableField = (
 
 type Props = {
   vendors: PurchaseVendorOption[];
+  accounts: PurchaseAccountOption[];
+  canUpdate: boolean;
 };
 
-const EquipmentPurchasesTab: React.FC<Props> = ({ vendors }) => {
+const EquipmentPurchasesTab: React.FC<Props> = ({
+  vendors,
+  accounts,
+  canUpdate,
+}) => {
   const trpc = useTRPC();
 
   const [pagination, setPagination] = useState<PaginationState>({
@@ -48,11 +61,15 @@ const EquipmentPurchasesTab: React.FC<Props> = ({ vendors }) => {
     pageSize: 10,
   });
 
-  const [filters, setFilters] = useState<EquipmentFilterState>({});
+  const [filters, setFilters] = useState<EquipmentFilterState>({
+    paymentState: 'ALL',
+  });
+
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearch = useDebouncedValue(searchInput.trim(), 300);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [filterOpen, setFilterOpen] = useState(false);
+  const [settling, setSettling] = useState<SettlementTarget | null>(null);
 
   const sort = sorting[0];
   const orderByField = sort && isOrderableField(sort.id) ? sort.id : null;
@@ -60,6 +77,7 @@ const EquipmentPurchasesTab: React.FC<Props> = ({ vendors }) => {
   const queryInput = {
     search: debouncedSearch || undefined,
     categoryIn: filters.categoryIn,
+    paymentState: filters.paymentState,
     vendorId: filters.vendorId,
     page: pagination.current,
     perPage: pagination.pageSize,
@@ -77,6 +95,16 @@ const EquipmentPurchasesTab: React.FC<Props> = ({ vendors }) => {
 
   const { data, isLoading, isError } = useQuery(queryOptions);
 
+  const handlePay = (item: EquipmentPurchaseRow) => {
+    setSettling({
+      kind: 'equipment',
+      id: item.id,
+      referenceNumber: item.sku,
+      title: item.name,
+      amount: Number(item.totalCost ?? 0),
+    });
+  };
+
   return (
     <div className="flex flex-col gap-5">
       <InventoryToolbar
@@ -87,7 +115,13 @@ const EquipmentPurchasesTab: React.FC<Props> = ({ vendors }) => {
           setPagination((prev) => ({ ...prev, current: 1 }));
         }}
         onFilter={() => setFilterOpen(true)}
-        hasFilters={!!(filters.categoryIn?.length || filters.vendorId)}
+        hasFilters={
+          !!(
+            filters.categoryIn?.length ||
+            filters.vendorId ||
+            filters.paymentState !== 'ALL'
+          )
+        }
       >
         <Button asChild>
           <Link to="/peripherals/inventory/new">
@@ -108,7 +142,13 @@ const EquipmentPurchasesTab: React.FC<Props> = ({ vendors }) => {
         sort={{ sorting, setSorting }}
         loading={isLoading}
         columns={getEquipmentPurchaseColumns({
-          renderActions: (item) => <EquipmentRowActions item={item} />,
+          renderActions: (item) => (
+            <EquipmentRowActions
+              item={item}
+              canUpdate={canUpdate}
+              onPay={handlePay}
+            />
+          ),
         })}
         LoaderRow={PurchaseListLoaderItem}
         loaderCount={pagination.pageSize}
@@ -130,6 +170,12 @@ const EquipmentPurchasesTab: React.FC<Props> = ({ vendors }) => {
           setFilters(next);
           setPagination((prev) => ({ ...prev, current: 1 }));
         }}
+      />
+
+      <PayPurchaseDialog
+        target={settling}
+        accounts={accounts}
+        onClose={() => setSettling(null)}
       />
     </div>
   );

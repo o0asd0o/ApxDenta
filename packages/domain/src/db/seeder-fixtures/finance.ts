@@ -1,4 +1,9 @@
-import type { PurchaseCategory, PurchaseStatus } from '../prisma/out/enums';
+import type {
+  ExpenseCategory,
+  ExpenseStatus,
+  PurchaseCategory,
+  PurchaseStatus,
+} from '../prisma/out/enums';
 
 export type ClinicAccountFixture = {
   name: string;
@@ -25,6 +30,20 @@ export type AccountTransferFixture = {
   amount: number;
   note: string;
   daysAgo: number;
+};
+
+export type ExpenseFixture = {
+  title: string;
+  category: ExpenseCategory;
+  amount: number;
+  status: ExpenseStatus;
+  expenseDaysAgo: number;
+  paidDaysAgo: number | null;
+  invoicePrefix: string;
+  note: string;
+  vendorShortName: string | null;
+  accountName: string | null;
+  paymentReference: string | null;
 };
 
 export type PurchaseFixture = {
@@ -129,13 +148,13 @@ export const ACCOUNT_TRANSFER_FIXTURES: AccountTransferFixture[] = [
   },
 ];
 
-export const PURCHASE_FIXTURES: PurchaseFixture[] = [
+export const EXPENSE_FIXTURES: ExpenseFixture[] = [
   {
     title: 'Makati Clinic Suite Monthly Lease (Prior Month)',
     category: 'RENT',
     amount: 95000,
     status: 'PAID',
-    purchaseDaysAgo: 40,
+    expenseDaysAgo: 40,
     paidDaysAgo: 39,
     invoicePrefix: 'LEASE',
     note: 'Unit 402 Ayala Triangle Gardens base rent and CUSA dues.',
@@ -148,7 +167,7 @@ export const PURCHASE_FIXTURES: PurchaseFixture[] = [
     category: 'UTILITIES',
     amount: 18450,
     status: 'PAID',
-    purchaseDaysAgo: 32,
+    expenseDaysAgo: 32,
     paidDaysAgo: 31,
     invoicePrefix: 'UTIL',
     note: 'Commercial clinic power covering air conditioning, autoclave, and compressors.',
@@ -161,7 +180,7 @@ export const PURCHASE_FIXTURES: PurchaseFixture[] = [
     category: 'LAB_FEES',
     amount: 26800,
     status: 'PAID',
-    purchaseDaysAgo: 24,
+    expenseDaysAgo: 24,
     paidDaysAgo: 23,
     invoicePrefix: 'LAB',
     note: 'Prosthodontic ceramic lab batch for 2 zirconia crowns and 2 E-max veneers.',
@@ -170,24 +189,11 @@ export const PURCHASE_FIXTURES: PurchaseFixture[] = [
     paymentReference: 'BDO-LAB-01',
   },
   {
-    title: 'Chairside Restorative & Endodontic Consumables Batch',
-    category: 'SUPPLIES',
-    amount: 21400,
-    status: 'PAID',
-    purchaseDaysAgo: 18,
-    paidDaysAgo: 17,
-    invoicePrefix: 'SUP',
-    note: 'Filtek Z250 XT composite syringes, ProTaper Gold files, and Lidocaine carpules.',
-    vendorShortName: 'RESMILE',
-    accountName: 'BDO Clinic Business Checking',
-    paymentReference: 'BDO-SUP-01',
-  },
-  {
     title: 'Makati Clinic Suite Monthly Lease (Current Month)',
     category: 'RENT',
     amount: 95000,
     status: 'PAID',
-    purchaseDaysAgo: 10,
+    expenseDaysAgo: 10,
     paidDaysAgo: 9,
     invoicePrefix: 'LEASE',
     note: 'Current billing period clinic suite lease and building dues.',
@@ -200,7 +206,7 @@ export const PURCHASE_FIXTURES: PurchaseFixture[] = [
     category: 'MAINTENANCE',
     amount: 12500,
     status: 'PAID',
-    purchaseDaysAgo: 7,
+    expenseDaysAgo: 7,
     paidDaysAgo: 6,
     invoicePrefix: 'MNT',
     note: 'Quarterly spore test validation, gasket replacement, and compressor filter service.',
@@ -213,7 +219,7 @@ export const PURCHASE_FIXTURES: PurchaseFixture[] = [
     category: 'SOFTWARE',
     amount: 8900,
     status: 'PAID',
-    purchaseDaysAgo: 5,
+    expenseDaysAgo: 5,
     paidDaysAgo: 5,
     invoicePrefix: 'SW',
     note: 'Monthly imaging cloud archive, SMS appointment reminders, and productivity suite.',
@@ -226,13 +232,29 @@ export const PURCHASE_FIXTURES: PurchaseFixture[] = [
     category: 'MARKETING',
     amount: 11200,
     status: 'UNPAID',
-    purchaseDaysAgo: 3,
+    expenseDaysAgo: 3,
     paidDaysAgo: null,
     invoicePrefix: 'MKT',
     note: 'Makati & BGC teeth whitening and clear aligner seasonal campaign invoice.',
     vendorShortName: null,
     accountName: null,
     paymentReference: null,
+  },
+];
+
+export const PURCHASE_FIXTURES: PurchaseFixture[] = [
+  {
+    title: 'Chairside Restorative & Endodontic Consumables Batch',
+    category: 'SUPPLIES',
+    amount: 21400,
+    status: 'PAID',
+    purchaseDaysAgo: 18,
+    paidDaysAgo: 17,
+    invoicePrefix: 'SUP',
+    note: 'Filtek Z250 XT composite syringes, ProTaper Gold files, and Lidocaine carpules.',
+    vendorShortName: 'RESMILE',
+    accountName: 'BDO Clinic Business Checking',
+    paymentReference: 'BDO-SUP-01',
   },
   {
     title: 'Reception Thermal Receipt Paper & Patient Care Kits',

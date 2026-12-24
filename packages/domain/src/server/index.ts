@@ -8,6 +8,7 @@ import specialistRecord from './routes/_aux/specialists-record';
 import assets from './routes/assets';
 import billing from './routes/billing';
 import dashboard from './routes/dashboard';
+import expenses from './routes/expenses';
 import patients from './routes/patient';
 import paymentMethods from './routes/payment-methods';
 import peripherals from './routes/peripherals';
@@ -27,6 +28,7 @@ const routes = {
   assets,
   billing,
   dashboard,
+  expenses,
   patients,
   paymentMethods,
   peripherals,

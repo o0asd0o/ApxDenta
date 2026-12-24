@@ -49,15 +49,7 @@ export const formatPurchaseDate = (date: Date | string | null) => {
 
 export const PURCHASE_CATEGORY_LABELS: Record<PurchaseCategory, string> = {
   SUPPLIES: 'Dental Supplies',
-  LAB_FEES: 'Lab Fees',
-  UTILITIES: 'Utilities',
-  RENT: 'Rent & Lease',
-  MAINTENANCE: 'Maintenance',
-  SOFTWARE: 'Software',
-  EQUIPMENT: 'Equipment',
   OFFICE: 'Office Supplies',
-  MARKETING: 'Marketing',
-  OTHER: 'Other',
 };
 
 export const PURCHASE_STATUS_LABELS: Record<PurchaseStatus, string> = {

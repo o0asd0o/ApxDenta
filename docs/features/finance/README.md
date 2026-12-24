@@ -8,6 +8,7 @@ Finance-facing accounts, purchases, payment methods, sales UI, and matching bill
 
 - `apps/webapp/src/features/accounts/**`
 - `apps/webapp/src/features/payment-methods/**`
+- `apps/webapp/src/features/expenses/**`
 - `apps/webapp/src/features/purchases/**`
 - `apps/webapp/src/features/sales/**`
 - `apps/webapp/src/routes/_protected/(finance)/**`
@@ -15,7 +16,10 @@ Finance-facing accounts, purchases, payment methods, sales UI, and matching bill
 - `packages/domain/src/server/routes/payment-methods/**`
 - `packages/schemas/src/asset.schema.ts`
 - `packages/schemas/src/payment-method.schema.ts`
+- `packages/schemas/src/expense.schema.ts`
+- `packages/schemas/src/purchase.schema.ts`
 - `packages/domain/src/server/routes/billing/**`
+- `packages/domain/src/server/routes/expenses/**`
 - `packages/domain/src/server/routes/purchases/**`
 
 ## Load When
@@ -49,10 +53,22 @@ Update this file when accounting rules, billing contracts, sales flows, purchase
 - Cash and bank receipts use active PHP methods. Credit card records a payment approved on an external terminal. A linked method requires its linked active account. Settlement locks the bill and posts the account credit, receipt and history together.
 - Bills and receipts use the current Organization name and address. A booking fee has quantity one. Itemized charges show unit prices only when the total divides evenly into centavos.
 
+## Expenses
+
+- `/expenses` uses the protected `expenses` router (`finance:view` for reads, `finance:create` for creating expenses, `finance:update` for editing, paying, and cancelling expenses).
+- Tracks clinic operating expenses in PHP (`₱`) across `RENT`, `LAB_FEES`, `UTILITIES`, `MAINTENANCE`, `SOFTWARE`, `MARKETING`, and `OTHER` (`UNPAID`, `PAID`, `CANCELLED`).
+- Settling an unpaid `Expense` (at creation with `markAsPaid` or later via `payExpense`) locks the record and active `Clinic Account`, verifies sufficient funds, debits `Asset.currentAmount` in one transaction, and surfaces the disbursement in Clinic Account activity on `/accounts`.
+- Unpaid expenses can be edited or cancelled; paid expenses remain immutable financial records with optional receipt attachments.
+
 ## Purchases
 
-- `/purchases` uses the protected `purchases` router (`finance:view` for reads, `finance:create` for creating purchases and vendors, `finance:update` for editing/paying/cancelling purchases, settling stock orders, and editing/deleting vendors).
-- Unifies four clinic spending views in PHP (`₱`): general `Purchase` records (`UNPAID`, `PAID`, `CANCELLED`), `StockOrder` supply orders, active `Peripheral` equipment purchases, and the `Vendor` supplier directory.
-- Settling an unpaid `Purchase` or a non-cancelled unpaid `StockOrder` locks the record and active `Clinic Account`, verifies sufficient funds, debits `Asset.currentAmount` in one transaction, and surfaces the disbursement in Clinic Account activity on `/accounts`.
+- `/purchases` uses the protected `purchases` router (`finance:view` for reads, `finance:create` for creating purchases and vendors, `finance:update` for editing/paying/cancelling purchases, settling stock orders and equipment purchases, and editing/deleting vendors).
+- Unifies four clinic procurement views in PHP (`₱`): ad-hoc `Purchase` records (`SUPPLIES`, `OFFICE`; `UNPAID`, `PAID`, `CANCELLED`), `StockOrder` supply orders, active `Peripheral` equipment purchases, and the `Vendor` supplier directory.
+- `Peripheral` equipment records start unpaid (`paidAt = null`) when created in inventory and settle from `/purchases` (Equipment tab) against an active `Clinic Account` in the same transactional debit flow as `Purchase` and `StockOrder`.
+- Settling an unpaid `Purchase`, non-cancelled unpaid `StockOrder`, or active unpaid `Peripheral` locks the record and active `Clinic Account`, verifies sufficient funds, debits `Asset.currentAmount` in one transaction, and surfaces the disbursement in Clinic Account activity on `/accounts`.
 - Unpaid purchases can be edited or cancelled; paid purchases remain immutable financial records with receipt attachments.
-- Vendors linked to any `Purchase`, `StockOrder`, `Peripheral`, or `Stock` cannot be deleted.
+- Vendors linked to any `Expense`, `Purchase`, `StockOrder`, `Peripheral`, or `Stock` cannot be deleted.
+
+## Dashboard Cash-Basis Accounting
+
+- Dashboard Cashflow, Expenses, and Income & Expense charts operate strictly on a cash basis: Income sums `PAID` `Bill`s, and Outflows sum only `PAID` `Expense`s, `PAID` `Purchase`s, non-cancelled `StockOrder`s with `paidAt`, and active `Peripheral`s with `paidAt`. See [expenses/purchases split and cash-basis accounting](../../adr/0005-expenses-purchases-split-and-cash-basis.md).

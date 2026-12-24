@@ -25,6 +25,7 @@ import { Route as ProtectedphysicalAssetPeripheralsImport } from './routes/_prot
 import { Route as ProtectedfinanceSalesImport } from './routes/_protected/(finance)/sales'
 import { Route as ProtectedfinancePurchasesImport } from './routes/_protected/(finance)/purchases'
 import { Route as ProtectedfinancePaymentMethodsImport } from './routes/_protected/(finance)/payment-methods'
+import { Route as ProtectedfinanceExpensesImport } from './routes/_protected/(finance)/expenses'
 import { Route as ProtectedfinanceAccountsImport } from './routes/_protected/(finance)/accounts'
 import { Route as ProtectedclinicReservationsImport } from './routes/_protected/(clinic)/reservations'
 import { Route as ProtectedphysicalAssetStocksIndexImport } from './routes/_protected/(physical-asset)/stocks/index'
@@ -131,6 +132,12 @@ const ProtectedfinancePaymentMethodsRoute =
     path: '/payment-methods',
     getParentRoute: () => ProtectedLayoutRoute,
   } as any)
+
+const ProtectedfinanceExpensesRoute = ProtectedfinanceExpensesImport.update({
+  id: '/(finance)/expenses',
+  path: '/expenses',
+  getParentRoute: () => ProtectedLayoutRoute,
+} as any)
 
 const ProtectedfinanceAccountsRoute = ProtectedfinanceAccountsImport.update({
   id: '/(finance)/accounts',
@@ -340,6 +347,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedfinanceAccountsImport
       parentRoute: typeof ProtectedLayoutImport
     }
+    '/_protected/(finance)/expenses': {
+      id: '/_protected/(finance)/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof ProtectedfinanceExpensesImport
+      parentRoute: typeof ProtectedLayoutImport
+    }
     '/_protected/(finance)/payment-methods': {
       id: '/_protected/(finance)/payment-methods'
       path: '/payment-methods'
@@ -546,6 +560,7 @@ interface ProtectedLayoutRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
   ProtectedclinicReservationsRoute: typeof ProtectedclinicReservationsRoute
   ProtectedfinanceAccountsRoute: typeof ProtectedfinanceAccountsRoute
+  ProtectedfinanceExpensesRoute: typeof ProtectedfinanceExpensesRoute
   ProtectedfinancePaymentMethodsRoute: typeof ProtectedfinancePaymentMethodsRoute
   ProtectedfinancePurchasesRoute: typeof ProtectedfinancePurchasesRoute
   ProtectedfinanceSalesRoute: typeof ProtectedfinanceSalesRoute
@@ -564,6 +579,7 @@ const ProtectedLayoutRouteChildren: ProtectedLayoutRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
   ProtectedclinicReservationsRoute: ProtectedclinicReservationsRoute,
   ProtectedfinanceAccountsRoute: ProtectedfinanceAccountsRoute,
+  ProtectedfinanceExpensesRoute: ProtectedfinanceExpensesRoute,
   ProtectedfinancePaymentMethodsRoute: ProtectedfinancePaymentMethodsRoute,
   ProtectedfinancePurchasesRoute: ProtectedfinancePurchasesRoute,
   ProtectedfinanceSalesRoute: ProtectedfinanceSalesRoute,
@@ -597,6 +613,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof ProtectedDashboardRoute
   '/reservations': typeof ProtectedclinicReservationsRoute
   '/accounts': typeof ProtectedfinanceAccountsRoute
+  '/expenses': typeof ProtectedfinanceExpensesRoute
   '/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
   '/purchases': typeof ProtectedfinancePurchasesRoute
   '/sales': typeof ProtectedfinanceSalesRoute
@@ -632,6 +649,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof ProtectedDashboardRoute
   '/reservations': typeof ProtectedclinicReservationsRoute
   '/accounts': typeof ProtectedfinanceAccountsRoute
+  '/expenses': typeof ProtectedfinanceExpensesRoute
   '/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
   '/purchases': typeof ProtectedfinancePurchasesRoute
   '/sales': typeof ProtectedfinanceSalesRoute
@@ -666,6 +684,7 @@ export interface FileRoutesById {
   '/_protected/dashboard': typeof ProtectedDashboardRoute
   '/_protected/(clinic)/reservations': typeof ProtectedclinicReservationsRoute
   '/_protected/(finance)/accounts': typeof ProtectedfinanceAccountsRoute
+  '/_protected/(finance)/expenses': typeof ProtectedfinanceExpensesRoute
   '/_protected/(finance)/payment-methods': typeof ProtectedfinancePaymentMethodsRoute
   '/_protected/(finance)/purchases': typeof ProtectedfinancePurchasesRoute
   '/_protected/(finance)/sales': typeof ProtectedfinanceSalesRoute
@@ -703,6 +722,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/reservations'
     | '/accounts'
+    | '/expenses'
     | '/payment-methods'
     | '/purchases'
     | '/sales'
@@ -737,6 +757,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/reservations'
     | '/accounts'
+    | '/expenses'
     | '/payment-methods'
     | '/purchases'
     | '/sales'
@@ -769,6 +790,7 @@ export interface FileRouteTypes {
     | '/_protected/dashboard'
     | '/_protected/(clinic)/reservations'
     | '/_protected/(finance)/accounts'
+    | '/_protected/(finance)/expenses'
     | '/_protected/(finance)/payment-methods'
     | '/_protected/(finance)/purchases'
     | '/_protected/(finance)/sales'
@@ -844,6 +866,7 @@ export const routeTree = rootRoute
         "/_protected/dashboard",
         "/_protected/(clinic)/reservations",
         "/_protected/(finance)/accounts",
+        "/_protected/(finance)/expenses",
         "/_protected/(finance)/payment-methods",
         "/_protected/(finance)/purchases",
         "/_protected/(finance)/sales",
@@ -886,6 +909,10 @@ export const routeTree = rootRoute
     },
     "/_protected/(finance)/accounts": {
       "filePath": "_protected/(finance)/accounts.tsx",
+      "parent": "/_protected"
+    },
+    "/_protected/(finance)/expenses": {
+      "filePath": "_protected/(finance)/expenses.tsx",
       "parent": "/_protected"
     },
     "/_protected/(finance)/payment-methods": {

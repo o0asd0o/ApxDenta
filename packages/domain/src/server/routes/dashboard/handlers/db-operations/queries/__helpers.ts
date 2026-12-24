@@ -1,8 +1,12 @@
-import type { PurchaseCategory } from '@/db';
+import type { ExpenseCategory, PurchaseCategory } from '@/db';
 
 export type DashboardGranularity = 'day' | 'week' | 'month' | 'year';
 
-export type ExpenseCategoryKey = PurchaseCategory | 'STOCK_ORDERS';
+export type ExpenseCategoryKey =
+  | ExpenseCategory
+  | PurchaseCategory
+  | 'STOCK_ORDERS'
+  | 'EQUIPMENT';
 
 export type TimeBucket = {
   key: string;

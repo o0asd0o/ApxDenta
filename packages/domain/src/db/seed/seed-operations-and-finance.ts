@@ -6,6 +6,7 @@ import {
   ACCOUNT_TRANSFER_FIXTURES,
   BANK_PAYMENT_METHOD_FIXTURES,
   CLINIC_ACCOUNT_FIXTURES,
+  EXPENSE_FIXTURES,
   PURCHASE_FIXTURES,
 } from '../seeder-fixtures/finance';
 import { RESERVATION_PLANS } from '../seeder-fixtures/reservations';
@@ -29,6 +30,7 @@ export type OperationsAndFinanceResult = {
   medicalCheckupCount: number;
   billCount: number;
   stockOrderCount: number;
+  expenseCount: number;
   purchaseCount: number;
   transferCount: number;
 };
@@ -572,6 +574,58 @@ export const seedOperationsAndFinance = async (
     }
   }
 
+  let expenseCount = 0;
+
+  for (const [index, expense] of EXPENSE_FIXTURES.entries()) {
+    const expenseDate = daysAgo(startedAt, expense.expenseDaysAgo, 11, 0);
+
+    const paidAt =
+      expense.paidDaysAgo !== null
+        ? daysAgo(startedAt, expense.paidDaysAgo, 14, 30)
+        : null;
+
+    const vendorId = expense.vendorShortName
+      ? (catalog.vendorIdsByShortName.get(expense.vendorShortName) ?? null)
+      : null;
+
+    const assetId = expense.accountName
+      ? (accountIdsByName.get(expense.accountName) ?? null)
+      : null;
+
+    await trx
+      .insertInto('Expense')
+      .values({
+        expenseNumber: formatDocumentNumber('EXP', expenseDate, index + 1),
+        title: expense.title,
+        category: expense.category,
+        amount: formatMoney(expense.amount),
+        expenseDate,
+        invoiceNumber: formatDocumentNumber(
+          expense.invoicePrefix,
+          expenseDate,
+          index + 1,
+        ),
+        note: expense.note,
+        status: expense.status,
+        paidAt,
+        paymentReference: expense.paymentReference,
+        vendorId,
+        assetId,
+        userId,
+        staffId: financeStaffId,
+        organizationId,
+        createdAt: expenseDate,
+        updatedAt: paidAt ?? expenseDate,
+      })
+      .execute();
+
+    if (expense.status === 'PAID' && assetId) {
+      adjustBalance(assetId, -expense.amount);
+    }
+
+    expenseCount += 1;
+  }
+
   let purchaseCount = 0;
 
   for (const [index, purchase] of PURCHASE_FIXTURES.entries()) {
@@ -673,6 +727,7 @@ export const seedOperationsAndFinance = async (
     medicalCheckupCount,
     billCount,
     stockOrderCount,
+    expenseCount,
     purchaseCount,
     transferCount,
   };

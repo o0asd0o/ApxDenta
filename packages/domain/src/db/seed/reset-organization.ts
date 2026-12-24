@@ -328,6 +328,11 @@ export const resetOrganizationData = async (
     .execute();
 
   await trx
+    .deleteFrom('Expense')
+    .where('organizationId', '=', organizationId)
+    .execute();
+
+  await trx
     .deleteFrom('Purchase')
     .where('organizationId', '=', organizationId)
     .execute();

@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
 
-import type { DatabaseInstance, PurchaseCategory } from '@/db';
+import type { DatabaseInstance, ExpenseCategory, PurchaseCategory } from '@/db';
 import { getStockMetrics } from '@/server/routes/stocks/handlers/db-operations/queries/get-stock-metrics.query';
 
 import type { DashboardOverviewInput } from '../../get-overview';
@@ -43,11 +43,13 @@ const queryFinanceOverview = async (
   const buckets = buildTimeBuckets(from, until, timeZone, granularity);
 
   const billDate = sql`coalesce(b."paidAt", b."createdAt")`;
+  const expenseDate = sql`coalesce(e."paidAt", e."expenseDate")`;
   const purchaseDate = sql`coalesce(p."paidAt", p."purchaseDate")`;
-  const stockOrderDate = sql`coalesce(so."paidAt", so."createdAt")`;
-  const peripheralDate = sql`per."purchaseDate"`;
+  const stockOrderDate = sql`so."paidAt"`;
+  const peripheralDate = sql`per."paidAt"`;
 
   const billBucket = bucketExpression(billDate, granularity, timeZone);
+  const expenseBucket = bucketExpression(expenseDate, granularity, timeZone);
   const purchaseBucket = bucketExpression(purchaseDate, granularity, timeZone);
 
   const stockOrderBucket = bucketExpression(
@@ -65,6 +67,8 @@ const queryFinanceOverview = async (
   const [
     incomeRows,
     previousIncomeRow,
+    expenseRows,
+    previousExpenseTableRow,
     purchaseRows,
     previousPurchaseRow,
     stockOrderRows,
@@ -102,9 +106,32 @@ const queryFinanceOverview = async (
       )
       .executeTakeFirstOrThrow(),
     db
+      .selectFrom('Expense as e')
+      .where('e.organizationId', '=', organizationId)
+      .where('e.status', '=', 'PAID')
+      .where(
+        sql<boolean>`${expenseDate} >= ${from} and ${expenseDate} < ${until}`,
+      )
+      .select([
+        expenseBucket.as('bucket'),
+        'e.category',
+        sql<string>`coalesce(sum(e.amount), 0)`.as('total'),
+      ])
+      .groupBy([sql`bucket`, 'e.category'])
+      .execute(),
+    db
+      .selectFrom('Expense as e')
+      .where('e.organizationId', '=', organizationId)
+      .where('e.status', '=', 'PAID')
+      .where(
+        sql<boolean>`${expenseDate} >= ${previousFrom} and ${expenseDate} < ${previousUntil}`,
+      )
+      .select(sql<string>`coalesce(sum(e.amount), 0)`.as('total'))
+      .executeTakeFirstOrThrow(),
+    db
       .selectFrom('Purchase as p')
       .where('p.organizationId', '=', organizationId)
-      .where('p.status', '!=', 'CANCELLED')
+      .where('p.status', '=', 'PAID')
       .where(
         sql<boolean>`${purchaseDate} >= ${from} and ${purchaseDate} < ${until}`,
       )
@@ -118,7 +145,7 @@ const queryFinanceOverview = async (
     db
       .selectFrom('Purchase as p')
       .where('p.organizationId', '=', organizationId)
-      .where('p.status', '!=', 'CANCELLED')
+      .where('p.status', '=', 'PAID')
       .where(
         sql<boolean>`${purchaseDate} >= ${previousFrom} and ${purchaseDate} < ${previousUntil}`,
       )
@@ -129,6 +156,7 @@ const queryFinanceOverview = async (
       .innerJoin('StockOrderItem as soi', 'soi.orderId', 'so.id')
       .where('so.organizationId', '=', organizationId)
       .where('so.status', '!=', 'CANCELLED')
+      .where('so.paidAt', 'is not', null)
       .where(
         sql<boolean>`${stockOrderDate} >= ${from} and ${stockOrderDate} < ${until}`,
       )
@@ -145,6 +173,7 @@ const queryFinanceOverview = async (
       .innerJoin('StockOrderItem as soi', 'soi.orderId', 'so.id')
       .where('so.organizationId', '=', organizationId)
       .where('so.status', '!=', 'CANCELLED')
+      .where('so.paidAt', 'is not', null)
       .where(
         sql<boolean>`${stockOrderDate} >= ${previousFrom} and ${stockOrderDate} < ${previousUntil}`,
       )
@@ -158,6 +187,7 @@ const queryFinanceOverview = async (
       .selectFrom('Peripheral as per')
       .where('per.organizationId', '=', organizationId)
       .where('per.isActive', '=', true)
+      .where('per.paidAt', 'is not', null)
       .where(
         sql<boolean>`${peripheralDate} >= ${from} and ${peripheralDate} < ${until}`,
       )
@@ -173,6 +203,7 @@ const queryFinanceOverview = async (
       .selectFrom('Peripheral as per')
       .where('per.organizationId', '=', organizationId)
       .where('per.isActive', '=', true)
+      .where('per.paidAt', 'is not', null)
       .where(
         sql<boolean>`${peripheralDate} >= ${previousFrom} and ${peripheralDate} < ${previousUntil}`,
       )
@@ -203,6 +234,18 @@ const queryFinanceOverview = async (
       row.bucket,
       (incomeByBucket.get(row.bucket) ?? 0) + amount,
     );
+  }
+
+  for (const row of expenseRows) {
+    const amount = Number(row.total);
+    expenseByBucket.set(
+      row.bucket,
+      (expenseByBucket.get(row.bucket) ?? 0) + amount,
+    );
+    categoryEntries.push({
+      category: row.category as ExpenseCategory,
+      amount,
+    });
   }
 
   for (const row of purchaseRows) {
@@ -267,7 +310,8 @@ const queryFinanceOverview = async (
   const previousIncome = roundMoney(Number(previousIncomeRow.total));
 
   const previousExpense = roundMoney(
-    Number(previousPurchaseRow.total) +
+    Number(previousExpenseTableRow.total) +
+      Number(previousPurchaseRow.total) +
       Number(previousStockOrderRow.total) +
       Number(previousPeripheralRow.total),
   );
