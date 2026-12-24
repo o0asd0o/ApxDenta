@@ -11,7 +11,6 @@ import type React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 import NumberButtonInput from '@/components/NumberButtonInput';
-import { cn } from '@/lib/utils';
 
 import FreeDiscount from '../../components/FreeDiscount';
 import MedicalComponentSelector from '../../components/MedicalComponentSelector';
@@ -30,15 +29,15 @@ const TreatmentComponentRow: React.FC<Props> = ({
   onRemove,
 }) => {
   return (
-    <div className="flex gap-3 items-center border-b border-accent pb-4">
-      <div className="flex gap-3 flex-col w-full">
-        <div className="flex justify-between gap-3 xs:flex-row flex-col w-full">
-          <div className="flex flex-col gap-3 w-full">
+    <div className="flex min-w-0 gap-3 items-center border-b border-accent pb-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div className="flex min-w-0 w-full flex-col justify-between gap-3 xs:flex-row xs:items-start">
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
             <FormField
               control={form.control}
               name={`components.${index}.id`}
               render={({ field }) => (
-                <FormItem className="flex flex-col">
+                <FormItem className="flex min-w-0 flex-col">
                   <FormControl>
                     <MedicalComponentSelector
                       value={field.value as string}
@@ -51,7 +50,7 @@ const TreatmentComponentRow: React.FC<Props> = ({
             />
           </div>
 
-          <div className="flex gap-3 items-center">
+          <div className="flex w-full shrink-0 items-center gap-3 xs:w-auto">
             <FormField
               control={form.control}
               name={`components.${index}.quantity`}
@@ -67,18 +66,17 @@ const TreatmentComponentRow: React.FC<Props> = ({
                 </FormItem>
               )}
             />
-            <Button
-              type="button"
-              variant="ghost"
-              className={cn(
-                'size-8 p-1.5 hover:bg-red-50 hidden xs:inline-flex',
-                !canRemove && 'invisible',
-              )}
-              aria-label="Remove component"
-              onClick={onRemove}
-            >
-              <Trash2 className="text-red-600" />
-            </Button>
+            {canRemove && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="hidden size-8 shrink-0 p-1.5 hover:bg-red-50 xs:inline-flex"
+                aria-label="Remove component"
+                onClick={onRemove}
+              >
+                <Trash2 className="text-red-600" />
+              </Button>
+            )}
           </div>
         </div>
         <div>
@@ -109,20 +107,19 @@ const TreatmentComponentRow: React.FC<Props> = ({
         </div>
       </div>
 
-      <div className="flex xs:hidden">
-        <Button
-          type="button"
-          variant="ghost"
-          className={cn(
-            'size-8 p-1.5 hover:bg-red-50',
-            !canRemove && 'invisible',
-          )}
-          aria-label="Remove component"
-          onClick={onRemove}
-        >
-          <Trash2 className="text-red-600" />
-        </Button>
-      </div>
+      {canRemove && (
+        <div className="flex shrink-0 xs:hidden">
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-8 p-1.5 hover:bg-red-50"
+            aria-label="Remove component"
+            onClick={onRemove}
+          >
+            <Trash2 className="text-red-600" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 };

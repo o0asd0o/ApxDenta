@@ -85,7 +85,7 @@ const DialogDrawer: React.FC<Props> = ({
     <>
       <div
         className={cn(
-          'grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-6 py-4',
+          'grid min-h-0 flex-1 grid-cols-1 content-start gap-4 overflow-y-auto px-6 py-4',
           bodyClassName,
         )}
       >
