@@ -10,8 +10,6 @@ import {
 import React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
-import PeripheralSetSeeder from '@/components/@seeders/PeripheralSetSeeder';
-
 import { addMinutes, formatTimeValue } from '../../components/__helpers';
 import type {
   PeripheralSetOption,
@@ -131,10 +129,7 @@ export const TreatmentAndDentistForm: React.FC<Props> = ({
           name="peripheralSetId"
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <div className="flex items-center gap-2">
-                <FormLabel>Peripheral Set</FormLabel>
-                <PeripheralSetSeeder />
-              </div>
+              <FormLabel>Peripheral Set</FormLabel>
               <FormControl>
                 <PeripheralSetInput
                   value={field.value}

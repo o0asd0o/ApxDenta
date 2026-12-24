@@ -17,7 +17,6 @@ import React from 'react';
 import { type UseFormReturn, useFieldArray } from 'react-hook-form';
 
 import Tooth from '@/assets/tooth';
-import MedicalComponentSeeder from '@/components/@seeders/MedicalComponentSeeder';
 import { useCurrentIndexAction } from '@/components/dialog/stacked/StackProvider';
 
 import MultipleVisitTrigger from '../../components/MultipleVisitTrigger';
@@ -147,7 +146,7 @@ const TreatmentBaseForm: React.FC<Props> = ({ form }) => {
 
                 <div className="flex flex-col">
                   <h3 className="text-black text-base font-medium">
-                    Components used <MedicalComponentSeeder />
+                    Components used
                   </h3>
                   <span className="text-gray-500 text-xs">
                     Every part/component used for patient&apos;s treatment

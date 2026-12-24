@@ -23,6 +23,7 @@
     "build:server": "turbo build --filter=@repo/server...",
     "build:server:deploy": "bun run db:migrate:deploy && bun run build:server",
     "db:migrate:deploy": "bun run --cwd packages/domain prisma:migrate:deploy",
+    "db:seed": "bun run --cwd packages/domain db:seed",
     "start:server": "bun run --cwd apps/server start",
     "start:server:deploy": "bun run db:migrate:deploy && bun run start:server",
     "dev": "turbo dev",

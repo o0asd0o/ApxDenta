@@ -17,7 +17,6 @@ import {
   useStepperSteps,
   useStepperUtls,
 } from './context/context';
-import CreateStaffDialogTitle from './CreateStaffDialogTitle';
 import CreateStaffSteps from './CreateStaffSteps';
 import { useCreateStaffSubmit } from './useCreateStaffSubmit';
 
@@ -67,7 +66,7 @@ const CreateStaff: React.FC = () => {
         open={drawerOpen}
         setOpen={setDrawerOpen}
         className="ml-auto"
-        title={<CreateStaffDialogTitle type={type} staffLabel={staffLabel} />}
+        title={`Add new ${staffLabel}`}
         actionText={`Add ${staffLabel}`}
         disabledTooltip={
           !activeOrg ? 'You need to setup an organization first' : undefined

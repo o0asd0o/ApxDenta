@@ -12,7 +12,6 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
 
-import PatientSeeder from '@/components/@seeders/PatientSeender';
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { SheetFormActions } from '@/components/dialog/SheetFormActions';
 import { useUploadFile } from '@/hooks/upload/useUploadFile';
@@ -144,12 +143,7 @@ const CreatePatient: React.FC = () => {
         open={drawerOpen}
         setOpen={setDrawerOpen}
         className="ml-auto"
-        title={
-          <span className="inline-flex">
-            <span>Add new Patient</span>
-            <PatientSeeder />
-          </span>
-        }
+        title="Add new Patient"
         actionText="Add Patient"
         disabledTooltip={
           !activeOrg ? 'You need to setup an organization first' : undefined

@@ -5,6 +5,8 @@
     "start": "bun run dist/src/index.js --ignore-warnings",
     "start:deploy": "bun run db:migrate:deploy && bun run start",
     "db:migrate:deploy": "bun run --cwd ../../packages/domain prisma:migrate:deploy",
+    "db:seed": "dotenv -e .env.local -- bun run --cwd ../../packages/domain db:seed",
+    "prisma:seed": "dotenv -e .env.local -- bun run --cwd ../../packages/domain prisma:seed",
     "dev:migrate": "dotenv -e .env.local -- bunx  @better-auth/cli migrate",
     "build": "tsc -b",
     "build:dev": "tsc -b",

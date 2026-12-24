@@ -4,7 +4,6 @@ import { debounce } from 'lodash';
 import { Users } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
 
-import PatientSeeder from '@/components/@seeders/PatientSeender';
 import type { PaginationState } from '@/components/__types';
 import useLayoutState from '@/hooks/use-layout-state';
 
@@ -52,7 +51,6 @@ const PatientsTab: React.FC<Props> = ({ isActive }) => {
             <span className="text-xs text-gray-400">
               {isActive ? 'Active' : 'Inactive'} Patient(s)
             </span>
-            <PatientSeeder />
           </div>
           <PatientsActions
             className="lg:hidden flex ml-auto"
