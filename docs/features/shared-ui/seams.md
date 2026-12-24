@@ -83,11 +83,16 @@ state to `document.documentElement.dataset.headerState` (updating
 bottom elastic overscroll, and locks visibility while focus, `UserMenu`,
 `GlobalAddMenu`, or `GlobalSearchDialog` is active.
 
-Global Search (`GlobalSearchDialog.tsx` + `use-global-search.ts`) uses an
-input-styled `<button>` trigger on desktop (`⌘K` / `Ctrl K`) and a `44px`
-search icon button on mobile to open a `cmdk` command modal (`shouldFilter={false}`),
-combining instant role-scoped navigation/quick-add filtering with debounced live
-tRPC search across patients, doctors/staff, treatments, stocks, and peripherals.
+Global Search (`GlobalSearchDialog.tsx` + `use-global-search.ts` +
+`fuzzy-match.ts` + `HighlightedText.tsx`) uses an input-styled `<button>`
+trigger on desktop (`⌘K` / `Ctrl K` at `lg+`, circular icon at `md`) and a
+`44px` search icon button on mobile to open a `cmdk` command modal
+(`shouldFilter={false}`), combining instant fuzzy-ranked navigation/quick-add
+filtering with a single debounced `trpc.search.global` query across all 15
+clinic, finance, and physical-asset entities (Patients, Doctors, Staff, Bills,
+Reservations, Treatments, Stocks, Stock Orders, Peripherals, Peripheral Sets,
+Expenses, Purchases, Vendors, Clinic Accounts, and Payment Methods) and
+highlighting matched text segments in `<mark>` elements.
 Global Add (`GlobalAddMenu.tsx` + `GlobalAddSheetHost.tsx` + `global-actions.ts`)
 renders on both desktop and mobile headers as a spring-animated dropdown grouped
 into Clinic, Finance, and Physical Asset; drawer-based flows (`CreatePatient`,

@@ -15,6 +15,7 @@ import peripherals from './routes/peripherals';
 import purchases from './routes/purchases';
 import reports from './routes/reports';
 import reservations from './routes/reservations';
+import search from './routes/search';
 import staffs from './routes/staff';
 import stocks from './routes/stocks';
 import treatments from './routes/treatments';
@@ -36,6 +37,7 @@ const routes = {
   purchases,
   reports,
   reservations,
+  search,
   staffs,
   stocks,
   treatments,

@@ -35,6 +35,7 @@ import {
   getVisibleSearchPages,
   matchesSearchQuery,
 } from './global-actions';
+import { getEntityNavigation } from './use-global-search';
 import {
   createInitialHeaderScrollSnapshot,
   DEFAULT_HEADER_SCROLL_THRESHOLDS,
@@ -102,29 +103,73 @@ const createFakeTRPCClient = () =>
       () =>
         ({ op }) =>
           observable((observer) => {
-            if (op.path === 'patients.getAllPatients') {
-              const input = op.input as { search?: string } | undefined;
+            if (op.path === 'search.global') {
+              const input = op.input as { query?: string } | undefined;
+              const normalized = (input?.query ?? '').toLowerCase();
 
-              const matchesJuan =
-                !input?.search ||
-                'juan dela cruz'.includes(input.search.toLowerCase());
+              const groups = [];
+
+              if (normalized.includes('juan') || normalized.includes('jhon')) {
+                groups.push({
+                  id: 'patients',
+                  heading: 'Patients',
+                  kind: 'patient' as const,
+                  items: [
+                    {
+                      id: 'pat-1',
+                      kind: 'patient' as const,
+                      title: 'Juan Dela Cruz',
+                      subtitle: 'juan@example.com · +63 917 000 0000',
+                    },
+                  ],
+                });
+              }
+
+              if (normalized.includes('bill') || normalized.includes('42')) {
+                groups.push({
+                  id: 'bills',
+                  heading: 'Bills',
+                  kind: 'bill' as const,
+                  items: [
+                    {
+                      id: '42',
+                      kind: 'bill' as const,
+                      title: 'Bill #42 · ₱1,500',
+                      subtitle: 'Juan Dela Cruz · Treatment Fee · Cash',
+                      meta: 'Paid',
+                    },
+                  ],
+                });
+              }
+
+              if (normalized.includes('amox')) {
+                groups.push({
+                  id: 'stocks',
+                  heading: 'Stocks',
+                  kind: 'stock' as const,
+                  items: [
+                    {
+                      id: 'stk-1',
+                      kind: 'stock' as const,
+                      title: 'Amoxicillin 500mg',
+                      subtitle: 'SKU AMX-500 · Antibiotic',
+                      meta: '24 boxes',
+                    },
+                  ],
+                });
+              }
 
               observer.next({
                 result: {
                   type: 'data',
                   data: {
                     status: 'SUCCESS',
-                    data: matchesJuan
-                      ? [
-                          {
-                            id: 'pat-1',
-                            firstName: 'Juan',
-                            lastName: 'Dela Cruz',
-                            email: 'juan@example.com',
-                            phoneNumber: '+63 917 000 0000',
-                          },
-                        ]
-                      : [],
+                    data: { groups },
+                    endCursor: null,
+                    count: groups.reduce(
+                      (sum, group) => sum + group.items.length,
+                      0,
+                    ),
                   },
                 },
               });
@@ -190,11 +235,18 @@ const renderHeader = async (
     component: () => null,
   });
 
+  const billDetailRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/bills/$billId',
+    component: () => null,
+  });
+
   const routeTree = rootRoute.addChildren([
     dashboardRoute,
     patientsRoute,
     patientDetailRoute,
     reservationsRoute,
+    billDetailRoute,
   ]);
 
   const router = createRouter({
@@ -370,14 +422,47 @@ describe('global header actions catalog', () => {
     ]);
   });
 
-  it('filters searchable pages by role and matches query across labels and keywords', () => {
+  it('filters searchable pages by role, supports fuzzy matching, and maps all entity navigations', () => {
     expect(getVisibleSearchPages('owner').length).toBeGreaterThan(
       getVisibleSearchPages('doctor').length,
     );
     expect(matchesSearchQuery('chair', 'Add Peripheral Set', ['chair'])).toBe(
       true,
     );
+    expect(matchesSearchQuery('pateint', 'Add Patient', ['patient'])).toBe(
+      true,
+    );
     expect(matchesSearchQuery('zzz', 'Dashboard', ['home'])).toBe(false);
+
+    expect(
+      getEntityNavigation({
+        id: '42',
+        kind: 'bill',
+        title: 'Bill #42',
+        subtitle: 'Paid',
+      }),
+    ).toEqual({ to: '/bills/$billId', params: { billId: '42' } });
+
+    expect(
+      getEntityNavigation({
+        id: 'ord-1',
+        kind: 'stockOrder',
+        title: 'SO-001',
+        subtitle: 'Vendor',
+      }),
+    ).toEqual({ to: '/stocks/orders/$orderId', params: { orderId: 'ord-1' } });
+
+    expect(
+      getEntityNavigation({
+        id: 'per-1',
+        kind: 'peripheral',
+        title: 'Scaler',
+        subtitle: 'SKU-1',
+      }),
+    ).toEqual({
+      to: '/peripherals/inventory/$peripheralId/edit',
+      params: { peripheralId: 'per-1' },
+    });
   });
 });
 
@@ -512,8 +597,23 @@ describe('Header', () => {
     const searchInput = await screen.findByLabelText('Global search');
     fireEvent.change(searchInput, { target: { value: 'Juan' } });
 
-    const patientOption = await screen.findByText('Juan Dela Cruz');
-    fireEvent.click(patientOption);
+    const patientHighlight = await waitFor(() => {
+      const marks = document.querySelectorAll(
+        'mark[data-slot="search-highlight"]',
+      );
+
+      expect(marks.length).toBeGreaterThan(0);
+
+      const option = Array.from(document.querySelectorAll('[cmdk-item]')).find(
+        (element) => element.textContent?.includes('Juan Dela Cruz'),
+      );
+
+      expect(option).toBeTruthy();
+
+      return option as HTMLElement;
+    });
+
+    fireEvent.click(patientHighlight);
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe('/patients/pat-1');
@@ -524,14 +624,37 @@ describe('Header', () => {
     }
 
     const mobileSearchInput = await screen.findByLabelText('Global search');
-    fireEvent.change(mobileSearchInput, {
+    fireEvent.change(mobileSearchInput, { target: { value: '#42' } });
+
+    const billOption = await waitFor(() => {
+      const option = Array.from(document.querySelectorAll('[cmdk-item]')).find(
+        (element) => element.textContent?.includes('Bill #42'),
+      );
+
+      expect(option).toBeTruthy();
+
+      return option as HTMLElement;
+    });
+
+    fireEvent.click(billOption);
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/bills/42');
+    });
+
+    if (mobileTrigger) {
+      fireEvent.click(mobileTrigger);
+    }
+
+    const emptySearchInput = await screen.findByLabelText('Global search');
+    fireEvent.change(emptySearchInput, {
       target: { value: 'nonexistentxyz' },
     });
 
     expect(await screen.findByText(/No results for/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
-    expect((mobileSearchInput as HTMLInputElement).value).toBe('');
+    expect((emptySearchInput as HTMLInputElement).value).toBe('');
   });
 
   it('renders mobile and desktop global add triggers and opens Add Patient drawer from quick add', async () => {

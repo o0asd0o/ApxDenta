@@ -24,6 +24,8 @@ import {
 
 import type { FileRoutesByTo } from '@/routeTree.gen';
 
+import { scoreSearchableFields } from './fuzzy-match';
+
 export type MemberRole = 'genStaff' | 'doctor' | 'owner' | 'admin' | null;
 
 export type GlobalAddSheetActionId =
@@ -377,20 +379,60 @@ export const matchesSearchQuery = (
   label: string,
   keywords: readonly string[],
   secondary = '',
-): boolean => {
-  const normalized = query.trim().toLowerCase();
+): boolean => scoreSearchableFields(query, label, keywords, secondary) > 0;
 
-  if (!normalized) {
-    return true;
+export const filterAndRankSearchPages = (
+  pages: readonly GlobalSearchPage[],
+  query: string,
+): GlobalSearchPage[] => {
+  if (!query.trim()) {
+    return [...pages];
   }
 
-  if (label.toLowerCase().includes(normalized)) {
-    return true;
+  const scored: { item: GlobalSearchPage; score: number }[] = [];
+
+  for (const page of pages) {
+    const score = scoreSearchableFields(
+      query,
+      page.label,
+      page.keywords,
+      page.section,
+    );
+
+    if (score > 0) {
+      scored.push({ item: page, score });
+    }
   }
 
-  if (secondary && secondary.toLowerCase().includes(normalized)) {
-    return true;
+  scored.sort((a, b) => b.score - a.score);
+
+  return scored.map((entry) => entry.item);
+};
+
+export const filterAndRankAddActions = (
+  actions: readonly GlobalAddAction[],
+  query: string,
+): GlobalAddAction[] => {
+  if (!query.trim()) {
+    return [...actions];
   }
 
-  return keywords.some((keyword) => keyword.toLowerCase().includes(normalized));
+  const scored: { item: GlobalAddAction; score: number }[] = [];
+
+  for (const action of actions) {
+    const score = scoreSearchableFields(
+      query,
+      action.label,
+      action.keywords,
+      action.description,
+    );
+
+    if (score > 0) {
+      scored.push({ item: action, score });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+
+  return scored.map((entry) => entry.item);
 };
