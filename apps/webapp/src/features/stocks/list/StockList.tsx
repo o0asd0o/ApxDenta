@@ -3,12 +3,9 @@
 import { Button } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import type { SortingState } from '@tanstack/react-table';
-import { debounce } from 'lodash';
 import { Plus } from 'lucide-react';
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 
-import type { PaginationState } from '@/components/__types';
 import { DataTable } from '@/components/data-table/DataTable';
 import { InventoryToolbar } from '@/components/inventory/InventoryToolbar';
 import Paginate from '@/components/Paginate';
@@ -21,75 +18,36 @@ import {
 import { useTRPC } from '@/lib/trpc';
 
 import { getStockColumns } from '../__columns';
-import type { StockListFilterType } from '../__types';
 import StockSummaryMetrics from '../components/StockSummaryMetrics';
 import FilterStocksDialog from './FilterStocksDialog';
 import StockListLoaderItem from './StockListLoaderItem';
 import StockListRowActions from './StockListRowActions';
 import StockOrders from './StockOrders';
-
-const ORDERABLE_FIELDS = [
-  'name',
-  'category',
-  'sku',
-  'vendor',
-  'assetValue',
-  'quantity',
-  'status',
-  'createdAt',
-  'updatedAt',
-] as const;
-
-const isOrderableField = (
-  field: string,
-): field is (typeof ORDERABLE_FIELDS)[number] => {
-  return (ORDERABLE_FIELDS as readonly string[]).includes(field);
-};
+import { useStockListState } from './useStockListState';
 
 const StockList: React.FC = () => {
   const trpc = useTRPC();
-
-  const [pagination, setPagination] = useState<PaginationState>({
-    current: 1,
-    pageSize: 10,
-  });
-
-  const [filters, setFilters] = useState<StockListFilterType>({});
-  const [searchInput, setSearchInput] = useState<string>('');
-  const [sorting, setSorting] = useState<SortingState>([]);
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
 
-  const handleSearchChange = useCallback(
-    debounce((value: string) => {
-      setFilters((prev) => ({ ...prev, search: value }));
-      setPagination((prev) => ({ ...prev, current: 1 }));
-    }, 300),
-    [],
-  );
+  const {
+    activeFilters,
+    applyFilters,
+    hasFilters,
+    onFilterVendor,
+    onSearch,
+    pagination,
+    queryInput,
+    searchInput,
+    setPagination,
+    setSorting,
+    sorting,
+  } = useStockListState();
 
-  const sort = sorting[0];
-  const orderByField = sort && isOrderableField(sort.id) ? sort.id : null;
-
-  const queryInput = {
-    search: filters.search,
-    categoryIn: filters.categoryIn,
-    statusIn: filters.statusIn,
-    vendorId: filters.vendorId,
-    perPage: pagination.pageSize,
-    page: pagination.current,
-  };
-
-  const stocksQueryOptions = orderByField
-    ? trpc.stocks.getStocks.queryOptions({
-        ...queryInput,
-        orderBy: {
-          field: orderByField,
-          direction: sort?.desc ? ('desc' as const) : ('asc' as const),
-        },
-      })
-    : trpc.stocks.getStocks.queryOptions(queryInput);
-
-  const { data: stocksData, isLoading, isError } = useQuery(stocksQueryOptions);
+  const {
+    data: stocksData,
+    isLoading,
+    isError,
+  } = useQuery(trpc.stocks.getStocks.queryOptions(queryInput));
 
   return (
     <div className="flex min-w-0 flex-col">
@@ -109,18 +67,9 @@ const StockList: React.FC = () => {
           <InventoryToolbar
             value={searchInput}
             placeholder="Search name, SKU or category"
-            onSearch={(value) => {
-              setSearchInput(value);
-              handleSearchChange(value);
-            }}
+            onSearch={onSearch}
             onFilter={() => setFilterOpen(true)}
-            hasFilters={
-              !!(
-                filters.statusIn?.length ||
-                filters.categoryIn?.length ||
-                filters.vendorId
-              )
-            }
+            hasFilters={hasFilters}
           >
             <Button
               variant="outline"
@@ -148,10 +97,7 @@ const StockList: React.FC = () => {
               renderActions: (stock) => (
                 <StockListRowActions
                   stock={stock}
-                  onFilterVendor={(vendorId) => {
-                    setFilters((prev) => ({ ...prev, vendorId }));
-                    setPagination((prev) => ({ ...prev, current: 1 }));
-                  }}
+                  onFilterVendor={onFilterVendor}
                 />
               ),
             })}
@@ -171,11 +117,8 @@ const StockList: React.FC = () => {
       <FilterStocksDialog
         open={filterOpen}
         setOpen={setFilterOpen}
-        applyFilters={(next) => {
-          setFilters({ ...next, search: searchInput });
-          setPagination((prev) => ({ ...prev, current: 1 }));
-        }}
-        defaultFilters={filters}
+        applyFilters={applyFilters}
+        defaultFilters={activeFilters}
       />
     </div>
   );

@@ -13,6 +13,7 @@ import { getManualOrderLineKey } from './AddManualProductSheet';
 import CreateStockOrderItemsSection from './CreateStockOrderItemsSection';
 import CreateStockOrderVendorSection from './CreateStockOrderVendorSection';
 import type { OrderLine } from './order-line';
+import { usePrefillStockOrder } from './usePrefillStockOrder';
 
 export type { OrderLine } from './order-line';
 
@@ -58,6 +59,20 @@ const CreateStockOrder: React.FC = () => {
   const { data, isError } = useQuery(
     trpc.stocks.getStockVendors.queryOptions({ search: '' }),
   );
+
+  const { isPrefilling } = usePrefillStockOrder({
+    vendorOptions: data?.data,
+    onPrefillItem: (line) => {
+      setItems((current) =>
+        current.some((item) => item.id === line.id)
+          ? current
+          : [...current, line],
+      );
+    },
+    onPrefillVendor: (nextVendorId) => {
+      setVendor((current) => current || nextVendorId);
+    },
+  });
 
   const vendor = data?.data.find((v) => v.id === vendorId);
 
@@ -135,6 +150,7 @@ const CreateStockOrder: React.FC = () => {
       />
       <CreateStockOrderItemsSection
         items={items}
+        isPrefilling={isPrefilling}
         manualKeys={manualKeys}
         manualOpen={manualOpen}
         manualSeed={manualSeed}

@@ -1,4 +1,4 @@
-import { Button } from '@repo/ui/components';
+import { Button, Skeleton } from '@repo/ui/components';
 import { PackagePlus, Plus } from 'lucide-react';
 import type React from 'react';
 
@@ -13,6 +13,7 @@ import { OrderProductPicker } from './OrderProductPicker';
 
 type Props = {
   items: OrderLine[];
+  isPrefilling?: boolean;
   manualKeys: ReadonlySet<string>;
   manualOpen: boolean;
   manualSeed: string;
@@ -26,6 +27,7 @@ type Props = {
 
 const CreateStockOrderItemsSection: React.FC<Props> = ({
   items,
+  isPrefilling = false,
   manualKeys,
   manualOpen,
   manualSeed,
@@ -43,7 +45,15 @@ const CreateStockOrderItemsSection: React.FC<Props> = ({
         onAdd={onAdd}
         onRequestManualAdd={onRequestManualAdd}
       />
-      {items.length === 0 ? (
+      {items.length === 0 && isPrefilling ? (
+        <div
+          className="space-y-3 rounded-lg border border-border p-4"
+          aria-busy="true"
+        >
+          <Skeleton className="h-5 w-44" />
+          <Skeleton className="h-10 w-full" />
+        </div>
+      ) : items.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-[#f8f9fb]/70 px-5 py-8 text-center">
           <div className="flex size-10 items-center justify-center rounded-full bg-white text-grayish-blue ring-1 ring-border">
             <PackagePlus className="size-5" aria-hidden />

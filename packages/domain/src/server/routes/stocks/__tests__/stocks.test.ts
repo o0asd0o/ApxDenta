@@ -422,6 +422,87 @@ describe('stocks handlers', () => {
     expect(afterCancel.data.quantity).toBe(25);
   });
 
+  it('resolves preferredVendorId from highest non-cancelled order count for a stock', async () => {
+    const ctx = makeCtx(ORG_A);
+    const vendorAlpha = await insertVendor(ORG_A, `pref-a-${RUN_ID}`);
+    const vendorBeta = await insertVendor(ORG_A, `pref-b-${RUN_ID}`);
+
+    const stock = await createStockHandler({
+      ctx,
+      input: {
+        name: `Preferred Vendor Stock ${RUN_ID}`,
+        category: 'ANALGESIC',
+        sku: `SKU-PREF-${RUN_ID}`,
+        quantity: 3,
+        status: 'LOW_STOCK',
+        unit: 'box',
+        unitPrice: 15,
+        vendorIds: [vendorAlpha.id, vendorBeta.id],
+        fileId: null,
+      },
+    });
+
+    createdStockIds.push(stock.data.id);
+
+    const beforeOrders = await getStockHandler({
+      ctx,
+      input: { id: stock.data.id },
+    });
+
+    expect(beforeOrders.data.preferredVendorId).toBeNull();
+
+    const makeOrderForVendor = async (vendorId: string) => {
+      const order = await createStockOrderHandler({
+        ctx,
+        input: {
+          vendorId,
+          items: [
+            {
+              stockId: stock.data.id,
+              stockName: stock.data.name,
+              sku: stock.data.sku,
+              category: stock.data.category,
+              unit: stock.data.unit ?? undefined,
+              quantity: 2,
+              unitCost: stock.data.unitPrice,
+            },
+          ],
+        },
+      });
+
+      createdOrderIds.push(order.data.id);
+
+      return order.data;
+    };
+
+    await makeOrderForVendor(vendorAlpha.id);
+    const betaOrderOne = await makeOrderForVendor(vendorBeta.id);
+    const betaOrderTwo = await makeOrderForVendor(vendorBeta.id);
+
+    const withBetaHighest = await getStockHandler({
+      ctx,
+      input: { id: stock.data.id },
+    });
+
+    expect(withBetaHighest.data.preferredVendorId).toBe(vendorBeta.id);
+
+    await cancelStockOrderHandler({
+      ctx,
+      input: { id: betaOrderOne.id, status: 'CANCELLED' },
+    });
+    await cancelStockOrderHandler({
+      ctx,
+      input: { id: betaOrderTwo.id, status: 'CANCELLED' },
+    });
+
+    const afterBetaCancelled = await getStockHandler({
+      ctx,
+      input: { id: stock.data.id },
+    });
+
+    expect(afterBetaCancelled.data.preferredVendorId).toBe(vendorAlpha.id);
+  });
+
   it('emails the downloadable PDF only to the confirmed vendor and records provider acceptance once', async () => {
     const ctx = makeCtx(ORG_A);
     const vendor = await insertVendor(ORG_A, `mail-${RUN_ID}`);

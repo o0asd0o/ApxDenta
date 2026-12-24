@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import { jsonArrayFrom, jsonObjectFrom } from 'kysely/helpers/postgres';
 
 import type { DatabaseInstance } from '@/db';
@@ -37,6 +38,23 @@ export const getStock = async (
           .where('Vendor.organizationId', '=', organizationId)
           .orderBy('Vendor.name', 'asc'),
       ).as('vendors'),
+    )
+    .select((eb) =>
+      eb
+        .selectFrom('StockOrderItem')
+        .innerJoin('StockOrder', 'StockOrder.id', 'StockOrderItem.orderId')
+        .innerJoin('Vendor', 'Vendor.id', 'StockOrder.vendorId')
+        .select('StockOrder.vendorId')
+        .whereRef('StockOrderItem.stockId', '=', 'Stock.id')
+        .where('StockOrder.organizationId', '=', organizationId)
+        .where('StockOrder.status', '!=', 'CANCELLED')
+        .where('Vendor.organizationId', '=', organizationId)
+        .groupBy(['StockOrder.vendorId', 'Vendor.name'])
+        .orderBy(sql`count(distinct "StockOrder"."id")`, 'desc')
+        .orderBy(sql`max("StockOrder"."createdAt")`, 'desc')
+        .orderBy('Vendor.name', 'asc')
+        .limit(1)
+        .as('preferredVendorId'),
     )
     .executeTakeFirst();
 };
