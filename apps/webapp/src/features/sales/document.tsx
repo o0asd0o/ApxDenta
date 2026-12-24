@@ -1,26 +1,23 @@
+import { billDocumentTitle, createBillPdf } from '@repo/domain/billing';
+
 import { renderDocument } from '@/components/print/document';
 
-import { download } from './__helpers';
 import type { Bill } from './__types';
 import BillDocument from './BillDocument';
 
-export function documentFor(bill: Bill, action: 'print' | 'download') {
-  const title = (bill.status === 'PAID' ? 'Receipt' : 'Bill') + ' #' + bill.id;
+export async function documentFor(bill: Bill, action: 'print' | 'download') {
+  const title = billDocumentTitle(bill);
+
+  if (action === 'download') {
+    const pdf = await createBillPdf(bill);
+    await pdf.download(`${title}.pdf`);
+
+    return;
+  }
 
   const doc = document.implementation.createHTMLDocument(title);
   renderDocument(doc, title, <BillDocument bill={bill} title={title} />);
   const html = '<!doctype html>' + doc.documentElement.outerHTML;
-
-  if (action === 'download') {
-    download(
-      new Blob([html], {
-        type: 'text/html;charset=utf-8',
-      }),
-      title + '.html',
-    );
-
-    return;
-  }
 
   const frame = document.createElement('iframe');
   frame.style.cssText = 'position:fixed;width:0;height:0;border:0';

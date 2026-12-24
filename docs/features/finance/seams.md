@@ -17,3 +17,7 @@ Resolve the user and optional Staff from organization membership. Enforce organi
 - `packages/schemas/src/purchase.schema.ts` defines shared inputs for general `Purchase` CRUD/settlement, `StockOrder` settlement, equipment purchase listing, and `Vendor` CRUD between the webapp and `packages/domain/src/server/routes/purchases/`.
 - Both `Purchase` and `StockOrder` reference `Asset` via nullable `assetId` (`onDelete: SetNull`) for Clinic Account settlement and attribute disbursements to the signed-in user and optional `Staff` via `getAccess`.
 - `packages/domain/src/server/routes/assets/handlers/db-operations/queries/get-asset.query.ts` unions paid `Purchase` and paid `StockOrder` rows into the Clinic Account activity stream alongside transfers and paid bills.
+
+## Sales
+
+- Bill and receipt PDF downloads use `@repo/domain/billing` (`createBillPdf`), sharing the lazy-loaded `pdfmake` client in `packages/domain/src/pdf/` with `@repo/domain/stock-order`. Print flows still render `<BillDocument>` via `renderDocument`.
