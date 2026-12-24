@@ -25,7 +25,7 @@ const MedicalComponentSelector: React.FC<Props> = ({ value, onChange }) => {
 
   return (
     <Select value={value} onValueChange={onChange}>
-      <SelectTrigger className="xs:w-[200px]">
+      <SelectTrigger className="w-full min-w-0">
         <SelectValue placeholder="Select component" />
       </SelectTrigger>
       <SelectContent>

@@ -19,7 +19,7 @@ export const SelectItem: React.FC<Props> = ({
     <SelectPrimitives.Item
       ref={ref}
       className={cn(
-        'grid cursor-pointer grid-cols-[1fr_20px] items-center gap-x-2 rounded-sm px-3 py-2 outline-hidden transition-colors data-[state=checked]:font-semibold sm:text-sm',
+        'grid cursor-pointer grid-cols-[minmax(0,1fr)_20px] items-center gap-x-2 rounded-sm px-3 py-2 outline-hidden transition-colors data-[state=checked]:font-semibold sm:text-sm',
         'text-gray-900 dark:text-gray-50',
         'data-disabled:pointer-events-none data-disabled:text-gray-400 data-disabled:hover:bg-none dark:data-disabled:text-gray-600',
         'data-[state=checked]:bg-gray-100 dark:data-[state=checked]:bg-gray-900',
@@ -37,9 +37,9 @@ export const SelectItem: React.FC<Props> = ({
           </span>
         </span>
       ) : (
-        <SelectPrimitives.ItemText className="flex-1 truncate">
-          {children}
-        </SelectPrimitives.ItemText>
+        <span className="min-w-0 flex-1 truncate">
+          <SelectPrimitives.ItemText>{children}</SelectPrimitives.ItemText>
+        </span>
       )}
       <SelectPrimitives.ItemIndicator>
         <RiCheckLine

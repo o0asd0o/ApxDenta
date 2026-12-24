@@ -39,8 +39,8 @@ const TreatmentBaseForm: React.FC<Props> = ({ form }) => {
   const setCurrentIndex = useCurrentIndexAction('increment');
 
   return (
-    <div className="flex divide-y divide-gray-200 flex-col gap-4">
-      <div className="pb-4">
+    <div className="flex min-w-0 divide-y divide-gray-200 flex-col gap-4">
+      <div className="min-w-0 pb-4">
         <h2 className="font-medium mb-3">Basic info</h2>
         <div className="flex gap-5 flex-col">
           <FormField
@@ -132,12 +132,12 @@ const TreatmentBaseForm: React.FC<Props> = ({ form }) => {
         </div>
       </div>
       {!!category && (
-        <div className="flex flex-col gap-4 divide-y divide-gray-200">
+        <div className="flex min-w-0 flex-col gap-4 divide-y divide-gray-200">
           <PriceAndDuration form={form} />
           {fields.length > 0 && (
-            <div className="flex flex-col gap-6">
+            <div className="flex min-w-0 flex-col gap-6">
               <div className="flex gap-2">
-                <div className=" relative size-10 p-2 bg-accent rounded-sm text-gray-500">
+                <div className="relative size-10 shrink-0 p-2 bg-accent rounded-sm text-gray-500">
                   <Tooth />
                   <Wrench
                     strokeWidth={2.5}
@@ -145,7 +145,7 @@ const TreatmentBaseForm: React.FC<Props> = ({ form }) => {
                   />
                 </div>
 
-                <div className="flex flex-col">
+                <div className="flex min-w-0 flex-col">
                   <h3 className="text-black text-base font-medium">
                     Components used <MedicalComponentSeeder />
                   </h3>
@@ -154,7 +154,7 @@ const TreatmentBaseForm: React.FC<Props> = ({ form }) => {
                   </span>
                 </div>
               </div>
-              <div className="flex flex-col gap-4">
+              <div className="flex min-w-0 flex-col gap-4">
                 {fields.map((field, index) => (
                   <TreatmentComponentRow
                     key={field.id}

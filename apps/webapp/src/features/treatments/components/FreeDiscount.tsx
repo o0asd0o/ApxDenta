@@ -13,11 +13,14 @@ type Props = {
 
 const FreeDiscount: React.FC<Props> = ({ value, onChange }) => {
   const [localValue, setLocalValue] = React.useState<Value | undefined>(value);
+  const groupId = React.useId();
+  const totallyFreeId = `${groupId}-totally-free`;
+  const freeUpToId = `${groupId}-free-up-to`;
 
   return (
-    <div className="flex gap-2 items-center h-9.5">
+    <div className="flex min-h-9.5 flex-wrap items-center gap-2">
       <RadioGroup
-        className="flex gap-2"
+        className="flex flex-wrap gap-x-4 gap-y-2"
         value={value?.type}
         onValueChange={(type) => {
           const typeValue = (type || localValue?.type || 'TOTALLY_FREE') as
@@ -31,14 +34,14 @@ const FreeDiscount: React.FC<Props> = ({ value, onChange }) => {
         }}
       >
         <div className="flex items-center gap-x-3">
-          <RadioGroupItem value="TOTALLY_FREE" id="radio_1" />
-          <Label htmlFor="radio_1" className="cursor-pointer">
+          <RadioGroupItem value="TOTALLY_FREE" id={totallyFreeId} />
+          <Label htmlFor={totallyFreeId} className="cursor-pointer">
             Totally free
           </Label>
         </div>
         <div className="flex items-center gap-x-3">
-          <RadioGroupItem value="FREE_UP_TO" id="radio_2" />
-          <Label htmlFor="radio_2" className="cursor-pointer">
+          <RadioGroupItem value="FREE_UP_TO" id={freeUpToId} />
+          <Label htmlFor={freeUpToId} className="cursor-pointer">
             Free up to
           </Label>
         </div>

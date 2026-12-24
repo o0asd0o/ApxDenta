@@ -29,3 +29,8 @@ Record reusable debugging lessons only. Do not log one-off command output or tra
   Wrap item content in `min-w-0 flex-1` with `shrink-0` on the trailing
   `Check` icon so right-aligned status labels stay vertically aligned even
   when option names truncate.
+- If a `DialogDrawer` or `StackDialogDrawer` body overflows horizontally on
+  mobile when a `Select` or long single-line label is rendered inside it,
+  check that the scrollable grid body keeps `grid-cols-1` (`minmax(0, 1fr)`)
+  instead of an implicit `auto` grid track, and that flex row wrappers around
+  truncating controls use `min-w-0 flex-1`.

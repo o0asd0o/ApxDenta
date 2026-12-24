@@ -79,3 +79,25 @@ it('allows scrolling in the active nested drawer while locking the parent', () =
   fireEvent.keyDown(document, { key: 'Escape' });
   expect(fireEvent.wheel(trigger, { deltaY: 100 })).toBe(true);
 });
+
+it('constrains the scrollable drawer body to a single minmax(0,1fr) grid track', () => {
+  useDesktopViewport();
+
+  render(
+    <StackProvider stackCount={1}>
+      <StackDialogDrawer
+        open
+        stacks={[
+          {
+            id: 'treatment-form-1',
+            title: 'Add Treatment',
+            component: <div>Long component content</div>,
+          },
+        ]}
+      />
+    </StackProvider>,
+  );
+
+  const body = screen.getByText('Long component content').parentElement;
+  expect(body?.className).toContain('grid-cols-1');
+});
