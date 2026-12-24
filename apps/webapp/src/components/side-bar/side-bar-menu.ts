@@ -7,6 +7,7 @@ import {
   Headset,
   LayoutDashboard,
   PillBottle,
+  ReceiptText,
   ShoppingCart,
   Stethoscope,
   UsersRound,
@@ -59,6 +60,11 @@ export const MENU_LIST: MenuItem[] = [
         icon: ChartColumnBig,
         title: 'Sales',
         path: '/sales',
+      },
+      {
+        icon: ReceiptText,
+        title: 'Expenses',
+        path: '/expenses',
       },
       {
         icon: ShoppingCart,

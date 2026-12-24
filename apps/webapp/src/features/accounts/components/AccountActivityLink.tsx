@@ -1,7 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import type React from 'react';
 
-type ActivityTargetType = 'account' | 'bill' | 'purchase' | 'stockOrder';
+type ActivityTargetType =
+  | 'account'
+  | 'bill'
+  | 'purchase'
+  | 'expense'
+  | 'stockOrder'
+  | 'equipment';
 
 type Props = {
   targetType: ActivityTargetType;
@@ -46,6 +52,22 @@ const AccountActivityLink: React.FC<Props> = ({
   if (targetType === 'purchase') {
     return (
       <Link className={linkStyle} to="/purchases">
+        {party}
+      </Link>
+    );
+  }
+
+  if (targetType === 'expense') {
+    return (
+      <Link className={linkStyle} to="/expenses">
+        {party}
+      </Link>
+    );
+  }
+
+  if (targetType === 'equipment') {
+    return (
+      <Link className={linkStyle} to="/peripherals">
         {party}
       </Link>
     );

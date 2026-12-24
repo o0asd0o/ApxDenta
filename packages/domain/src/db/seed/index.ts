@@ -37,6 +37,7 @@ export type SeedSummary = {
     reservations: number;
     medicalCheckups: number;
     bills: number;
+    expenses: number;
     purchases: number;
     transfers: number;
   };
@@ -90,6 +91,7 @@ export const runSeed = async (
       reservations: operations.reservationCount,
       medicalCheckups: operations.medicalCheckupCount,
       bills: operations.billCount,
+      expenses: operations.expenseCount,
       purchases: operations.purchaseCount,
       transfers: operations.transferCount,
     };

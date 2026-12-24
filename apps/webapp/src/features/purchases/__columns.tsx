@@ -436,6 +436,26 @@ export const getEquipmentPurchaseColumns = ({
     ),
   },
   {
+    id: 'payment',
+    header: () => (
+      <span className="text-xs uppercase text-slate-500">Payment</span>
+    ),
+    cell: ({ row }) => {
+      const item = row.original;
+
+      return (
+        <div className="space-y-0.5">
+          <PurchaseStatusText status={item.paidAt ? 'PAID' : 'UNPAID'} />
+          {item.account && (
+            <div className="max-w-36 truncate text-xs text-muted-foreground">
+              {item.account.name}
+            </div>
+          )}
+        </div>
+      );
+    },
+  },
+  {
     id: 'totalCost',
     enableSorting: true,
     header: ({ column }) => (
@@ -537,6 +557,7 @@ export const getVendorColumns = ({
 
       const summary = [
         vendor.purchaseCount > 0 ? `${vendor.purchaseCount} purch.` : null,
+        vendor.expenseCount > 0 ? `${vendor.expenseCount} exp.` : null,
         vendor.stockOrderCount > 0 ? `${vendor.stockOrderCount} orders` : null,
         vendor.equipmentCount > 0 ? `${vendor.equipmentCount} equip.` : null,
       ]

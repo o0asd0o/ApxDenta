@@ -1,0 +1,25 @@
+import { expenseListFiltersSchema } from '@repo/schemas';
+import type { z } from 'zod';
+
+import { getAccess } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
+import type { HandlerType } from '@/server/types';
+
+import { getExpenses } from './db-operations/queries/get-expenses.query';
+
+export const inputSchema = expenseListFiltersSchema;
+
+export type GetExpensesParams = HandlerType<z.infer<typeof inputSchema>>;
+
+export const handler = async ({ ctx, input }: GetExpensesParams) => {
+  const access = await getAccess(ctx, 'view');
+  const result = await getExpenses(access, input);
+
+  return {
+    status: 'SUCCESS' as const,
+    data: result.items,
+    hasNextPage: result.hasNextPage,
+    hasPrevPage: result.hasPrevPage,
+    endCursor: result.endCursor,
+    count: result.count,
+  };
+};

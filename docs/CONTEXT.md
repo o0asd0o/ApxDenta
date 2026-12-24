@@ -92,9 +92,13 @@ _Avoid_: Receipt, Treatment Summary
 The sum of unpaid Bills issued for a Reservation. A paid booking fee does not imply that the Treatment has been billed.
 _Avoid_: Treatment estimate, total billed
 
+**Expense**:
+A recorded clinic operating cost (rent, lab fees, utilities, maintenance, software, marketing, or other overhead), payable from an active Clinic Account and optionally linked to a Vendor.
+_Avoid_: Purchase, bill, stock order
+
 **Purchase**:
-A recorded clinic expense or non-inventory acquisition, payable from an active Clinic Account and optionally linked to a Vendor.
-_Avoid_: Bill, stock order, expense entry
+A recorded clinic acquisition of supplies, office goods, stock orders, or Peripherals, payable from an active Clinic Account and optionally linked to a Vendor.
+_Avoid_: Bill, operating expense, rent
 
 **Vendor**:
 An external supplier that provides supplies, stock orders, or Peripherals to the Organization.

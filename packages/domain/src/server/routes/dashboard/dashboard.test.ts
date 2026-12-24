@@ -169,17 +169,23 @@ describe('dashboard overview helpers', () => {
     expect(calculateChangePercent(100, 0)).toBeNull();
   });
 
-  it('merges and ranks expense categories with percentages', () => {
+  it('merges and ranks expense, purchase, stock order, and equipment categories with percentages', () => {
     const breakdown = mergeExpenseCategories([
       { category: 'RENT', amount: 300 },
-      { category: 'EQUIPMENT', amount: 100 },
-      { category: 'EQUIPMENT', amount: 100 },
+      { category: 'LAB_FEES', amount: 100 },
+      { category: 'SUPPLIES', amount: 100 },
+      { category: 'STOCK_ORDERS', amount: 200 },
+      { category: 'EQUIPMENT', amount: 150 },
+      { category: 'EQUIPMENT', amount: 150 },
       { category: 'OTHER', amount: 0 },
     ]);
 
     expect(breakdown).toEqual([
-      { category: 'RENT', amount: 300, percentage: 60 },
-      { category: 'EQUIPMENT', amount: 200, percentage: 40 },
+      { category: 'RENT', amount: 300, percentage: 30 },
+      { category: 'EQUIPMENT', amount: 300, percentage: 30 },
+      { category: 'STOCK_ORDERS', amount: 200, percentage: 20 },
+      { category: 'LAB_FEES', amount: 100, percentage: 10 },
+      { category: 'SUPPLIES', amount: 100, percentage: 10 },
     ]);
   });
 

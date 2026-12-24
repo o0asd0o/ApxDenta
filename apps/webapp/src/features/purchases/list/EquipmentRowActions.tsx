@@ -12,10 +12,14 @@ import type { EquipmentPurchaseRow } from '../__types';
 
 type Props = {
   item: EquipmentPurchaseRow;
+  canUpdate: boolean;
+  onPay: (item: EquipmentPurchaseRow) => void;
 };
 
-const EquipmentRowActions: React.FC<Props> = ({ item }) => {
+const EquipmentRowActions: React.FC<Props> = ({ item, canUpdate, onPay }) => {
   const navigate = useNavigate();
+
+  const canPay = canUpdate && !item.paidAt && Number(item.totalCost ?? 0) > 0;
 
   return (
     <V2.DropdownMenu modal={false}>
@@ -29,6 +33,11 @@ const EquipmentRowActions: React.FC<Props> = ({ item }) => {
         </Button>
       </V2.DropdownMenuTrigger>
       <V2.DropdownMenuContent align="end">
+        {canPay && (
+          <V2.DropdownMenuItem onClick={() => onPay(item)}>
+            Pay from account
+          </V2.DropdownMenuItem>
+        )}
         <V2.DropdownMenuItem
           onClick={() => void navigate({ to: '/peripherals' })}
         >

@@ -80,7 +80,11 @@ const Purchases: React.FC = () => {
           />
         </TabContent>
         <TabContent value="equipment" className="py-5 sm:px-6">
-          <EquipmentPurchasesTab vendors={vendors} />
+          <EquipmentPurchasesTab
+            vendors={vendors}
+            accounts={accounts}
+            canUpdate={canUpdate}
+          />
         </TabContent>
         <TabContent value="vendors" className="py-5 sm:px-6">
           <VendorsTab canCreate={canCreate} canUpdate={canUpdate} />

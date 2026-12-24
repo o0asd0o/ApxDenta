@@ -56,7 +56,9 @@ model user {
   createdTransfers      AssetTransfer[]
   createdPaymentMethods PaymentMethod[]
   createdPurchases      Purchase[]
+  createdExpenses       Expense[]
   paidStockOrders       StockOrder[]
+  paidPeripherals       Peripheral[] @relation("PeripheralPaidByUser")
   checkupDrafts         MedicalCheckupDraft[]
   recordDrafts          MedicalRecordDraft[]
   recordedCheckups      MedicalCheckup[]
@@ -118,6 +120,7 @@ model organization {
   peripheralSets   PeripheralSet[]
   peripheralUnits  PeripheralUnit[]
   purchases        Purchase[]
+  expenses         Expense[]
   reservations     Reservation[]
   staffs           Staff[]
   stocks           Stock[]
@@ -155,9 +158,11 @@ model Staff {
   createdAssetTransfer     AssetTransfer[]
   createdPaymentMethods    PaymentMethod[]
   createdPurchases         Purchase[]
+  createdExpenses          Expense[]
   paidStockOrders          StockOrder[]
   processedBillHistory     BillHistory[]
-  createdPeripherals       Peripheral[]
+  createdPeripherals       Peripheral[]         @relation("CreatedPeripherals")
+  paidPeripherals          Peripheral[]         @relation("PaidPeripherals")
   reservations             Reservation[]
   account                  account?             @relation(fields: [accountId], references: [id])
   avatar                   File?                @relation(fields: [avatarId], references: [id])
@@ -346,6 +351,7 @@ model File {
   peripherals           Peripheral[] @relation("PeripheralPhoto")
   peripheralAttachments Peripheral[] @relation("PeripheralAttachment")
   purchaseAttachments   Purchase[]   @relation("PurchaseAttachment")
+  expenseAttachments    Expense[]    @relation("ExpenseAttachment")
   staffs        Staff[]
   stocks        Stock[]
 }
@@ -530,6 +536,7 @@ model Vendor {
   Peripheral     Peripheral[]
   organization   organization? @relation(fields: [organizationId], references: [id])
   purchases      Purchase[]
+  expenses       Expense[]
   stock          Stock[]       @relation("VendorStock")
   stockOrders    StockOrder[]
 }
@@ -617,6 +624,40 @@ model Purchase {
   @@index([assetId], map: "idx_purchase_asset")
 }
 
+model Expense {
+  id               String          @id @default(dbgenerated("gen_random_uuid()"))
+  expenseNumber    String
+  title            String
+  category         ExpenseCategory
+  amount           Decimal         @db.Decimal(15, 2)
+  expenseDate      DateTime
+  invoiceNumber    String?
+  note             String?
+  status           ExpenseStatus   @default(UNPAID)
+  paidAt           DateTime?
+  paymentReference String?
+  vendorId         String?
+  assetId          String?
+  attachmentId     String?
+  userId           String?
+  staffId          String?
+  organizationId   String
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @default(now()) @updatedAt
+  vendor           Vendor?         @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  asset            Asset?          @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  attachment       File?           @relation("ExpenseAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  initiatedBy      user?           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdBy        Staff?          @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  organization     organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, expenseNumber], map: "uniq_expense_org_expense_number")
+  @@index([organizationId, status], map: "idx_expense_org_status")
+  @@index([organizationId, expenseDate], map: "idx_expense_org_date")
+  @@index([vendorId], map: "idx_expense_vendor")
+  @@index([assetId], map: "idx_expense_asset")
+}
+
 model StockOrderItem {
   id        String     @id @default(dbgenerated("gen_random_uuid()"))
   orderId   String
@@ -657,17 +698,26 @@ model Peripheral {
   name           String
   roomId         String?
   staffId        String?
-  organizationId String?
-  isActive       Boolean       @default(true)
-  attachment     File?         @relation("PeripheralAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
-  image          File?         @relation("PeripheralPhoto", fields: [fileId], references: [id])
-  organization   organization? @relation(fields: [organizationId], references: [id])
-  assignedRoom   Room?         @relation(fields: [roomId], references: [id], onDelete: Restrict)
-  createdBy      Staff?        @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  vendor         Vendor        @relation(fields: [vendorId], references: [id])
-  units          PeripheralUnit[]
+  organizationId   String?
+  isActive         Boolean       @default(true)
+  paidAt           DateTime?
+  assetId          String?
+  paidByUserId     String?
+  paidByStaffId    String?
+  paymentReference String?
+  attachment       File?         @relation("PeripheralAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  image            File?         @relation("PeripheralPhoto", fields: [fileId], references: [id])
+  organization     organization? @relation(fields: [organizationId], references: [id])
+  assignedRoom     Room?         @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  createdBy        Staff?        @relation("CreatedPeripherals", fields: [staffId], references: [id], onDelete: Restrict)
+  asset            Asset?        @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  paidByUser       user?         @relation("PeripheralPaidByUser", fields: [paidByUserId], references: [id], onDelete: Restrict)
+  paidByStaff      Staff?        @relation("PaidPeripherals", fields: [paidByStaffId], references: [id], onDelete: Restrict)
+  vendor           Vendor        @relation(fields: [vendorId], references: [id])
+  units            PeripheralUnit[]
 
   @@index([organizationId, isActive], map: "idx_peripheral_org_active")
+  @@index([assetId], map: "idx_peripheral_asset")
 }
 
 model Room {
@@ -833,7 +883,9 @@ model Asset {
   bills              Bill[]
   paymentMethods     PaymentMethod[]
   purchases          Purchase[]
+  expenses           Expense[]
   stockOrders        StockOrder[]
+  peripherals        Peripheral[]
 
   @@index([organizationId, isActive])
 }
@@ -1081,18 +1133,26 @@ enum GracePeriodUnit {
 
 enum PurchaseCategory {
   SUPPLIES
+  OFFICE
+}
+
+enum PurchaseStatus {
+  UNPAID
+  PAID
+  CANCELLED
+}
+
+enum ExpenseCategory {
+  RENT
   LAB_FEES
   UTILITIES
-  RENT
   MAINTENANCE
   SOFTWARE
-  EQUIPMENT
-  OFFICE
   MARKETING
   OTHER
 }
 
-enum PurchaseStatus {
+enum ExpenseStatus {
   UNPAID
   PAID
   CANCELLED

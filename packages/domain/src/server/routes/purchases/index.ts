@@ -11,6 +11,7 @@ import * as getPurchases from './handlers/get-purchases';
 import * as getStockOrders from './handlers/get-stock-orders';
 import * as getSummary from './handlers/get-summary';
 import * as getVendors from './handlers/get-vendors';
+import * as payEquipmentPurchase from './handlers/pay-equipment-purchase';
 import * as payPurchase from './handlers/pay-purchase';
 import * as payStockOrder from './handlers/pay-stock-order';
 import * as updatePurchase from './handlers/update-purchase';
@@ -58,6 +59,9 @@ export default router({
   getEquipmentPurchases: purchaseProcedure
     .input(getEquipmentPurchases.inputSchema)
     .query(getEquipmentPurchases.handler),
+  payEquipmentPurchase: purchaseProcedure
+    .input(payEquipmentPurchase.inputSchema)
+    .mutation(payEquipmentPurchase.handler),
   getVendors: purchaseProcedure
     .input(getVendors.inputSchema)
     .query(getVendors.handler),

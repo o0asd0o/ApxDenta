@@ -22,11 +22,23 @@ export async function getEquipmentPurchases(
       'Peripheral.purchaseDate',
       'Peripheral.price',
       'Peripheral.quantity',
+      'Peripheral.paidAt',
+      'Peripheral.assetId',
+      'Peripheral.paymentReference',
       'Peripheral.createdAt',
       sql<number>`round("Peripheral"."price"::numeric, 2) * "Peripheral"."quantity"`.as(
         'totalCost',
       ),
     ])
+    .select((eb) =>
+      jsonObjectFrom(
+        eb
+          .selectFrom('Asset')
+          .select(['Asset.id', 'Asset.name', 'Asset.color', 'Asset.icon'])
+          .whereRef('Asset.id', '=', 'Peripheral.assetId')
+          .where('Asset.organizationId', '=', organizationId),
+      ).as('account'),
+    )
     .select((eb) =>
       eb
         .selectFrom('File')
@@ -78,6 +90,12 @@ export async function getEquipmentPurchases(
 
   if (input.categoryIn?.length) {
     query = query.where('Peripheral.category', 'in', input.categoryIn);
+  }
+
+  if (input.paymentState === 'PAID') {
+    query = query.where('Peripheral.paidAt', 'is not', null);
+  } else if (input.paymentState === 'UNPAID') {
+    query = query.where('Peripheral.paidAt', 'is', null);
   }
 
   if (input.vendorId) {

@@ -17,10 +17,12 @@ export const handler = async ({ ctx, input }: GetPurchaseVendorsParams) => {
   const items = result.items.map((vendor) => ({
     ...vendor,
     purchaseCount: Number(vendor.purchaseCount ?? 0),
+    expenseCount: Number(vendor.expenseCount ?? 0),
     stockOrderCount: Number(vendor.stockOrderCount ?? 0),
     equipmentCount: Number(vendor.equipmentCount ?? 0),
     totalSpend:
       Number(vendor.purchaseSpend ?? 0) +
+      Number(vendor.expenseSpend ?? 0) +
       Number(vendor.stockOrderSpend ?? 0) +
       Number(vendor.equipmentSpend ?? 0),
   }));

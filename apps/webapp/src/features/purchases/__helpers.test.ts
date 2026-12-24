@@ -28,7 +28,10 @@ describe('purchases helpers', () => {
   });
 
   it('provides category and status options', () => {
-    expect(PURCHASE_CATEGORY_OPTIONS.length).toBe(10);
+    expect(PURCHASE_CATEGORY_OPTIONS.map((item) => item.value)).toEqual([
+      'SUPPLIES',
+      'OFFICE',
+    ]);
     expect(PURCHASE_STATUS_OPTIONS.map((item) => item.value)).toEqual([
       'UNPAID',
       'PAID',

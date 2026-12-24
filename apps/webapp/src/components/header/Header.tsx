@@ -24,6 +24,7 @@ const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
   '/reservations': 'Reservations',
   '/payment-methods': 'Payment Methods',
   '/peripherals': 'Peripherals',
+  '/expenses': 'Expenses',
   '/purchases': 'Purchases',
   '/sales': 'Sales',
   '/staff-list': 'Staff List',

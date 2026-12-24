@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   createPurchaseSchema,
   createVendorSchema,
+  equipmentPurchaseFiltersSchema,
+  payEquipmentPurchaseSchema,
   payPurchaseSchema,
   payStockOrderSchema,
   purchaseListFiltersSchema,
@@ -11,10 +13,10 @@ import {
 const VALID_UUID = '11111111-1111-4111-8111-111111111111';
 
 describe('purchase schemas', () => {
-  it('accepts an unpaid purchase without an account', () => {
+  it('accepts an unpaid procurement purchase without an account', () => {
     const parsed = createPurchaseSchema.safeParse({
-      title: 'Monthly clinic electricity',
-      category: 'UTILITIES',
+      title: 'Nitrile gloves box',
+      category: 'SUPPLIES',
       amount: '4850.50',
       purchaseDate: '2026-12-20',
       invoiceNumber: 'INV-9001',
@@ -26,8 +28,8 @@ describe('purchase schemas', () => {
 
   it('requires a clinic account when markAsPaid is true', () => {
     const parsed = createPurchaseSchema.safeParse({
-      title: 'Lab denture order',
-      category: 'LAB_FEES',
+      title: 'Bond paper and folders',
+      category: 'OFFICE',
       amount: '3200',
       purchaseDate: '2026-12-20',
       markAsPaid: true,
@@ -38,6 +40,17 @@ describe('purchase schemas', () => {
     if (!parsed.success) {
       expect(parsed.error.issues[0]?.path).toEqual(['assetId']);
     }
+  });
+
+  it('rejects operating expense categories on purchases', () => {
+    expect(
+      createPurchaseSchema.safeParse({
+        title: 'Clinic rent',
+        category: 'RENT',
+        amount: '45000',
+        purchaseDate: '2026-12-20',
+      }).success,
+    ).toBe(false);
   });
 
   it('rejects zero or negative amounts and more than two decimal places', () => {
@@ -60,7 +73,7 @@ describe('purchase schemas', () => {
     ).toBe(false);
   });
 
-  it('validates pay purchase and pay stock order inputs', () => {
+  it('validates pay purchase, stock order, and equipment inputs', () => {
     expect(
       payPurchaseSchema.safeParse({
         id: VALID_UUID,
@@ -73,6 +86,14 @@ describe('purchase schemas', () => {
       payStockOrderSchema.safeParse({
         id: VALID_UUID,
         assetId: VALID_UUID,
+      }).success,
+    ).toBe(true);
+
+    expect(
+      payEquipmentPurchaseSchema.safeParse({
+        id: VALID_UUID,
+        assetId: VALID_UUID,
+        paymentReference: 'EQ-REF-1',
       }).success,
     ).toBe(true);
   });
@@ -101,10 +122,12 @@ describe('purchase schemas', () => {
     ).toBe(false);
   });
 
-  it('applies pagination defaults on purchase list filters', () => {
+  it('applies pagination and paymentState defaults on list filters', () => {
     const parsed = purchaseListFiltersSchema.parse({});
-
     expect(parsed.page).toBe(1);
     expect(parsed.perPage).toBe(10);
+
+    const equipParsed = equipmentPurchaseFiltersSchema.parse({});
+    expect(equipParsed.paymentState).toBe('ALL');
   });
 });
