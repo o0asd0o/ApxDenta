@@ -6,17 +6,12 @@ import {
   CommandSeparator,
   Skeleton,
 } from '@repo/ui/components';
-import {
-  CircleUserRound,
-  PillBottle,
-  Stethoscope,
-  UsersRound,
-  Wrench,
-} from 'lucide-react';
 import type React from 'react';
 
 import type { GlobalAddAction, GlobalSearchPage } from './global-actions';
 import GlobalSearchEmptyState from './GlobalSearchEmptyState';
+import HighlightedText from './HighlightedText';
+import { GLOBAL_SEARCH_ENTITY_ICONS } from './search-entity-icons';
 import type {
   GlobalSearchEntityGroup,
   GlobalSearchEntityHit,
@@ -35,14 +30,6 @@ type Props = {
   onSelectAddAction: (action: GlobalAddAction) => void;
   onSelectEntity: (entity: GlobalSearchEntityHit) => void;
 };
-
-const ENTITY_ICONS = {
-  patient: CircleUserRound,
-  staff: UsersRound,
-  treatment: Stethoscope,
-  stock: PillBottle,
-  peripheral: Wrench,
-} as const;
 
 const GlobalSearchResults: React.FC<Props> = ({
   query,
@@ -67,7 +54,7 @@ const GlobalSearchResults: React.FC<Props> = ({
           role="alert"
           className="mx-1.5 mb-2 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-200"
         >
-          <span>Could not search some clinic records right now.</span>
+          <span>Could not search clinic records right now.</span>
           <Button
             type="button"
             variant="outline"
@@ -95,7 +82,7 @@ const GlobalSearchResults: React.FC<Props> = ({
       {entityGroups.map((group) => (
         <CommandGroup key={group.id} heading={group.heading}>
           {group.items.map((item) => {
-            const Icon = ENTITY_ICONS[item.kind];
+            const Icon = GLOBAL_SEARCH_ENTITY_ICONS[item.kind];
 
             return (
               <CommandItem
@@ -110,12 +97,17 @@ const GlobalSearchResults: React.FC<Props> = ({
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium text-foreground">
-                    {item.title}
+                    <HighlightedText text={item.title} query={query} />
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {item.subtitle}
+                    <HighlightedText text={item.subtitle} query={query} />
                   </span>
                 </span>
+                {item.meta && (
+                  <span className="ml-auto shrink-0 text-xs font-medium text-muted-foreground tabular-nums">
+                    <HighlightedText text={item.meta} query={query} />
+                  </span>
+                )}
               </CommandItem>
             );
           })}
@@ -145,10 +137,10 @@ const GlobalSearchResults: React.FC<Props> = ({
                 />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium text-foreground">
-                    {action.label}
+                    <HighlightedText text={action.label} query={query} />
                   </span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {action.description}
+                    <HighlightedText text={action.description} query={query} />
                   </span>
                 </span>
               </CommandItem>
@@ -178,10 +170,10 @@ const GlobalSearchResults: React.FC<Props> = ({
                   aria-hidden="true"
                 />
                 <span className="truncate font-medium text-foreground">
-                  {page.label}
+                  <HighlightedText text={page.label} query={query} />
                 </span>
-                <span className="ml-auto text-xs text-muted-foreground">
-                  {page.section}
+                <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                  <HighlightedText text={page.section} query={query} />
                 </span>
               </CommandItem>
             );

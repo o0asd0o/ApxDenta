@@ -17,7 +17,8 @@ import {
   type GlobalAddAction,
   type GlobalAddGroup,
   type GlobalSearchPage,
-  matchesSearchQuery,
+  filterAndRankAddActions,
+  filterAndRankSearchPages,
 } from './global-actions';
 import GlobalSearchResults from './GlobalSearchResults';
 import {
@@ -31,7 +32,6 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   pages: readonly GlobalSearchPage[];
   addGroups: readonly GlobalAddGroup[];
-  includeOwnerEntities: boolean;
   onSelectAddAction: (action: GlobalAddAction) => void;
 };
 
@@ -42,7 +42,6 @@ const GlobalSearchDialog: React.FC<Props> = ({
   onOpenChange,
   pages,
   addGroups,
-  includeOwnerEntities,
   onSelectAddAction,
 }) => {
   const [query, setQuery] = useState('');
@@ -51,7 +50,6 @@ const GlobalSearchDialog: React.FC<Props> = ({
   const searchState = useGlobalSearch({
     query,
     enabled: open,
-    includeOwnerEntities,
   });
 
   const allAddActions = useMemo(
@@ -60,10 +58,7 @@ const GlobalSearchDialog: React.FC<Props> = ({
   );
 
   const filteredPages = useMemo(
-    () =>
-      pages.filter((page) =>
-        matchesSearchQuery(query, page.label, page.keywords, page.section),
-      ),
+    () => filterAndRankSearchPages(pages, query),
     [pages, query],
   );
 
@@ -72,14 +67,7 @@ const GlobalSearchDialog: React.FC<Props> = ({
       return allAddActions.slice(0, EMPTY_QUERY_QUICK_ADD_LIMIT);
     }
 
-    return allAddActions.filter((action) =>
-      matchesSearchQuery(
-        query,
-        action.label,
-        action.keywords,
-        action.description,
-      ),
-    );
+    return filterAndRankAddActions(allAddActions, query);
   }, [allAddActions, query]);
 
   const closeAndReset = () => {
@@ -116,7 +104,8 @@ const GlobalSearchDialog: React.FC<Props> = ({
         <DialogHeader className="sr-only">
           <DialogTitle>Global Search</DialogTitle>
           <DialogDescription>
-            Search patients, doctors, staff, treatments, inventory, quick add
+            Search patients, doctors, staff, bills, reservations, treatments,
+            stocks, peripherals, expenses, purchases, vendors, quick add
             actions, and pages.
           </DialogDescription>
         </DialogHeader>
@@ -140,7 +129,7 @@ const GlobalSearchDialog: React.FC<Props> = ({
               data-slot="command-input"
               value={query}
               onValueChange={setQuery}
-              placeholder="Search patients, staff, pages..."
+              placeholder="Search patients, bills, stocks..."
               aria-label="Global search"
               className="flex h-11 min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-hidden"
             />

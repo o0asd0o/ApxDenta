@@ -29,3 +29,5 @@ export * from './medical-checkup.schema';
 export * from './medical-record.schema';
 
 export * from './report.schema';
+
+export * from './search.schema';

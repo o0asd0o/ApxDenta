@@ -38,7 +38,6 @@ const Header: React.FC = () => {
     useState<GlobalAddSheetActionId | null>(null);
 
   const role = (activeMember?.role as MemberRole) ?? null;
-  const includeOwnerEntities = role === 'owner' || role === 'admin';
 
   const addGroups = useMemo(() => getVisibleGlobalAddGroups(role), [role]);
   const searchPages = useMemo(() => getVisibleSearchPages(role), [role]);
@@ -171,7 +170,6 @@ const Header: React.FC = () => {
           onOpenChange={setSearchOpen}
           pages={searchPages}
           addGroups={addGroups}
-          includeOwnerEntities={includeOwnerEntities}
           onSelectAddAction={handleSelectAddAction}
         />
       )}
