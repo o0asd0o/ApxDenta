@@ -4,6 +4,7 @@ import type { StockCategory, StockStatus } from '@repo/schemas';
 import { Input, Label } from '@repo/ui/components';
 import type React from 'react';
 
+import NumberButtonInput from '@/components/NumberButtonInput';
 import { SelectField } from '@/components/SelectField';
 
 import {
@@ -11,7 +12,6 @@ import {
   STOCK_STATUS_OPTIONS,
   formatStockCurrency,
 } from '../__helpers';
-import { StockQuantityStepper } from '../components/StockQuantityStepper';
 
 type Vendor = {
   id: string;
@@ -106,15 +106,15 @@ const CreateStockDetails: React.FC<Props> = ({
         </div>
 
         <div className="space-y-2">
-          <Label>Quantity *</Label>
-          <div>
-            <StockQuantityStepper
-              value={quantity}
-              min={0}
-              onChange={onQuantityChange}
-              unitLabel={unit || undefined}
-            />
-          </div>
+          <Label htmlFor="quantity">Quantity *</Label>
+          <NumberButtonInput
+            id="quantity"
+            value={quantity}
+            min={0}
+            hasError={Boolean(errors.quantity)}
+            onChange={onQuantityChange}
+            unitLabel={unit || undefined}
+          />
           {errors.quantity && (
             <p className="text-sm text-destructive">{errors.quantity}</p>
           )}

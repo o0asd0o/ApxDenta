@@ -1,9 +1,10 @@
 import type { TreatmentUsage } from '@repo/schemas';
 import { Button } from '@repo/ui/components';
-import { Minus, Pill, Plus, Trash2 } from 'lucide-react';
+import { Pill, Plus, Trash2 } from 'lucide-react';
 import React from 'react';
 
 import Tooth from '@/assets/tooth';
+import NumberButtonInput from '@/components/NumberButtonInput';
 import { SelectField } from '@/components/SelectField';
 
 import type { RecordOptions } from './record';
@@ -62,31 +63,16 @@ const RecordSupplies: React.FC<Props> = ({ kind, usage, options, update }) => {
                 </p>
               )}
             </div>
-            <div className="inline-flex items-center rounded-md border">
-              <Button
-                type="button"
-                variant="ghost"
-                className="size-8 p-0"
-                aria-label={'Decrease ' + name}
-                disabled={quantity <= 1}
-                onClick={() => change(quantity - 1)}
-              >
-                <Minus size={14} />
-              </Button>
-              <span className="min-w-6 text-center tabular-nums">
-                {quantity}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                className="size-8 p-0 text-primary"
-                aria-label={'Increase ' + name}
-                disabled={quantity >= 9999}
-                onClick={() => change(quantity + 1)}
-              >
-                <Plus size={14} />
-              </Button>
-            </div>
+            <NumberButtonInput
+              min={1}
+              max={9999}
+              value={quantity}
+              onChange={change}
+              aria-label={name + ' quantity'}
+              decrementLabel={'Decrease ' + name}
+              incrementLabel={'Increase ' + name}
+              className="w-28 shrink-0"
+            />
             <Button
               variant="ghost"
               type="button"

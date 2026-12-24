@@ -116,18 +116,6 @@ export type StockStatusBadgeProps = {
   showDot?: boolean;
 };
 
-export type StockQuantityStepperProps = {
-  value?: number;
-  min?: number;
-  max?: number;
-  step?: number;
-  unitLabel?: string;
-  className?: string;
-  inputClassName?: string;
-  disabled?: boolean;
-  onChange?: (value: number) => void;
-};
-
 export type StockColumnsOptions = {
   enableSelection?: boolean;
   renderActions?: (stock: StockColumnType) => React.ReactNode;

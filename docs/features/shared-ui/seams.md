@@ -55,6 +55,15 @@ together with `apps/webapp/src/components/ClinicAccountIcon.tsx`. Avoid
 borderless or `px-0` select triggers whose focus ring collapses flush against
 the icon and chevron.
 
+Use `apps/webapp/src/components/NumberButtonInput.tsx` for every numeric
+stepper/spinner input (`-` / numeric value / `+`) across the webapp (Treatments,
+Stocks, Stock Orders, Medical Record supplies). It renders a single rounded
+`bg-accent` container with elevated white `-`/`+` buttons, supports controlled
+and uncontrolled values, `min`/`max`/`step` clamping, optional `unitLabel`,
+keyboard spinbutton shortcuts, and forwarded `id`/`aria-*`/error props for
+`<Label>` and `<FormControl>`. Avoid hand-rolling feature-local quantity
+steppers.
+
 Use `apps/webapp/src/components/PageFormActions.tsx` inside full-page form
 grids. Give the action group and its visibility anchor the same grid slot.
 Place that slot below the fields on mobile and in the title row on desktop.
