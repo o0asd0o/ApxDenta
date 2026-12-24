@@ -15,17 +15,27 @@ type Props = { row: Sale; open: (id: number) => void; canUpdate: boolean };
 
 const SaleRow: React.FC<Props> = ({ row, open, canUpdate }) => {
   const [expanded, setExpanded] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const id = useId();
   const client = useTRPCClient();
 
   const output = async (billId: number, action: 'print' | 'download') => {
+    const key = `${billId}:${action}`;
+    setBusy(key);
+
     try {
-      documentFor(
+      await documentFor(
         (await client.billing.getBill.query({ billId })).data,
         action,
       );
     } catch {
-      toast.error('Could not load bill.');
+      toast.error(
+        action === 'download'
+          ? 'Unable to download the PDF. Please try again.'
+          : 'Could not load bill.',
+      );
+    } finally {
+      setBusy((current) => (current === key ? null : current));
     }
   };
 
@@ -148,7 +158,9 @@ const SaleRow: React.FC<Props> = ({ row, open, canUpdate }) => {
                 <button
                   key={action}
                   type="button"
-                  className="grid size-9 cursor-pointer place-items-center rounded-md text-slate-500 hover:bg-white hover:text-primary"
+                  disabled={busy === `${bill.id}:${action}`}
+                  title={action === 'download' ? 'Download PDF' : 'Print'}
+                  className="grid size-9 cursor-pointer place-items-center rounded-md text-slate-500 hover:bg-white hover:text-primary disabled:opacity-50"
                   aria-label={action + ' bill ' + bill.id}
                   onClick={() => output(bill.id, action)}
                 >

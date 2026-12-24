@@ -1,12 +1,7 @@
 import { Button } from '@repo/ui/components';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import {
-  CircleCheck,
-  Download,
-  MessageSquareText,
-  Printer,
-} from 'lucide-react';
+import { CircleCheck, MessageSquareText } from 'lucide-react';
 import type React from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -17,8 +12,8 @@ import { useTRPC } from '@/lib/trpc';
 
 import { money, timestamp } from '../accounts/__helpers';
 import { useRefreshSales } from './__common/queries';
+import BillDocumentActions from './BillDocumentActions';
 import BillItems from './BillItems';
-import { documentFor } from './document';
 import History from './History';
 import Payment from './Payment';
 
@@ -140,24 +135,7 @@ const BillDrawer: React.FC<Props> = ({ billId, close, fromReservation }) => {
                 <Payment bill={bill} busy={pay.isPending} submit={pay.mutate} />
               )
             )}
-            <div className="flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2 max-[360px]:grid-cols-1">
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => documentFor(bill, 'print')}
-              >
-                <Printer size={16} />
-                Print {paid ? 'receipt' : 'bill'}
-              </Button>
-              <Button
-                variant="outline"
-                className="gap-2"
-                onClick={() => documentFor(bill, 'download')}
-              >
-                <Download size={16} />
-                Download
-              </Button>
-            </div>
+            <BillDocumentActions bill={bill} />
             {paid && fromReservation && (
               <Button
                 variant="outline"
