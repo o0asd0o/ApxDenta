@@ -120,7 +120,12 @@ const StockAvailabilityCard: React.FC<Props> = ({ data, isLoading }) => {
                   variant="ghost"
                   className="text-xs text-blue-600 h-auto p-0 hover:bg-transparent hover:text-blue-700"
                 >
-                  <Link to="/stocks">View all</Link>
+                  <Link
+                    to="/stocks"
+                    search={{ statusIn: ['LOW_STOCK', 'OUT_OF_STOCK'] }}
+                  >
+                    View all
+                  </Link>
                 </Button>
               </div>
 
@@ -151,7 +156,12 @@ const StockAvailabilityCard: React.FC<Props> = ({ data, isLoading }) => {
                           variant="ghost"
                           className="text-xs text-blue-600 h-auto p-0 hover:bg-transparent hover:text-blue-700"
                         >
-                          <Link to="/stocks/orders/new">Order</Link>
+                          <Link
+                            to="/stocks/orders/new"
+                            search={{ stockId: item.id }}
+                          >
+                            Order
+                          </Link>
                         </Button>
                       </div>
                     </div>

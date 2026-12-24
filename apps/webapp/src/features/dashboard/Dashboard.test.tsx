@@ -216,6 +216,28 @@ describe('Dashboard', () => {
     expect(screen.getByText('₱42,000')).toBeTruthy();
     expect(screen.getByText('₱84,500')).toBeTruthy();
     expect(screen.getByText('Composite Resin')).toBeTruthy();
+
+    const viewAllLink = screen.getByRole('link', { name: 'View all' });
+
+    const viewAllUrl = new URL(
+      viewAllLink.getAttribute('href') ?? '',
+      'http://localhost',
+    );
+
+    expect(viewAllUrl.pathname).toBe('/stocks');
+    expect(JSON.parse(viewAllUrl.searchParams.get('statusIn') ?? '[]')).toEqual(
+      ['LOW_STOCK', 'OUT_OF_STOCK'],
+    );
+
+    const orderLink = screen.getByRole('link', { name: 'Order' });
+
+    const orderUrl = new URL(
+      orderLink.getAttribute('href') ?? '',
+      'http://localhost',
+    );
+
+    expect(orderUrl.pathname).toBe('/stocks/orders/new');
+    expect(orderUrl.searchParams.get('stockId')).toBe('stock-1');
     expect(screen.queryByText('Last 3 months')).toBeNull();
     expect(screen.queryByText(/John!/)).toBeNull();
     expect(requests).toHaveLength(1);
