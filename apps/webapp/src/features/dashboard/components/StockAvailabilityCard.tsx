@@ -118,7 +118,7 @@ const StockAvailabilityCard: React.FC<Props> = ({ data, isLoading }) => {
                 <Button
                   asChild
                   variant="ghost"
-                  className="text-xs text-blue-600 h-auto p-0 hover:bg-transparent hover:text-blue-700"
+                  className="text-xs text-blue-600 min-h-11 min-w-11 px-2 sm:min-h-0 sm:min-w-0 sm:h-auto sm:p-0 hover:bg-transparent hover:text-blue-700"
                 >
                   <Link
                     to="/stocks"
@@ -154,7 +154,7 @@ const StockAvailabilityCard: React.FC<Props> = ({ data, isLoading }) => {
                         <Button
                           asChild
                           variant="ghost"
-                          className="text-xs text-blue-600 h-auto p-0 hover:bg-transparent hover:text-blue-700"
+                          className="text-xs text-blue-600 min-h-11 min-w-11 px-2 sm:min-h-0 sm:min-w-0 sm:h-auto sm:p-0 hover:bg-transparent hover:text-blue-700"
                         >
                           <Link
                             to="/stocks/orders/new"

@@ -25,7 +25,7 @@ const ExpensesChart: React.FC<Props> = ({ data, isLoading }) => {
   const topExpenses = slices.slice(0, 4);
 
   return (
-    <Card className="col-span-2 lg:col-span-1 gap-4 p-4">
+    <Card className="lg:col-span-1 gap-4 p-4">
       <CardHeader className="flex flex-row items-center justify-between pb-2 pl-1 pr-0">
         <p className="text-sm font-semibold text-gray-900">Expenses</p>
       </CardHeader>

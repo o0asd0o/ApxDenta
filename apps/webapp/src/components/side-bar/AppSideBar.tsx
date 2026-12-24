@@ -49,7 +49,7 @@ const AppSideBar: React.FC = () => {
         {(role === 'owner' ? MENU_LIST : [MENU_LIST[0]]).map((menu) => {
           if (menu.subMenu && !menu.path) {
             return (
-              <SidebarGroup>
+              <SidebarGroup key={menu.title}>
                 <SidebarGroupLabel>{menu.title}</SidebarGroupLabel>
                 <SidebarGroupContent>
                   <SidebarMenu>

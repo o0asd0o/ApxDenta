@@ -27,3 +27,5 @@ export * from './expense.schema';
 export * from './medical-checkup.schema';
 
 export * from './medical-record.schema';
+
+export * from './report.schema';

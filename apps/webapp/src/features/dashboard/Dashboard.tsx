@@ -14,9 +14,8 @@ import {
   getGreeting,
   isSameDashboardRange,
 } from './__helpers';
-import CashflowChart from './components/CashflowChart';
+import CashflowOverviewCard from './components/CashflowOverviewCard';
 import ExpensesChart from './components/ExpensesChart';
-import IncomeExpenseChart from './components/IncomeExpenseChart';
 import PatientsCard from './components/PatientsCard';
 import PopularTreatmentsCard from './components/PopularTreatmentsCard';
 import StockAvailabilityCard from './components/StockAvailabilityCard';
@@ -74,10 +73,10 @@ const Dashboard: React.FC = () => {
     <div className="p-6 space-y-6 bg-gray-50 min-h-screen">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">
+          <h2 className="text-2xl font-semibold text-gray-900">
             {getGreeting(today)}
             {greetingName ? `, ${greetingName}!` : '!'}
-          </h1>
+          </h2>
           <p className="text-sm text-gray-500 mt-1">
             {formatHeaderDate(today)}
           </p>
@@ -87,7 +86,7 @@ const Dashboard: React.FC = () => {
           <DateRangePicker
             aria-label="Dashboard date range"
             placeholder="Select date range"
-            className="flex-1 sm:flex-none sm:w-auto bg-white"
+            className="flex-1 sm:flex-none sm:w-auto min-h-11 sm:min-h-9 bg-white"
             align="end"
             disabledDays={{ after: today }}
             presets={presets}
@@ -99,7 +98,7 @@ const Dashboard: React.FC = () => {
               type="button"
               variant="ghost"
               size="sm"
-              className="shrink-0"
+              className="min-h-11 sm:min-h-9 shrink-0"
               onClick={() => setRange(defaultRange)}
             >
               Reset
@@ -127,8 +126,10 @@ const Dashboard: React.FC = () => {
 
       {canViewFinance && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <CashflowChart
-            data={overview?.finance?.cashflow}
+          <CashflowOverviewCard
+            cashflow={overview?.finance?.cashflow}
+            incomeExpense={overview?.finance?.incomeExpense}
+            granularity={overview?.finance?.granularity}
             liquidBalance={overview?.finance?.liquidBalance}
             rangeLabel={rangeLabel}
             isLoading={isPending}
@@ -141,23 +142,7 @@ const Dashboard: React.FC = () => {
         </div>
       )}
 
-      <div
-        className={
-          canViewFinance
-            ? 'grid grid-cols-1 lg:grid-cols-3 gap-6'
-            : 'grid grid-cols-1 lg:grid-cols-2 gap-6'
-        }
-      >
-        {canViewFinance && (
-          <div className="min-h-[370px]">
-            <IncomeExpenseChart
-              data={overview?.finance?.incomeExpense}
-              granularity={overview?.finance?.granularity}
-              isLoading={isPending}
-            />
-          </div>
-        )}
-
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="flex flex-col gap-6 min-h-[370px]">
           <PatientsCard data={overview?.patients} isLoading={isPending} />
           <PopularTreatmentsCard

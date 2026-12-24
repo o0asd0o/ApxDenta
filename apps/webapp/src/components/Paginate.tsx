@@ -87,7 +87,7 @@ const Paginate: React.FC<Props> = ({ pagination, listCount, className }) => {
   return (
     <div
       className={cn(
-        'flex items-center justify-between mt-4',
+        'flex flex-wrap items-center justify-between gap-3 mt-4',
         totalPages === 0 ||
           (totalPages === 1 && state.pageSize === 10 && 'hidden'),
         className,
@@ -120,7 +120,7 @@ const Paginate: React.FC<Props> = ({ pagination, listCount, className }) => {
           </SelectContent>
         </Select>
       </div>
-      <Pagination className={cn('justify-end', className)}>
+      <Pagination className="mx-0 w-auto justify-end">
         <PaginationContent>
           <PaginationItem>
             <PaginationPrevious

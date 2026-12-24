@@ -21,7 +21,7 @@ import type {
 import StockStatusText from './StockStatusText';
 
 const sortableHeaderClassName =
-  'h-auto gap-1 p-0 text-xs uppercase text-slate-500 hover:bg-transparent hover:text-foreground';
+  'min-h-11 min-w-11 justify-start sm:min-h-0 sm:min-w-0 h-auto gap-1 p-0 text-xs uppercase text-slate-500 hover:bg-transparent hover:text-foreground';
 
 export const getStockColumns = ({
   enableSelection = false,

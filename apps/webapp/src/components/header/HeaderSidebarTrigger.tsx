@@ -12,7 +12,7 @@ export const HeaderSidebarTrigger: React.FC = () => {
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      className={cn('size-9 p-0 ml-auto flex md:hidden')}
+      className={cn('size-11 p-0 ml-auto flex md:hidden')}
       onClick={toggleSidebar}
     >
       <MenuIcon />

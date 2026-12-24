@@ -14,6 +14,7 @@ import {
 import {
   formatCompactAxisCurrency,
   formatDashboardCurrency,
+  formatDeltaPercent,
 } from '../__helpers';
 import type { DashboardCashflow } from '../__types';
 import CashflowTooltip from './CashflowTooltip';
@@ -23,6 +24,7 @@ type Props = {
   liquidBalance?: number;
   rangeLabel: string;
   isLoading: boolean;
+  headerAction?: React.ReactNode;
 };
 
 const CashflowChart: React.FC<Props> = ({
@@ -30,6 +32,7 @@ const CashflowChart: React.FC<Props> = ({
   liquidBalance,
   rangeLabel,
   isLoading,
+  headerAction,
 }) => {
   const series = data?.series ?? [];
 
@@ -41,9 +44,11 @@ const CashflowChart: React.FC<Props> = ({
   const isPositiveChange = changePercent !== null && changePercent >= 0;
 
   return (
-    <Card className="col-span-2 gap-4 p-4">
-      <CardHeader className="flex flex-row items-center justify-between pb-2 pl-1 pr-0">
-        <p className="text-sm font-semibold text-gray-900">Cashflow</p>
+    <Card className="lg:col-span-2 gap-4 p-4">
+      <CardHeader className="flex flex-wrap flex-row items-center justify-between gap-2 pb-2 pl-1 pr-0">
+        {headerAction ?? (
+          <p className="text-sm font-semibold text-gray-900">Cashflow</p>
+        )}
         {isLoading ? (
           <Skeleton className="h-4 w-36" />
         ) : (
@@ -79,11 +84,11 @@ const CashflowChart: React.FC<Props> = ({
                     }
                   >
                     {isPositiveChange ? (
-                      <TrendingUp className="size-3" />
+                      <TrendingUp className="size-3" aria-hidden="true" />
                     ) : (
-                      <TrendingDown className="size-3" />
+                      <TrendingDown className="size-3" aria-hidden="true" />
                     )}
-                    {Math.abs(changePercent).toFixed(2)}%
+                    {formatDeltaPercent(changePercent, 2)}
                   </span>
                 )}
               </div>

@@ -217,6 +217,13 @@ describe('Dashboard', () => {
     expect(screen.getByText('₱84,500')).toBeTruthy();
     expect(screen.getByText('Composite Resin')).toBeTruthy();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Income & Expense' }));
+    expect(screen.getByText('₱62,000')).toBeTruthy();
+    expect(screen.getByText('Total Income')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cashflow' }));
+    expect(screen.getByText('₱42,000')).toBeTruthy();
+
     const viewAllLink = screen.getByRole('link', { name: 'View all' });
 
     const viewAllUrl = new URL(

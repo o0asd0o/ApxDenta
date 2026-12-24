@@ -23,14 +23,14 @@ const makeStock = (
 });
 
 describe('stock helper formatters', () => {
-  it('formats currency values as USD with cents', () => {
-    expect(formatStockCurrency(1234.5)).toBe('$1,234.50');
-    expect(formatStockCurrency(Number.NaN)).toBe('$0.00');
+  it('formats currency values as PHP with centavos', () => {
+    expect(formatStockCurrency(1234.5)).toBe('₱1,234.50');
+    expect(formatStockCurrency(Number.NaN)).toBe('₱0.00');
   });
 
   it('formats compact currency for dense summary cards', () => {
-    expect(formatCompactStockCurrency(1500)).toMatch(/\$1\.5K/);
-    expect(formatCompactStockCurrency(Number.POSITIVE_INFINITY)).toBe('$0');
+    expect(formatCompactStockCurrency(1500)).toMatch(/₱1\.5K/);
+    expect(formatCompactStockCurrency(Number.POSITIVE_INFINITY)).toBe('₱0');
   });
 
   it('converts enum category names into title labels', () => {
