@@ -7,6 +7,7 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 
 import type { PaginationState } from '@/components/__types';
+import CompactValue from '@/components/CompactValue';
 import { AssetSummary } from '@/components/inventory/AssetSummary';
 import { InventoryToolbar } from '@/components/inventory/InventoryToolbar';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
@@ -77,7 +78,7 @@ const PeripheralSets: React.FC = () => {
         summary={
           <AssetSummary
             kind="sets"
-            value={(data?.summary?.units ?? 0).toLocaleString()}
+            value={<CompactValue value={data?.summary?.units ?? 0} />}
             count={count}
             loading={isLoading}
             error={isError}

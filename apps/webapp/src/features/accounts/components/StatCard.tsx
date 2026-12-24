@@ -1,7 +1,7 @@
 import type React from 'react';
 import type { ReactNode } from 'react';
 
-import { money } from '../__helpers';
+import CompactValue from '@/components/CompactValue';
 
 type Props = { title: string; value: number; icon: ReactNode };
 
@@ -16,8 +16,8 @@ const StatCard: React.FC<Props> = ({ title, value, icon }) => {
           {title}
         </p>
         <div className="flex flex-wrap items-baseline gap-x-3">
-          <span className="text-2xl font-bold tracking-tight break-all">
-            {money(value)}
+          <span className="text-2xl font-bold tracking-tight">
+            <CompactValue value={value} format="currency" />
           </span>
         </div>
       </div>

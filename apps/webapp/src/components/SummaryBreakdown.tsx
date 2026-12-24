@@ -1,5 +1,6 @@
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { cn } from '@/lib/utils';
 
 export type SummarySegment = {
@@ -51,7 +52,7 @@ const SummaryBreakdown: React.FC<Props> = ({
             />
             {label}
             <span className="ml-0.5 font-medium text-foreground">
-              {loading ? '—' : count.toLocaleString()}
+              {loading ? '—' : <CompactValue value={count} />}
             </span>
           </span>
         ))}

@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { AssetSummary } from '@/components/inventory/AssetSummary';
 import { useTRPC } from '@/lib/trpc';
-
-import { formatWholeStockCurrency } from '../__helpers';
 
 const StockSummaryMetrics: React.FC = () => {
   const trpc = useTRPC();
@@ -17,7 +16,12 @@ const StockSummaryMetrics: React.FC = () => {
 
   return (
     <AssetSummary
-      value={formatWholeStockCurrency(metrics?.totalInventoryValue ?? 0)}
+      value={
+        <CompactValue
+          value={metrics?.totalInventoryValue ?? 0}
+          format="currency"
+        />
+      }
       count={metrics?.totalStocks ?? 0}
       loading={isLoading}
       error={isError}

@@ -11,6 +11,8 @@ import {
   YAxis,
 } from 'recharts';
 
+import CompactValue from '@/components/CompactValue';
+
 import {
   formatCompactAxisCurrency,
   formatReportMoney,
@@ -126,7 +128,7 @@ const BalanceDueAgingCard: React.FC<Props> = ({ data, isLoading }) => {
                     {bucket.label}
                   </p>
                   <p className="mt-0.5 text-sm font-semibold text-slate-900 tabular-nums">
-                    {formatReportMoney(bucket.amount)}
+                    <CompactValue value={bucket.amount} format="currency" />
                   </p>
                   <p className="text-[11px] text-slate-600 tabular-nums">
                     {bucket.count} {bucket.count === 1 ? 'bill' : 'bills'} (

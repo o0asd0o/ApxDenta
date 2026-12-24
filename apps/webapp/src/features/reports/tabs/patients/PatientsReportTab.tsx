@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import type React from 'react';
 import { useEffect, useMemo } from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
 
 import { buildPatientsReportDocument } from '../../__export-builders';
@@ -51,7 +52,7 @@ const PatientsReportTab: React.FC<Props> = ({
         id: 'total-patients',
         label: 'Total Patients',
         scopeLabel: 'As of today',
-        value: (summary?.totalPatients ?? 0).toLocaleString(),
+        value: <CompactValue value={summary?.totalPatients ?? 0} />,
         detail: `${summary?.activeStatusCount ?? 0} active, ${summary?.newStatusCount ?? 0} new`,
         tone: 'brand',
       },
@@ -59,7 +60,7 @@ const PatientsReportTab: React.FC<Props> = ({
         id: 'new-patients',
         label: 'New in Period',
         scopeLabel: 'In period',
-        value: (summary?.newPatientsInPeriod ?? 0).toLocaleString(),
+        value: <CompactValue value={summary?.newPatientsInPeriod ?? 0} />,
         detail: `${summary?.returningPatientsInPeriod ?? 0} returning seen`,
         delta: summary?.newPatientsChangePercent ?? null,
       },
@@ -67,7 +68,7 @@ const PatientsReportTab: React.FC<Props> = ({
         id: 'medical-alerts',
         label: 'Medical Risk Alerts',
         scopeLabel: 'As of today',
-        value: (summary?.patientsWithAnyRiskAlert ?? 0).toLocaleString(),
+        value: <CompactValue value={summary?.patientsWithAnyRiskAlert ?? 0} />,
         detail: `${summary?.patientsWithCheckup ?? 0} patients with checkups`,
         tone:
           (summary?.patientsWithAnyRiskAlert ?? 0) > 0 ? 'warning' : 'default',
@@ -76,7 +77,7 @@ const PatientsReportTab: React.FC<Props> = ({
         id: 'recall-due',
         label: 'Recall Needed',
         scopeLabel: 'As of today',
-        value: (summary?.overdueRecallCount ?? 0).toLocaleString(),
+        value: <CompactValue value={summary?.overdueRecallCount ?? 0} />,
         detail: 'Pending work or overdue checkup',
         tone: (summary?.overdueRecallCount ?? 0) > 0 ? 'danger' : 'success',
       },

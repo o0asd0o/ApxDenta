@@ -4,10 +4,11 @@ import { Link } from '@tanstack/react-router';
 import type React from 'react';
 import { useEffect, useMemo } from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
 
 import { buildFinancialReportDocument } from '../../__export-builders';
-import { formatPercentValue, formatReportMoney } from '../../__helpers';
+import { formatPercentValue } from '../../__helpers';
 import type { ReportMetricItem, ReportQueryRange } from '../../__types';
 import ReportErrorState from '../../components/ReportErrorState';
 import ReportMetricStrip from '../../components/ReportMetricStrip';
@@ -54,7 +55,12 @@ const FinancialReportTab: React.FC<Props> = ({
         id: 'collected-revenue',
         label: 'Collected Revenue',
         scopeLabel: 'In period',
-        value: formatReportMoney(summary?.collectedRevenue ?? 0),
+        value: (
+          <CompactValue
+            value={summary?.collectedRevenue ?? 0}
+            format="currency"
+          />
+        ),
         detail: `${summary?.paidBillsCount ?? 0} paid · ${formatPercentValue(summary?.collectionRatio ?? 0)} collected`,
         delta: summary?.revenueChangePercent ?? null,
         tone: 'success',
@@ -63,7 +69,12 @@ const FinancialReportTab: React.FC<Props> = ({
         id: 'balance-due',
         label: 'Total Balance Due',
         scopeLabel: 'As of today',
-        value: formatReportMoney(summary?.totalBalanceDue ?? 0),
+        value: (
+          <CompactValue
+            value={summary?.totalBalanceDue ?? 0}
+            format="currency"
+          />
+        ),
         detail: `${summary?.totalUnpaidBillsCount ?? 0} open unpaid bills`,
         tone: (summary?.totalBalanceDue ?? 0) > 0 ? 'danger' : 'default',
       },
@@ -71,8 +82,15 @@ const FinancialReportTab: React.FC<Props> = ({
         id: 'expenses',
         label: 'Operating Expenses',
         scopeLabel: 'In period',
-        value: formatReportMoney(summary?.totalExpenses ?? 0),
-        detail: `Net cashflow ${formatReportMoney(summary?.netCashflow ?? 0)}`,
+        value: (
+          <CompactValue value={summary?.totalExpenses ?? 0} format="currency" />
+        ),
+        detail: (
+          <>
+            Net cashflow{' '}
+            <CompactValue value={summary?.netCashflow ?? 0} format="currency" />
+          </>
+        ),
         delta: summary?.expenseChangePercent ?? null,
         deltaInverted: true,
       },
@@ -81,13 +99,25 @@ const FinancialReportTab: React.FC<Props> = ({
         label: 'Gross Profit',
         scopeLabel: 'In period',
         value:
-          summary?.grossProfit !== null && summary?.grossProfit !== undefined
-            ? formatReportMoney(summary.grossProfit)
-            : 'Unavailable',
+          summary?.grossProfit !== null &&
+          summary?.grossProfit !== undefined ? (
+            <CompactValue value={summary.grossProfit} format="currency" />
+          ) : (
+            'Unavailable'
+          ),
         detail:
-          summary?.grossProfit !== null && summary?.grossProfit !== undefined
-            ? `Liquid balance ${formatReportMoney(summary.totalLiquidBalance)}`
-            : 'Missing direct costs on paid bills',
+          summary?.grossProfit !== null &&
+          summary?.grossProfit !== undefined ? (
+            <>
+              Liquid balance{' '}
+              <CompactValue
+                value={summary.totalLiquidBalance}
+                format="currency"
+              />
+            </>
+          ) : (
+            'Missing direct costs on paid bills'
+          ),
         tone: 'brand',
       },
     ];

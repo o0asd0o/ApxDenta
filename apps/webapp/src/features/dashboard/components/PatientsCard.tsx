@@ -2,6 +2,8 @@ import { Card, CardContent, CardHeader, Skeleton } from '@repo/ui/components';
 import { Link } from '@tanstack/react-router';
 import React from 'react';
 
+import CompactValue from '@/components/CompactValue';
+
 import type { DashboardPatients } from '../__types';
 
 type Props = {
@@ -47,7 +49,7 @@ const PatientsCard: React.FC<Props> = ({ data, isLoading }) => {
             <div className="flex">
               <div className="flex-1 pr-4 border-r border-gray-200">
                 <p className="text-2xl font-semibold text-gray-900 tabular-nums">
-                  {newPatients.toLocaleString()}
+                  <CompactValue value={newPatients} />
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-gray-600">
                   <span
@@ -63,7 +65,7 @@ const PatientsCard: React.FC<Props> = ({ data, isLoading }) => {
 
               <div className="flex-1 pl-4">
                 <p className="text-2xl font-semibold text-gray-900 tabular-nums">
-                  {returningPatients.toLocaleString()}
+                  <CompactValue value={returningPatients} />
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-gray-600">
                   <span

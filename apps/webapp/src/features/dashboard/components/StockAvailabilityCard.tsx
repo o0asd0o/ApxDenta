@@ -8,7 +8,8 @@ import {
 import { Link } from '@tanstack/react-router';
 import React from 'react';
 
-import { formatDashboardCurrency } from '../__helpers';
+import CompactValue from '@/components/CompactValue';
+
 import type { DashboardStockAvailability } from '../__types';
 
 type Props = {
@@ -60,7 +61,7 @@ const StockAvailabilityCard: React.FC<Props> = ({ data, isLoading }) => {
                   Total Asset
                 </p>
                 <p className="text-2xl font-semibold text-gray-900 tabular-nums truncate">
-                  {formatDashboardCurrency(totalAsset)}
+                  <CompactValue value={totalAsset} format="currency" />
                 </p>
               </div>
               <div className="flex-1 min-w-0">
@@ -68,7 +69,7 @@ const StockAvailabilityCard: React.FC<Props> = ({ data, isLoading }) => {
                   Total Product
                 </p>
                 <p className="text-2xl font-semibold text-gray-900 tabular-nums">
-                  {totalProduct.toLocaleString()}
+                  <CompactValue value={totalProduct} />
                 </p>
               </div>
             </div>

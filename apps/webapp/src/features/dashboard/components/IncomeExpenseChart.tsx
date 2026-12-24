@@ -11,11 +11,9 @@ import {
   YAxis,
 } from 'recharts';
 
-import {
-  formatCompactAxisCurrency,
-  formatDashboardCurrency,
-  formatDeltaPercent,
-} from '../__helpers';
+import CompactValue from '@/components/CompactValue';
+
+import { formatCompactAxisCurrency, formatDeltaPercent } from '../__helpers';
 import type { DashboardGranularity, DashboardIncomeExpense } from '../__types';
 import IncomeExpenseTooltip from './IncomeExpenseTooltip';
 
@@ -99,7 +97,7 @@ const IncomeExpenseChart: React.FC<Props> = ({
               ) : (
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 pl-5">
                   <span className="text-sm font-semibold text-gray-900 tabular-nums">
-                    {formatDashboardCurrency(item.amount)}
+                    <CompactValue value={item.amount} format="currency" />
                   </span>
                   {item.change !== null && (
                     <span

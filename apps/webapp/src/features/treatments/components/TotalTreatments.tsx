@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
 
 type Props = {
@@ -17,7 +18,13 @@ const TotalTreatments: React.FC<Props> = ({ treatmentStatus }) => {
   );
 
   return (
-    <span className="text-lg font-semibold">{totalTreatments?.data || ''}</span>
+    <span className="text-lg font-semibold">
+      {totalTreatments?.data ? (
+        <CompactValue value={totalTreatments.data} />
+      ) : (
+        ''
+      )}
+    </span>
   );
 };
 

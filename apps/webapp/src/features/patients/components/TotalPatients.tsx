@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type React from 'react';
 
+import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
 
 type Props = {
@@ -16,7 +17,11 @@ const TotalPatients: React.FC<Props> = ({ isActive }) => {
     }),
   );
 
-  return <span className="font-semibold text-lg">{data?.data.count || 0}</span>;
+  return (
+    <span className="font-semibold text-lg">
+      <CompactValue value={data?.data.count ?? 0} />
+    </span>
+  );
 };
 
 export default TotalPatients;

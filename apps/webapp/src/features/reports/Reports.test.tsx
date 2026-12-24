@@ -780,7 +780,10 @@ describe('Reports page', () => {
     expect(screen.getByText('₱2,612.24')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('tab', { name: /Financial & Billing/i }));
-    expect(await screen.findByText('₱125,000')).toBeTruthy();
+    const revenueMetric = await screen.findByText('₱125K');
+
+    fireEvent.focus(revenueMetric);
+    expect((await screen.findByRole('tooltip')).textContent).toBe('₱125,000');
     expect(screen.getByText('Balance due aging (A/R)')).toBeTruthy();
     expect(screen.getByText('0-30 days')).toBeTruthy();
     expect(screen.getByText(/89\.6% collected/i)).toBeTruthy();
