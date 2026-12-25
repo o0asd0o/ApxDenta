@@ -4,15 +4,30 @@
   "ui": "tui",
   "tasks": {
     "build": {
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**",
+        "src/db/prisma/out/**"
+      ],
       "dependsOn": ["^build"]
     },
     "build-backend": {
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**",
+        "src/db/prisma/out/**"
+      ],
       "dependsOn": ["^build-backend"]
     },
     "build:dev": {
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**",
+        "src/db/prisma/out/**"
+      ],
       "dependsOn": ["^build:dev"]
     },
     "start": {
