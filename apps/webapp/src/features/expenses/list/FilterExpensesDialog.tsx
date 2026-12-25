@@ -1,6 +1,6 @@
 'use client';
 
-import type { ExpenseCategory, ExpenseStatus } from '@repo/schemas';
+import type { ExpenseStatus } from '@repo/schemas';
 import {
   Button,
   Checkbox,
@@ -17,12 +17,17 @@ import React, { useEffect, useState } from 'react';
 
 import { SelectField } from '@/components/SelectField';
 
-import { EXPENSE_CATEGORY_OPTIONS, EXPENSE_STATUS_OPTIONS } from '../__helpers';
-import type { ExpenseFilterState, ExpenseVendorOption } from '../__types';
+import { EXPENSE_STATUS_OPTIONS } from '../__helpers';
+import type {
+  ExpenseCategoryOption,
+  ExpenseFilterState,
+  ExpenseVendorOption,
+} from '../__types';
 
 type Props = {
   open: boolean;
   setOpen: (open: boolean) => void;
+  categories: ExpenseCategoryOption[];
   vendors: ExpenseVendorOption[];
   applyFilters: (filters: ExpenseFilterState) => void;
   defaultFilters: ExpenseFilterState;
@@ -31,14 +36,15 @@ type Props = {
 const FilterExpensesDialog: React.FC<Props> = ({
   open,
   setOpen,
+  categories,
   vendors,
   applyFilters,
   defaultFilters,
 }) => {
   const [vendorId, setVendorId] = useState(defaultFilters.vendorId);
 
-  const [categoryIn, setCategoryIn] = useState<ExpenseCategory[]>(
-    defaultFilters.categoryIn ?? [],
+  const [categoryIdIn, setCategoryIdIn] = useState<string[]>(
+    defaultFilters.categoryIdIn ?? [],
   );
 
   const [statusIn, setStatusIn] = useState<ExpenseStatus[]>(
@@ -48,7 +54,7 @@ const FilterExpensesDialog: React.FC<Props> = ({
   useEffect(() => {
     if (open) {
       setVendorId(defaultFilters.vendorId);
-      setCategoryIn(defaultFilters.categoryIn ?? []);
+      setCategoryIdIn(defaultFilters.categoryIdIn ?? []);
       setStatusIn(defaultFilters.statusIn ?? []);
     }
   }, [open, defaultFilters]);
@@ -57,7 +63,7 @@ const FilterExpensesDialog: React.FC<Props> = ({
     applyFilters({
       ...defaultFilters,
       vendorId,
-      categoryIn: categoryIn.length > 0 ? categoryIn : undefined,
+      categoryIdIn: categoryIdIn.length > 0 ? categoryIdIn : undefined,
       statusIn: statusIn.length > 0 ? statusIn : undefined,
     });
     setOpen(false);
@@ -65,7 +71,7 @@ const FilterExpensesDialog: React.FC<Props> = ({
 
   const handleReset = () => {
     setVendorId(undefined);
-    setCategoryIn([]);
+    setCategoryIdIn([]);
     setStatusIn([]);
     applyFilters({});
     setOpen(false);
@@ -103,26 +109,30 @@ const FilterExpensesDialog: React.FC<Props> = ({
           <div className="space-y-2">
             <Label className="text-xs">Category</Label>
             <div className="grid max-h-[200px] grid-cols-2 gap-2 overflow-y-auto">
-              {EXPENSE_CATEGORY_OPTIONS.map((option) => (
+              {categories.map((category) => (
                 <label
-                  key={option.value}
-                  htmlFor={`expense-category-${option.value}`}
+                  key={category.id}
+                  htmlFor={`expense-category-${category.id}`}
                   className="flex items-center gap-2 text-sm text-gray-900"
                 >
                   <Checkbox
-                    id={`expense-category-${option.value}`}
-                    checked={categoryIn.includes(option.value)}
+                    id={`expense-category-${category.id}`}
+                    checked={categoryIdIn.includes(category.id)}
                     onCheckedChange={(checked) => {
                       if (checked) {
-                        setCategoryIn((prev) => [...prev, option.value]);
+                        setCategoryIdIn((prev) => [...prev, category.id]);
                       } else {
-                        setCategoryIn((prev) =>
-                          prev.filter((value) => value !== option.value),
+                        setCategoryIdIn((prev) =>
+                          prev.filter((value) => value !== category.id),
                         );
                       }
                     }}
                   />
-                  {option.label}
+                  <span
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: category.color }}
+                  />
+                  <span className="truncate">{category.name}</span>
                 </label>
               ))}
             </div>

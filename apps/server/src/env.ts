@@ -28,6 +28,7 @@ const envSchema = v.object({
   SERVER_RESEND_API_KEY: v.string(),
 
   PUBLIC_WEB_URL: v.pipe(v.string(), v.url()),
+  CRON_SECRET: v.optional(v.pipe(v.string(), v.minLength(1))),
 });
 
 export const env = v.parse(envSchema, process.env);

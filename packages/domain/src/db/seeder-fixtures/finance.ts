@@ -1,5 +1,4 @@
 import type {
-  ExpenseCategory,
   ExpenseStatus,
   PurchaseCategory,
   PurchaseStatus,
@@ -34,7 +33,7 @@ export type AccountTransferFixture = {
 
 export type ExpenseFixture = {
   title: string;
-  category: ExpenseCategory;
+  category: string;
   amount: number;
   status: ExpenseStatus;
   expenseDaysAgo: number;

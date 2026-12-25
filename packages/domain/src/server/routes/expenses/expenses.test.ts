@@ -65,6 +65,14 @@ describe.skipIf(!databaseUrl)(
         .where('organizationId', '=', org)
         .execute();
       await db
+        .deleteFrom('RecurringExpense')
+        .where('organizationId', '=', org)
+        .execute();
+      await db
+        .deleteFrom('ExpenseCategory')
+        .where('organizationId', '=', org)
+        .execute();
+      await db
         .deleteFrom('Purchase')
         .where('organizationId', '=', org)
         .execute();
@@ -105,7 +113,7 @@ describe.skipIf(!databaseUrl)(
       const unpaidRent = (
         await expensesApi.createExpense({
           title: 'January Rent',
-          category: 'RENT',
+          categoryName: 'Rent & Lease',
           amount: '50000.00',
           expenseDate: now.toISOString(),
           markAsPaid: false,
@@ -171,8 +179,20 @@ describe.skipIf(!databaseUrl)(
 
       expect(afterPayment.finance?.expenses.totalExpense).toBe(80000);
       expect(afterPayment.finance?.expenses.breakdown).toEqual([
-        { category: 'RENT', amount: 50000, percentage: 62.5 },
-        { category: 'EQUIPMENT', amount: 30000, percentage: 37.5 },
+        {
+          category: 'RENT',
+          label: 'Rent & Lease',
+          color: '#0ea5e9',
+          amount: 50000,
+          percentage: 62.5,
+        },
+        {
+          category: 'EQUIPMENT',
+          label: 'Equipment',
+          color: '#f59e0b',
+          amount: 30000,
+          percentage: 37.5,
+        },
       ]);
     });
   },

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  EXPENSE_CATEGORY_OPTIONS,
   EXPENSE_STATUS_OPTIONS,
   formatExpenseCurrency,
   formatExpenseDate,
+  formatRecurringCadence,
   formatWholeExpenseCurrency,
+  RECURRING_FREQUENCY_OPTIONS,
   toExpenseDateInputValue,
 } from './__helpers';
 
@@ -29,20 +30,19 @@ describe('expenses helpers', () => {
     );
   });
 
-  it('provides operating expense category and status options', () => {
-    expect(EXPENSE_CATEGORY_OPTIONS.map((item) => item.value)).toEqual([
-      'RENT',
-      'LAB_FEES',
-      'UTILITIES',
-      'MAINTENANCE',
-      'SOFTWARE',
-      'MARKETING',
-      'OTHER',
-    ]);
+  it('provides status and recurring frequency options with cadence formatting', () => {
     expect(EXPENSE_STATUS_OPTIONS.map((item) => item.value)).toEqual([
       'UNPAID',
       'PAID',
       'CANCELLED',
     ]);
+    expect(RECURRING_FREQUENCY_OPTIONS.map((item) => item.value)).toEqual([
+      'WEEKLY',
+      'MONTHLY',
+      'QUARTERLY',
+      'YEARLY',
+    ]);
+    expect(formatRecurringCadence('MONTHLY', 1)).toBe('Monthly');
+    expect(formatRecurringCadence('WEEKLY', 2)).toBe('Every 2 weeks');
   });
 });

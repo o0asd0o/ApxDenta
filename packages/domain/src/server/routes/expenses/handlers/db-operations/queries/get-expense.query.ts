@@ -11,6 +11,7 @@ export async function getExpenseById(
 
   return db
     .selectFrom('Expense')
+    .innerJoin('ExpenseCategory', 'ExpenseCategory.id', 'Expense.categoryId')
     .leftJoin('user as u', 'u.id', 'Expense.userId')
     .leftJoin('Staff as s', (join) =>
       join
@@ -18,6 +19,10 @@ export async function getExpenseById(
         .on('s.organizationId', '=', organizationId),
     )
     .selectAll('Expense')
+    .select([
+      'ExpenseCategory.name as categoryName',
+      'ExpenseCategory.color as categoryColor',
+    ])
     .select(
       sql<
         string | null
@@ -66,6 +71,20 @@ export async function getExpenseById(
           .select(['File.id', 'File.url', 'File.name', 'File.type'])
           .whereRef('File.id', '=', 'Expense.attachmentId'),
       ).as('attachment'),
+    )
+    .select((eb) =>
+      jsonObjectFrom(
+        eb
+          .selectFrom('RecurringExpense')
+          .select([
+            'RecurringExpense.id',
+            'RecurringExpense.frequency',
+            'RecurringExpense.interval',
+            'RecurringExpense.status',
+          ])
+          .whereRef('RecurringExpense.id', '=', 'Expense.recurringExpenseId')
+          .where('RecurringExpense.organizationId', '=', organizationId),
+      ).as('recurringExpense'),
     )
     .executeTakeFirst();
 }

@@ -14,7 +14,9 @@ Resolve the user and optional Staff from organization membership. Enforce organi
 
 ## Expenses & Purchases
 
-- `packages/schemas/src/expense.schema.ts` defines shared inputs for operating `Expense` CRUD/settlement (`RENT`, `LAB_FEES`, `UTILITIES`, `MAINTENANCE`, `SOFTWARE`, `MARKETING`, `OTHER`) between the webapp and `packages/domain/src/server/routes/expenses/`.
+- `packages/schemas/src/expense.schema.ts` defines shared inputs for operating `Expense` CRUD/settlement, inline `ExpenseCategory` creation, and `RecurringExpense` CRUD/status/manual-generation between the webapp and `packages/domain/src/server/routes/expenses/`.
+- `Expense` and `RecurringExpense` reference org-scoped `ExpenseCategory` (`onDelete: Restrict`); `Expense` optionally links to `RecurringExpense` (`onDelete: SetNull`) with `UNIQUE(recurringExpenseId, scheduledForDate)` for idempotent materialization.
+- `apps/server/src/index.ts` exposes `POST /internal/cron/recurring-expenses` (guarded by `CRON_SECRET`) delegating directly to `api.materializeDueRecurringExpenses()`; `/expenses` reads run the same per-org materialization lazily. See [recurring expenses and dynamic categories](../../adr/0007-recurring-expenses-and-dynamic-categories.md).
 - `packages/schemas/src/purchase.schema.ts` defines shared inputs for procurement `Purchase` CRUD/settlement (`SUPPLIES`, `OFFICE`), `StockOrder` settlement, `Peripheral` equipment settlement, and `Vendor` CRUD between the webapp and `packages/domain/src/server/routes/purchases/`.
 - `Expense`, `Purchase`, `StockOrder`, and `Peripheral` all reference `Asset` via nullable `assetId` (`onDelete: SetNull`) for Clinic Account settlement and attribute disbursements to the signed-in user and optional `Staff` via `getAccess`.
 - `packages/domain/src/server/routes/assets/handlers/db-operations/queries/get-asset.query.ts` unions paid `Expense`, paid `Purchase`, paid `StockOrder`, and paid `Peripheral` rows into the Clinic Account activity stream alongside transfers and paid bills. See [expenses/purchases split and cash-basis accounting](../../adr/0005-expenses-purchases-split-and-cash-basis.md).

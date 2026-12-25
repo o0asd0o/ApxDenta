@@ -4,7 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
 import CompactValue from '@/components/CompactValue';
 
-import { EXPENSE_CATEGORY_META } from '../__helpers';
+import { lookupExpenseCategoryMeta } from '../__helpers';
 import type { DashboardExpenses } from '../__types';
 import ExpensesTooltip from './ExpensesTooltip';
 
@@ -16,13 +16,17 @@ type Props = {
 const ExpensesChart: React.FC<Props> = ({ data, isLoading }) => {
   const totalExpense = data?.totalExpense ?? 0;
 
-  const slices = (data?.breakdown ?? []).map((entry) => ({
-    category: entry.category,
-    name: EXPENSE_CATEGORY_META[entry.category].label,
-    color: EXPENSE_CATEGORY_META[entry.category].color,
-    amount: entry.amount,
-    percentage: entry.percentage,
-  }));
+  const slices = (data?.breakdown ?? []).map((entry) => {
+    const fallbackMeta = lookupExpenseCategoryMeta(entry.category);
+
+    return {
+      category: entry.category,
+      name: entry.label || fallbackMeta?.label || entry.category,
+      color: entry.color || fallbackMeta?.color || '#64748b',
+      amount: entry.amount,
+      percentage: entry.percentage,
+    };
+  });
 
   const topExpenses = slices.slice(0, 4);
 
@@ -74,10 +78,13 @@ const ExpensesChart: React.FC<Props> = ({ data, isLoading }) => {
                         <Cell key={entry.category} fill={entry.color} />
                       ))}
                     </Pie>
-                    <Tooltip content={<ExpensesTooltip />} />
+                    <Tooltip
+                      content={<ExpensesTooltip />}
+                      wrapperStyle={{ zIndex: 20 }}
+                    />
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-2 text-center">
+                <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center px-2 text-center">
                   <p className="text-[10px] text-gray-500">Total Expense</p>
                   <p className="pointer-events-auto text-sm font-semibold text-gray-900 tabular-nums">
                     <CompactValue value={totalExpense} format="currency" />

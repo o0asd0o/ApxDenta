@@ -8,18 +8,16 @@ import {
   FormMessage,
   Input,
 } from '@repo/ui/components';
-import { Building2, FileText, Receipt, Tag } from 'lucide-react';
+import { FileText, Receipt } from 'lucide-react';
 import type React from 'react';
 import type { UseFormReturn } from 'react-hook-form';
 
 import type { AssetFile } from '@/components/inventory/AssetUpload';
-import { SelectField } from '@/components/SelectField';
 
-import {
-  EXPENSE_CATEGORY_OPTIONS,
-  toExpenseDateInputValue,
-} from '../__helpers';
-import type { ExpenseVendorOption } from '../__types';
+import { toExpenseDateInputValue } from '../__helpers';
+import type { ExpenseCategoryOption, ExpenseVendorOption } from '../__types';
+import ExpenseCategoryInput from '../components/ExpenseCategoryInput';
+import ExpenseVendorSelectField from '../components/ExpenseVendorSelectField';
 import type {
   ExpenseFormOutput,
   ExpenseFormValues,
@@ -28,17 +26,25 @@ import ExpenseAttachmentNoteFields from './ExpenseAttachmentNoteFields';
 
 type Props = {
   form: UseFormReturn<ExpenseFormValues, unknown, ExpenseFormOutput>;
+  categories: ExpenseCategoryOption[];
   vendors: ExpenseVendorOption[];
   initialAttachment: AssetFile | null;
   disabled: boolean;
+  creatingCategory?: boolean;
+  amountHint?: string;
+  onCreateCategory?: (name: string) => Promise<void>;
   onUploading: (busy: boolean) => void;
 };
 
 const ExpenseFormFields: React.FC<Props> = ({
   form,
+  categories,
   vendors,
   initialAttachment,
   disabled,
+  creatingCategory,
+  amountHint,
+  onCreateCategory,
   onUploading,
 }) => {
   return (
@@ -65,17 +71,20 @@ const ExpenseFormFields: React.FC<Props> = ({
       <div className="grid gap-x-2 gap-y-4 @min-[21rem]:grid-cols-2">
         <FormField
           control={form.control}
-          name="category"
+          name="categoryName"
           render={({ field, fieldState }) => (
             <FormItem className="flex min-w-0 flex-col">
               <FormLabel>Category</FormLabel>
               <FormControl>
-                <SelectField
+                <ExpenseCategoryInput
                   value={field.value}
-                  onValueChange={field.onChange}
+                  categories={categories}
                   hasError={fieldState.invalid}
-                  icon={<Tag className="size-4 text-gray-600" />}
-                  options={EXPENSE_CATEGORY_OPTIONS}
+                  disabled={disabled}
+                  creating={creatingCategory}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  onCreateCategory={onCreateCategory}
                 />
               </FormControl>
               <FormMessage />
@@ -98,6 +107,9 @@ const ExpenseFormFields: React.FC<Props> = ({
                   {...field}
                 />
               </FormControl>
+              {amountHint && (
+                <p className="text-xs text-amber-700">{amountHint}</p>
+              )}
               <FormMessage />
             </FormItem>
           )}
@@ -155,27 +167,12 @@ const ExpenseFormFields: React.FC<Props> = ({
         control={form.control}
         name="vendorId"
         render={({ field, fieldState }) => (
-          <FormItem className="flex flex-col">
-            <FormLabel>Payee / Vendor</FormLabel>
-            <FormControl>
-              <SelectField
-                value={field.value ?? 'none'}
-                onValueChange={(value) =>
-                  field.onChange(value === 'none' ? null : value)
-                }
-                hasError={fieldState.invalid}
-                icon={<Building2 className="size-4 text-gray-600" />}
-                options={[
-                  { value: 'none', label: 'No vendor selected' },
-                  ...vendors.map((vendor) => ({
-                    value: vendor.id,
-                    label: vendor.name,
-                  })),
-                ]}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+          <ExpenseVendorSelectField
+            value={field.value}
+            vendors={vendors}
+            hasError={fieldState.invalid}
+            onChange={field.onChange}
+          />
         )}
       />
 

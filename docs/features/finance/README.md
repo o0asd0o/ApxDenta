@@ -55,10 +55,11 @@ Update this file when accounting rules, billing contracts, sales flows, purchase
 
 ## Expenses
 
-- `/expenses` uses the protected `expenses` router (`finance:view` for reads, `finance:create` for creating expenses, `finance:update` for editing, paying, and cancelling expenses).
-- Tracks clinic operating expenses in PHP (`₱`) across `RENT`, `LAB_FEES`, `UTILITIES`, `MAINTENANCE`, `SOFTWARE`, `MARKETING`, and `OTHER` (`UNPAID`, `PAID`, `CANCELLED`).
-- Settling an unpaid `Expense` (at creation with `markAsPaid` or later via `payExpense`) locks the record and active `Clinic Account`, verifies sufficient funds, debits `Asset.currentAmount` in one transaction, and surfaces the disbursement in Clinic Account activity on `/accounts`.
-- Unpaid expenses can be edited or cancelled; paid expenses remain immutable financial records with optional receipt attachments.
+- `/expenses` uses the protected `expenses` router (`finance:view` for reads, `finance:create` for creating expenses, categories, and recurring schedules, `finance:update` for editing, paying, cancelling, pausing/resuming, generating, and deleting schedules) across two tabs: `Expenses` and `Recurring`.
+- Tracks clinic operating expenses in PHP (`₱`) across dynamic, organization-scoped `ExpenseCategory` rows (auto-seeded with `Rent & Lease`, `Lab Fees`, `Utilities`, `Maintenance`, `Software`, `Marketing`, and `Other`, plus inline creation from a fuzzy-highlighted combobox; no dedicated category management page).
+- `RecurringExpense` templates support `WEEKLY`, `MONTHLY`, `QUARTERLY`, and `YEARLY` cadences with `interval`, optional `endDate`, `generateDaysBefore` lead time, and `FIXED` or `VARIABLE` amount modes (optional estimated prefill or blank `Amount TBD`). Due rules materialize idempotently as `UNPAID` `Expense` records on `/expenses` reads and via `POST /internal/cron/recurring-expenses` (`CRON_SECRET`), and never auto-debit a `Clinic Account`.
+- Settling an unpaid `Expense` (at creation with `markAsPaid` or later via `payExpense`, which lets variable/TBD expenses confirm or enter the actual amount at payment time) locks the record and active `Clinic Account`, verifies sufficient funds, debits `Asset.currentAmount` in one transaction, and surfaces the disbursement in Clinic Account activity on `/accounts`.
+- Unpaid expenses can be edited or cancelled; paid expenses remain immutable financial records with optional receipt attachments. Deleting a `RecurringExpense` preserves historical generated `Expense` rows (`onDelete: SetNull`).
 
 ## Purchases
 

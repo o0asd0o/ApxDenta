@@ -1,6 +1,11 @@
 import { DEFAULT_CASH_PRESETS, PAYMENT_METHOD_CURRENCY } from '@repo/schemas';
 import type { Transaction } from 'kysely';
 
+import {
+  ensureDefaultExpenseCategories,
+  resolveOrCreateExpenseCategory,
+} from '../../server/routes/expenses/handlers/db-operations/_shared/expense-categories';
+import { buildInitialRecurringSchedule } from '../../server/routes/expenses/handlers/db-operations/_shared/recurring-schedule';
 import type { DB } from '../prisma/out/types';
 import {
   ACCOUNT_TRANSFER_FIXTURES,
@@ -574,6 +579,8 @@ export const seedOperationsAndFinance = async (
     }
   }
 
+  await ensureDefaultExpenseCategories(trx, organizationId);
+
   let expenseCount = 0;
 
   for (const [index, expense] of EXPENSE_FIXTURES.entries()) {
@@ -592,13 +599,20 @@ export const seedOperationsAndFinance = async (
       ? (accountIdsByName.get(expense.accountName) ?? null)
       : null;
 
+    const category = await resolveOrCreateExpenseCategory(
+      trx,
+      organizationId,
+      expense.category,
+    );
+
     await trx
       .insertInto('Expense')
       .values({
         expenseNumber: formatDocumentNumber('EXP', expenseDate, index + 1),
         title: expense.title,
-        category: expense.category,
+        categoryId: category.id,
         amount: formatMoney(expense.amount),
+        isAmountEstimated: false,
         expenseDate,
         invoiceNumber: formatDocumentNumber(
           expense.invoicePrefix,
@@ -625,6 +639,82 @@ export const seedOperationsAndFinance = async (
 
     expenseCount += 1;
   }
+
+  const rentCategory = await resolveOrCreateExpenseCategory(
+    trx,
+    organizationId,
+    'RENT',
+  );
+
+  const utilitiesCategory = await resolveOrCreateExpenseCategory(
+    trx,
+    organizationId,
+    'UTILITIES',
+  );
+
+  const nextMonthStart = new Date(
+    Date.UTC(startedAt.getUTCFullYear(), startedAt.getUTCMonth() + 1, 1),
+  );
+
+  const nextMonthMid = new Date(
+    Date.UTC(startedAt.getUTCFullYear(), startedAt.getUTCMonth() + 1, 15),
+  );
+
+  const leaseSchedule = buildInitialRecurringSchedule({
+    startDate: nextMonthStart,
+    generateDaysBefore: 5,
+  });
+
+  const utilitiesSchedule = buildInitialRecurringSchedule({
+    startDate: nextMonthMid,
+    generateDaysBefore: 5,
+  });
+
+  await trx
+    .insertInto('RecurringExpense')
+    .values([
+      {
+        title: 'Makati Clinic Suite Monthly Lease',
+        categoryId: rentCategory.id,
+        amountMode: 'FIXED',
+        amount: formatMoney(95000),
+        frequency: 'MONTHLY',
+        interval: 1,
+        anchorDay: leaseSchedule.anchorDay,
+        startDate: leaseSchedule.startDateUtc,
+        endDate: null,
+        generateDaysBefore: 5,
+        nextDueDate: leaseSchedule.nextDueDate,
+        nextGenerateDate: leaseSchedule.nextGenerateDate,
+        status: 'ACTIVE',
+        note: 'Unit 402 Ayala Triangle Gardens base rent and CUSA dues.',
+        vendorId: null,
+        userId,
+        staffId: financeStaffId,
+        organizationId,
+      },
+      {
+        title: 'Meralco Commercial Electricity & Water Utilities',
+        categoryId: utilitiesCategory.id,
+        amountMode: 'VARIABLE',
+        amount: formatMoney(18500),
+        frequency: 'MONTHLY',
+        interval: 1,
+        anchorDay: utilitiesSchedule.anchorDay,
+        startDate: utilitiesSchedule.startDateUtc,
+        endDate: null,
+        generateDaysBefore: 5,
+        nextDueDate: utilitiesSchedule.nextDueDate,
+        nextGenerateDate: utilitiesSchedule.nextGenerateDate,
+        status: 'ACTIVE',
+        note: 'Estimated monthly commercial power and water bill; update once Meralco statement arrives.',
+        vendorId: null,
+        userId,
+        staffId: financeStaffId,
+        organizationId,
+      },
+    ])
+    .execute();
 
   let purchaseCount = 0;
 

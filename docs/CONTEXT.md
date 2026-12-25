@@ -93,8 +93,16 @@ The sum of unpaid Bills issued for a Reservation. A paid booking fee does not im
 _Avoid_: Treatment estimate, total billed
 
 **Expense**:
-A recorded clinic operating cost (rent, lab fees, utilities, maintenance, software, marketing, or other overhead), payable from an active Clinic Account and optionally linked to a Vendor.
+A recorded clinic operating cost (rent, lab fees, utilities, maintenance, software, marketing, or custom clinic categories), payable from an active Clinic Account and optionally linked to a Vendor.
 _Avoid_: Purchase, bill, stock order
+
+**Expense Category**:
+An organization-scoped classification label (seeded with standard clinic overhead categories and extensible inline) attached to Expenses and Recurring Expenses.
+_Avoid_: Tag, GL code, cost center
+
+**Recurring Expense**:
+A scheduled clinic operating expense template (fixed or variable with optional estimate and early-generation lead time) that automatically generates unpaid Expense records without auto-debiting a Clinic Account.
+_Avoid_: Auto-pay, subscription debit, standing order
 
 **Purchase**:
 A recorded clinic acquisition of supplies, office goods, stock orders, or Peripherals, payable from an active Clinic Account and optionally linked to a Vendor.

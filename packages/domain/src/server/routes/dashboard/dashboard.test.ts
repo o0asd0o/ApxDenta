@@ -171,21 +171,81 @@ describe('dashboard overview helpers', () => {
 
   it('merges and ranks expense, purchase, stock order, and equipment categories with percentages', () => {
     const breakdown = mergeExpenseCategories([
-      { category: 'RENT', amount: 300 },
-      { category: 'LAB_FEES', amount: 100 },
-      { category: 'SUPPLIES', amount: 100 },
-      { category: 'STOCK_ORDERS', amount: 200 },
-      { category: 'EQUIPMENT', amount: 150 },
-      { category: 'EQUIPMENT', amount: 150 },
-      { category: 'OTHER', amount: 0 },
+      {
+        category: 'RENT',
+        label: 'Rent & Lease',
+        color: '#0ea5e9',
+        amount: 300,
+      },
+      {
+        category: 'LAB_FEES',
+        label: 'Lab Fees',
+        color: '#ef4444',
+        amount: 100,
+      },
+      {
+        category: 'SUPPLIES',
+        label: 'Dental Supplies',
+        color: '#10b981',
+        amount: 100,
+      },
+      {
+        category: 'STOCK_ORDERS',
+        label: 'Stock Orders',
+        color: '#4258eb',
+        amount: 200,
+      },
+      {
+        category: 'EQUIPMENT',
+        label: 'Equipment',
+        color: '#f59e0b',
+        amount: 150,
+      },
+      {
+        category: 'EQUIPMENT',
+        label: 'Equipment',
+        color: '#f59e0b',
+        amount: 150,
+      },
+      { category: 'OTHER', label: 'Other', color: '#64748b', amount: 0 },
     ]);
 
     expect(breakdown).toEqual([
-      { category: 'RENT', amount: 300, percentage: 30 },
-      { category: 'EQUIPMENT', amount: 300, percentage: 30 },
-      { category: 'STOCK_ORDERS', amount: 200, percentage: 20 },
-      { category: 'LAB_FEES', amount: 100, percentage: 10 },
-      { category: 'SUPPLIES', amount: 100, percentage: 10 },
+      {
+        category: 'RENT',
+        label: 'Rent & Lease',
+        color: '#0ea5e9',
+        amount: 300,
+        percentage: 30,
+      },
+      {
+        category: 'EQUIPMENT',
+        label: 'Equipment',
+        color: '#f59e0b',
+        amount: 300,
+        percentage: 30,
+      },
+      {
+        category: 'STOCK_ORDERS',
+        label: 'Stock Orders',
+        color: '#4258eb',
+        amount: 200,
+        percentage: 20,
+      },
+      {
+        category: 'LAB_FEES',
+        label: 'Lab Fees',
+        color: '#ef4444',
+        amount: 100,
+        percentage: 10,
+      },
+      {
+        category: 'SUPPLIES',
+        label: 'Dental Supplies',
+        color: '#10b981',
+        amount: 100,
+        percentage: 10,
+      },
     ]);
   });
 

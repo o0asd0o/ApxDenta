@@ -1,14 +1,14 @@
 'use client';
 
-import { Building2, ExternalLink, Paperclip } from 'lucide-react';
+import { Building2, ExternalLink, Paperclip, Repeat } from 'lucide-react';
 import type React from 'react';
 
 import { assetFileUrl } from '@/components/inventory/asset-file-url';
 
 import {
-  EXPENSE_CATEGORY_LABELS,
   formatExpenseCurrency,
   formatExpenseDate,
+  formatRecurringCadence,
 } from '../__helpers';
 import type { ExpenseRow } from '../__types';
 import ExpenseStatusText from '../ExpenseStatusText';
@@ -26,15 +26,41 @@ const ExpenseDetailBody: React.FC<Props> = ({ expense }) => {
             <p className="text-base font-semibold text-foreground">
               {expense.title}
             </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {EXPENSE_CATEGORY_LABELS[expense.category]}
-            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="size-2 rounded-full"
+                  style={{ backgroundColor: expense.categoryColor }}
+                />
+                {expense.categoryName}
+              </span>
+              {expense.recurringExpenseId && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 font-medium text-indigo-700">
+                  <Repeat className="size-3" aria-hidden="true" />
+                  {expense.recurringExpense
+                    ? formatRecurringCadence(
+                        expense.recurringExpense.frequency,
+                        expense.recurringExpense.interval,
+                      )
+                    : 'Recurring'}
+                </span>
+              )}
+            </div>
           </div>
           <ExpenseStatusText status={expense.status} />
         </div>
-        <p className="mt-3 text-2xl font-bold tabular-nums text-foreground">
-          {formatExpenseCurrency(expense.amount)}
-        </p>
+        <div className="mt-3 flex flex-wrap items-baseline gap-2">
+          <p className="text-2xl font-bold tabular-nums text-foreground">
+            {expense.amount !== null
+              ? formatExpenseCurrency(expense.amount)
+              : 'Amount TBD'}
+          </p>
+          {expense.isAmountEstimated && expense.status === 'UNPAID' && (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+              Estimated
+            </span>
+          )}
+        </div>
       </div>
 
       <dl className="grid grid-cols-2 gap-4">

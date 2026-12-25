@@ -33,8 +33,10 @@ const ExpensesTooltip: React.FC<Props> = ({ active, payload }) => {
         </span>
       </div>
       <div className="mt-2 flex items-center justify-between gap-4 text-xs">
-        <span className="text-gray-500">{slice.percentage}% of spend</span>
-        <span className="font-semibold text-gray-900 tabular-nums">
+        <span className="whitespace-nowrap text-gray-500">
+          {slice.percentage}% of spend
+        </span>
+        <span className="whitespace-nowrap font-semibold text-gray-900 tabular-nums">
           {formatDashboardCurrency(slice.amount, true)}
         </span>
       </div>

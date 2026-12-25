@@ -4,6 +4,7 @@ import type React from 'react';
 
 import type {
   ExpenseAccountOption,
+  ExpenseCategoryOption,
   ExpenseFilterState,
   ExpenseRow,
   ExpenseVendorOption,
@@ -28,6 +29,7 @@ type Props = {
   setSaving: (next?: SaveExpenseState) => void;
   settling: ExpenseRow | null;
   setSettling: (next: ExpenseRow | null) => void;
+  categories: ExpenseCategoryOption[];
   vendors: ExpenseVendorOption[];
   accounts: ExpenseAccountOption[];
   canUpdate: boolean;
@@ -46,6 +48,7 @@ const ExpenseOverlays: React.FC<Props> = ({
   setSaving,
   settling,
   setSettling,
+  categories,
   vendors,
   accounts,
   canUpdate,
@@ -57,6 +60,7 @@ const ExpenseOverlays: React.FC<Props> = ({
       <FilterExpensesDialog
         open={filterOpen}
         setOpen={setFilterOpen}
+        categories={categories}
         vendors={vendors}
         defaultFilters={filters}
         applyFilters={onApplyFilters}
@@ -83,6 +87,7 @@ const ExpenseOverlays: React.FC<Props> = ({
         <SaveExpenseSheet
           key={saving.mode === 'edit' ? saving.expense.id : 'create'}
           expense={saving.mode === 'edit' ? saving.expense : undefined}
+          categories={categories}
           vendors={vendors}
           accounts={accounts}
           onClose={() => setSaving(undefined)}

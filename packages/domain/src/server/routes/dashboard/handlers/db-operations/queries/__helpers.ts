@@ -1,12 +1,21 @@
-import type { ExpenseCategory, PurchaseCategory } from '@/db';
+import type { PurchaseCategory } from '@/db';
 
 export type DashboardGranularity = 'day' | 'week' | 'month' | 'year';
 
-export type ExpenseCategoryKey =
-  | ExpenseCategory
+export type ProcurementCategoryKey =
   | PurchaseCategory
   | 'STOCK_ORDERS'
   | 'EQUIPMENT';
+
+export const PROCUREMENT_CATEGORY_META: Record<
+  ProcurementCategoryKey,
+  { label: string; color: string }
+> = {
+  SUPPLIES: { label: 'Dental Supplies', color: '#10b981' },
+  OFFICE: { label: 'Office Supplies', color: '#ec4899' },
+  STOCK_ORDERS: { label: 'Stock Orders', color: '#4258eb' },
+  EQUIPMENT: { label: 'Equipment', color: '#f59e0b' },
+};
 
 export type TimeBucket = {
   key: string;
@@ -14,8 +23,17 @@ export type TimeBucket = {
   rangeLabel: string;
 };
 
+export type ExpenseCategoryEntry = {
+  category: string;
+  label: string;
+  color: string;
+  amount: number;
+};
+
 export type ExpenseCategoryItem = {
-  category: ExpenseCategoryKey;
+  category: string;
+  label: string;
+  color: string;
   amount: number;
   percentage: number;
 };
@@ -296,30 +314,46 @@ export const roundMoney = (value: number) => {
 };
 
 export const mergeExpenseCategories = (
-  entries: Array<{ category: ExpenseCategoryKey; amount: number }>,
+  entries: ExpenseCategoryEntry[],
 ): ExpenseCategoryItem[] => {
-  const totals = new Map<ExpenseCategoryKey, number>();
+  const totals = new Map<
+    string,
+    { label: string; color: string; amount: number }
+  >();
 
   for (const entry of entries) {
     if (!Number.isFinite(entry.amount) || entry.amount <= 0) continue;
-    const current = totals.get(entry.category) ?? 0;
-    totals.set(entry.category, current + entry.amount);
+    const current = totals.get(entry.category);
+
+    if (current) {
+      current.amount += entry.amount;
+    } else {
+      totals.set(entry.category, {
+        label: entry.label,
+        color: entry.color,
+        amount: entry.amount,
+      });
+    }
   }
 
   let grandTotal = 0;
 
-  for (const amount of totals.values()) {
-    grandTotal += amount;
+  for (const item of totals.values()) {
+    grandTotal += item.amount;
   }
 
   if (grandTotal <= 0) return [];
 
-  const sorted = Array.from(totals.entries()).sort((a, b) => b[1] - a[1]);
+  const sorted = Array.from(totals.entries()).sort(
+    (a, b) => b[1].amount - a[1].amount,
+  );
 
-  return sorted.map(([category, amount]) => ({
+  return sorted.map(([category, item]) => ({
     category,
-    amount: roundMoney(amount),
-    percentage: Math.round((amount / grandTotal) * 1000) / 10,
+    label: item.label,
+    color: item.color,
+    amount: roundMoney(item.amount),
+    percentage: Math.round((item.amount / grandTotal) * 1000) / 10,
   }));
 };
 

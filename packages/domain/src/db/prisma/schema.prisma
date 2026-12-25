@@ -57,6 +57,7 @@ model user {
   createdPaymentMethods PaymentMethod[]
   createdPurchases      Purchase[]
   createdExpenses       Expense[]
+  createdRecurringExpenses RecurringExpense[]
   paidStockOrders       StockOrder[]
   paidPeripherals       Peripheral[] @relation("PeripheralPaidByUser")
   checkupDrafts         MedicalCheckupDraft[]
@@ -121,6 +122,8 @@ model organization {
   peripheralUnits  PeripheralUnit[]
   purchases        Purchase[]
   expenses         Expense[]
+  expenseCategories ExpenseCategory[]
+  recurringExpenses RecurringExpense[]
   reservations     Reservation[]
   staffs           Staff[]
   stocks           Stock[]
@@ -159,6 +162,7 @@ model Staff {
   createdPaymentMethods    PaymentMethod[]
   createdPurchases         Purchase[]
   createdExpenses          Expense[]
+  createdRecurringExpenses RecurringExpense[]
   paidStockOrders          StockOrder[]
   processedBillHistory     BillHistory[]
   createdPeripherals       Peripheral[]         @relation("CreatedPeripherals")
@@ -537,6 +541,7 @@ model Vendor {
   organization   organization? @relation(fields: [organizationId], references: [id])
   purchases      Purchase[]
   expenses       Expense[]
+  recurringExpenses RecurringExpense[]
   stock          Stock[]       @relation("VendorStock")
   stockOrders    StockOrder[]
 }
@@ -624,38 +629,100 @@ model Purchase {
   @@index([assetId], map: "idx_purchase_asset")
 }
 
+model ExpenseCategory {
+  id                String             @id @default(dbgenerated("gen_random_uuid()"))
+  name              String
+  normalizedName    String
+  slug              String?
+  color             String
+  organizationId    String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now()) @updatedAt
+  organization      organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  expenses          Expense[]
+  recurringExpenses RecurringExpense[]
+
+  @@unique([organizationId, normalizedName], map: "uniq_expense_category_org_normalized")
+  @@unique([organizationId, slug], map: "uniq_expense_category_org_slug")
+  @@index([organizationId, name], map: "idx_expense_category_org_name")
+}
+
+model RecurringExpense {
+  id                 String                     @id @default(dbgenerated("gen_random_uuid()"))
+  title              String
+  categoryId         String
+  amountMode         RecurringExpenseAmountMode @default(FIXED)
+  amount             Decimal?                   @db.Decimal(15, 2)
+  frequency          RecurringExpenseFrequency
+  interval           Int                        @default(1)
+  anchorDay          Int?
+  startDate          DateTime
+  endDate            DateTime?
+  generateDaysBefore Int                        @default(0)
+  nextDueDate        DateTime
+  nextGenerateDate   DateTime
+  lastGeneratedAt    DateTime?
+  status             RecurringExpenseStatus     @default(ACTIVE)
+  note               String?
+  vendorId           String?
+  userId             String?
+  staffId            String?
+  organizationId     String
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @default(now()) @updatedAt
+  category           ExpenseCategory            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  vendor             Vendor?                    @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  initiatedBy        user?                      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdBy          Staff?                     @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  organization       organization               @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  expenses           Expense[]
+
+  @@index([organizationId, status, nextGenerateDate], map: "idx_recurring_expense_org_status_next_gen")
+  @@index([status, nextGenerateDate], map: "idx_recurring_expense_status_next_gen")
+  @@index([categoryId], map: "idx_recurring_expense_category")
+  @@index([vendorId], map: "idx_recurring_expense_vendor")
+}
+
 model Expense {
-  id               String          @id @default(dbgenerated("gen_random_uuid()"))
-  expenseNumber    String
-  title            String
-  category         ExpenseCategory
-  amount           Decimal         @db.Decimal(15, 2)
-  expenseDate      DateTime
-  invoiceNumber    String?
-  note             String?
-  status           ExpenseStatus   @default(UNPAID)
-  paidAt           DateTime?
-  paymentReference String?
-  vendorId         String?
-  assetId          String?
-  attachmentId     String?
-  userId           String?
-  staffId          String?
-  organizationId   String
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @default(now()) @updatedAt
-  vendor           Vendor?         @relation(fields: [vendorId], references: [id], onDelete: SetNull)
-  asset            Asset?          @relation(fields: [assetId], references: [id], onDelete: SetNull)
-  attachment       File?           @relation("ExpenseAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
-  initiatedBy      user?           @relation(fields: [userId], references: [id], onDelete: Restrict)
-  createdBy        Staff?          @relation(fields: [staffId], references: [id], onDelete: Restrict)
-  organization     organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id                 String            @id @default(dbgenerated("gen_random_uuid()"))
+  expenseNumber      String
+  title              String
+  categoryId         String
+  amount             Decimal?          @db.Decimal(15, 2)
+  isAmountEstimated  Boolean           @default(false)
+  expenseDate        DateTime
+  invoiceNumber      String?
+  note               String?
+  status             ExpenseStatus     @default(UNPAID)
+  paidAt             DateTime?
+  paymentReference   String?
+  vendorId           String?
+  assetId            String?
+  attachmentId       String?
+  recurringExpenseId String?
+  scheduledForDate   DateTime?
+  userId             String?
+  staffId            String?
+  organizationId     String
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @default(now()) @updatedAt
+  category           ExpenseCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  vendor             Vendor?           @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  asset              Asset?            @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  attachment         File?             @relation("ExpenseAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  recurringExpense   RecurringExpense? @relation(fields: [recurringExpenseId], references: [id], onDelete: SetNull)
+  initiatedBy        user?             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  createdBy          Staff?            @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  organization       organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, expenseNumber], map: "uniq_expense_org_expense_number")
+  @@unique([recurringExpenseId, scheduledForDate], map: "uniq_expense_recurring_scheduled_date")
   @@index([organizationId, status], map: "idx_expense_org_status")
   @@index([organizationId, expenseDate], map: "idx_expense_org_date")
+  @@index([categoryId], map: "idx_expense_category")
   @@index([vendorId], map: "idx_expense_vendor")
   @@index([assetId], map: "idx_expense_asset")
+  @@index([recurringExpenseId], map: "idx_expense_recurring_expense")
 }
 
 model StockOrderItem {
@@ -1142,18 +1209,26 @@ enum PurchaseStatus {
   CANCELLED
 }
 
-enum ExpenseCategory {
-  RENT
-  LAB_FEES
-  UTILITIES
-  MAINTENANCE
-  SOFTWARE
-  MARKETING
-  OTHER
-}
-
 enum ExpenseStatus {
   UNPAID
   PAID
   CANCELLED
+}
+
+enum RecurringExpenseFrequency {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum RecurringExpenseStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+enum RecurringExpenseAmountMode {
+  FIXED
+  VARIABLE
 }

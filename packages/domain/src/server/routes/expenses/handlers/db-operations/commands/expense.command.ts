@@ -12,11 +12,13 @@ import type { DB } from '@/db/prisma/out/types';
 import * as errors from '@/server/common/errors';
 import type { Access } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
 
-const buildExpenseNumber = () => {
-  const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+import { resolveOrCreateExpenseCategory } from '../_shared/expense-categories';
+
+export const buildExpenseNumber = (date: Date = new Date()) => {
+  const datePart = date.toISOString().slice(0, 10).replace(/-/g, '');
   const suffix = randomUUID().replace(/-/g, '').slice(0, 8).toUpperCase();
 
-  return `EXP-${date}-${suffix}`;
+  return `EXP-${datePart}-${suffix}`;
 };
 
 const isExpenseNumberConflict = (error: Error) => {
@@ -28,7 +30,7 @@ const isExpenseNumberConflict = (error: Error) => {
   );
 };
 
-async function assertVendorInOrg(
+export async function assertVendorInOrg(
   tx: Transaction<DB>,
   organizationId: string,
   vendorId?: string | null,
@@ -101,6 +103,12 @@ export async function createExpenseCommand(
       return await db.transaction().execute(async (tx) => {
         await assertVendorInOrg(tx, organizationId, input.vendorId);
 
+        const category = await resolveOrCreateExpenseCategory(
+          tx,
+          organizationId,
+          input.categoryName,
+        );
+
         const now = new Date();
         const isPaid = Boolean(input.markAsPaid && input.assetId);
 
@@ -118,8 +126,9 @@ export async function createExpenseCommand(
           .values({
             expenseNumber: buildExpenseNumber(),
             title: input.title,
-            category: input.category,
+            categoryId: category.id,
             amount: input.amount,
+            isAmountEstimated: false,
             expenseDate: new Date(input.expenseDate),
             invoiceNumber: input.invoiceNumber?.trim() || null,
             note: input.note?.trim() || null,
@@ -177,12 +186,19 @@ export async function updateExpenseCommand(
 
     await assertVendorInOrg(tx, organizationId, input.vendorId);
 
+    const category = await resolveOrCreateExpenseCategory(
+      tx,
+      organizationId,
+      input.categoryName,
+    );
+
     return tx
       .updateTable('Expense')
       .set({
         title: input.title,
-        category: input.category,
+        categoryId: category.id,
         amount: input.amount,
+        isAmountEstimated: false,
         expenseDate: new Date(input.expenseDate),
         invoiceNumber: input.invoiceNumber?.trim() || null,
         vendorId: input.vendorId ?? null,
@@ -223,18 +239,30 @@ export async function payExpenseCommand(
       );
     }
 
+    const finalAmount =
+      input.amount ?? (expense.amount !== null ? String(expense.amount) : null);
+
+    if (!finalAmount || Number(finalAmount) <= 0) {
+      throw errors.invalid(
+        'Amount',
+        'Enter the actual expense amount before recording payment.',
+      );
+    }
+
     const paidAt = new Date();
 
     await debitAccount(tx, {
       organizationId,
       assetId: input.assetId,
-      amount: String(expense.amount),
+      amount: finalAmount,
       paidAt,
     });
 
     return tx
       .updateTable('Expense')
       .set({
+        amount: finalAmount,
+        isAmountEstimated: false,
         status: 'PAID',
         paidAt,
         assetId: input.assetId,

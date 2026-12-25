@@ -10,6 +10,7 @@ import {
   formatRangeLabel,
   getDefaultDashboardRange,
   isSameDashboardRange,
+  lookupExpenseCategoryMeta,
 } from '@/features/dashboard/__helpers';
 
 export {
@@ -21,6 +22,7 @@ export {
   formatRangeLabel,
   getDefaultDashboardRange as getDefaultReportRange,
   isSameDashboardRange as isSameReportRange,
+  lookupExpenseCategoryMeta,
 };
 
 export type ReportTabDefinition = {

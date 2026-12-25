@@ -2,14 +2,10 @@
 
 import { Button } from '@repo/ui/components';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Building2, Paperclip } from 'lucide-react';
+import { Building2, Paperclip, Repeat } from 'lucide-react';
 import type React from 'react';
 
-import {
-  EXPENSE_CATEGORY_LABELS,
-  formatExpenseCurrency,
-  formatExpenseDate,
-} from './__helpers';
+import { formatExpenseCurrency, formatExpenseDate } from './__helpers';
 import type { ExpenseRow } from './__types';
 import ExpenseStatusText from './ExpenseStatusText';
 
@@ -66,6 +62,15 @@ export const getExpenseColumns = ({
             <span className="truncate text-[13px] font-medium text-foreground">
               {expense.title}
             </span>
+            {expense.recurringExpenseId && (
+              <span
+                title="Generated from recurring schedule"
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700"
+              >
+                <Repeat className="size-2.5" aria-hidden="true" />
+                Recurring
+              </span>
+            )}
             {expense.attachment && (
               <Paperclip
                 className="size-3.5 shrink-0 text-muted-foreground"
@@ -96,8 +101,12 @@ export const getExpenseColumns = ({
       </Button>
     ),
     cell: ({ row }) => (
-      <span className="text-[13px] text-foreground">
-        {EXPENSE_CATEGORY_LABELS[row.original.category]}
+      <span className="inline-flex items-center gap-1.5 text-[13px] text-foreground">
+        <span
+          className="size-2 shrink-0 rounded-full"
+          style={{ backgroundColor: row.original.categoryColor }}
+        />
+        <span className="max-w-36 truncate">{row.original.categoryName}</span>
       </span>
     ),
   },
@@ -161,11 +170,30 @@ export const getExpenseColumns = ({
         Amount
       </Button>
     ),
-    cell: ({ row }) => (
-      <span className="text-[13px] font-medium tabular-nums text-foreground">
-        {formatExpenseCurrency(row.original.amount)}
-      </span>
-    ),
+    cell: ({ row }) => {
+      const expense = row.original;
+
+      if (expense.amount === null) {
+        return (
+          <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700">
+            Amount TBD
+          </span>
+        );
+      }
+
+      return (
+        <div className="flex items-center gap-1.5">
+          <span className="text-[13px] font-medium tabular-nums text-foreground">
+            {formatExpenseCurrency(expense.amount)}
+          </span>
+          {expense.isAmountEstimated && expense.status === 'UNPAID' && (
+            <span className="inline-flex items-center rounded-full bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-700">
+              Est.
+            </span>
+          )}
+        </div>
+      );
+    },
   },
   {
     id: 'actions',

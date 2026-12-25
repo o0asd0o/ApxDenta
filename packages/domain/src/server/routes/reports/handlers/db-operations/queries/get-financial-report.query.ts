@@ -1,13 +1,14 @@
 import type { ReportDateRangeInput } from '@repo/schemas';
 import { sql } from 'kysely';
 
-import type { ExpenseCategory, PurchaseCategory } from '@/db';
+import type { PurchaseCategory } from '@/db';
 import {
   buildTimeBuckets,
   calculateChangePercent,
-  type ExpenseCategoryKey,
+  type ExpenseCategoryEntry,
   getPreviousPeriod,
   mergeExpenseCategories,
+  PROCUREMENT_CATEGORY_META,
   resolveGranularity,
   roundMoney,
 } from '@/server/routes/dashboard/handlers/db-operations/queries/__helpers';
@@ -224,6 +225,7 @@ export const getFinancialReport = async ({
       .execute(),
     db
       .selectFrom('Expense as e')
+      .innerJoin('ExpenseCategory as ec', 'ec.id', 'e.categoryId')
       .where('e.organizationId', '=', organizationId)
       .where('e.status', '=', 'PAID')
       .where(
@@ -231,10 +233,13 @@ export const getFinancialReport = async ({
       )
       .select([
         expenseBucket.as('bucket'),
-        'e.category',
+        'ec.id as categoryId',
+        'ec.slug as categorySlug',
+        'ec.name as categoryName',
+        'ec.color as categoryColor',
         sql<string>`coalesce(sum(e.amount), 0)`.as('total'),
       ])
-      .groupBy([sql`bucket`, 'e.category'])
+      .groupBy([sql`bucket`, 'ec.id', 'ec.slug', 'ec.name', 'ec.color'])
       .execute(),
     db
       .selectFrom('Expense as e')
@@ -457,8 +462,7 @@ export const getFinancialReport = async ({
   const incomeByBucket = new Map<string, number>();
   const expenseByBucket = new Map<string, number>();
 
-  const categoryEntries: { category: ExpenseCategoryKey; amount: number }[] =
-    [];
+  const categoryEntries: ExpenseCategoryEntry[] = [];
 
   for (const row of incomeRows) {
     const amount = Number(row.total);
@@ -475,7 +479,9 @@ export const getFinancialReport = async ({
       (expenseByBucket.get(row.bucket) ?? 0) + amount,
     );
     categoryEntries.push({
-      category: row.category as ExpenseCategory,
+      category: row.categorySlug ?? row.categoryId,
+      label: row.categoryName,
+      color: row.categoryColor,
       amount,
     });
   }
@@ -486,8 +492,12 @@ export const getFinancialReport = async ({
       row.bucket,
       (expenseByBucket.get(row.bucket) ?? 0) + amount,
     );
+    const key = row.category as PurchaseCategory;
+    const meta = PROCUREMENT_CATEGORY_META[key];
     categoryEntries.push({
-      category: row.category as PurchaseCategory,
+      category: key,
+      label: meta.label,
+      color: meta.color,
       amount,
     });
   }
@@ -498,7 +508,12 @@ export const getFinancialReport = async ({
       row.bucket,
       (expenseByBucket.get(row.bucket) ?? 0) + amount,
     );
-    categoryEntries.push({ category: 'STOCK_ORDERS', amount });
+    categoryEntries.push({
+      category: 'STOCK_ORDERS',
+      label: PROCUREMENT_CATEGORY_META.STOCK_ORDERS.label,
+      color: PROCUREMENT_CATEGORY_META.STOCK_ORDERS.color,
+      amount,
+    });
   }
 
   for (const row of peripheralRows) {
@@ -507,7 +522,12 @@ export const getFinancialReport = async ({
       row.bucket,
       (expenseByBucket.get(row.bucket) ?? 0) + amount,
     );
-    categoryEntries.push({ category: 'EQUIPMENT', amount });
+    categoryEntries.push({
+      category: 'EQUIPMENT',
+      label: PROCUREMENT_CATEGORY_META.EQUIPMENT.label,
+      color: PROCUREMENT_CATEGORY_META.EQUIPMENT.color,
+      amount,
+    });
   }
 
   let totalIncome = 0;

@@ -9,6 +9,7 @@ import assets from './routes/assets';
 import billing from './routes/billing';
 import dashboard from './routes/dashboard';
 import expenses from './routes/expenses';
+import { materializeDueRecurringExpenses } from './routes/expenses/handlers/db-operations/commands/recurring-expense.command';
 import patients from './routes/patient';
 import paymentMethods from './routes/payment-methods';
 import peripherals from './routes/peripherals';
@@ -55,6 +56,9 @@ export const createApi = ({ auth, db }: ApiType) => {
     trpcRouter: router(routes),
     createTRPCContext: ({ headers }: { headers: Headers }) => {
       return createTRPCContextInternal({ auth, db, headers });
+    },
+    materializeDueRecurringExpenses: (asOf?: Date) => {
+      return materializeDueRecurringExpenses(db, { asOf });
     },
   };
 };
