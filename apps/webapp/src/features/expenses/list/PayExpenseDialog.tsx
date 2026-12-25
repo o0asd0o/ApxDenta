@@ -10,15 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
   Form,
-  FormControl,
   FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  Input,
 } from '@repo/ui/components';
 import { useMutation } from '@tanstack/react-query';
-import { Hash } from 'lucide-react';
 import type React from 'react';
 import { useEffect } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
@@ -34,6 +28,7 @@ import {
   type PayExpenseFormValues,
 } from './expense-form-schema';
 import ExpenseAccountSelectField from './ExpenseAccountSelectField';
+import PayExpenseAmountField from './PayExpenseAmountField';
 
 type Props = {
   expense: ExpenseRow | null;
@@ -45,25 +40,31 @@ const PayExpenseDialog: React.FC<Props> = ({ expense, accounts, onClose }) => {
   const trpc = useTRPC();
   const refresh = useRefreshExpenses();
 
+  const canAdjustAmount = Boolean(
+    expense && (expense.amount === null || expense.isAmountEstimated),
+  );
+
   const form = useForm<PayExpenseFormValues>({
     mode: 'onTouched',
     resolver: zodResolver(payExpenseFormSchema),
     defaultValues: {
       assetId: accounts[0]?.id ?? '',
+      amount: expense?.amount ?? '',
       paymentReference: '',
     },
   });
 
   useEffect(() => {
-    if (expense) {
-      form.reset({
-        assetId: accounts[0]?.id ?? '',
-        paymentReference: '',
-      });
-    }
+    if (!expense) return;
+    form.reset({
+      assetId: accounts[0]?.id ?? '',
+      amount: expense.amount ?? '',
+      paymentReference: '',
+    });
   }, [expense, accounts, form]);
 
   const assetId = useWatch({ control: form.control, name: 'assetId' });
+  const watchedAmount = useWatch({ control: form.control, name: 'amount' });
 
   const payExpense = useMutation(
     trpc.expenses.payExpense.mutationOptions({
@@ -79,11 +80,16 @@ const PayExpenseDialog: React.FC<Props> = ({ expense, accounts, onClose }) => {
   );
 
   const selectedAccount = accounts.find((account) => account.id === assetId);
-  const amount = Number(expense?.amount ?? 0);
+  const numericAmount = Number(watchedAmount || expense?.amount || 0);
+  const hasValidAmount = Number.isFinite(numericAmount) && numericAmount > 0;
+
+  const displayAmount = hasValidAmount
+    ? formatExpenseCurrency(numericAmount)
+    : 'Amount TBD';
 
   const insufficient =
-    Boolean(selectedAccount && expense) &&
-    Number(selectedAccount?.currentAmount ?? 0) < amount;
+    Boolean(selectedAccount && expense && hasValidAmount) &&
+    Number(selectedAccount?.currentAmount ?? 0) < numericAmount;
 
   const handleSubmit = form.handleSubmit((values) => {
     if (!expense || payExpense.isPending || insufficient) return;
@@ -91,6 +97,7 @@ const PayExpenseDialog: React.FC<Props> = ({ expense, accounts, onClose }) => {
     payExpense.mutate({
       id: expense.id,
       assetId: values.assetId,
+      amount: canAdjustAmount ? values.amount : undefined,
       paymentReference: values.paymentReference?.trim() || undefined,
     });
   });
@@ -101,8 +108,9 @@ const PayExpenseDialog: React.FC<Props> = ({ expense, accounts, onClose }) => {
         <DialogHeader>
           <DialogTitle>Record payment</DialogTitle>
           <DialogDescription>
-            Deduct {formatExpenseCurrency(amount)} for {expense?.expenseNumber}{' '}
-            from an active clinic account.
+            {hasValidAmount
+              ? `Deduct ${displayAmount} for ${expense?.expenseNumber} from an active clinic account.`
+              : `Enter the billed amount for ${expense?.expenseNumber} and select an active clinic account.`}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -114,10 +122,11 @@ const PayExpenseDialog: React.FC<Props> = ({ expense, accounts, onClose }) => {
               <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
                 <span>{expense?.expenseNumber}</span>
                 <strong className="text-sm text-foreground tabular-nums">
-                  {formatExpenseCurrency(amount)}
+                  {displayAmount}
                 </strong>
               </div>
             </div>
+
             <FormField
               control={form.control}
               name="assetId"
@@ -131,33 +140,18 @@ const PayExpenseDialog: React.FC<Props> = ({ expense, accounts, onClose }) => {
                 />
               )}
             />
-            <FormField
+
+            <PayExpenseAmountField
               control={form.control}
-              name="paymentReference"
-              render={({ field, fieldState }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Reference number</FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="Enter check #, transfer ref, or OR #"
-                      icon={<Hash className="size-4" />}
-                      hasError={fieldState.invalid}
-                      value={field.value ?? ''}
-                      onChange={(event) => field.onChange(event.target.value)}
-                      onBlur={field.onBlur}
-                      name={field.name}
-                      ref={field.ref}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              canAdjustAmount={canAdjustAmount}
+              isTbd={expense?.amount === null}
+              isEstimated={Boolean(expense?.isAmountEstimated)}
             />
+
             <DialogFooter className="pt-2">
               <Button
                 type="button"
                 variant="ghost"
-                className="min-w-[100px]"
                 disabled={payExpense.isPending}
                 onClick={onClose}
               >
@@ -166,7 +160,6 @@ const PayExpenseDialog: React.FC<Props> = ({ expense, accounts, onClose }) => {
               <Button
                 type="submit"
                 variant="primary"
-                className="min-w-[120px]"
                 isLoading={payExpense.isPending}
                 disabled={insufficient || accounts.length === 0}
               >

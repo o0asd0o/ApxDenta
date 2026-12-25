@@ -20,6 +20,7 @@ import { useRefreshExpenses } from '../__common/queries';
 import { isExpenseOrderableField } from '../__helpers';
 import type {
   ExpenseAccountOption,
+  ExpenseCategoryOption,
   ExpenseFilterState,
   ExpenseRow,
   ExpenseVendorOption,
@@ -29,6 +30,7 @@ import ExpenseOverlays, { type SaveExpenseState } from './ExpenseOverlays';
 import ExpenseRowActions from './ExpenseRowActions';
 
 type Props = {
+  categories: ExpenseCategoryOption[];
   vendors: ExpenseVendorOption[];
   accounts: ExpenseAccountOption[];
   canCreate: boolean;
@@ -36,6 +38,7 @@ type Props = {
 };
 
 const ExpensesList: React.FC<Props> = ({
+  categories,
   vendors,
   accounts,
   canCreate,
@@ -65,7 +68,7 @@ const ExpensesList: React.FC<Props> = ({
 
   const queryInput = {
     search: debouncedSearch || undefined,
-    categoryIn: filters.categoryIn,
+    categoryIdIn: filters.categoryIdIn,
     statusIn: filters.statusIn,
     vendorId: filters.vendorId,
     page: pagination.current,
@@ -101,10 +104,10 @@ const ExpensesList: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex flex-col gap-5 px-5 py-5 sm:px-6">
+    <div className="flex flex-col gap-5">
       <InventoryToolbar
         value={searchInput}
-        placeholder="Search #, description or vendor"
+        placeholder="Search #, description, category or vendor"
         onSearch={(value) => {
           setSearchInput(value);
           setPagination((prev) => ({ ...prev, current: 1 }));
@@ -112,7 +115,7 @@ const ExpensesList: React.FC<Props> = ({
         onFilter={() => setFilterOpen(true)}
         hasFilters={
           !!(
-            filters.categoryIn?.length ||
+            filters.categoryIdIn?.length ||
             filters.statusIn?.length ||
             filters.vendorId
           )
@@ -172,6 +175,7 @@ const ExpensesList: React.FC<Props> = ({
         setSaving={setSaving}
         settling={settling}
         setSettling={setSettling}
+        categories={categories}
         vendors={vendors}
         accounts={accounts}
         canUpdate={canUpdate}

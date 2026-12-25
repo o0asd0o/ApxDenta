@@ -1,4 +1,4 @@
-import { ReceiptText } from 'lucide-react';
+import { ReceiptText, Repeat } from 'lucide-react';
 import type React from 'react';
 
 import CompactValue from '@/components/CompactValue';
@@ -70,6 +70,14 @@ const ExpenseSummaryMetrics: React.FC<Props> = ({
                 />{' '}
                 unpaid
               </span>
+              {summary.pendingAmountCount > 0 && (
+                <>
+                  {' · '}
+                  <span className="font-medium text-amber-700">
+                    {summary.pendingAmountCount} TBD
+                  </span>
+                </>
+              )}
             </p>
           )}
         </div>
@@ -81,6 +89,12 @@ const ExpenseSummaryMetrics: React.FC<Props> = ({
             {loading ? '—' : <CompactValue value={totalRecords} />}
           </strong>
           <span>record{totalRecords !== 1 && 's'}</span>
+          {!loading && summary && summary.activeRecurringCount > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+              <Repeat className="size-3" aria-hidden="true" />
+              {summary.activeRecurringCount} recurring
+            </span>
+          )}
         </div>
         <SummaryBreakdown
           loading={loading}

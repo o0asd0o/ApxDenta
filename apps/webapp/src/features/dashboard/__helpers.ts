@@ -1,8 +1,6 @@
 import type { DateRange, DateRangePreset } from '@repo/ui/components';
 import dayjs from 'dayjs';
 
-import type { DashboardExpenseCategory } from './__types';
-
 const PHP_WHOLE = new Intl.NumberFormat('en-PH', {
   style: 'currency',
   currency: 'PHP',
@@ -153,10 +151,7 @@ export const formatDeltaPercent = (value: number, decimals = 1) => {
   return `${abs.toFixed(decimals)}%`;
 };
 
-export const EXPENSE_CATEGORY_META: Record<
-  DashboardExpenseCategory,
-  { label: string; color: string }
-> = {
+export const EXPENSE_CATEGORY_META = {
   RENT: { label: 'Rent & Lease', color: '#0ea5e9' },
   SUPPLIES: { label: 'Dental Supplies', color: '#10b981' },
   STOCK_ORDERS: { label: 'Stock Orders', color: '#4258eb' },
@@ -168,4 +163,10 @@ export const EXPENSE_CATEGORY_META: Record<
   OFFICE: { label: 'Office Supplies', color: '#ec4899' },
   MARKETING: { label: 'Marketing', color: '#f97316' },
   OTHER: { label: 'Other', color: '#64748b' },
+} as const satisfies Record<string, { label: string; color: string }>;
+
+export const lookupExpenseCategoryMeta = (category: string) => {
+  return Object.prototype.hasOwnProperty.call(EXPENSE_CATEGORY_META, category)
+    ? EXPENSE_CATEGORY_META[category as keyof typeof EXPENSE_CATEGORY_META]
+    : undefined;
 };

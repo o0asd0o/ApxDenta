@@ -1,3 +1,5 @@
+import { timingSafeEqual } from 'node:crypto';
+
 import { trpcServer } from '@hono/trpc-server';
 import { Hono } from 'hono';
 import { showRoutes } from 'hono/dev';
@@ -15,7 +17,19 @@ const SERVER_PATHS = {
   BETTER_AUTH: '/api/auth/*',
   TRPC: '/trpc/*',
   UPLOAD: '/upload',
+  CRON_RECURRING_EXPENSES: '/internal/cron/recurring-expenses',
 } as const;
+
+const isValidCronSecret = (provided: string | null, expected: string) => {
+  if (!provided) return false;
+  const encoder = new TextEncoder();
+  const a = encoder.encode(provided);
+  const b = encoder.encode(expected);
+
+  if (a.length !== b.length) return false;
+
+  return timingSafeEqual(a, b);
+};
 
 const app = new Hono<AppType>({ strict: false })
   .get('/', (c) => c.redirect(`${env.PUBLIC_WEB_URL}/login`))
@@ -24,6 +38,33 @@ const app = new Hono<AppType>({ strict: false })
   .use(SERVER_PATHS.ALL, logger())
   .use(SERVER_PATHS.ALL, prettyJSON())
   .use(SERVER_PATHS.ALL, rateLimit)
+  .post(SERVER_PATHS.CRON_RECURRING_EXPENSES, async (c) => {
+    if (!env.CRON_SECRET) {
+      return c.json(
+        { status: 'ERROR', message: 'Cron endpoint is not configured.' },
+        503,
+      );
+    }
+
+    const authHeader = c.req.header('authorization');
+
+    const bearerToken = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : null;
+
+    const providedSecret = bearerToken ?? c.req.header('x-cron-secret') ?? null;
+
+    if (!isValidCronSecret(providedSecret, env.CRON_SECRET)) {
+      return c.json({ status: 'ERROR', message: 'Unauthorized.' }, 401);
+    }
+
+    const result = await api.materializeDueRecurringExpenses();
+
+    return c.json({
+      status: 'SUCCESS',
+      ...result,
+    });
+  })
   .use(SERVER_PATHS.BETTER_AUTH, authCors)
   .on(['POST', 'GET'], SERVER_PATHS.BETTER_AUTH, (c) => auth.handler(c.req.raw))
   .use(SERVER_PATHS.TRPC, trpcCors)

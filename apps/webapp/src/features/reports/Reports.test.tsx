@@ -367,7 +367,15 @@ const financialFixture: FinancialReportData = {
       unpaidAmount: 14000,
     },
   ],
-  expenseBreakdown: [{ category: 'SUPPLIES', amount: 24000, percentage: 57.1 }],
+  expenseBreakdown: [
+    {
+      category: 'SUPPLIES',
+      label: 'Dental Supplies',
+      color: '#10b981',
+      amount: 24000,
+      percentage: 57.1,
+    },
+  ],
   accounts: [
     {
       id: 'acc-1',

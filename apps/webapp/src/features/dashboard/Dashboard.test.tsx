@@ -90,12 +90,36 @@ const buildOverview = (canViewFinance: boolean): DashboardOverview => ({
         expenses: {
           totalExpense: 20000,
           breakdown: [
-            { category: 'RENT', amount: 12000, percentage: 60 },
-            { category: 'STOCK_ORDERS', amount: 8000, percentage: 40 },
+            {
+              category: 'RENT',
+              label: 'Rent & Lease',
+              color: '#0ea5e9',
+              amount: 12000,
+              percentage: 60,
+            },
+            {
+              category: 'STOCK_ORDERS',
+              label: 'Stock Orders',
+              color: '#4258eb',
+              amount: 8000,
+              percentage: 40,
+            },
           ],
           topExpenses: [
-            { category: 'RENT', amount: 12000, percentage: 60 },
-            { category: 'STOCK_ORDERS', amount: 8000, percentage: 40 },
+            {
+              category: 'RENT',
+              label: 'Rent & Lease',
+              color: '#0ea5e9',
+              amount: 12000,
+              percentage: 60,
+            },
+            {
+              category: 'STOCK_ORDERS',
+              label: 'Stock Orders',
+              color: '#4258eb',
+              amount: 8000,
+              percentage: 40,
+            },
           ],
         },
       }

@@ -66,47 +66,67 @@ export async function deleteVendorCommand(
 
     if (!existing) throw errors.notFound('Vendor', { id: input.id });
 
-    const [orderRef, peripheralRef, purchaseRef, expenseRef, stockRef] =
-      await Promise.all([
-        tx
-          .selectFrom('StockOrder')
-          .select('id')
-          .where('vendorId', '=', input.id)
-          .where('organizationId', '=', organizationId)
-          .limit(1)
-          .executeTakeFirst(),
-        tx
-          .selectFrom('Peripheral')
-          .select('id')
-          .where('vendorId', '=', input.id)
-          .where('organizationId', '=', organizationId)
-          .limit(1)
-          .executeTakeFirst(),
-        tx
-          .selectFrom('Purchase')
-          .select('id')
-          .where('vendorId', '=', input.id)
-          .where('organizationId', '=', organizationId)
-          .limit(1)
-          .executeTakeFirst(),
-        tx
-          .selectFrom('Expense')
-          .select('id')
-          .where('vendorId', '=', input.id)
-          .where('organizationId', '=', organizationId)
-          .limit(1)
-          .executeTakeFirst(),
-        tx
-          .selectFrom('_VendorStock')
-          .innerJoin('Stock', 'Stock.id', '_VendorStock.A')
-          .select('_VendorStock.B')
-          .where('_VendorStock.B', '=', input.id)
-          .where('Stock.organizationId', '=', organizationId)
-          .limit(1)
-          .executeTakeFirst(),
-      ]);
+    const [
+      orderRef,
+      peripheralRef,
+      purchaseRef,
+      expenseRef,
+      recurringExpenseRef,
+      stockRef,
+    ] = await Promise.all([
+      tx
+        .selectFrom('StockOrder')
+        .select('id')
+        .where('vendorId', '=', input.id)
+        .where('organizationId', '=', organizationId)
+        .limit(1)
+        .executeTakeFirst(),
+      tx
+        .selectFrom('Peripheral')
+        .select('id')
+        .where('vendorId', '=', input.id)
+        .where('organizationId', '=', organizationId)
+        .limit(1)
+        .executeTakeFirst(),
+      tx
+        .selectFrom('Purchase')
+        .select('id')
+        .where('vendorId', '=', input.id)
+        .where('organizationId', '=', organizationId)
+        .limit(1)
+        .executeTakeFirst(),
+      tx
+        .selectFrom('Expense')
+        .select('id')
+        .where('vendorId', '=', input.id)
+        .where('organizationId', '=', organizationId)
+        .limit(1)
+        .executeTakeFirst(),
+      tx
+        .selectFrom('RecurringExpense')
+        .select('id')
+        .where('vendorId', '=', input.id)
+        .where('organizationId', '=', organizationId)
+        .limit(1)
+        .executeTakeFirst(),
+      tx
+        .selectFrom('_VendorStock')
+        .innerJoin('Stock', 'Stock.id', '_VendorStock.A')
+        .select('_VendorStock.B')
+        .where('_VendorStock.B', '=', input.id)
+        .where('Stock.organizationId', '=', organizationId)
+        .limit(1)
+        .executeTakeFirst(),
+    ]);
 
-    if (orderRef || peripheralRef || purchaseRef || expenseRef || stockRef) {
+    if (
+      orderRef ||
+      peripheralRef ||
+      purchaseRef ||
+      expenseRef ||
+      recurringExpenseRef ||
+      stockRef
+    ) {
       throw errors.invalid(
         'Vendor',
         'This vendor is linked to existing orders, purchases, expenses, or inventory items and cannot be deleted.',

@@ -1,8 +1,9 @@
 import {
-  type ExpenseCategory,
   type ExpenseStatus,
-  expenseCategorySchema,
   expenseStatusSchema,
+  type RecurringExpenseFrequency,
+  recurringExpenseFrequencySchema,
+  type RecurringExpenseStatus,
 } from '@repo/schemas';
 
 const PHP_FORMATTER = new Intl.NumberFormat('en-PH', {
@@ -42,28 +43,11 @@ export const formatExpenseDate = (date: Date | string | null) => {
   );
 };
 
-export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
-  RENT: 'Rent & Lease',
-  LAB_FEES: 'Lab Fees',
-  UTILITIES: 'Utilities',
-  MAINTENANCE: 'Maintenance',
-  SOFTWARE: 'Software',
-  MARKETING: 'Marketing',
-  OTHER: 'Other',
-};
-
 export const EXPENSE_STATUS_LABELS: Record<ExpenseStatus, string> = {
   PAID: 'Paid',
   UNPAID: 'Unpaid',
   CANCELLED: 'Cancelled',
 };
-
-export const EXPENSE_CATEGORY_OPTIONS = expenseCategorySchema.options.map(
-  (value) => ({
-    value,
-    label: EXPENSE_CATEGORY_LABELS[value],
-  }),
-);
 
 export const EXPENSE_STATUS_OPTIONS = expenseStatusSchema.options.map(
   (value) => ({
@@ -71,6 +55,46 @@ export const EXPENSE_STATUS_OPTIONS = expenseStatusSchema.options.map(
     label: EXPENSE_STATUS_LABELS[value],
   }),
 );
+
+export const RECURRING_FREQUENCY_LABELS: Record<
+  RecurringExpenseFrequency,
+  string
+> = {
+  WEEKLY: 'Weekly',
+  MONTHLY: 'Monthly',
+  QUARTERLY: 'Quarterly',
+  YEARLY: 'Yearly',
+};
+
+export const RECURRING_FREQUENCY_OPTIONS =
+  recurringExpenseFrequencySchema.options.map((value) => ({
+    value,
+    label: RECURRING_FREQUENCY_LABELS[value],
+  }));
+
+export const RECURRING_STATUS_LABELS: Record<RecurringExpenseStatus, string> = {
+  ACTIVE: 'Active',
+  PAUSED: 'Paused',
+  COMPLETED: 'Completed',
+};
+
+const FREQUENCY_UNIT_PLURAL: Record<RecurringExpenseFrequency, string> = {
+  WEEKLY: 'weeks',
+  MONTHLY: 'months',
+  QUARTERLY: 'quarters',
+  YEARLY: 'years',
+};
+
+export const formatRecurringCadence = (
+  frequency: RecurringExpenseFrequency,
+  interval: number,
+) => {
+  if (interval <= 1) {
+    return RECURRING_FREQUENCY_LABELS[frequency];
+  }
+
+  return `Every ${interval} ${FREQUENCY_UNIT_PLURAL[frequency]}`;
+};
 
 export const toExpenseDateInputValue = (date: Date | string | null) => {
   if (!date) return new Date().toISOString().slice(0, 10);

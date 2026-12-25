@@ -88,7 +88,7 @@ export const searchExpenses = async (
 ): Promise<GlobalSearchHit[]> => {
   const { db, organizationId, term, limit } = params;
   const primaryExpr = sql<string>`concat_ws(' ', "Expense"."expenseNumber", "Expense"."title")`;
-  const secondaryExpr = sql<string>`concat_ws(' ', "Expense"."invoiceNumber", "Vendor"."name", replace("Expense"."category"::text, '_', ' '))`;
+  const secondaryExpr = sql<string>`concat_ws(' ', "Expense"."invoiceNumber", "Vendor"."name", "ExpenseCategory"."name")`;
 
   const matchCondition = buildFuzzyMatchCondition(
     [
@@ -96,7 +96,7 @@ export const searchExpenses = async (
       sql<string>`"Expense"."title"`,
       sql<string>`"Expense"."invoiceNumber"`,
       sql<string>`"Vendor"."name"`,
-      sql<string>`replace("Expense"."category"::text, '_', ' ')`,
+      sql<string>`"ExpenseCategory"."name"`,
     ],
     term,
   );
@@ -105,6 +105,7 @@ export const searchExpenses = async (
 
   const rows = await db
     .selectFrom('Expense')
+    .innerJoin('ExpenseCategory', 'ExpenseCategory.id', 'Expense.categoryId')
     .leftJoin('Vendor', 'Vendor.id', 'Expense.vendorId')
     .where('Expense.organizationId', '=', organizationId)
     .where(matchCondition)
@@ -112,7 +113,7 @@ export const searchExpenses = async (
       'Expense.id',
       'Expense.expenseNumber',
       'Expense.title',
-      'Expense.category',
+      'ExpenseCategory.name as categoryName',
       'Expense.amount',
       'Expense.status',
       'Vendor.name as vendorName',
@@ -128,8 +129,8 @@ export const searchExpenses = async (
     title: `${row.title} (${row.expenseNumber})`,
     subtitle: [
       row.vendorName,
-      formatEnumLabel(row.category),
-      formatPesoAmount(row.amount),
+      row.categoryName,
+      row.amount !== null ? formatPesoAmount(row.amount) : 'Amount TBD',
     ]
       .filter(Boolean)
       .join(' · '),

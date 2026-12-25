@@ -1,6 +1,6 @@
 import { sql } from 'kysely';
 
-import type { DatabaseInstance, ExpenseCategory, PurchaseCategory } from '@/db';
+import type { DatabaseInstance, PurchaseCategory } from '@/db';
 import { getStockMetrics } from '@/server/routes/stocks/handlers/db-operations/queries/get-stock-metrics.query';
 
 import type { DashboardOverviewInput } from '../../get-overview';
@@ -9,9 +9,10 @@ import {
   calculateChangePercent,
   calculatePatientBreakdown,
   type DashboardGranularity,
-  type ExpenseCategoryKey,
+  type ExpenseCategoryEntry,
   getPreviousPeriod,
   mergeExpenseCategories,
+  PROCUREMENT_CATEGORY_META,
   resolveGranularity,
   roundMoney,
 } from './__helpers';
@@ -107,6 +108,7 @@ const queryFinanceOverview = async (
       .executeTakeFirstOrThrow(),
     db
       .selectFrom('Expense as e')
+      .innerJoin('ExpenseCategory as ec', 'ec.id', 'e.categoryId')
       .where('e.organizationId', '=', organizationId)
       .where('e.status', '=', 'PAID')
       .where(
@@ -114,10 +116,13 @@ const queryFinanceOverview = async (
       )
       .select([
         expenseBucket.as('bucket'),
-        'e.category',
+        'ec.id as categoryId',
+        'ec.slug as categorySlug',
+        'ec.name as categoryName',
+        'ec.color as categoryColor',
         sql<string>`coalesce(sum(e.amount), 0)`.as('total'),
       ])
-      .groupBy([sql`bucket`, 'e.category'])
+      .groupBy([sql`bucket`, 'ec.id', 'ec.slug', 'ec.name', 'ec.color'])
       .execute(),
     db
       .selectFrom('Expense as e')
@@ -223,10 +228,7 @@ const queryFinanceOverview = async (
   const incomeByBucket = new Map<string, number>();
   const expenseByBucket = new Map<string, number>();
 
-  const categoryEntries: Array<{
-    category: ExpenseCategoryKey;
-    amount: number;
-  }> = [];
+  const categoryEntries: ExpenseCategoryEntry[] = [];
 
   for (const row of incomeRows) {
     const amount = Number(row.total);
@@ -243,7 +245,9 @@ const queryFinanceOverview = async (
       (expenseByBucket.get(row.bucket) ?? 0) + amount,
     );
     categoryEntries.push({
-      category: row.category as ExpenseCategory,
+      category: row.categorySlug ?? row.categoryId,
+      label: row.categoryName,
+      color: row.categoryColor,
       amount,
     });
   }
@@ -254,8 +258,12 @@ const queryFinanceOverview = async (
       row.bucket,
       (expenseByBucket.get(row.bucket) ?? 0) + amount,
     );
+    const key = row.category as PurchaseCategory;
+    const meta = PROCUREMENT_CATEGORY_META[key];
     categoryEntries.push({
-      category: row.category as PurchaseCategory,
+      category: key,
+      label: meta.label,
+      color: meta.color,
       amount,
     });
   }
@@ -268,6 +276,8 @@ const queryFinanceOverview = async (
     );
     categoryEntries.push({
       category: 'STOCK_ORDERS',
+      label: PROCUREMENT_CATEGORY_META.STOCK_ORDERS.label,
+      color: PROCUREMENT_CATEGORY_META.STOCK_ORDERS.color,
       amount,
     });
   }
@@ -280,6 +290,8 @@ const queryFinanceOverview = async (
     );
     categoryEntries.push({
       category: 'EQUIPMENT',
+      label: PROCUREMENT_CATEGORY_META.EQUIPMENT.label,
+      color: PROCUREMENT_CATEGORY_META.EQUIPMENT.color,
       amount,
     });
   }

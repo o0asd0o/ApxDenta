@@ -11,10 +11,10 @@ import {
   BILL_TYPE_LABELS,
   CERT_STATUS_LABELS,
   EMPLOYMENT_TYPE_LABELS,
-  EXPENSE_CATEGORY_META,
   formatEnumLabel,
   formatShortDate,
   formatShortDateTime,
+  lookupExpenseCategoryMeta,
   lookupText,
   PATIENT_STATUS_LABELS,
   PERIPHERAL_CATEGORY_LABELS,
@@ -557,7 +557,8 @@ export const buildFinancialReportDocument = (
         ...data.expenseBreakdown.map((item) => [
           textCell('Operating Expense'),
           textCell(
-            EXPENSE_CATEGORY_META[item.category]?.label ??
+            item.label ||
+              lookupExpenseCategoryMeta(item.category)?.label ||
               formatEnumLabel(item.category),
           ),
           numberCell(item.amount),

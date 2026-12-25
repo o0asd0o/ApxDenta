@@ -17,6 +17,7 @@ import { useRefreshExpenses } from '../__common/queries';
 import { toExpenseDateInputValue } from '../__helpers';
 import type {
   ExpenseAccountOption,
+  ExpenseCategoryOption,
   ExpenseRow,
   ExpenseVendorOption,
 } from '../__types';
@@ -30,6 +31,7 @@ import ExpensePaymentFields from './ExpensePaymentFields';
 
 type Props = {
   expense?: ExpenseRow;
+  categories: ExpenseCategoryOption[];
   vendors: ExpenseVendorOption[];
   accounts: ExpenseAccountOption[];
   onClose: () => void;
@@ -37,6 +39,7 @@ type Props = {
 
 const SaveExpenseSheet: React.FC<Props> = ({
   expense,
+  categories,
   vendors,
   accounts,
   onClose,
@@ -52,7 +55,7 @@ const SaveExpenseSheet: React.FC<Props> = ({
     resolver: zodResolver(expenseFormSchema),
     defaultValues: {
       title: expense?.title ?? '',
-      category: expense?.category ?? 'RENT',
+      categoryName: expense?.categoryName ?? '',
       amount: expense?.amount ?? '',
       expenseDate: toExpenseDateInputValue(expense?.expenseDate ?? null),
       invoiceNumber: expense?.invoiceNumber ?? '',
@@ -64,6 +67,19 @@ const SaveExpenseSheet: React.FC<Props> = ({
       paymentReference: '',
     },
   });
+
+  const createCategoryMutation = useMutation(
+    trpc.expenses.createCategory.mutationOptions({
+      onSuccess: async (result) => {
+        form.setValue('categoryName', result.data.name, {
+          shouldValidate: true,
+        });
+        await refresh();
+        toast.success(`Category "${result.data.name}" added`);
+      },
+      onError: (error) => toast.error(error.message),
+    }),
+  );
 
   const createMutation = useMutation(
     trpc.expenses.createExpense.mutationOptions({
@@ -90,12 +106,19 @@ const SaveExpenseSheet: React.FC<Props> = ({
   const pending =
     createMutation.isPending || updateMutation.isPending || uploading;
 
+  const amountHint =
+    expense?.amount === null
+      ? 'Enter the actual billed amount from the statement.'
+      : expense?.isAmountEstimated
+        ? 'Prefilled from your recurring estimate — saving confirms the actual amount.'
+        : undefined;
+
   const handleSubmit = form.handleSubmit((values) => {
     if (pending) return;
 
     const common = {
       title: values.title,
-      category: values.category,
+      categoryName: values.categoryName,
       amount: values.amount,
       expenseDate: values.expenseDate,
       invoiceNumber: values.invoiceNumber?.trim() || null,
@@ -140,9 +163,15 @@ const SaveExpenseSheet: React.FC<Props> = ({
         <div className="@container flex flex-col gap-4">
           <ExpenseFormFields
             form={form}
+            categories={categories}
             vendors={vendors}
             initialAttachment={expense?.attachment ?? null}
             disabled={pending}
+            creatingCategory={createCategoryMutation.isPending}
+            amountHint={amountHint}
+            onCreateCategory={async (name) => {
+              await createCategoryMutation.mutateAsync({ name });
+            }}
             onUploading={setUploading}
           />
           {!isEdit && <ExpensePaymentFields form={form} accounts={accounts} />}
