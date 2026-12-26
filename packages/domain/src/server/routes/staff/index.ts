@@ -1,4 +1,9 @@
-import { protectedProcedure, publicProcedure, router } from '../../trpc';
+import {
+  requirePermission,
+  protectedProcedure,
+  publicProcedure,
+  router,
+} from '../../trpc';
 import * as archiveStaffInfo from './handlers/archive-staff';
 import * as createStaff from './handlers/create-staff';
 import * as getAllStaffs from './handlers/get-all-staffs';
@@ -6,51 +11,61 @@ import * as getInvitedStaff from './handlers/get-invited-staff';
 import * as getStaff from './handlers/get-staff';
 import * as getStaffAppointments from './handlers/get-staff-appointments';
 import * as getStaffDaysOff from './handlers/get-staff-days-off';
+import * as getStaffInviteLink from './handlers/get-staff-invite-link';
 import * as getStaffOverview from './handlers/get-staff-overview';
 import * as getStaffPatients from './handlers/get-staff-patients';
 import * as getStaffServices from './handlers/get-staff-services';
 import * as getStaffWorkingHours from './handlers/get-staff-working-hours';
 import * as getTotalStaffs from './handlers/get-total-staffs';
+import * as getViewerContext from './handlers/get-viewer-context';
+import * as resendStaffInvitation from './handlers/resend-staff-invitation';
 import * as tieStaffToAccount from './handlers/tie-staff-to-account';
 import * as updateStaffInfo from './handlers/update-staff-info';
 
+const staffProcedure = requirePermission('staff');
+
 const staffs = router({
-  createStaff: protectedProcedure
+  getViewerContext: protectedProcedure.query(getViewerContext.handler),
+  createStaff: staffProcedure
     .input(createStaff.inputSchema)
     .mutation(createStaff.handler),
-  getAllStaffs: protectedProcedure
+  getAllStaffs: staffProcedure
     .input(getAllStaffs.inputSchema)
     .query(getAllStaffs.handler),
-  getTotalStaffs: protectedProcedure
+  getTotalStaffs: staffProcedure
     .input(getTotalStaffs.inputSchema)
     .query(getTotalStaffs.handler),
-  getStaff: protectedProcedure
-    .input(getStaff.inputSchema)
-    .query(getStaff.handler),
-  getStaffServices: protectedProcedure
+  getStaff: staffProcedure.input(getStaff.inputSchema).query(getStaff.handler),
+  getStaffServices: staffProcedure
     .input(getStaffServices.inputSchema)
     .query(getStaffServices.handler),
-  getStaffWorkingHours: protectedProcedure
+  getStaffWorkingHours: staffProcedure
     .input(getStaffWorkingHours.inputSchema)
     .query(getStaffWorkingHours.handler),
-  getStaffDaysOff: protectedProcedure
+  getStaffDaysOff: staffProcedure
     .input(getStaffDaysOff.inputSchema)
     .query(getStaffDaysOff.handler),
-  getStaffOverview: protectedProcedure
+  getStaffOverview: staffProcedure
     .input(getStaffOverview.inputSchema)
     .query(getStaffOverview.handler),
-  getStaffAppointments: protectedProcedure
+  getStaffAppointments: staffProcedure
     .input(getStaffAppointments.inputSchema)
     .query(getStaffAppointments.handler),
-  getStaffPatients: protectedProcedure
+  getStaffPatients: staffProcedure
     .input(getStaffPatients.inputSchema)
     .query(getStaffPatients.handler),
-  updateStaffInfo: protectedProcedure
+  updateStaffInfo: staffProcedure
     .input(updateStaffInfo.inputSchema)
     .mutation(updateStaffInfo.handler),
-  archiveStaffInfo: protectedProcedure
+  archiveStaffInfo: staffProcedure
     .input(archiveStaffInfo.inputSchema)
     .mutation(archiveStaffInfo.handler),
+  resendStaffInvitation: staffProcedure
+    .input(resendStaffInvitation.inputSchema)
+    .mutation(resendStaffInvitation.handler),
+  getStaffInviteLink: staffProcedure
+    .input(getStaffInviteLink.inputSchema)
+    .mutation(getStaffInviteLink.handler),
   getInvitedStaff: publicProcedure
     .input(getInvitedStaff.inputSchema)
     .query(getInvitedStaff.handler),

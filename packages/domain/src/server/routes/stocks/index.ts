@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from '@/server/trpc';
+import { requirePermission, router } from '@/server/trpc';
 
 import * as cancelStockOrder from './handlers/cancel-stock-order';
 import * as createStock from './handlers/create-stock';
@@ -12,39 +12,41 @@ import * as getStocks from './handlers/get-stocks';
 import * as markStockOrderSent from './handlers/mark-stock-order-sent';
 import * as sendStockOrder from './handlers/send-stock-order';
 
+const physicalAssetProcedure = requirePermission('physicalAsset');
+
 const stocks = router({
-  getStocks: protectedProcedure
+  getStocks: physicalAssetProcedure
     .input(getStocks.inputSchema)
     .query(getStocks.handler),
-  getStockMetrics: protectedProcedure
+  getStockMetrics: physicalAssetProcedure
     .input(getStockMetrics.inputSchema)
     .query(getStockMetrics.handler),
-  getStock: protectedProcedure
+  getStock: physicalAssetProcedure
     .input(getStock.inputSchema)
     .query(getStock.handler),
-  getStockVendors: protectedProcedure
+  getStockVendors: physicalAssetProcedure
     .input(getStockVendors.inputSchema)
     .query(getStockVendors.handler),
-  getStockOrder: protectedProcedure
+  getStockOrder: physicalAssetProcedure
     .input(getStockOrder.inputSchema)
     .query(getStockOrder.handler),
-  getStockOrders: protectedProcedure
+  getStockOrders: physicalAssetProcedure
     .input(getStockOrders.inputSchema)
     .query(getStockOrders.handler),
 
-  createStock: protectedProcedure
+  createStock: physicalAssetProcedure
     .input(createStock.inputSchema)
     .mutation(createStock.handler),
-  createStockOrder: protectedProcedure
+  createStockOrder: physicalAssetProcedure
     .input(createStockOrder.inputSchema)
     .mutation(createStockOrder.handler),
-  sendStockOrder: protectedProcedure
+  sendStockOrder: physicalAssetProcedure
     .input(sendStockOrder.inputSchema)
     .mutation(sendStockOrder.handler),
-  markStockOrderSent: protectedProcedure
+  markStockOrderSent: physicalAssetProcedure
     .input(markStockOrderSent.inputSchema)
     .mutation(markStockOrderSent.handler),
-  cancelStockOrder: protectedProcedure
+  cancelStockOrder: physicalAssetProcedure
     .input(cancelStockOrder.inputSchema)
     .mutation(cancelStockOrder.handler),
 });

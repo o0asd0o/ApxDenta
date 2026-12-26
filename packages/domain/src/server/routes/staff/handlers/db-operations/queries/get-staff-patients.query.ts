@@ -6,6 +6,7 @@ import type { PatientStatus } from '@/db/prisma/out/enums';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
 
 type GetStaffPatientsParams = {
+  organizationId: string | null;
   staffId: string;
   page: number;
   perPage: number;
@@ -21,6 +22,7 @@ export const getStaffPatients = async (
 
   let query = db
     .selectFrom('Patient')
+    .where('Patient.organizationId', '=', params.organizationId)
     .select([
       'Patient.id',
       'Patient.firstName',
@@ -42,6 +44,7 @@ export const getStaffPatients = async (
         .selectFrom('Reservation as r')
         .select('r.startTime')
         .whereRef('r.patientId', '=', 'Patient.id')
+        .where('r.organizationId', '=', params.organizationId)
         .where('r.staffId', '=', staffId)
         .where('r.status', '=', 'DONE')
         .where('r.isArchived', '=', false)
@@ -54,6 +57,7 @@ export const getStaffPatients = async (
         .selectFrom('Reservation as r')
         .select('r.startTime')
         .whereRef('r.patientId', '=', 'Patient.id')
+        .where('r.organizationId', '=', params.organizationId)
         .where('r.staffId', '=', staffId)
         .where('r.status', 'in', ['PENDING', 'ENCOUNTER'])
         .where('r.startTime', '>', new Date())
@@ -67,6 +71,7 @@ export const getStaffPatients = async (
         .selectFrom('Reservation as r')
         .select((eb2) => eb2.fn.countAll<number>().as('cnt'))
         .whereRef('r.patientId', '=', 'Patient.id')
+        .where('r.organizationId', '=', params.organizationId)
         .where('r.staffId', '=', staffId)
         .where('r.isArchived', '=', false)
         .as('totalTreatments'),
@@ -76,6 +81,7 @@ export const getStaffPatients = async (
         .selectFrom('Reservation as r')
         .select((eb2) => eb2.fn.countAll<number>().as('cnt'))
         .whereRef('r.patientId', '=', 'Patient.id')
+        .where('r.organizationId', '=', params.organizationId)
         .where('r.staffId', '=', staffId)
         .where('r.status', '=', 'DONE')
         .where('r.isArchived', '=', false)
@@ -87,6 +93,7 @@ export const getStaffPatients = async (
           .selectFrom('Reservation')
           .select(sql`1`.as('one'))
           .whereRef('Reservation.patientId', '=', 'Patient.id')
+          .where('Reservation.organizationId', '=', params.organizationId)
           .where('Reservation.staffId', '=', staffId)
           .where('Reservation.isArchived', '=', false),
       ),

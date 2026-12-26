@@ -18,6 +18,7 @@ const handler = async ({ ctx, input }: GlobalSearchProps) => {
     query: input.query,
     limitPerGroup: input.limitPerGroup,
     canViewOwnerEntities: access.canViewOwnerEntities,
+    canBill: access.canBill,
   });
 
   const count = groups.reduce((total, group) => total + group.items.length, 0);

@@ -1,10 +1,12 @@
 import templateShell from '../../template-shell';
+import { buildPublicWebUrl, getPublicWebBaseUrl } from '../../url';
 
 export type ForgotPasswordProps = {
   firstName: string;
   name: string;
   email: string;
   token: string;
+  publicWebUrl: string;
 };
 
 export const forgotPassword = ({
@@ -12,7 +14,14 @@ export const forgotPassword = ({
   name,
   email,
   token,
+  publicWebUrl,
 }: ForgotPasswordProps) => {
+  const baseUrl = getPublicWebBaseUrl(publicWebUrl);
+
+  const resetPasswordUrl = buildPublicWebUrl(publicWebUrl, '/reset-password', [
+    ['token', token],
+  ]);
+
   return templateShell(
     `
       <div style="padding:1.35rem;padding-bottom:0;">
@@ -43,7 +52,7 @@ export const forgotPassword = ({
         </p>
 
         <a
-          href="https://www.dev.apxdenta.trackd-ph.cc/reset-password?token=${token}"
+          href="${resetPasswordUrl}"
           style="display:inline-block;width:calc(100% - 22px);background-color:#4258eb;border-radius:0.375rem;color:#fff;font-size:1rem;text-decoration:none;text-align:center;padding:0.75rem;margin:0.25rem 0 1em 0;box-sizing:border-box;"
         >
           Reset password
@@ -57,14 +66,14 @@ export const forgotPassword = ({
           Remember to use a password that is both strong and unique to your
           ApxDenta account. To learn more about how to create a strong and
           unique password,
-          <a href="https://www.dev.apxdenta.trackd-ph.cc" style="color:#4258eb;text-decoration:underline;">
+          <a href="${baseUrl}" style="color:#4258eb;text-decoration:underline;">
             click here.
           </a>
         </p>
 
         <p style="line-height:1.5;font-size:0.875rem;margin:0 0 1rem 0;">
           Still have questions? Please contact
-          <a href="https://www.dev.apxdenta.trackd-ph.cc" style="color:#4258eb;text-decoration:underline;">
+          <a href="${baseUrl}" style="color:#4258eb;text-decoration:underline;">
             ApxDenta Support
           </a>
         </p>

@@ -1,6 +1,7 @@
 import { betterAuth, logger } from 'better-auth';
 import { APIError } from 'better-auth/api';
 import { createAuthMiddleware, organization } from 'better-auth/plugins';
+import { z } from 'zod';
 
 import type { DatabaseInstance } from '@/db/client';
 
@@ -17,6 +18,13 @@ import { genStaff } from './permissions/genStaff';
 import { owner } from './permissions/owner';
 
 const SECONDS_PER_HOUR = 3600;
+
+const DEACTIVATED_ACCOUNT_MESSAGE =
+  'Your account is deactivated. Please contact admin for more information.';
+
+const emailSignInBodySchema = z.object({
+  email: z.string().min(1),
+});
 
 export interface AuthOptions {
   webUrl: string;
@@ -53,16 +61,15 @@ export const createAuth: (_: AuthOptions) => ReturnType<typeof betterAuth> = ({
     databaseHooks: {
       session: {
         create: {
-          async before(session, ctx) {
+          async before(session) {
             const [activeOrganizationId, inactiveStaff] = await Promise.all([
               getOrganizationIdForUser(db, session.userId),
               getInactiveStaffByUserId(db, session.userId),
             ]);
 
             if (inactiveStaff?.id) {
-              ctx?.error?.('UNAUTHORIZED', {
-                message: 'No active organization found for the user.',
-                code: 'UNAUTHORIZED',
+              throw new APIError('UNAUTHORIZED', {
+                message: DEACTIVATED_ACCOUNT_MESSAGE,
               });
             }
 
@@ -87,10 +94,11 @@ export const createAuth: (_: AuthOptions) => ReturnType<typeof betterAuth> = ({
     emailVerification: {
       autoSignInAfterVerification: true,
       async sendVerificationEmail({ user, token }) {
-        sendVerificationEmail({
+        await sendVerificationEmail({
           email: user.email,
           name: user.name,
           token,
+          publicWebUrl: webUrl,
         });
       },
 
@@ -106,10 +114,11 @@ export const createAuth: (_: AuthOptions) => ReturnType<typeof betterAuth> = ({
       requireEmailVerification: true,
 
       async sendResetPassword({ user, token }) {
-        sendResetPasswordEmail({
+        await sendResetPasswordEmail({
           email: user.email,
           name: user.name,
           token,
+          publicWebUrl: webUrl,
         });
       },
     },
@@ -129,15 +138,17 @@ export const createAuth: (_: AuthOptions) => ReturnType<typeof betterAuth> = ({
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (ctx.path.startsWith('/sign-in/email')) {
-          const email = ctx.body.email;
+          const parsedBody = emailSignInBodySchema.safeParse(ctx.body);
 
-          if (email) {
-            const staff = await getInActiveStaffByEmail(db, email as string);
+          if (parsedBody.success) {
+            const staff = await getInActiveStaffByEmail(
+              db,
+              parsedBody.data.email,
+            );
 
             if (staff?.id) {
               throw new APIError('UNAUTHORIZED', {
-                message:
-                  'Your account is deactivated. Please contact admin for more information.',
+                message: DEACTIVATED_ACCOUNT_MESSAGE,
               });
             }
           }

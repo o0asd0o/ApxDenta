@@ -15,6 +15,9 @@ import { Route } from '@/routes/_protected/(clinic)/staff-list/$staffId';
 
 import {
   useArchiveStaffIdAction,
+  useCopyStaffInviteLinkAction,
+  usePendingInviteStaffId,
+  useResendStaffInvitationAction,
   useUpdateStaffIdAction,
 } from '../__common/context/context';
 import Appointments from './sub-pages/Appointments';
@@ -46,6 +49,9 @@ const ViewStaff: React.FC = () => {
 
   const onShowUpdateModal = useUpdateStaffIdAction();
   const onShowArchiveModal = useArchiveStaffIdAction();
+  const onResendInvitation = useResendStaffInvitationAction();
+  const onCopyInviteLink = useCopyStaffInviteLinkAction();
+  const pendingInviteStaffId = usePendingInviteStaffId();
 
   const handleArchiveSuccess = () => {
     navigate({ to: '/staff-list' });
@@ -74,8 +80,11 @@ const ViewStaff: React.FC = () => {
         staff={staff}
         staffId={staffId}
         isMobile={isMobile}
+        isInviteActionPending={pendingInviteStaffId === staffId}
         onShowUpdateModal={onShowUpdateModal}
         onShowArchiveModal={onShowArchiveModal}
+        onResendInvitation={onResendInvitation}
+        onCopyInviteLink={onCopyInviteLink}
         onArchiveSuccess={handleArchiveSuccess}
       />
       <div className="flex-1 flex flex-col">

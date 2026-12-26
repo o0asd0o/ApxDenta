@@ -5,6 +5,7 @@ import { accessControl } from './permissions/__common';
 import { admin } from './permissions/admin';
 import { doctor } from './permissions/doctor';
 import { genStaff } from './permissions/genStaff';
+import { owner } from './permissions/owner';
 
 export interface AuthClientOptions {
   apiBaseUrl: string;
@@ -16,7 +17,7 @@ export const createAuthClient = ({ apiBaseUrl }: AuthClientOptions) => {
     plugins: [
       organizationClient({
         ac: accessControl,
-        roles: { genStaff, admin, doctor },
+        roles: { genStaff, admin, doctor, owner },
         schema: {
           organization: {
             additionalFields: {

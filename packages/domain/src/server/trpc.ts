@@ -2,6 +2,8 @@ import { TRPCError, initTRPC } from '@trpc/server';
 import SuperJSON from 'superjson';
 import { ZodError } from 'zod';
 
+import { getViewer, type Permission } from './common/access';
+import * as errors from './common/errors';
 import type { TRPCContext, TrpcContextSession } from './types';
 import { extractOrganizationInfoFromSession } from './utils/organization';
 
@@ -37,7 +39,7 @@ export const router = t.router;
 
 export const publicProcedure = t.procedure;
 
-export const protectedProcedure = publicProcedure.use(({ ctx, next }) => {
+export const protectedProcedure = publicProcedure.use(async ({ ctx, next }) => {
   if (!ctx.session?.user) {
     throw new TRPCError({ code: 'UNAUTHORIZED' });
   }
@@ -45,6 +47,14 @@ export const protectedProcedure = publicProcedure.use(({ ctx, next }) => {
   return next({
     ctx: {
       session: { ...ctx.session },
+      viewer: await getViewer(ctx),
     },
   });
 });
+
+export const requirePermission = (permission: Permission) =>
+  protectedProcedure.use(({ ctx, next }) => {
+    if (!ctx.viewer.permissions[permission]) throw errors.forbidden();
+
+    return next();
+  });

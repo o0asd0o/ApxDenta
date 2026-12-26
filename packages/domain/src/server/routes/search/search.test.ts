@@ -117,6 +117,7 @@ describe.skipIf(!databaseUrl)(
         .insertInto('Asset')
         .values({
           name: 'Main Operating Cash',
+          userId: ownerUserId,
           description: 'Primary clinic fund',
           color: 'mint',
           icon: 'cash',
@@ -266,6 +267,11 @@ describe.skipIf(!databaseUrl)(
         'stock',
       );
 
+      const catalog = await doctorApi.global({ query: 'Orthodontic Braces' });
+      expect(catalog.data.groups.map((group) => group.kind)).toContain(
+        'treatment',
+      );
+      expect(JSON.stringify(catalog.data)).not.toMatch(/₱|2500|2,500/);
       const doctorStockLookup = await doctorApi.global({ query: 'amoxcilin' });
       expect(
         doctorStockLookup.data.groups.map((group) => group.kind),

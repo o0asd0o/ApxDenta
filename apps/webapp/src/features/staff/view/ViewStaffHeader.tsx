@@ -9,18 +9,15 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
-  V2,
 } from '@repo/ui/components';
-import { Link, useNavigate } from '@tanstack/react-router';
-import { ArchiveIcon, EditIcon, MoreVertical, PlusIcon } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { PlusIcon } from 'lucide-react';
 import React from 'react';
 
 import { EMPLOYEE_STATUS } from '../__helpers';
 import type { StaffColumnType } from '../__types';
-import {
-  buildArchiveStaff,
-  type ViewStaffDetails,
-} from './__view-staff-helpers';
+import type { ViewStaffDetails } from './__view-staff-helpers';
+import ViewStaffHeaderMenu from './ViewStaffHeaderMenu';
 
 type Props = {
   name: string;
@@ -28,8 +25,11 @@ type Props = {
   staff: ViewStaffDetails;
   staffId: string;
   isMobile: boolean;
+  isInviteActionPending?: boolean;
   onShowUpdateModal?: (param: { staffId: string; name: string }) => void;
   onShowArchiveModal?: (params: StaffColumnType, callback?: () => void) => void;
+  onResendInvitation?: (param: { staffId: string; name: string }) => void;
+  onCopyInviteLink?: (param: { staffId: string; name: string }) => void;
   onArchiveSuccess: () => void;
 };
 
@@ -39,12 +39,13 @@ const ViewStaffHeader: React.FC<Props> = ({
   staff,
   staffId,
   isMobile,
+  isInviteActionPending,
   onShowUpdateModal,
   onShowArchiveModal,
+  onResendInvitation,
+  onCopyInviteLink,
   onArchiveSuccess,
 }) => {
-  const navigate = useNavigate();
-
   const reservationSearch =
     staff.type === 'DOCTOR' ? { doctorId: staffId } : {};
 
@@ -123,59 +124,21 @@ const ViewStaffHeader: React.FC<Props> = ({
                   </Link>
                 </Button>
               ))}
-            <V2.DropdownMenu modal={false}>
-              <V2.DropdownMenuTrigger asChild>
-                <Button variant="outline" className="h-[38px] w-10 p-0">
-                  <span className="sr-only">Open menu</span>
-                  <MoreVertical className="size-5" />
-                </Button>
-              </V2.DropdownMenuTrigger>
-              <V2.DropdownMenuContent className="min-w-36">
-                <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
-                <V2.DropdownMenuGroup>
-                  {isMobile && (
-                    <V2.DropdownMenuItem
-                      disabled={isUnavailableDoctor}
-                      hint={statusLabel}
-                      onSelect={() => {
-                        if (isUnavailableDoctor) return;
-
-                        void navigate({
-                          to: '/reservations',
-                          search: reservationSearch,
-                        });
-                      }}
-                    >
-                      <span className="flex items-center gap-x-2">
-                        <PlusIcon className="size-5 text-inherit" />
-                        <span>Create appointment</span>
-                      </span>
-                    </V2.DropdownMenuItem>
-                  )}
-                  <V2.DropdownMenuItem
-                    onClick={() => onShowUpdateModal?.({ staffId, name })}
-                  >
-                    <span className="flex items-center gap-x-2">
-                      <EditIcon className="size-4 text-inherit" />
-                      <span>Update staff</span>
-                    </span>
-                  </V2.DropdownMenuItem>
-                  <V2.DropdownMenuItem
-                    onClick={() =>
-                      onShowArchiveModal?.(
-                        buildArchiveStaff(staffId, staff),
-                        onArchiveSuccess,
-                      )
-                    }
-                  >
-                    <span className="flex items-center gap-x-2 text-red-500">
-                      <ArchiveIcon className="size-4 text-inherit" />
-                      <span>Archive staff</span>
-                    </span>
-                  </V2.DropdownMenuItem>
-                </V2.DropdownMenuGroup>
-              </V2.DropdownMenuContent>
-            </V2.DropdownMenu>
+            <ViewStaffHeaderMenu
+              name={name}
+              staff={staff}
+              staffId={staffId}
+              isMobile={isMobile}
+              isUnavailableDoctor={isUnavailableDoctor}
+              statusLabel={statusLabel}
+              reservationSearch={reservationSearch}
+              isInviteActionPending={isInviteActionPending}
+              onShowUpdateModal={onShowUpdateModal}
+              onShowArchiveModal={onShowArchiveModal}
+              onResendInvitation={onResendInvitation}
+              onCopyInviteLink={onCopyInviteLink}
+              onArchiveSuccess={onArchiveSuccess}
+            />
           </div>
         </div>
       </div>

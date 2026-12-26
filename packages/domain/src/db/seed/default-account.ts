@@ -17,6 +17,35 @@ export const DEFAULT_DEMO_ACCOUNT = {
   organizationLong: 121,
 } as const;
 
+export const OWNER_DEMO_STAFF_KEY = 'dr-mendoza';
+
+export type DemoStaffRole = 'doctor' | 'genStaff';
+
+export type DemoStaffAccountSpec = {
+  staffKey: string;
+  email: string;
+  password: string;
+  name: string;
+  role: DemoStaffRole;
+};
+
+export const DEMO_STAFF_ACCOUNTS: readonly DemoStaffAccountSpec[] = [
+  {
+    staffKey: 'dr-santos',
+    email: 'doctor@apxdenta.demo',
+    password: DEFAULT_DEMO_ACCOUNT.password,
+    name: 'Dr. Rafael Santos',
+    role: 'doctor',
+  },
+  {
+    staffKey: 'staff-ramos',
+    email: 'staff@apxdenta.demo',
+    password: DEFAULT_DEMO_ACCOUNT.password,
+    name: 'Katrina Ramos',
+    role: 'genStaff',
+  },
+];
+
 export type SeededDemoAccount = {
   userId: string;
   accountId: string;
@@ -26,14 +55,26 @@ export type SeededDemoAccount = {
   userName: string;
 };
 
-export const ensureDefaultDemoAccount = async (
+export type SeededDemoStaffAccount = SeededDemoAccount & {
+  staffKey: string;
+  role: DemoStaffRole;
+};
+
+type CredentialUserSpec = {
+  email: string;
+  password: string;
+  name: string;
+};
+
+const ensureVerifiedCredentialUser = async (
   db: DatabaseInstance,
+  spec: CredentialUserSpec,
   startedAt: Date,
-): Promise<SeededDemoAccount> => {
+): Promise<{ userId: string; accountId: string; userName: string }> => {
   const existingUser = await db
     .selectFrom('user')
     .select(['id', 'email', 'name', 'emailVerified'])
-    .where('email', '=', DEFAULT_DEMO_ACCOUNT.email)
+    .where('email', '=', spec.email)
     .executeTakeFirst();
 
   let userId: string;
@@ -52,14 +93,14 @@ export const ensureDefaultDemoAccount = async (
     }
   } else {
     userId = randomUUID();
-    userName = DEFAULT_DEMO_ACCOUNT.name;
+    userName = spec.name;
 
     await db
       .insertInto('user')
       .values({
         id: userId,
         name: userName,
-        email: DEFAULT_DEMO_ACCOUNT.email,
+        email: spec.email,
         emailVerified: true,
         image: null,
         createdAt: startedAt,
@@ -81,7 +122,7 @@ export const ensureDefaultDemoAccount = async (
     accountId = existingCredentialAccount.id;
 
     if (!existingCredentialAccount.password) {
-      const hashedPassword = await hashPassword(DEFAULT_DEMO_ACCOUNT.password);
+      const hashedPassword = await hashPassword(spec.password);
 
       await db
         .updateTable('account')
@@ -91,7 +132,7 @@ export const ensureDefaultDemoAccount = async (
     }
   } else {
     accountId = randomUUID();
-    const hashedPassword = await hashPassword(DEFAULT_DEMO_ACCOUNT.password);
+    const hashedPassword = await hashPassword(spec.password);
 
     await db
       .insertInto('account')
@@ -106,6 +147,19 @@ export const ensureDefaultDemoAccount = async (
       })
       .execute();
   }
+
+  return { userId, accountId, userName };
+};
+
+export const ensureDefaultDemoAccount = async (
+  db: DatabaseInstance,
+  startedAt: Date,
+): Promise<SeededDemoAccount> => {
+  const { userId, accountId, userName } = await ensureVerifiedCredentialUser(
+    db,
+    DEFAULT_DEMO_ACCOUNT,
+    startedAt,
+  );
 
   const existingMembership = await db
     .selectFrom('member')
@@ -176,4 +230,67 @@ export const ensureDefaultDemoAccount = async (
     email: DEFAULT_DEMO_ACCOUNT.email,
     userName,
   };
+};
+
+export const ensureDemoStaffAccounts = async (
+  db: DatabaseInstance,
+  organizationId: string,
+  startedAt: Date,
+): Promise<SeededDemoStaffAccount[]> => {
+  const seeded: SeededDemoStaffAccount[] = [];
+
+  for (const spec of DEMO_STAFF_ACCOUNTS) {
+    const { userId, accountId, userName } = await ensureVerifiedCredentialUser(
+      db,
+      spec,
+      startedAt,
+    );
+
+    const existingMembership = await db
+      .selectFrom('member')
+      .select(['id', 'role'])
+      .where('organizationId', '=', organizationId)
+      .where('userId', '=', userId)
+      .executeTakeFirst();
+
+    let memberId: string;
+
+    if (existingMembership) {
+      memberId = existingMembership.id;
+
+      if (existingMembership.role !== spec.role) {
+        await db
+          .updateTable('member')
+          .set({ role: spec.role })
+          .where('id', '=', memberId)
+          .execute();
+      }
+    } else {
+      memberId = randomUUID();
+
+      await db
+        .insertInto('member')
+        .values({
+          id: memberId,
+          organizationId,
+          userId,
+          role: spec.role,
+          createdAt: startedAt,
+        })
+        .execute();
+    }
+
+    seeded.push({
+      staffKey: spec.staffKey,
+      userId,
+      accountId,
+      organizationId,
+      memberId,
+      email: spec.email,
+      userName,
+      role: spec.role,
+    });
+  }
+
+  return seeded;
 };

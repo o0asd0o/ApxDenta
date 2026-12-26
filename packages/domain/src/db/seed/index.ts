@@ -1,8 +1,11 @@
 import type { DatabaseInstance } from '../client';
 import {
   DEFAULT_DEMO_ACCOUNT,
+  DEMO_STAFF_ACCOUNTS,
   ensureDefaultDemoAccount,
+  ensureDemoStaffAccounts,
   type SeededDemoAccount,
+  type SeededDemoStaffAccount,
 } from './default-account';
 import { resetOrganizationData } from './reset-organization';
 import { seedClinicCatalog } from './seed-clinic-catalog';
@@ -16,6 +19,7 @@ export type RunSeedOptions = {
 export type SeedSummary = {
   startedAt: Date;
   demoAccount: SeededDemoAccount;
+  demoStaffAccounts: SeededDemoStaffAccount[];
   counts: {
     specialists: number;
     toothConditions: number;
@@ -50,6 +54,12 @@ export const runSeed = async (
   const startedAt = options?.startedAt ?? new Date();
   const demoAccount = await ensureDefaultDemoAccount(db, startedAt);
 
+  const demoStaffAccounts = await ensureDemoStaffAccounts(
+    db,
+    demoAccount.organizationId,
+    startedAt,
+  );
+
   const counts = await db.transaction().execute(async (trx) => {
     await resetOrganizationData(trx, demoAccount.organizationId);
 
@@ -60,6 +70,7 @@ export const runSeed = async (
       demoAccount,
       referenceData,
       startedAt,
+      demoStaffAccounts,
     );
 
     const operations = await seedOperationsAndFinance(
@@ -100,8 +111,9 @@ export const runSeed = async (
   return {
     startedAt,
     demoAccount,
+    demoStaffAccounts,
     counts,
   };
 };
 
-export { DEFAULT_DEMO_ACCOUNT };
+export { DEFAULT_DEMO_ACCOUNT, DEMO_STAFF_ACCOUNTS };

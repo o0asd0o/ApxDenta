@@ -4,6 +4,7 @@ export type ViewStaffDetails = {
   firstName: string;
   lastName: string;
   type: StaffType;
+  accountId?: string | null;
   email?: string | null;
   contactNumber: string;
   avatar: { url: string } | null;

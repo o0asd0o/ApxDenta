@@ -1,7 +1,14 @@
 import type { WorkingDay } from '@repo/domain/db';
 import { Button, V2 } from '@repo/ui/components';
 import { Link } from '@tanstack/react-router';
-import { ArchiveIcon, EditIcon, EyeIcon, MoreVertical } from 'lucide-react';
+import {
+  ArchiveIcon,
+  EditIcon,
+  EyeIcon,
+  Link2Icon,
+  MailIcon,
+  MoreVertical,
+} from 'lucide-react';
 import React from 'react';
 
 import { BASE_SCHEDULES } from '@/constants/schedules';
@@ -9,8 +16,12 @@ import { cn } from '@/lib/utils';
 
 import {
   useArchiveStaffIdAction,
+  useCopyStaffInviteLinkAction,
+  usePendingInviteStaffId,
+  useResendStaffInvitationAction,
   useUpdateStaffIdAction,
 } from './__common/context/context';
+import { canInviteStaff } from './__helpers';
 import type { StaffColumnType } from './__types';
 
 export const renderWorkingDays = (
@@ -53,8 +64,13 @@ export const RenderStaffActions: React.FC<Props> = ({
 }) => {
   const onShowUpdateModal = useUpdateStaffIdAction();
   const onShowArchiveModal = useArchiveStaffIdAction();
+  const onResendInvitation = useResendStaffInvitationAction();
+  const onCopyInviteLink = useCopyStaffInviteLinkAction();
+  const pendingInviteStaffId = usePendingInviteStaffId();
 
   const label = original.type === 'DOCTOR' ? 'Doctor' : 'Staff';
+  const showInviteActions = canInviteStaff(original);
+  const isInviteActionPending = pendingInviteStaffId === staffId;
 
   return (
     <div className="flex justify-end">
@@ -91,6 +107,38 @@ export const RenderStaffActions: React.FC<Props> = ({
                 <span>Update {label}</span>
               </span>
             </V2.DropdownMenuItem>
+            {showInviteActions && (
+              <>
+                <V2.DropdownMenuItem
+                  disabled={isInviteActionPending}
+                  onSelect={() =>
+                    onResendInvitation({
+                      staffId,
+                      name,
+                    })
+                  }
+                >
+                  <span className="flex items-center gap-x-2">
+                    <MailIcon className="size-4 text-inherit" />
+                    <span>Resend invitation</span>
+                  </span>
+                </V2.DropdownMenuItem>
+                <V2.DropdownMenuItem
+                  disabled={isInviteActionPending}
+                  onSelect={() =>
+                    onCopyInviteLink({
+                      staffId,
+                      name,
+                    })
+                  }
+                >
+                  <span className="flex items-center gap-x-2">
+                    <Link2Icon className="size-4 text-inherit" />
+                    <span>Copy invite link</span>
+                  </span>
+                </V2.DropdownMenuItem>
+              </>
+            )}
             <V2.DropdownMenuItem onClick={() => onShowArchiveModal(original)}>
               <span className="flex items-center gap-x-2 text-red-500">
                 <ArchiveIcon className="size-4 text-inherit" />

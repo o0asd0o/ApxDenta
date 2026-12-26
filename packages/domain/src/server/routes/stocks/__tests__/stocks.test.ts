@@ -579,7 +579,7 @@ describe('stocks handlers', () => {
       const request = provider.mock.calls[1]?.[1];
       const mail = JSON.parse(String(request?.body));
       expect(mail.to).toBe(vendor.email);
-      expect(mail.text).toContain('Total $39.00');
+      expect(mail.text).toContain('Total ₱39.00');
       expect(mail.attachments).toHaveLength(1);
       const attachment = mail.attachments[0];
       expect(attachment.filename).toBe(`${order.orderNumber}.pdf`);

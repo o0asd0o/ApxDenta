@@ -1,4 +1,6 @@
-import { protectedProcedure, router } from '../../trpc';
+import { requirePermission, protectedProcedure, router } from '../../trpc';
+import * as bookingSets from '../peripherals/handlers/get-peripheral-sets';
+import * as bookingOptions from './handlers/booking-options';
 import * as createReservation from './handlers/create-reservation';
 import * as finishReservation from './handlers/finish-reservation';
 import * as getAllReservations from './handlers/get-all-reservations';
@@ -13,20 +15,28 @@ import * as saveMedicalRecord from './handlers/save-medical-record';
 import * as saveRecordDraft from './handlers/save-record-draft';
 import * as updateReservationDetails from './handlers/update-reservation-details';
 
+const clinicalRecordsProcedure = requirePermission('clinicalRecords');
+
 const reservations = router({
-  saveRecordDraft: protectedProcedure
+  getBookingDoctors: protectedProcedure
+    .input(bookingOptions.inputSchema)
+    .query(bookingOptions.handler),
+  getBookingSets: protectedProcedure
+    .input(bookingSets.inputSchema)
+    .query(bookingSets.handler),
+  saveRecordDraft: clinicalRecordsProcedure
     .input(saveRecordDraft.inputSchema)
     .mutation(saveRecordDraft.handler),
-  getRecordOptions: protectedProcedure
+  getRecordOptions: clinicalRecordsProcedure
     .input(getRecordOptions.inputSchema)
     .query(getRecordOptions.handler),
-  saveMedicalRecord: protectedProcedure
+  saveMedicalRecord: clinicalRecordsProcedure
     .input(saveMedicalRecord.inputSchema)
     .mutation(saveMedicalRecord.handler),
-  finishReservation: protectedProcedure
+  finishReservation: clinicalRecordsProcedure
     .input(finishReservation.inputSchema)
     .mutation(finishReservation.handler),
-  saveCheckupDraft: protectedProcedure
+  saveCheckupDraft: clinicalRecordsProcedure
     .input(saveCheckupDraft.inputSchema)
     .mutation(saveCheckupDraft.handler),
   updateReservationDetails: protectedProcedure
@@ -35,7 +45,7 @@ const reservations = router({
   getMedicalCheckup: protectedProcedure
     .input(getMedicalCheckup.inputSchema)
     .query(getMedicalCheckup.handler),
-  saveMedicalCheckup: protectedProcedure
+  saveMedicalCheckup: clinicalRecordsProcedure
     .input(saveMedicalCheckup.inputSchema)
     .mutation(saveMedicalCheckup.handler),
   createReservation: protectedProcedure

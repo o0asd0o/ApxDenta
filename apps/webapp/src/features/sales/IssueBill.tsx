@@ -1,7 +1,6 @@
 import { issueBillInput } from '@repo/schemas';
 import { Button } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
 import type React from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -51,9 +50,11 @@ const IssueBill: React.FC<Props> = ({ close, issued, fixedVisit }) => {
 
   const reservations = useBillingCandidates(search, !fixedVisit);
 
-  const accounts = useQuery(trpc.assets.getAllAssets.queryOptions({}));
+  const accounts = useQuery(
+    trpc.paymentMethods.getAllPaymentMethods.queryOptions({}),
+  );
 
-  const active = accounts.data?.data.accounts.filter(
+  const active = accounts.data?.data.availableAccounts.filter(
     (account) => account.isActive,
   );
 
@@ -113,9 +114,9 @@ const IssueBill: React.FC<Props> = ({ close, issued, fixedVisit }) => {
       {accounts.error || reservations.error ? (
         <p role="alert">Unable to load reservations or accounts.</p>
       ) : active?.length === 0 ? (
-        <Link className="text-primary" to="/accounts">
-          Open an active account to issue bills
-        </Link>
+        <p role="alert">
+          Ask an administrator to activate a clinic account to issue bills.
+        </p>
       ) : null}
       <ReservationPicker
         search={search}

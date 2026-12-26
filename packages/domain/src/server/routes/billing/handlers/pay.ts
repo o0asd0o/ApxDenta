@@ -1,7 +1,7 @@
 import { payBillInput } from '@repo/schemas';
 import type { z } from 'zod';
 
-import { getAccess } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
+import { getBillingAccess } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
 import type { HandlerType } from '@/server/types';
 
 import { addHistory } from './db-operations/commands/billing.command';
@@ -12,7 +12,7 @@ export const handler = async ({
   ctx,
   input,
 }: HandlerType<z.infer<typeof inputSchema>>) => {
-  const access = await getAccess(ctx, 'update');
+  const access = await getBillingAccess(ctx);
 
   return {
     status: 'SUCCESS' as const,

@@ -82,15 +82,15 @@ export const useReservationsCalendar = () => {
   );
 
   const { data: staffList, isLoading: doctorsLoading } = useQuery(
-    trpc.staffs.getAllStaffs.queryOptions(
-      { type: 'DOCTOR', statusIn: ['ACTIVE'] },
+    trpc.reservations.getBookingDoctors.queryOptions(
+      { history: false },
       { enabled: calendarActive },
     ),
   );
 
   const { data: historyStaffList } = useQuery(
-    trpc.staffs.getAllStaffs.queryOptions(
-      { type: 'DOCTOR' },
+    trpc.reservations.getBookingDoctors.queryOptions(
+      { history: true },
       { enabled: !calendarActive },
     ),
   );
@@ -108,7 +108,7 @@ export const useReservationsCalendar = () => {
   });
 
   const { data: peripheralSetList } = useQuery({
-    ...trpc.peripherals.getPeripheralSets.queryOptions({}),
+    ...trpc.reservations.getBookingSets.queryOptions({}),
     enabled: Boolean(waitlist.value),
   });
 

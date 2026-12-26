@@ -31,6 +31,7 @@ export type GlobalSearchQueryParams = {
   query: string;
   limitPerGroup: number;
   canViewOwnerEntities: boolean;
+  canBill: boolean;
 };
 
 export const executeGlobalSearch = async (
@@ -51,23 +52,25 @@ export const executeGlobalSearch = async (
 
   const clinicPromise = Promise.all([
     searchPatients(searchParams),
-    searchStaffByType(searchParams, 'DOCTOR'),
-    searchStaffByType(searchParams, 'STAFF'),
+    params.canViewOwnerEntities
+      ? searchStaffByType(searchParams, 'DOCTOR')
+      : [],
+    params.canViewOwnerEntities ? searchStaffByType(searchParams, 'STAFF') : [],
     searchReservations(searchParams),
-    searchTreatments(searchParams),
+    searchTreatments(searchParams, params.canBill),
   ]);
 
-  const ownerPromise = params.canViewOwnerEntities
+  const ownerPromise = params.canBill
     ? Promise.all([
         searchBills(searchParams),
         searchStocks(searchParams),
         searchStockOrders(searchParams),
         searchPeripherals(searchParams),
         searchPeripheralSets(searchParams),
-        searchExpenses(searchParams),
-        searchPurchases(searchParams),
-        searchVendors(searchParams),
-        searchClinicAccounts(searchParams),
+        params.canViewOwnerEntities ? searchExpenses(searchParams) : [],
+        params.canViewOwnerEntities ? searchPurchases(searchParams) : [],
+        params.canViewOwnerEntities ? searchVendors(searchParams) : [],
+        params.canViewOwnerEntities ? searchClinicAccounts(searchParams) : [],
         searchPaymentMethods(searchParams),
       ])
     : Promise.resolve(null);

@@ -190,18 +190,37 @@ describe.skipIf(!databaseUrl)('Sales settlement', () => {
 
     expect(detail.data.bills[0]).toMatchObject({ id: billId, amount: 125.5 });
 
+    await expect(
+      reservations
+        .createCaller({
+          ...ctx,
+          session: {
+            ...ctx.session,
+            user: { ...ctx.session.user, id: crypto.randomUUID() },
+          },
+        })
+        .getMedicalCheckup({ reservationId: id }),
+    ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    await db
+      .updateTable('member')
+      .set({ role: 'doctor' })
+      .where('id', '=', id)
+      .execute();
+
     const clinical = await reservations
-      .createCaller({
-        ...ctx,
-        session: {
-          ...ctx.session,
-          user: { ...ctx.session.user, id: crypto.randomUUID() },
-        },
-      })
+      .createCaller(ctx)
       .getMedicalCheckup({ reservationId: id });
 
     expect(clinical.data.billingAccess).toBeNull();
-    expect(clinical.data.bills[0]).toMatchObject({ id: billId, amount: null });
+    expect(clinical.data.bills).toEqual([]);
+    await expect(api.issue(booking)).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+    await db
+      .updateTable('member')
+      .set({ role: 'genStaff' })
+      .where('id', '=', id)
+      .execute();
     expect(
       (await api.findReservations({ search: 'Jane' })).data[0],
     ).toMatchObject({

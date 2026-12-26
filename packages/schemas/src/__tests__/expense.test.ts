@@ -12,7 +12,7 @@ describe('expense schemas', () => {
   it('accepts an unpaid operating expense without an account', () => {
     const parsed = createExpenseSchema.safeParse({
       title: 'Monthly clinic rent',
-      category: 'RENT',
+      categoryName: 'Rent & Lease',
       amount: '45000.00',
       expenseDate: '2026-12-20',
       invoiceNumber: 'OR-9001',
@@ -25,7 +25,7 @@ describe('expense schemas', () => {
   it('requires a clinic account when markAsPaid is true', () => {
     const parsed = createExpenseSchema.safeParse({
       title: 'Lab denture order',
-      category: 'LAB_FEES',
+      categoryName: 'Lab Fees',
       amount: '3200',
       expenseDate: '2026-12-20',
       markAsPaid: true,
@@ -38,7 +38,7 @@ describe('expense schemas', () => {
     }
   });
 
-  it('rejects procurement categories on expenses', () => {
+  it('rejects a legacy category code without a category name', () => {
     expect(
       createExpenseSchema.safeParse({
         title: 'Gloves',

@@ -27,6 +27,20 @@ export const EMPLOYEE_WORKDAYS: { label: string; value: WorkingDay }[] = [
   { label: 'Sunday', value: 'SUNDAY' },
 ];
 
+export const canInviteStaff = (staff: {
+  accountId?: string | null;
+  email?: string | null;
+  status?: StaffStatus | null;
+  isArchived?: boolean | null;
+}) => {
+  return (
+    !staff.accountId &&
+    !staff.isArchived &&
+    Boolean(staff.email?.trim()) &&
+    staff.status === 'ACTIVE'
+  );
+};
+
 export const getExcludedAdditionalDayOffs = (
   additionalDayOffs: DayOffType[],
   formDayOffs: DayOffsFormType['dayOffs'],

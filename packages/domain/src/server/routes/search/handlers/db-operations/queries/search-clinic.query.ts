@@ -134,6 +134,7 @@ export const searchStaffByType = async (
 
 export const searchTreatments = async (
   params: EntitySearchParams,
+  showPrice: boolean,
 ): Promise<GlobalSearchHit[]> => {
   const { db, organizationId, term, limit } = params;
   const nameExpr = sql<string>`"Treatment"."name"`;
@@ -172,7 +173,7 @@ export const searchTreatments = async (
     kind: 'treatment' as const,
     title: row.name,
     subtitle: formatEnumLabel(row.category),
-    meta: formatPesoAmount(row.pricePerDuration),
+    meta: showPrice ? formatPesoAmount(row.pricePerDuration) : undefined,
   }));
 };
 

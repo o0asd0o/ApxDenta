@@ -17,3 +17,9 @@ Initial candidates to validate before documenting deeply:
 - Invariants:
 - Extension points:
 - Avoid:
+
+## Workspace access
+
+Protected procedures resolve membership and linked Staff with getViewer. Use requirePermission for restricted routers and actions. The webapp reads staffs.getViewerContext for routing and visibility. Owners can operate without a Staff link.
+
+Both email sign-in and new sessions reject archived or non-active linked Staff. The account link uses the local account primary key. Build public email links from PUBLIC_WEB_URL.

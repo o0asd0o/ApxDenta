@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
   SidebarMenuButton,
 } from '@repo/ui/components';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import {
   BellIcon,
@@ -35,6 +36,7 @@ export const UserMenu: React.FC<Props> = ({
 }) => {
   const { data: session, refetch } = useSession();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const nameParts = session?.user.name?.split(' ') ?? [];
   const initials = `${nameParts[0]?.at(0) ?? ''}${nameParts[1]?.at(0) ?? ''}`;
@@ -44,6 +46,7 @@ export const UserMenu: React.FC<Props> = ({
       fetchOptions: {
         onSuccess: async () => {
           await refetch();
+          queryClient.clear();
           setTimeout(() => navigate({ to: '/login' }), 100);
         },
       },

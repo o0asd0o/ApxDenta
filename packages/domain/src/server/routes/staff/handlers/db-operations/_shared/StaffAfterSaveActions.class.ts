@@ -24,6 +24,10 @@ export class StaffDbAfterSaveActions {
   ) => {
     const dayOffs = extraDayOffs || [];
 
+    if (dayOffs.length === 0) {
+      return [];
+    }
+
     return this.transaction
       .insertInto('DayOff')
       .values(dayOffs)
@@ -38,6 +42,10 @@ export class StaffDbAfterSaveActions {
       ...assignedServices.cosmeticServices,
       ...assignedServices.treatmentService,
     ];
+
+    if (services.length === 0) {
+      return;
+    }
 
     await this.transaction
       .insertInto('_StaffAssignedTreatment')
@@ -57,6 +65,10 @@ export class StaffDbAfterSaveActions {
 
     const schedules = getFormattedWorkScheduleByDay(workScheduleByDay);
 
+    if (schedules.length === 0) {
+      return;
+    }
+
     await this.transaction
       .insertInto('WorkSchedule')
       .values(
@@ -74,6 +86,10 @@ export class StaffDbAfterSaveActions {
   saveStaffDayOffs = async (
     dayOffs: CreateStaffParams['input']['dayOffs']['dayOffs'],
   ) => {
+    if (dayOffs.length === 0) {
+      return;
+    }
+
     await this.transaction
       .insertInto('_StaffDayOff')
       .values(dayOffs.map((dayOffId) => ({ A: dayOffId, B: this.staffId })))
@@ -85,7 +101,8 @@ export class StaffDbAfterSaveActions {
       .insertInto('invitation')
       .values({
         expiresAt: dayjs().add(7, 'day').toDate(),
-        email: input.staffInfo.email,
+        email: input.staffInfo.email.trim(),
+        role: input.type === 'DOCTOR' ? 'doctor' : 'genStaff',
         inviterId: ctx.session?.user.id as string,
         organizationId: ctx.organizationId as string,
         status: 'pending',
