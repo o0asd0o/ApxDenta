@@ -29,7 +29,7 @@ export type ReportTabDefinition = {
   id: ReportTab;
   label: string;
   shortLabel: string;
-  permission: 'clinic' | 'finance' | 'physicalAsset';
+  permission: 'clinic' | 'providers' | 'finance' | 'physicalAsset';
 };
 
 export const REPORT_TAB_DEFINITIONS: ReportTabDefinition[] = [
@@ -49,7 +49,7 @@ export const REPORT_TAB_DEFINITIONS: ReportTabDefinition[] = [
     id: 'providers',
     label: 'Providers & Operatories',
     shortLabel: 'Providers',
-    permission: 'clinic',
+    permission: 'providers',
   },
   {
     id: 'financial',

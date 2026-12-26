@@ -1,8 +1,4 @@
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-  Badge,
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
@@ -18,19 +14,17 @@ import {
 } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { CalendarPlus, Pencil } from 'lucide-react';
 import { parseAsStringLiteral, useQueryState } from 'nuqs';
 import type React from 'react';
 
-import { PATIENT_STATUS_COLORS } from '@/features/staff/view/sub-pages/__helpers';
 import { useTRPC } from '@/lib/trpc';
-import { getInitials } from '@/lib/utils';
 import { Route } from '@/routes/_protected/(clinic)/patients/$patientId';
 
 import { useUpdatePatientAction } from '../__common/context/context';
 import Appointments from './sub-pages/Appointments';
 import MedicalRecord from './sub-pages/MedicalRecord';
 import PatientInformation from './sub-pages/PatientInformation';
+import ViewPatientHeader from './ViewPatientHeader';
 
 const tabs = ['information', 'history', 'next', 'medical'] as const;
 
@@ -70,6 +64,10 @@ const ViewPatient: React.FC = () => {
       </div>
     );
   const name = `${patient.firstName} ${patient.lastName}`;
+  const checkups = record.data?.data?.checkups ?? [];
+
+  const latestCheckup =
+    checkups.find((item) => item.status === 'LATEST') ?? checkups[0];
 
   return (
     <div key={patient.id} className="min-w-0">
@@ -88,54 +86,13 @@ const ViewPatient: React.FC = () => {
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <div className="flex flex-wrap items-center justify-between gap-4 px-5 pt-6 pb-4">
-        <div className="flex items-center gap-4 min-w-0">
-          <Avatar className="size-16">
-            {patient.avatar && (
-              <AvatarImage
-                src={`${import.meta.env.VITE_PUBLIC_CDN_URL}${patient.avatar.url}`}
-                alt=""
-              />
-            )}
-            <AvatarFallback className="bg-primary/10 text-primary font-semibold text-xl">
-              {getInitials(patient.firstName, patient.lastName)}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <h2 className="text-xl font-semibold break-words">{name}</h2>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mt-1">
-              <Badge
-                variant="outline"
-                className={PATIENT_STATUS_COLORS[patient.status]}
-              >
-                {patient.status}
-              </Badge>
-              <span>
-                {patient.age} years old ·{' '}
-                {patient.gender === 'FEMALE' ? 'Female' : 'Male'}
-              </span>
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button className="gap-2" asChild>
-            <Link to="/reservations" search={{ patientId: patient.id }}>
-              <CalendarPlus className="size-4" />
-              Create Appointment
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            className="gap-2"
-            onClick={() => edit({ ...params, name })}
-          >
-            <Pencil className="size-4" />
-            <span>
-              Edit<span className="hidden sm:inline"> Patient</span>
-            </span>
-          </Button>
-        </div>
-      </div>
+      <ViewPatientHeader
+        patient={patient}
+        name={name}
+        allergies={latestCheckup?.allergies}
+        particularSickness={latestCheckup?.particularSickness}
+        onEdit={() => edit({ ...params, name })}
+      />
       <Tabs
         value={tab}
         onValueChange={(value) => setTab(tabs.find((t) => t === value) ?? null)}

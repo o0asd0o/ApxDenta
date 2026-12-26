@@ -4,6 +4,7 @@ import {
 } from '@repo/schemas';
 import { TRPCError } from '@trpc/server';
 
+import { getViewer } from '@/server/common/access';
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
 
@@ -12,13 +13,15 @@ import { saveRecordDraft } from './db-operations/commands/medical-record.command
 const handler = async ({ ctx, input }: HandlerType<SaveRecordDraftInput>) => {
   if (!ctx.organizationId || !ctx.session)
     throw errors.unauthorized('Missing organization context');
+  const viewer = await getViewer(ctx);
 
   try {
     await saveRecordDraft(
       ctx.db,
-      ctx.organizationId,
-      ctx.session.user.id,
+      viewer.organizationId,
+      viewer.userId,
       input,
+      viewer.permissions.billing,
     );
 
     return {

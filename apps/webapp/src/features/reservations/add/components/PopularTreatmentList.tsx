@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { useViewer } from '@/hooks/use-viewer';
+
 import { formatTreatmentDuration } from '../../components/__helpers';
 import type { TreatmentOption } from '../../components/__types';
 
@@ -9,14 +11,16 @@ type Props = {
 };
 
 const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('en-US', {
+  return new Intl.NumberFormat('en-PH', {
     style: 'currency',
-    currency: 'USD',
+    currency: 'PHP',
     maximumFractionDigits: 0,
   }).format(value);
 };
 
 const PopularTreatmentList: React.FC<Props> = ({ treatments, onSelect }) => {
+  const showPrices = useViewer()?.permissions.billing;
+
   if (treatments.length === 0) return null;
 
   return (
@@ -40,13 +44,17 @@ const PopularTreatmentList: React.FC<Props> = ({ treatments, onSelect }) => {
               <span className="whitespace-nowrap text-gray-700">
                 {formatTreatmentDuration(treatment.duration)}
               </span>
-              <span className="hidden h-5 w-px shrink-0 bg-gray-200 xs:block" />
-              <span className="text-gray-400 xs:whitespace-nowrap">
-                Start from{' '}
-                <span className="font-semibold text-gray-900">
-                  {formatCurrency(treatment.pricePerDuration)}
-                </span>
-              </span>
+              {showPrices && (
+                <>
+                  <span className="hidden h-5 w-px shrink-0 bg-gray-200 xs:block" />
+                  <span className="text-gray-400 xs:whitespace-nowrap">
+                    Start from{' '}
+                    <span className="font-semibold text-gray-900">
+                      {formatCurrency(treatment.pricePerDuration)}
+                    </span>
+                  </span>
+                </>
+              )}
             </span>
           </button>
         ))}

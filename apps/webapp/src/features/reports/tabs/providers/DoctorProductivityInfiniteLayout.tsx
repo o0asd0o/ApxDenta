@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type React from 'react';
 
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPCClient } from '@/lib/trpc';
 
 import {
@@ -16,6 +17,7 @@ import ReportInfiniteList from '../../components/ReportInfiniteList';
 type Props = {
   queryInput: ReportQueryRange;
   search: string;
+  canLinkStaff?: boolean;
   hasFilters: boolean;
   onClearFilters: () => void;
 };
@@ -23,10 +25,12 @@ type Props = {
 const DoctorProductivityInfiniteLayout: React.FC<Props> = ({
   queryInput,
   search,
+  canLinkStaff = true,
   hasFilters,
   onClearFilters,
 }) => {
   const client = useTRPCClient();
+  const viewer = useViewer();
 
   const {
     data = { pages: [], pageParams: [] },
@@ -51,7 +55,11 @@ const DoctorProductivityInfiniteLayout: React.FC<Props> = ({
   });
 
   const rows = data.pages.flatMap((page) => page.data);
-  const canViewFinance = data.pages[0]?.canViewFinance ?? false;
+
+  const canViewFinance =
+    Boolean(data.pages[0]?.canViewFinance) && viewer?.role !== 'doctor';
+
+  const showStaffLink = canLinkStaff && viewer?.role !== 'doctor';
 
   return (
     <ReportInfiniteList
@@ -82,13 +90,19 @@ const DoctorProductivityInfiniteLayout: React.FC<Props> = ({
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <Link
-                to="/staff-list/$staffId"
-                params={{ staffId: doc.id }}
-                className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-900 hover:text-primary"
-              >
-                {doc.name}
-              </Link>
+              {showStaffLink ? (
+                <Link
+                  to="/staff-list/$staffId"
+                  params={{ staffId: doc.id }}
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-900 hover:text-primary"
+                >
+                  {doc.name}
+                </Link>
+              ) : (
+                <span className="inline-flex min-h-11 items-center text-sm font-semibold text-slate-900">
+                  {doc.name}
+                </span>
+              )}
               <p className="-mt-1 text-xs text-slate-600">{doc.specialty}</p>
             </div>
             <span className="mt-3 text-xs text-slate-600 shrink-0">

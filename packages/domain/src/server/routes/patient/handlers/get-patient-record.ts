@@ -1,12 +1,21 @@
 import { medicalRecordSchema } from '@repo/schemas';
 
+import { getViewer } from '@/server/common/access';
+import { sanitizeRecord } from '@/server/common/clinical-record';
+
 import { getPatientRecord } from './db-operations/queries/get-patient-record.query';
 import type { GetPatientParams } from './get-patient';
 
 export { inputSchema } from './get-patient';
 
 export const handler = async (context: GetPatientParams) => {
-  const data = await getPatientRecord(context);
+  const viewer = await getViewer(context.ctx);
+  const canViewPrices = viewer.permissions.billing;
+
+  const data = await getPatientRecord({
+    ...context,
+    ctx: { ...context.ctx, organizationId: viewer.organizationId },
+  });
 
   if (!data) return { status: 'SUCCESS' as const, data: undefined };
 
@@ -19,9 +28,13 @@ export const handler = async (context: GetPatientParams) => {
     checkup.createdAt = new Date(checkup.createdAt);
     checkup.updatedAt = new Date(checkup.updatedAt);
 
+    const parsed = checkup.record
+      ? medicalRecordSchema.parse(checkup.record)
+      : null;
+
     return {
       ...checkup,
-      record: checkup.record ? medicalRecordSchema.parse(checkup.record) : null,
+      record: sanitizeRecord(parsed, canViewPrices),
     };
   });
 

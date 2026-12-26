@@ -5,7 +5,7 @@ import {
 } from '@repo/schemas';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
-import { type UseFormReturn, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import UpdateWrapper from '@/components/UpdateWrapper';
 import objectStorage from '@/lib/object-storage';
@@ -26,11 +26,13 @@ const UpdateOralHygiene: React.FC<Props> = ({ onSubmitted }) => {
 
   const trpc = useTRPC();
 
-  const form = useForm({
+  const form = useForm<Partial<PatientOralHygieneFormType>>({
     mode: 'onTouched',
     resolver: zodResolver(patientOralHygieneSchema.partial()),
     defaultValues: async () => {
-      const cache = objectStorage.getItem(`UpdateOralHygiene:${patientId}`);
+      const cache = objectStorage.getItem(
+        `UpdateOralHygiene:${patientId}`,
+      ) as PatientOralHygieneFormType | null;
 
       if (cache) return cache;
 
@@ -40,17 +42,27 @@ const UpdateOralHygiene: React.FC<Props> = ({ onSubmitted }) => {
 
       const data = patient.data;
 
-      if (!data) return {};
+      if (!data) {
+        return {
+          dentalCareStart: 'TEENAGER',
+          lastDentalVisit: 'DONT_REMEMBER',
+          oralHygieneDuration: 'I_DONT_KNOW',
+          washTeethFrequency: 'TWICE',
+          changeToothBrushFrequency: 'EVERY_3_MONTHS',
+          usingDentalFloss: false,
+          usingMouthWash: false,
+        };
+      }
 
-      const defaultValues = {
-        dentalCareStart: data.dentalCareStart || undefined,
-        lastDentalVisit: data.lastDentalVisit || undefined,
-        oralHygieneDuration: data.oralHygieneDuration || undefined,
-        washTeethFrequency: data.washTeethFrequency || undefined,
-        changeToothBrushFrequency: data.changeToothBrushFrequency || undefined,
+      const defaultValues: PatientOralHygieneFormType = {
+        dentalCareStart: data.dentalCareStart,
+        lastDentalVisit: data.lastDentalVisit,
+        oralHygieneDuration: data.oralHygieneDuration,
+        washTeethFrequency: data.washTeethFrequency,
+        changeToothBrushFrequency: data.changeToothBrushFrequency,
         usingDentalFloss: data.usingDentalFloss ?? false,
         usingMouthWash: data.usingMouthWash ?? false,
-      } satisfies Partial<PatientOralHygieneFormType>;
+      };
 
       objectStorage.setItem(`UpdateOralHygiene:${patientId}`, defaultValues);
 
@@ -93,9 +105,7 @@ const UpdateOralHygiene: React.FC<Props> = ({ onSubmitted }) => {
         });
       }}
     >
-      <OralHygieneForm
-        form={form as UseFormReturn<PatientOralHygieneFormType>}
-      />
+      <OralHygieneForm />
     </UpdateWrapper>
   );
 };

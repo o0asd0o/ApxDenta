@@ -1,12 +1,13 @@
 import type { ReportDocument } from '@repo/domain/reports';
 import { type ReportTab, reportTabSchema } from '@repo/schemas';
-import type { DateRange } from '@repo/ui/components';
+import { type DateRange, Skeleton } from '@repo/ui/components';
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { useQueryState } from 'nuqs';
 import type React from 'react';
 import { useCallback, useMemo, useState } from 'react';
 
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPC } from '@/lib/trpc';
 
 import {
@@ -20,11 +21,7 @@ import type { ReportRange } from './__types';
 import ReportErrorState from './components/ReportErrorState';
 import ReportHeaderBar from './components/ReportHeaderBar';
 import ReportTabBar from './components/ReportTabBar';
-import ClinicalReportTab from './tabs/clinical/ClinicalReportTab';
-import FinancialReportTab from './tabs/financial/FinancialReportTab';
-import InventoryReportTab from './tabs/inventory/InventoryReportTab';
-import PatientsReportTab from './tabs/patients/PatientsReportTab';
-import ProvidersReportTab from './tabs/providers/ProvidersReportTab';
+import ReportTabContent from './components/ReportTabContent';
 
 const Reports: React.FC = () => {
   const trpc = useTRPC();
@@ -44,31 +41,40 @@ const Reports: React.FC = () => {
     [],
   );
 
+  const viewer = useViewer();
   const accessQuery = useQuery(trpc.reports.getAccess.queryOptions({}));
   const access = accessQuery.data?.data;
+  const isDoctor = access?.role === 'doctor' || viewer?.role === 'doctor';
+  const isGenStaff = access?.role === 'genStaff' || viewer?.role === 'genStaff';
 
   const allowedTabs = useMemo(() => {
     const perms = access?.permissions;
 
-    if (!perms) return REPORT_TAB_DEFINITIONS;
+    if (!perms) return [];
 
     return REPORT_TAB_DEFINITIONS.filter((item) => {
       if (item.permission === 'clinic') return perms.canViewClinic;
 
-      if (item.permission === 'finance') return perms.canViewFinance;
+      if (item.permission === 'providers')
+        return perms.canViewProviders && !isGenStaff;
 
-      return perms.canViewPhysicalAsset;
+      if (item.permission === 'finance')
+        return perms.canViewFinance && !isDoctor;
+
+      return perms.canViewPhysicalAsset && !isDoctor;
     });
-  }, [access?.permissions]);
+  }, [access?.permissions, isDoctor, isGenStaff]);
 
-  const activeTab: ReportTab = useMemo(() => {
+  const activeTab: ReportTab | null = useMemo(() => {
+    if (allowedTabs.length === 0) return null;
+
     const parsed = reportTabSchema.safeParse(tabParam);
 
     if (parsed.success && allowedTabs.some((tab) => tab.id === parsed.data)) {
       return parsed.data;
     }
 
-    return allowedTabs[0]?.id ?? 'clinical';
+    return allowedTabs[0]?.id ?? null;
   }, [tabParam, allowedTabs]);
 
   const queryInput = useMemo(
@@ -131,57 +137,38 @@ const Reports: React.FC = () => {
         onResetRange={handleResetRange}
       />
 
-      <ReportTabBar
-        tabs={allowedTabs}
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-      />
+      {activeTab && (
+        <ReportTabBar
+          tabs={allowedTabs}
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+        />
+      )}
 
       <div className="min-w-0 flex-1 p-4 sm:p-6">
-        {accessQuery.isError && !access ? (
+        {accessQuery.isPending ? (
+          <div className="space-y-5" aria-busy="true">
+            <Skeleton className="h-28 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-xl" />
+          </div>
+        ) : accessQuery.isError && !access ? (
           <ReportErrorState
             message="Could not verify report access for your clinic role."
             onRetry={() => accessQuery.refetch()}
           />
+        ) : !activeTab ? (
+          <div role="alert" className="p-10 text-center text-sm text-slate-600">
+            You do not have permission to view clinic reports.
+          </div>
         ) : (
-          <>
-            {activeTab === 'clinical' && (
-              <ClinicalReportTab
-                queryInput={queryInput}
-                periodLabel={periodLabel}
-                onDocumentChange={setActiveDocument}
-                onResetRange={handleResetRange}
-              />
-            )}
-            {activeTab === 'patients' && (
-              <PatientsReportTab
-                queryInput={queryInput}
-                periodLabel={periodLabel}
-                onDocumentChange={setActiveDocument}
-              />
-            )}
-            {activeTab === 'providers' && (
-              <ProvidersReportTab
-                queryInput={queryInput}
-                periodLabel={periodLabel}
-                onDocumentChange={setActiveDocument}
-              />
-            )}
-            {activeTab === 'financial' && (
-              <FinancialReportTab
-                queryInput={queryInput}
-                periodLabel={periodLabel}
-                onDocumentChange={setActiveDocument}
-              />
-            )}
-            {activeTab === 'inventory' && (
-              <InventoryReportTab
-                queryInput={queryInput}
-                periodLabel={periodLabel}
-                onDocumentChange={setActiveDocument}
-              />
-            )}
-          </>
+          <ReportTabContent
+            activeTab={activeTab}
+            queryInput={queryInput}
+            periodLabel={periodLabel}
+            canLinkStaff={!isDoctor && !access?.isSelfScoped}
+            onDocumentChange={setActiveDocument}
+            onResetRange={handleResetRange}
+          />
         )}
       </div>
     </div>

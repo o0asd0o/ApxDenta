@@ -1,9 +1,14 @@
 import { z } from 'zod';
 
+import { getViewer } from '@/server/common/access';
 import { offsetPaginationInput } from '@/server/common/schemas';
 import type { HandlerType } from '@/server/types';
 
-import { getAllTreatments } from './db-operations/queries/get-all-treatments.query';
+import { canViewTreatmentPrices } from './__helpers';
+import {
+  type TreatmentListItem,
+  getAllTreatments,
+} from './db-operations/queries/get-all-treatments.query';
 
 const inputSchema = z
   .object({
@@ -15,6 +20,7 @@ const inputSchema = z
     excludeTotalCount: z.boolean().default(false),
     treatmentIdIn: z.array(z.string()).optional(),
     staffId: z.string().optional(),
+    assignedOnly: z.boolean().optional(),
 
     orderBy: z
       .object({
@@ -28,7 +34,33 @@ const inputSchema = z
 export type GetAllTreatmentsParams = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async (params: GetAllTreatmentsParams) => {
-  const result = await getAllTreatments(params);
+  const viewer = await getViewer(params.ctx);
+  const includePricing = canViewTreatmentPrices(viewer);
+
+  if (params.input.assignedOnly && !viewer.staffId) {
+    return {
+      status: 'SUCCESS' as const,
+      data: [] as TreatmentListItem[],
+      endCursor: null,
+      hasPrevPage: false,
+      hasNextPage: false,
+      count: 0,
+    };
+  }
+
+  const assignedStaffId = params.input.assignedOnly
+    ? (viewer.staffId ?? undefined)
+    : params.input.staffId &&
+        (viewer.permissions.staff || params.input.staffId === viewer.staffId)
+      ? params.input.staffId
+      : undefined;
+
+  const result = await getAllTreatments({
+    ...params,
+    organizationId: viewer.organizationId,
+    includePricing,
+    assignedStaffId,
+  });
 
   return {
     status: 'SUCCESS' as const,

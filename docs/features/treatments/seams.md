@@ -17,3 +17,7 @@ Initial candidates to validate before documenting deeply:
 - Invariants:
 - Extension points:
 - Avoid:
+
+## Role workspaces
+
+Catalog management requires treatment management access. General Staff see booking prices in a read-only catalog. Doctors can filter by assigned Treatments and receive no pricing in list, detail or booking options. Never infer a zero price when the server omits pricing.

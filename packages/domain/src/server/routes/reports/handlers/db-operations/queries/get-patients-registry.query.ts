@@ -12,16 +12,50 @@ type Params = {
 };
 
 export const getPatientsRegistry = async ({ access, input }: Params) => {
-  const { db, organizationId } = access;
+  const { db, organizationId, scopedStaffId } = access;
   const { from, until, search, filter } = input;
   const page = input.page ?? 1;
   const perPage = input.perPage ?? 10;
   const now = new Date();
   const sixMonthsAgo = new Date(now.getTime() - 180 * 86_400_000);
 
+  const staffCheckupFilter = scopedStaffId
+    ? sql`and r."organizationId" = ${organizationId} and r."isArchived" = false and r."staffId" = ${scopedStaffId}`
+    : sql``;
+
+  const nrStaffFilter = scopedStaffId
+    ? sql`and nr."staffId" = ${scopedStaffId}`
+    : sql``;
+
+  const lrStaffFilter = scopedStaffId
+    ? sql`and lr."staffId" = ${scopedStaffId}`
+    : sql``;
+
+  const lr2StaffFilter = scopedStaffId
+    ? sql`and lr2."staffId" = ${scopedStaffId}`
+    : sql``;
+
+  const rStaffFilter = scopedStaffId
+    ? sql`and r."staffId" = ${scopedStaffId}`
+    : sql``;
+
   let baseQuery = db
     .selectFrom('Patient as p')
     .where('p.organizationId', '=', organizationId);
+
+  if (scopedStaffId) {
+    baseQuery = baseQuery.where((eb) =>
+      eb.exists(
+        eb
+          .selectFrom('Reservation as sr')
+          .select(sql.lit(1).as('one'))
+          .whereRef('sr.patientId', '=', 'p.id')
+          .where('sr.organizationId', '=', organizationId)
+          .where('sr.isArchived', '=', false)
+          .where('sr.staffId', '=', scopedStaffId),
+      ),
+    );
+  }
 
   if (search?.trim()) {
     const term = `%${search.trim()}%`;
@@ -43,6 +77,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
           from "MedicalCheckup" mc
           left join "Reservation" r on r.id = mc."reservationId"
           where coalesce(mc."patientRefId", r."patientId") = p.id
+            ${staffCheckupFilter}
           order by coalesce(mc."recordedAt", mc."createdAt") desc
           limit 1
         ) latest_mc
@@ -69,6 +104,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
           and nr."isArchived" = false
           and nr.status in ('PENDING', 'ENCOUNTER')
           and nr."endTime" >= ${now}
+          ${nrStaffFilter}
       ) and (
         exists (
           select 1
@@ -79,6 +115,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
             and ms.approved = true
             and ms.status = 'PENDING'
             and coalesce(mc."patientRefId", r."patientId") = p.id
+            ${staffCheckupFilter}
         )
         or (
           select max(lr."startTime")
@@ -87,6 +124,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
             and lr."organizationId" = ${organizationId}
             and lr."isArchived" = false
             and lr.status = 'DONE'
+            ${lrStaffFilter}
         ) < ${sixMonthsAgo}
         or (
           not exists (
@@ -95,6 +133,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
               and lr2."organizationId" = ${organizationId}
               and lr2."isArchived" = false
               and lr2.status = 'DONE'
+              ${lr2StaffFilter}
           )
           and p."lastDentalVisit" in ('A_YEAR_AGO', 'DONT_REMEMBER')
         )
@@ -119,6 +158,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
           and r.status not in ('CANCELLED', 'NO_SHOW')
           and r."startTime" >= ${from}
           and r."startTime" < ${until}
+          ${rStaffFilter}
       )`.as('visitsInPeriod'),
     ])
     .orderBy(
@@ -130,6 +170,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
           and r.status not in ('CANCELLED', 'NO_SHOW')
           and r."startTime" >= ${from}
           and r."startTime" < ${until}
+          ${rStaffFilter}
       )`,
       'desc',
     )
@@ -148,12 +189,44 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
 
   const patientIds = paged.items.map((item) => item.id);
 
-  const [reservationRows, checkupRows, pendingRows] = await Promise.all([
-    db
-      .selectFrom('Reservation as r')
+  let reservationQuery = db
+    .selectFrom('Reservation as r')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.patientId', 'in', patientIds);
+
+  let checkupQuery = db
+    .selectFrom('MedicalCheckup as mc')
+    .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where(
+      sql<boolean>`coalesce(mc."patientRefId", r."patientId") = any(${patientIds})`,
+    );
+
+  let pendingQuery = db
+    .selectFrom('MedicalService as ms')
+    .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
+    .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('ms.organizationId', '=', organizationId)
+    .where('ms.approved', '=', true)
+    .where('ms.status', '=', 'PENDING')
+    .where(
+      sql<boolean>`coalesce(mc."patientRefId", r."patientId") = any(${patientIds})`,
+    );
+
+  if (scopedStaffId) {
+    reservationQuery = reservationQuery.where('r.staffId', '=', scopedStaffId);
+    checkupQuery = checkupQuery
       .where('r.organizationId', '=', organizationId)
       .where('r.isArchived', '=', false)
-      .where('r.patientId', 'in', patientIds)
+      .where('r.staffId', '=', scopedStaffId);
+    pendingQuery = pendingQuery
+      .where('r.organizationId', '=', organizationId)
+      .where('r.isArchived', '=', false)
+      .where('r.staffId', '=', scopedStaffId);
+  }
+
+  const [reservationRows, checkupRows, pendingRows] = await Promise.all([
+    reservationQuery
       .groupBy('r.patientId')
       .select([
         'r.patientId',
@@ -168,12 +241,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
         ),
       ])
       .execute(),
-    db
-      .selectFrom('MedicalCheckup as mc')
-      .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where(
-        sql<boolean>`coalesce(mc."patientRefId", r."patientId") = any(${patientIds})`,
-      )
+    checkupQuery
       .select([
         sql<string | null>`coalesce(mc."patientRefId", r."patientId")`.as(
           'patientId',
@@ -185,16 +253,7 @@ export const getPatientsRegistry = async ({ access, input }: Params) => {
       ])
       .orderBy(sql`coalesce(mc."recordedAt", mc."createdAt")`, 'desc')
       .execute(),
-    db
-      .selectFrom('MedicalService as ms')
-      .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
-      .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('ms.organizationId', '=', organizationId)
-      .where('ms.approved', '=', true)
-      .where('ms.status', '=', 'PENDING')
-      .where(
-        sql<boolean>`coalesce(mc."patientRefId", r."patientId") = any(${patientIds})`,
-      )
+    pendingQuery
       .groupBy(sql`coalesce(mc."patientRefId", r."patientId")`)
       .select([
         sql<string | null>`coalesce(mc."patientRefId", r."patientId")`.as(

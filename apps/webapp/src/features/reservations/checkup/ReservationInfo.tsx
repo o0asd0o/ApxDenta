@@ -5,14 +5,20 @@ import Tooth from '@/assets/tooth';
 
 import type { Reservation } from '../components/types';
 import type { CheckupData } from './__types';
+import OralHygieneDialog from './OralHygieneDialog';
 import ReservationBilling from './ReservationBilling';
 
 type Props = {
   reservation: Reservation;
   data: CheckupData;
+  canViewPrices: boolean;
 };
 
-const ReservationInfo: React.FC<Props> = ({ reservation, data }) => {
+const ReservationInfo: React.FC<Props> = ({
+  reservation,
+  data,
+  canViewPrices,
+}) => {
   const { startTime, endTime, treatment } = reservation;
   const { reservation: patient, dentist } = data;
 
@@ -78,9 +84,17 @@ const ReservationInfo: React.FC<Props> = ({ reservation, data }) => {
           </div>
         ))}
       </dl>
-      <ReservationBilling reservation={reservation} data={data} />
+      {canViewPrices && (
+        <ReservationBilling reservation={reservation} data={data} />
+      )}
       <section className="px-4 py-5 sm:px-6">
-        <h3 className="mb-4 font-semibold">General info</h3>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold">General info</h3>
+          <OralHygieneDialog
+            reservation={patient}
+            label="Oral hygiene intake"
+          />
+        </div>
         <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
           {fields.map(([label, value]) => (
             <div key={label}>

@@ -1,10 +1,15 @@
 import { z } from 'zod';
 
+import { getViewer } from '@/server/common/access';
 import * as errors from '@/server/common/errors';
+import { createReservationNotifications } from '@/server/routes/notifications/handlers/db-operations/commands/create-reservation-notifications.command';
 import type { HandlerType } from '@/server/types';
 
 import { rescheduleReservation } from './db-operations/commands/reschedule-reservation.command';
-import { getReservationById } from './db-operations/queries/get-reservation.query';
+import {
+  lockReservation,
+  getReservationById,
+} from './db-operations/queries/get-reservation.query';
 import {
   getCompatiblePeripheralSet,
   getSchedulableStaff,
@@ -33,16 +38,6 @@ export type RescheduleReservationParams = HandlerType<
 const handler = async ({ input, ctx }: RescheduleReservationParams) => {
   if (!ctx.organizationId) {
     throw errors.unauthorized('Missing organization context');
-  }
-
-  const existingReservation = await getReservationById({
-    db: ctx.db,
-    organizationId: ctx.organizationId,
-    reservationId: input.id,
-  });
-
-  if (!existingReservation) {
-    throw errors.notFound('Reservation');
   }
 
   const staff = await getSchedulableStaff({
@@ -85,25 +80,42 @@ const handler = async ({ input, ctx }: RescheduleReservationParams) => {
     );
   }
 
-  const updated = await rescheduleReservation({
-    ctx: { ...ctx, organizationId: ctx.organizationId },
-    input,
-  });
+  const viewer = await getViewer(ctx);
+  const { organizationId } = viewer;
 
-  if (!updated) {
-    throw errors.badRequest(
-      'reservationLocked',
-      'This reservation is closed or has a medical record.',
+  return ctx.db.transaction().execute(async (db) => {
+    const previous = await lockReservation(db, organizationId, input.id);
+
+    if (!previous) throw errors.notFound('Reservation');
+
+    const updated = await rescheduleReservation({
+      ctx: { ...ctx, db, organizationId },
+      input,
+    });
+
+    if (!updated) {
+      throw errors.badRequest(
+        'reservationLocked',
+        'This reservation is closed or has a medical record.',
+      );
+    }
+
+    const data = await getReservationById({
+      db,
+      organizationId,
+      reservationId: updated.id,
+    });
+
+    await createReservationNotifications(
+      db,
+      viewer,
+      'RESERVATION_RESCHEDULED',
+      data,
+      previous,
     );
-  }
 
-  const data = await getReservationById({
-    db: ctx.db,
-    organizationId: ctx.organizationId,
-    reservationId: updated.id,
+    return { status: 'SUCCESS' as const, data, id: updated.id };
   });
-
-  return { status: 'SUCCESS' as const, data, id: updated.id };
 };
 
 export { handler, inputSchema };

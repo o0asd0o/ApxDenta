@@ -8,9 +8,17 @@ import type React from 'react';
 
 import type { PaginationState } from '@/components/__types';
 
+export type TreatmentScope = 'assigned' | 'all';
+
 export type TreatmentColumnType = Omit<
   Treatment,
-  'id' | 'createdAt' | 'updatedAt' | 'status' | 'description' | 'isArchived'
+  | 'id'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'status'
+  | 'description'
+  | 'isArchived'
+  | 'pricePerDuration'
 > & {
   id: string;
   createdAt: Date;
@@ -18,9 +26,10 @@ export type TreatmentColumnType = Omit<
   status: TreatmentStatus;
   description: string;
   isArchived: boolean;
+  pricePerDuration?: number;
 
   averageDuration: number | null;
-  startingPrice: number | null;
+  startingPrice?: number | null;
   totalReviews: number | null;
   averageRating: number | null;
 };
@@ -39,4 +48,7 @@ export type LayoutProps = {
   sorting: SortingState;
   filters: TreatmentFilterType;
   status: 'ACTIVE' | 'INACTIVE';
+  assignedOnly: boolean;
+  canManage: boolean;
+  canViewPricing: boolean;
 };

@@ -136,6 +136,7 @@ export async function getCheckupContext(
   organizationId: string,
   reservationId: string,
   lock = false,
+  includeBills = true,
 ): Promise<CheckupContext> {
   let query = db
     .selectFrom('Reservation')
@@ -177,14 +178,15 @@ export async function getCheckupContext(
   const { dentistFirstName, dentistLastName, ...reservation } = row;
   const dentist = { firstName: dentistFirstName, lastName: dentistLastName };
 
-  const bills = lock
-    ? []
-    : await db
-        .selectFrom('Bill')
-        .select(['id', 'status', 'billType', 'amount'])
-        .where('reservationId', '=', reservationId)
-        .orderBy('id', 'desc')
-        .execute();
+  const bills =
+    lock || !includeBills
+      ? []
+      : await db
+          .selectFrom('Bill')
+          .select(['id', 'status', 'billType', 'amount'])
+          .where('reservationId', '=', reservationId)
+          .orderBy('id', 'desc')
+          .execute();
 
   const checkups = db
     .selectFrom('MedicalCheckup')

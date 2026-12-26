@@ -13,15 +13,33 @@ type Props = {
   treatmentId: string;
   name: string;
   original: TreatmentColumnType;
+  canManage?: boolean;
 };
 
 export const RenderTreatmentActions: React.FC<Props> = ({
   treatmentId,
   name,
   original,
+  canManage = false,
 }) => {
   const onShowUpdateModal = useUpdateTreatmentIdAction();
   const onShowArchiveModal = useArchiveTreatmentIdAction();
+
+  if (!canManage) {
+    return (
+      <div className="flex justify-end">
+        <Button variant="ghost" className="h-8 w-8 p-0" asChild>
+          <Link
+            to="/treatments/$treatmentId"
+            params={{ treatmentId }}
+            aria-label={`View ${name}`}
+          >
+            <EyeIcon className="h-4 w-4" />
+          </Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex justify-end">
@@ -47,29 +65,33 @@ export const RenderTreatmentActions: React.FC<Props> = ({
                 </span>
               </Link>
             </V2.DropdownMenuItem>
-            <V2.DropdownMenuItem
-              className="p-0"
-              onClick={() =>
-                onShowUpdateModal({
-                  treatmentId,
-                  name,
-                })
-              }
-            >
-              <span className="flex items-center gap-x-2 py-1.5 pl-2 pr-1">
-                <EditIcon className="size-4 text-inherit" />
-                <span>Update Treatment</span>
-              </span>
-            </V2.DropdownMenuItem>
-            <V2.DropdownMenuItem
-              className="p-0"
-              onClick={() => onShowArchiveModal(original)}
-            >
-              <span className="py-1.5 pl-2 pr-1 flex items-center gap-x-2 text-red-500">
-                <ArchiveIcon className="size-4 text-inherit" />
-                <span>Archive</span>
-              </span>
-            </V2.DropdownMenuItem>
+            {canManage && (
+              <>
+                <V2.DropdownMenuItem
+                  className="p-0"
+                  onClick={() =>
+                    onShowUpdateModal({
+                      treatmentId,
+                      name,
+                    })
+                  }
+                >
+                  <span className="flex items-center gap-x-2 py-1.5 pl-2 pr-1">
+                    <EditIcon className="size-4 text-inherit" />
+                    <span>Update Treatment</span>
+                  </span>
+                </V2.DropdownMenuItem>
+                <V2.DropdownMenuItem
+                  className="p-0"
+                  onClick={() => onShowArchiveModal(original)}
+                >
+                  <span className="py-1.5 pl-2 pr-1 flex items-center gap-x-2 text-red-500">
+                    <ArchiveIcon className="size-4 text-inherit" />
+                    <span>Archive</span>
+                  </span>
+                </V2.DropdownMenuItem>
+              </>
+            )}
           </V2.DropdownMenuGroup>
         </V2.DropdownMenuContent>
       </V2.DropdownMenu>

@@ -6,9 +6,9 @@ import { describeService, initialDraft } from './__helpers';
 import type { CheckupData } from './__types';
 import RecordSummary from './RecordSummary';
 
-type Props = { data: CheckupData };
+type Props = { data: CheckupData; canViewPrices: boolean };
 
-const CheckupSummary: React.FC<Props> = ({ data }) => {
+const CheckupSummary: React.FC<Props> = ({ data, canViewPrices }) => {
   const saved = data.current;
 
   if (!saved) return null;
@@ -64,7 +64,9 @@ const CheckupSummary: React.FC<Props> = ({ data }) => {
           ))}
         </dl>
       </DisclosureSection>
-      {saved.record && <RecordSummary current={saved} />}
+      {saved.record && (
+        <RecordSummary current={saved} canViewPrices={canViewPrices} />
+      )}
       <h3 className="font-semibold">Treatment plan</h3>
       {[...draft.medicalServices, ...draft.cosmeticServices].map((service) => {
         const { name, detail } = describeService(service, data);

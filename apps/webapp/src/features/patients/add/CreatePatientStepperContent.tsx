@@ -1,19 +1,16 @@
-import type {
-  PatientBasicInfoFormType,
-  PatientOralHygieneFormType,
-} from '@repo/schemas';
 import React from 'react';
-import type { FieldValues, UseFormReturn } from 'react-hook-form';
+import type { UseFormReturn } from 'react-hook-form';
 
 import StepperComponent from '@/components/stepper/StepperComponent';
 import StepperPanel from '@/components/stepper/StepperPanel';
 
+import type { CombinedPatientForm } from './__helpers';
 import type { CreatePatientContextType } from './context/context';
 import BasicInfoForm from './forms/BasicInfoForm';
 import OralHygieneForm from './forms/OralHygieneForm';
 
 type Props = {
-  form: UseFormReturn<FieldValues, unknown, unknown>;
+  form: UseFormReturn<CombinedPatientForm>;
   currentIndex: number;
   stepper: CreatePatientContextType['stepper'];
   steps: CreatePatientContextType['steps'] | undefined;
@@ -35,16 +32,8 @@ const CreatePatientStepperContent: React.FC<Props> = ({
       />
       <StepperPanel stepId={stepper?.current?.id || 'empty'}>
         {stepper?.switch({
-          basicInfo: () => (
-            <BasicInfoForm
-              form={form as UseFormReturn<PatientBasicInfoFormType, any, any>}
-            />
-          ),
-          oralHygiene: () => (
-            <OralHygieneForm
-              form={form as UseFormReturn<PatientOralHygieneFormType, any, any>}
-            />
-          ),
+          basicInfo: () => <BasicInfoForm />,
+          oralHygiene: () => <OralHygieneForm />,
         })}
       </StepperPanel>
     </div>

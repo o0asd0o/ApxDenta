@@ -10,8 +10,9 @@ export const getReservationHistory = async (
   db: DatabaseInstance,
   organizationId: string,
   input: ReservationHistoryInput,
+  canViewBilling: boolean,
 ) => {
-  const reservations = reservationListQuery(db, organizationId);
+  const reservations = reservationListQuery(db, organizationId, canViewBilling);
   let query = reservations.where('Reservation.startTime', '<', input.until);
 
   if (input.from)

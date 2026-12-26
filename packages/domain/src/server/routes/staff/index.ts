@@ -8,6 +8,7 @@ import * as archiveStaffInfo from './handlers/archive-staff';
 import * as createStaff from './handlers/create-staff';
 import * as getAllStaffs from './handlers/get-all-staffs';
 import * as getInvitedStaff from './handlers/get-invited-staff';
+import * as getMyProfile from './handlers/get-my-profile';
 import * as getStaff from './handlers/get-staff';
 import * as getStaffAppointments from './handlers/get-staff-appointments';
 import * as getStaffDaysOff from './handlers/get-staff-days-off';
@@ -25,6 +26,7 @@ import * as updateStaffInfo from './handlers/update-staff-info';
 const staffProcedure = requirePermission('staff');
 
 const staffs = router({
+  getMyProfile: protectedProcedure.query(getMyProfile.handler),
   getViewerContext: protectedProcedure.query(getViewerContext.handler),
   createStaff: staffProcedure
     .input(createStaff.inputSchema)

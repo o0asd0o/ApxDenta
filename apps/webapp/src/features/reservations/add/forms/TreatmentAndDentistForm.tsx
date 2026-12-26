@@ -19,6 +19,7 @@ import type {
 } from '../../components/__types';
 import type { Doctor } from '../../components/types';
 import AttachedFilesInput from '../components/AttachedFilesInput';
+import BookingDoctorInput from '../components/BookingDoctorInput';
 import PeripheralSetInput from '../components/PeripheralSetInput';
 import PopularTreatmentList from '../components/PopularTreatmentList';
 import ReservationDateTimeFields from '../components/ReservationDateTimeFields';
@@ -29,6 +30,7 @@ type Props = {
   form: UseFormReturn<TreatmentAndDentistFormValues>;
   slot: ReservationAddSlot;
   doctors: Doctor[];
+  onDoctorChange?: (doctor: Doctor) => void;
   treatments: TreatmentOption[];
   peripheralSets: PeripheralSetOption[];
   rangeError?: string;
@@ -38,6 +40,7 @@ export const TreatmentAndDentistForm: React.FC<Props> = ({
   form,
   slot,
   doctors,
+  onDoctorChange,
   treatments,
   peripheralSets,
   rangeError,
@@ -46,9 +49,8 @@ export const TreatmentAndDentistForm: React.FC<Props> = ({
   const selectedStartTime = form.watch('startTime');
   const note = form.watch('note') ?? '';
 
-  const selectedTreatment = React.useMemo(
-    () => treatments.find((item) => item.id === selectedTreatmentId),
-    [treatments, selectedTreatmentId],
+  const selectedTreatment = treatments.find(
+    (item) => item.id === selectedTreatmentId,
   );
 
   React.useEffect(() => {
@@ -69,9 +71,6 @@ export const TreatmentAndDentistForm: React.FC<Props> = ({
       });
     }
   }, [form, selectedStartTime, selectedTreatment, slot.date]);
-
-  const selectedDoctor = doctors.find((doctor) => doctor.id === slot.doctor.id);
-  const displayDoctor = selectedDoctor ?? slot.doctor;
 
   return (
     <div className="flex flex-col gap-5">
@@ -105,12 +104,31 @@ export const TreatmentAndDentistForm: React.FC<Props> = ({
         />
       )}
 
-      <ReservationDoctorCard doctor={displayDoctor} />
-
       <FormField
         control={form.control}
         name="doctorId"
-        render={({ field }) => <input type="hidden" {...field} />}
+        render={({ field }) =>
+          onDoctorChange ? (
+            <FormItem>
+              <FormLabel>Dentist</FormLabel>
+              <FormControl>
+                <BookingDoctorInput
+                  doctors={doctors}
+                  value={field.value}
+                  onDoctorChange={(doctor) => {
+                    field.onChange(doctor.id);
+                    form.resetField('treatmentId');
+                    form.resetField('peripheralSetId');
+                    onDoctorChange(doctor);
+                  }}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          ) : (
+            <ReservationDoctorCard doctor={slot.doctor} />
+          )
+        }
       />
 
       <FormField

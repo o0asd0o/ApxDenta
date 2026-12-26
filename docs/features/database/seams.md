@@ -20,3 +20,7 @@ Initial candidates to validate before documenting deeply:
 - Avoid:
 
 The demo seed links verified owner, doctor and genStaff users to Staff through account.id. Keep these links when regenerating the clinic catalog so role-specific screens can be exercised with the demo clinic.
+
+## Role workspaces
+
+Reservation notifications use recipient-specific read state and cascade on recipient or Organization removal. Actor deletion preserves the notification with a null actor. Clear the Organization inbox during seed reset before removing its Reservations.

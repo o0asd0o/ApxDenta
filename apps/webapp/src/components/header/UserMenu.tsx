@@ -14,7 +14,6 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import {
-  BellIcon,
   ChevronDown,
   CreditCardIcon,
   LogOutIcon,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react';
 import type React from 'react';
 
+import { useViewer } from '@/hooks/use-viewer';
 import { signOut, useSession } from '@/lib/auth-client';
 import { cn } from '@/lib/utils';
 
@@ -35,6 +35,7 @@ export const UserMenu: React.FC<Props> = ({
   onOpenChange,
 }) => {
   const { data: session, refetch } = useSession();
+  const viewer = useViewer();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -121,19 +122,22 @@ export const UserMenu: React.FC<Props> = ({
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            <UserCircleIcon />
-            Account
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <CreditCardIcon />
-            Billing
-          </DropdownMenuItem>
-          <DropdownMenuItem>
-            <BellIcon />
-            Notifications
-          </DropdownMenuItem>
+          {viewer?.staffId && (
+            <DropdownMenuItem
+              onSelect={() => void navigate({ to: '/my-profile' })}
+            >
+              <UserCircleIcon />
+              My Profile &amp; Schedule
+            </DropdownMenuItem>
+          )}
+          {viewer?.permissions.finance && (
+            <DropdownMenuItem onSelect={() => void navigate({ to: '/sales' })}>
+              <CreditCardIcon />
+              Billing
+            </DropdownMenuItem>
+          )}
         </DropdownMenuGroup>
+
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut}>
           <LogOutIcon />

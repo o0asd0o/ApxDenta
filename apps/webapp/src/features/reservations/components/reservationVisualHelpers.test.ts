@@ -7,6 +7,12 @@ import {
 } from './reservationVisualHelpers';
 
 describe('calendar billing indicators', () => {
+  it('shows completion without a billing label when billing flags are withheld', () => {
+    expect(
+      getReservationVisualMeta(getReservationVisualState({ status: 'DONE' }))
+        .label,
+    ).toBe('Finished');
+  });
   it.each([
     [false, false, 'Not billed'],
     [false, true, 'Unpaid'],

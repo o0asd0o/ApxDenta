@@ -11,6 +11,7 @@ import React from 'react';
 import { DIALOG_DRAWER_FOOTER_CLASS } from '@/components/dialog/dialog-drawer-styles';
 import StepperComponent from '@/components/stepper/StepperComponent';
 import StepperPanel from '@/components/stepper/StepperPanel';
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPC } from '@/lib/trpc';
 
 import type { SubmittedCheckup } from './record';
@@ -38,7 +39,12 @@ type Props = {
 const MedicalRecordForm: React.FC<Props> = (props) => {
   const { busy, error, onCancel, onSave, draftStatus, progress } = props;
   const trpc = useTRPC();
+  const viewer = useViewer();
   const options = useQuery(trpc.reservations.getRecordOptions.queryOptions());
+
+  const canViewPrices = Boolean(
+    viewer?.permissions.billing && options.data?.data.canViewPrices,
+  );
 
   const {
     step,
@@ -53,10 +59,14 @@ const MedicalRecordForm: React.FC<Props> = (props) => {
     persist,
     editingText,
     record,
-  } = useRecordForm({ ...props, options: options.data?.data });
+  } = useRecordForm({
+    ...props,
+    options: options.data?.data,
+    canViewPrices,
+  });
 
   const review = step === 1;
-  const ready = !busy && !incomplete && !!options.data;
+  const ready = !busy && !incomplete && !!options.data && !!viewer;
 
   const saved =
     progress && (draftStatus === 'success' || draftStatus === 'idle');
@@ -93,6 +103,7 @@ const MedicalRecordForm: React.FC<Props> = (props) => {
                 groups={completed}
                 summary={record.summary}
                 options={options.data.data}
+                canViewPrices={canViewPrices}
                 update={changeUsage}
               />
             ) : (

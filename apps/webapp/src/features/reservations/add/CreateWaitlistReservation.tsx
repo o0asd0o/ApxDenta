@@ -27,6 +27,7 @@ type Props = {
   setOpen: (open: boolean) => void;
   slot: ReservationAddSlot;
   doctors: Doctor[];
+  onDoctorChange?: (doctor: Doctor) => void;
   patients: Patient[];
   initialPatient?: Patient;
   treatments: TreatmentOption[];
@@ -43,6 +44,7 @@ const CreateWaitlistReservation: React.FC<Props> = ({
   setOpen,
   slot,
   doctors,
+  onDoctorChange,
   patients,
   initialPatient,
   treatments,
@@ -107,6 +109,7 @@ const CreateWaitlistReservation: React.FC<Props> = ({
                   form={form as UseFormReturn<TreatmentAndDentistFormValues>}
                   slot={slot}
                   doctors={doctors}
+                  onDoctorChange={onDoctorChange}
                   treatments={treatments}
                   peripheralSets={peripheralSets}
                   rangeError={rangeError}

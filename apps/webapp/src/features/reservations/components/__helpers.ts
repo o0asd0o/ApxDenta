@@ -246,6 +246,7 @@ export const markPeripheralSetAvailability = (
   return peripheralSets.map((set) => {
     const occupied = reservations.some(
       (reservation) =>
+        reservation.status !== 'CANCELLED' &&
         reservation.peripheralSet?.id === set.id &&
         rangesOverlap(
           startTime,
@@ -373,7 +374,11 @@ export const getReservationConflict = ({
   ignoredReservationId,
 }: ReservationRangeValidationContext) => {
   return reservations.find((reservation) => {
-    if (reservation.id === ignoredReservationId) return false;
+    if (
+      reservation.id === ignoredReservationId ||
+      reservation.status === 'CANCELLED'
+    )
+      return false;
 
     if (!isSameCalendarDay(reservation.startTime, startTime)) return false;
 

@@ -2,6 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import type React from 'react';
 
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPCClient } from '@/lib/trpc';
 
 import {
@@ -29,6 +30,7 @@ const TreatmentProductionInfiniteLayout: React.FC<Props> = ({
   onClearFilters,
 }) => {
   const client = useTRPCClient();
+  const viewer = useViewer();
 
   const {
     data = { pages: [], pageParams: [] },
@@ -59,7 +61,9 @@ const TreatmentProductionInfiniteLayout: React.FC<Props> = ({
   });
 
   const rows = data.pages.flatMap((page) => page.data);
-  const canViewFinance = data.pages[0]?.canViewFinance ?? false;
+
+  const canViewFinance =
+    Boolean(data.pages[0]?.canViewFinance) && viewer?.role !== 'doctor';
 
   return (
     <ReportInfiniteList

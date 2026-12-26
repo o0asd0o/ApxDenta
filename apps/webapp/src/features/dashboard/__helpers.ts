@@ -1,5 +1,13 @@
+import type { ReservationStatus } from '@repo/domain/db';
 import type { DateRange, DateRangePreset } from '@repo/ui/components';
 import dayjs from 'dayjs';
+
+import type {
+  DoctorCertificationAlertStatus,
+  DoctorPendingDocKind,
+  DoctorPendingDocResume,
+  DoctorQueueItem,
+} from './__types';
 
 const PHP_WHOLE = new Intl.NumberFormat('en-PH', {
   style: 'currency',
@@ -127,12 +135,166 @@ export const formatHeaderDate = (date: Date) => {
   });
 };
 
+const HONORIFIC_PATTERN = /^(dr|drg|dra)\.?$/i;
+
 export const getFirstName = (fullName?: string | null) => {
   const trimmed = fullName?.trim();
 
   if (!trimmed) return 'there';
 
-  return trimmed.split(/\s+/)[0] ?? 'there';
+  const tokens = trimmed.split(/\s+/);
+  const first = tokens[0];
+
+  if (!first) return 'there';
+
+  if (HONORIFIC_PATTERN.test(first)) {
+    const second = tokens[1];
+
+    return second ? `${first} ${second}` : 'there';
+  }
+
+  return first;
+};
+
+export const formatLocalIsoDate = (date: Date | string) => {
+  return dayjs(date).format('YYYY-MM-DD');
+};
+
+export const buildReservationLinkSearch = (
+  startTime: Date | string,
+  reservationId: string,
+  resume?: DoctorPendingDocResume,
+) => {
+  const date = formatLocalIsoDate(startTime);
+
+  return resume ? { date, reservationId, resume } : { date, reservationId };
+};
+
+export const formatClockTime = (date: Date | string) => {
+  return dayjs(date).format('h:mm A');
+};
+
+export const formatClockWindow = (start: Date | string, end: Date | string) => {
+  return `${formatClockTime(start)} – ${formatClockTime(end)}`;
+};
+
+export const formatVisitDateTime = (date: Date | string) => {
+  return dayjs(date).format('MMM D, YYYY • h:mm A');
+};
+
+export const formatDayOffRange = (
+  from: Date | string,
+  to: Date | string | null,
+) => {
+  const start = dayjs(from);
+
+  if (!to || start.isSame(dayjs(to), 'day')) {
+    return start.format('MMM D, YYYY');
+  }
+
+  const end = dayjs(to);
+
+  if (start.isSame(end, 'year')) {
+    return `${start.format('MMM D')} – ${end.format('MMM D, YYYY')}`;
+  }
+
+  return `${start.format('MMM D, YYYY')} – ${end.format('MMM D, YYYY')}`;
+};
+
+export const formatExpiryBadgeText = (
+  status: DoctorCertificationAlertStatus,
+  daysUntilExpiry: number,
+) => {
+  if (status === 'EXPIRED') {
+    const elapsed = Math.abs(daysUntilExpiry);
+
+    return elapsed <= 1 ? 'Expired yesterday' : `Expired ${elapsed}d ago`;
+  }
+
+  if (daysUntilExpiry === 0) return 'Expires today';
+
+  if (daysUntilExpiry === 1) return 'Expires tomorrow';
+
+  return `Expires in ${daysUntilExpiry}d`;
+};
+
+export const getQueueProgressBadge = (
+  item: Pick<
+    DoctorQueueItem,
+    'hasCheckup' | 'hasCheckupDraft' | 'hasRecord' | 'hasRecordDraft'
+  >,
+) => {
+  if (item.hasRecord) {
+    return {
+      label: 'Record finalized',
+      className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    };
+  }
+
+  if (item.hasRecordDraft) {
+    return {
+      label: 'Record draft',
+      className: 'bg-amber-50 text-amber-800 border-amber-200',
+    };
+  }
+
+  if (item.hasCheckup) {
+    return {
+      label: 'Checkup saved',
+      className: 'bg-blue-50 text-blue-700 border-blue-200',
+    };
+  }
+
+  if (item.hasCheckupDraft) {
+    return {
+      label: 'Checkup draft',
+      className: 'bg-amber-50 text-amber-800 border-amber-200',
+    };
+  }
+
+  return {
+    label: 'Not started',
+    className: 'bg-gray-100 text-gray-600 border-gray-200',
+  };
+};
+
+export const getPendingDocMeta = (
+  kind: DoctorPendingDocKind,
+  resume: DoctorPendingDocResume,
+) => {
+  if (kind === 'record_draft') {
+    return {
+      badgeLabel: 'Record draft',
+      actionLabel: 'Resume record',
+      badgeClassName: 'bg-amber-50 text-amber-800 border-amber-200',
+    };
+  }
+
+  if (kind === 'checkup_draft') {
+    return {
+      badgeLabel: 'Checkup draft',
+      actionLabel: 'Resume checkup',
+      badgeClassName: 'bg-amber-50 text-amber-800 border-amber-200',
+    };
+  }
+
+  if (resume === 'record') {
+    return {
+      badgeLabel: 'Record pending',
+      actionLabel: 'Complete record',
+      badgeClassName: 'bg-rose-50 text-rose-700 border-rose-200',
+    };
+  }
+
+  return {
+    badgeLabel: 'Checkup pending',
+    actionLabel: 'Start checkup',
+    badgeClassName: 'bg-rose-50 text-rose-700 border-rose-200',
+  };
+};
+
+export const isClosedReservationStatus = (status: ReservationStatus) => {
+  return status === 'CANCELLED' || status === 'NO_SHOW';
 };
 
 export const toStripeCount = (percent: number) => {

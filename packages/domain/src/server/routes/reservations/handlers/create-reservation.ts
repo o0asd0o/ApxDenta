@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
+import { getViewer } from '@/server/common/access';
 import * as errors from '@/server/common/errors';
+import { createReservationNotifications } from '@/server/routes/notifications/handlers/db-operations/commands/create-reservation-notifications.command';
 import type { HandlerType } from '@/server/types';
 
 import { createReservation } from './db-operations/commands/create-reservation.command';
@@ -82,18 +84,30 @@ const handler = async ({ input, ctx }: CreateReservationParams) => {
     );
   }
 
-  const created = await createReservation({
-    ctx: { ...ctx, organizationId: ctx.organizationId },
-    input,
-  });
+  const viewer = await getViewer(ctx);
+  const { organizationId } = viewer;
 
-  const data = await getReservationById({
-    db: ctx.db,
-    organizationId: ctx.organizationId,
-    reservationId: created.id,
-  });
+  return ctx.db.transaction().execute(async (db) => {
+    const created = await createReservation({
+      ctx: { ...ctx, db, organizationId },
+      input,
+    });
 
-  return { status: 'SUCCESS' as const, data, id: created.id };
+    const data = await getReservationById({
+      db,
+      organizationId,
+      reservationId: created.id,
+    });
+
+    await createReservationNotifications(
+      db,
+      viewer,
+      'RESERVATION_CREATED',
+      data,
+    );
+
+    return { status: 'SUCCESS' as const, data, id: created.id };
+  });
 };
 
 export { handler, inputSchema };

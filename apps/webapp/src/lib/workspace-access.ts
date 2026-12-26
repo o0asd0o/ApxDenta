@@ -1,6 +1,6 @@
 import type { useViewer } from '@/hooks/use-viewer';
 
-type Viewer = NonNullable<ReturnType<typeof useViewer>>;
+export type Viewer = NonNullable<ReturnType<typeof useViewer>>;
 
 const sections = new Map<string, keyof Viewer['permissions']>([
   ['staff-list', 'staff'],
@@ -9,6 +9,7 @@ const sections = new Map<string, keyof Viewer['permissions']>([
   ['purchases', 'finance'],
   ['payment-methods', 'billing'],
   ['sales', 'billing'],
+  ['bills', 'billing'],
   ['stocks', 'physicalAsset'],
   ['peripherals', 'physicalAsset'],
 ]);

@@ -56,7 +56,16 @@ const renderCalendarHook = (searchParams: string) => {
       () =>
         ({ op }) =>
           observable((observer) => {
-            if (op.path === 'reservations.getBookingDoctors') {
+            if (op.path === 'staffs.getViewerContext') {
+              observer.next({
+                result: {
+                  data: {
+                    status: 'SUCCESS',
+                    data: { role: 'doctor', staffId: 'doctor-1' },
+                  },
+                },
+              });
+            } else if (op.path === 'reservations.getBookingDoctors') {
               staffInputs.push(op.input);
 
               const items = doctorsFixture.filter(
@@ -102,6 +111,18 @@ afterEach(() => {
 });
 
 describe('useReservationsCalendar doctorId query param', () => {
+  it('uses My Schedule by default but preserves explicit all and the linked date', async () => {
+    const mine = renderCalendarHook('');
+    await waitFor(() =>
+      expect(mine.result.current.selectedDoctorId).toBe('doctor-1'),
+    );
+    mine.unmount();
+    const all = renderCalendarHook('?doctorId=all&date=2026-12-15');
+    await waitFor(() => expect(all.result.current.myId).toBe('doctor-1'));
+    expect(all.result.current.selectedDoctorId).toBe('all');
+    expect(all.result.current.selectedDate.getDate()).toBe(15);
+  });
+
   it('requests and exposes only active doctors on the calendar and pre-filters by doctorId', async () => {
     const { result, staffInputs } = renderCalendarHook('?doctorId=doctor-1');
 

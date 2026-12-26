@@ -31,7 +31,7 @@ export const recordPriceSchema = z
 
 const usage = z.object({
   treatmentId: id,
-  price: recordPriceSchema,
+  price: recordPriceSchema.optional(),
   components: z.array(item).max(100),
   medicines: z.array(item).max(100),
 });
@@ -53,7 +53,9 @@ export const saveMedicalRecordSchema = version.extend({
 export const recordProgressSchema = z.object({
   step: z.union([z.literal(0), z.literal(1)]),
   outcomes: z.array(draftOutcome).max(232),
-  summary: z.array(usage.extend({ price: z.string().max(64) })).max(132),
+  summary: z
+    .array(usage.extend({ price: z.string().max(64).optional() }))
+    .max(132),
 });
 
 export const saveRecordDraftSchema = version.extend({
@@ -72,6 +74,7 @@ export const medicalRecordSchema = z.object({
   outcomes: z.array(outcome),
   summary: z.array(
     usage.extend({
+      price: recordPriceSchema,
       components: z.array(recordedItem),
       medicines: z.array(recordedItem),
     }),

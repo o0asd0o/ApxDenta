@@ -14,6 +14,7 @@ type Props = {
   setPagination: React.Dispatch<
     React.SetStateAction<{ current: number; pageSize: number }>
   >;
+  canManage: boolean;
 };
 
 const TreatmentActions: React.FC<Props> = ({
@@ -22,6 +23,7 @@ const TreatmentActions: React.FC<Props> = ({
   setPagination,
   status,
   className,
+  canManage,
 }) => {
   return (
     <div className={cn('items-center gap-2', className)}>
@@ -40,7 +42,7 @@ const TreatmentActions: React.FC<Props> = ({
           { label: <LayoutGrid className="size-4" />, value: 'card' },
         ]}
       />
-      {status === 'ACTIVE' && <CreateTreatment />}
+      {status === 'ACTIVE' && canManage && <CreateTreatment />}
     </div>
   );
 };

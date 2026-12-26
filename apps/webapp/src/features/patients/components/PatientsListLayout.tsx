@@ -9,11 +9,12 @@ import { useTRPC } from '@/lib/trpc';
 
 import { getPatientColumns } from '../__columns';
 import { useDeleteMultiplePatientAction } from '../__common/context/context';
-import type { PatientFilterType } from '../__types';
+import type { PatientFilterType, PatientScope } from '../__types';
 import PatientsListLoaderItem from './PatientsListLoaderItem';
 
 type Props = {
   isActive: boolean;
+  scope: PatientScope;
   filters: PatientFilterType;
   pagination: PaginationState;
   sorting: SortingState;
@@ -23,6 +24,7 @@ type Props = {
 
 const PatientsListLayout: React.FC<Props> = ({
   isActive,
+  scope,
   filters,
   pagination,
   sorting,
@@ -35,6 +37,7 @@ const PatientsListLayout: React.FC<Props> = ({
   const { data: patientsList, isLoading } = useQuery(
     trpc.patients.getAllPatients.queryOptions({
       isActive,
+      scope,
       search: filters.search,
       perPage: pagination.pageSize,
       page: pagination.current,
@@ -53,9 +56,14 @@ const PatientsListLayout: React.FC<Props> = ({
         data={patientsList?.data || []}
         sort={{ sorting, setSorting }}
         loading={isLoading}
-        columns={getPatientColumns()}
+        columns={getPatientColumns(scope)}
         LoaderRow={PatientsListLoaderItem}
         loaderCount={pagination.pageSize}
+        emptyMessage={
+          scope === 'mine'
+            ? 'No patients found in your list.'
+            : 'No patients found.'
+        }
         onDeleteItems={async (items, callback) =>
           onShowDeleteMultipleModal(
             items.map((item) => ({

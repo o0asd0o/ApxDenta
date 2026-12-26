@@ -70,7 +70,7 @@ const UpdateTreatment: React.FC = () => {
           treatmentName: treatment.data.name,
           description: treatment.data.description,
           duration: treatment.data.duration,
-          price: treatment.data.pricePerDuration,
+          price: treatment.data.pricePerDuration ?? 0,
           visits:
             treatment.data.visitType === 'MULTIPLE_VISIT'
               ? treatment.data.visits?.map((visit) => ({

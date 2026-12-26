@@ -1,4 +1,4 @@
-import { requirePermission, protectedProcedure, router } from '@/server/trpc';
+import { requirePermission, router } from '@/server/trpc';
 
 import * as archiveTreatment from './handlers/archive-treatments';
 import * as createTreatment from './handlers/create-treatment';
@@ -11,6 +11,7 @@ import * as getTreatmentRatings from './handlers/get-treatment-ratings';
 import * as getTreatmentReviews from './handlers/get-treatment-reviews';
 import * as updateTreatment from './handlers/update-treatment';
 
+const clinicProcedure = requirePermission('clinic');
 const treatmentsManageProcedure = requirePermission('treatmentsManage');
 
 const treatments = router({
@@ -23,25 +24,25 @@ const treatments = router({
   duplicateTreatment: treatmentsManageProcedure
     .input(duplicateTreatment.inputSchema)
     .mutation(duplicateTreatment.handler),
-  getAllTreatments: protectedProcedure
+  getAllTreatments: clinicProcedure
     .input(getAllTreatments.inputSchema)
     .query(getAllTreatments.handler),
-  getTreatment: protectedProcedure
+  getTreatment: clinicProcedure
     .input(getTreatment.inputSchema)
     .query(getTreatment.handler),
-  getTotalTreatments: protectedProcedure
+  getTotalTreatments: clinicProcedure
     .input(getTotalTreatments.inputSchema)
     .query(getTotalTreatments.handler),
   archiveTreatment: treatmentsManageProcedure
     .input(archiveTreatment.inputSchema)
     .mutation(archiveTreatment.handler),
-  getTreatmentRatings: protectedProcedure
+  getTreatmentRatings: clinicProcedure
     .input(getTreatmentRatings.inputSchema)
     .query(getTreatmentRatings.handler),
-  getTreatmentReviews: protectedProcedure
+  getTreatmentReviews: clinicProcedure
     .input(getTreatmentReviews.inputSchema)
     .query(getTreatmentReviews.handler),
-  getReservationTreatmentOptions: protectedProcedure
+  getReservationTreatmentOptions: clinicProcedure
     .input(getReservationTreatmentOptions.inputSchema)
     .query(getReservationTreatmentOptions.handler),
 });

@@ -22,11 +22,10 @@ import {
   Wrench,
 } from 'lucide-react';
 
+import { canOpenWorkspace, type Viewer } from '@/lib/workspace-access';
 import type { FileRoutesByTo } from '@/routeTree.gen';
 
 import { scoreSearchableFields } from './fuzzy-match';
-
-export type MemberRole = 'genStaff' | 'doctor' | 'owner' | 'admin' | null;
 
 export type GlobalAddSheetActionId =
   | 'patient'
@@ -56,7 +55,6 @@ export type GlobalAddAction = {
   keywords: readonly string[];
   kind: 'sheet' | 'route';
   to?: keyof FileRoutesByTo;
-  ownerOnly?: boolean;
 };
 
 export type GlobalAddGroup = {
@@ -72,7 +70,6 @@ export type GlobalSearchPage = {
   to: keyof FileRoutesByTo;
   icon: LucideIcon;
   keywords: readonly string[];
-  ownerOnly?: boolean;
 };
 
 export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
@@ -112,7 +109,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         icon: UserRoundPlus,
         keywords: ['doctor', 'dentist', 'practitioner', 'staff'],
         kind: 'sheet',
-        ownerOnly: true,
       },
       {
         id: 'staff',
@@ -121,7 +117,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         icon: UsersRound,
         keywords: ['staff', 'employee', 'hygienist', 'receptionist'],
         kind: 'sheet',
-        ownerOnly: true,
       },
     ],
   },
@@ -136,7 +131,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         icon: ReceiptText,
         keywords: ['expense', 'overhead', 'rent', 'utilities', 'cost'],
         kind: 'sheet',
-        ownerOnly: true,
       },
       {
         id: 'purchase',
@@ -145,7 +139,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         icon: ShoppingCart,
         keywords: ['purchase', 'supplies', 'acquisition', 'buy'],
         kind: 'sheet',
-        ownerOnly: true,
       },
       {
         id: 'vendor',
@@ -154,7 +147,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         icon: Store,
         keywords: ['vendor', 'supplier', 'merchant'],
         kind: 'sheet',
-        ownerOnly: true,
       },
       {
         id: 'account',
@@ -163,7 +155,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         icon: WalletCards,
         keywords: ['account', 'clinic account', 'balance', 'cash', 'fund'],
         kind: 'sheet',
-        ownerOnly: true,
       },
       {
         id: 'bank-account',
@@ -172,7 +163,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         icon: Landmark,
         keywords: ['bank', 'payment method', 'receiving', 'billing'],
         kind: 'sheet',
-        ownerOnly: true,
       },
     ],
   },
@@ -188,7 +178,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         keywords: ['stock', 'inventory', 'medicine', 'consumable'],
         kind: 'route',
         to: '/stocks/new',
-        ownerOnly: true,
       },
       {
         id: 'stock-order',
@@ -198,7 +187,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         keywords: ['stock order', 'restock', 'order', 'supply order'],
         kind: 'route',
         to: '/stocks/orders/new',
-        ownerOnly: true,
       },
       {
         id: 'peripheral',
@@ -208,7 +196,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         keywords: ['peripheral', 'equipment', 'drill', 'scaler', 'device'],
         kind: 'route',
         to: '/peripherals/inventory/new',
-        ownerOnly: true,
       },
       {
         id: 'peripheral-set',
@@ -218,7 +205,6 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
         keywords: ['peripheral set', 'chair', 'room', 'station', 'set'],
         kind: 'route',
         to: '/peripherals/peripheral-sets/new',
-        ownerOnly: true,
       },
     ],
   },
@@ -240,7 +226,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/reservations',
     icon: CalendarCheck,
     keywords: ['reservations', 'calendar', 'appointments', 'schedule'],
-    ownerOnly: true,
   },
   {
     id: 'page-patients',
@@ -249,7 +234,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/patients',
     icon: CircleUserRound,
     keywords: ['patients', 'records', 'odontogram', 'checkup'],
-    ownerOnly: true,
   },
   {
     id: 'page-treatments',
@@ -258,7 +242,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/treatments',
     icon: Stethoscope,
     keywords: ['treatments', 'services', 'procedures', 'pricing'],
-    ownerOnly: true,
   },
   {
     id: 'page-staff',
@@ -267,7 +250,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/staff-list',
     icon: UsersRound,
     keywords: ['staff', 'doctors', 'dentists', 'employees', 'team'],
-    ownerOnly: true,
   },
   {
     id: 'page-accounts',
@@ -276,7 +258,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/accounts',
     icon: WalletCards,
     keywords: ['accounts', 'clinic accounts', 'balances', 'transfers'],
-    ownerOnly: true,
   },
   {
     id: 'page-sales',
@@ -285,7 +266,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/sales',
     icon: ChartColumnBig,
     keywords: ['sales', 'bills', 'billing', 'payments', 'revenue'],
-    ownerOnly: true,
   },
   {
     id: 'page-expenses',
@@ -294,7 +274,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/expenses',
     icon: ReceiptText,
     keywords: ['expenses', 'overhead', 'costs', 'bills'],
-    ownerOnly: true,
   },
   {
     id: 'page-purchases',
@@ -303,7 +282,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/purchases',
     icon: ShoppingCart,
     keywords: ['purchases', 'vendors', 'orders', 'supplies'],
-    ownerOnly: true,
   },
   {
     id: 'page-payment-methods',
@@ -312,7 +290,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/payment-methods',
     icon: CreditCard,
     keywords: ['payment methods', 'cash', 'bank accounts'],
-    ownerOnly: true,
   },
   {
     id: 'page-stocks',
@@ -321,7 +298,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/stocks',
     icon: PillBottle,
     keywords: ['stocks', 'inventory', 'supplies', 'orders'],
-    ownerOnly: true,
   },
   {
     id: 'page-peripherals',
@@ -330,7 +306,6 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
     to: '/peripherals',
     icon: Wrench,
     keywords: ['peripherals', 'peripheral sets', 'equipment', 'units'],
-    ownerOnly: true,
   },
   {
     id: 'page-reports',
@@ -342,32 +317,38 @@ export const GLOBAL_SEARCH_PAGES: readonly GlobalSearchPage[] = [
   },
 ];
 
-const hasOwnerAccess = (role: MemberRole) =>
-  role === 'owner' || role === 'admin';
+const sheetPermissions = {
+  patient: 'clinic',
+  treatment: 'treatmentsManage',
+  doctor: 'staff',
+  staff: 'staff',
+  expense: 'finance',
+  purchase: 'finance',
+  vendor: 'finance',
+  account: 'finance',
+  'bank-account': 'finance',
+} satisfies Record<GlobalAddSheetActionId, keyof Viewer['permissions']>;
 
 export const getVisibleGlobalAddGroups = (
-  role: MemberRole,
+  viewer: Viewer | undefined,
 ): GlobalAddGroup[] => {
-  const isOwner = hasOwnerAccess(role);
+  if (!viewer) return [];
 
-  const visibleGroups: GlobalAddGroup[] = [];
+  return GLOBAL_ADD_GROUPS.flatMap((group) => {
+    const items = group.items.filter((item) =>
+      isSheetAddAction(item)
+        ? viewer.permissions[sheetPermissions[item.id]]
+        : item.to && canOpenWorkspace(item.to, viewer),
+    );
 
-  for (const group of GLOBAL_ADD_GROUPS) {
-    const items = group.items.filter((item) => !item.ownerOnly || isOwner);
-
-    if (items.length > 0) {
-      visibleGroups.push({ ...group, items });
-    }
-  }
-
-  return visibleGroups;
+    return items.length ? [{ ...group, items }] : [];
+  });
 };
 
-export const getVisibleSearchPages = (role: MemberRole): GlobalSearchPage[] => {
-  const isOwner = hasOwnerAccess(role);
-
-  return GLOBAL_SEARCH_PAGES.filter((page) => !page.ownerOnly || isOwner);
-};
+export const getVisibleSearchPages = (viewer: Viewer | undefined) =>
+  GLOBAL_SEARCH_PAGES.filter(
+    (page) => viewer && canOpenWorkspace(page.to, viewer),
+  );
 
 export const isSheetAddAction = (
   action: GlobalAddAction,

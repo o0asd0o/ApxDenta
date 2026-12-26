@@ -1,4 +1,4 @@
-import type { PurchaseCategory } from '@/db';
+import type { PurchaseCategory, ReservationStatus } from '@/db';
 
 export type DashboardGranularity = 'day' | 'week' | 'month' | 'year';
 
@@ -383,4 +383,144 @@ export const calculatePatientBreakdown = (
     returningPatients,
     returningPatientsPercent,
   };
+};
+
+export const toRate = (numerator: number, denominator: number) => {
+  if (denominator <= 0) return 0;
+
+  return Math.round((numerator / denominator) * 1000) / 10;
+};
+
+const IGNORED_ALERT_VALUES = new Set(['none', 'n/a', 'na', '-', 'nil']);
+
+export const cleanClinicalAlerts = (
+  values: readonly string[] | null | undefined,
+): string[] => {
+  if (!values?.length) return [];
+
+  const seen = new Set<string>();
+  const cleaned: string[] = [];
+
+  for (const raw of values) {
+    const trimmed = raw.trim();
+
+    if (!trimmed) continue;
+
+    const key = trimmed.toLowerCase();
+
+    if (IGNORED_ALERT_VALUES.has(key) || seen.has(key)) continue;
+
+    seen.add(key);
+    cleaned.push(trimmed);
+  }
+
+  return cleaned;
+};
+
+export const classifyCertificationExpiry = (
+  expiryDate: Date,
+  now: Date,
+  timeZone: string,
+  windowDays = 90,
+): { status: 'EXPIRED' | 'EXPIRING_SOON'; daysUntilExpiry: number } | null => {
+  const expiryParts = formatCalendarDateInZone(expiryDate, timeZone);
+  const todayParts = formatCalendarDateInZone(now, timeZone);
+
+  const expiryUtc = Date.UTC(
+    expiryParts.year,
+    expiryParts.month - 1,
+    expiryParts.day,
+  );
+
+  const todayUtc = Date.UTC(
+    todayParts.year,
+    todayParts.month - 1,
+    todayParts.day,
+  );
+
+  const daysUntilExpiry = Math.round((expiryUtc - todayUtc) / DAY_MS);
+
+  if (daysUntilExpiry > windowDays) return null;
+
+  return {
+    status: daysUntilExpiry < 0 ? 'EXPIRED' : 'EXPIRING_SOON',
+    daysUntilExpiry,
+  };
+};
+
+type PendingDocSourceRow = {
+  reservationId: string;
+  startTime: Date;
+  endTime: Date;
+  reservationStatus: ReservationStatus;
+  patientId: string;
+  patientFirstName: string;
+  patientLastName: string;
+  patientAvatarUrl: string | null;
+  treatmentName: string;
+};
+
+type UnfinalizedVisitSourceRow = PendingDocSourceRow & {
+  hasCheckup: boolean;
+};
+
+export type MergedPendingDocItem = PendingDocSourceRow & {
+  kind: 'checkup_draft' | 'record_draft' | 'missing_record';
+  resume: 'checkup' | 'record';
+};
+
+const KIND_PRIORITY: Record<MergedPendingDocItem['kind'], number> = {
+  record_draft: 0,
+  checkup_draft: 1,
+  missing_record: 2,
+};
+
+export const mergePendingDocumentation = (
+  recordDraftRows: readonly PendingDocSourceRow[],
+  checkupDraftRows: readonly PendingDocSourceRow[],
+  unfinalizedVisitRows: readonly UnfinalizedVisitSourceRow[],
+): MergedPendingDocItem[] => {
+  const byReservation = new Map<string, MergedPendingDocItem>();
+
+  for (const row of recordDraftRows) {
+    byReservation.set(row.reservationId, {
+      ...row,
+      kind: 'record_draft',
+      resume: 'record',
+    });
+  }
+
+  for (const row of checkupDraftRows) {
+    if (byReservation.has(row.reservationId)) continue;
+
+    byReservation.set(row.reservationId, {
+      ...row,
+      kind: 'checkup_draft',
+      resume: 'checkup',
+    });
+  }
+
+  for (const row of unfinalizedVisitRows) {
+    if (byReservation.has(row.reservationId)) continue;
+
+    const { hasCheckup, ...base } = row;
+
+    byReservation.set(row.reservationId, {
+      ...base,
+      kind: 'missing_record',
+      resume: hasCheckup ? 'record' : 'checkup',
+    });
+  }
+
+  return Array.from(byReservation.values()).sort((a, b) => {
+    const priorityDiff = KIND_PRIORITY[a.kind] - KIND_PRIORITY[b.kind];
+
+    if (priorityDiff !== 0) return priorityDiff;
+
+    const timeDiff = b.startTime.getTime() - a.startTime.getTime();
+
+    if (timeDiff !== 0) return timeDiff;
+
+    return a.reservationId.localeCompare(b.reservationId);
+  });
 };

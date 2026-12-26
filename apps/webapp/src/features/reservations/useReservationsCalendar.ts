@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useQueryState } from 'nuqs';
-import { useMemo, useState } from 'react';
+import dayjs from 'dayjs';
+import { parseAsStringLiteral, useQueryState } from 'nuqs';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 import { invalidatePatientsList } from '@/features/patients/__common/queries';
 import { useDeferredDisclosure } from '@/hooks/use-deferred-disclosure';
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPC } from '@/lib/trpc';
 
 import { invalidateReservationLists } from './__common/queries';
@@ -29,7 +31,7 @@ import {
   hasReservationFilters,
   reservationMatchesFilters,
 } from './components/reservationFilters';
-import type { Reservation, ViewMode } from './components/types';
+import type { Doctor, Reservation, ViewMode } from './components/types';
 
 const getCalendarQueryRange = (date: Date, viewMode: ViewMode) => {
   const from = viewMode === 'Day' ? new Date(date) : getWeekStart(date);
@@ -57,11 +59,57 @@ export const useReservationsCalendar = () => {
   });
 
   const [viewMode, setViewMode] = useState<ViewMode>('Day');
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const viewer = useViewer();
+  const [date, setDate] = useQueryState('date');
 
-  const [selectedDoctorId, setSelectedDoctorId] = useQueryState('doctorId', {
-    defaultValue: 'all',
-  });
+  const selectedDate = useMemo(
+    () =>
+      date && /^\d{4}-\d{2}-\d{2}$/.test(date) && dayjs(date).isValid()
+        ? dayjs(date).toDate()
+        : new Date(),
+    [date],
+  );
+
+  const setSelectedDate = (next: Date) =>
+    void setDate(dayjs(next).format('YYYY-MM-DD'));
+
+  const [reservationId, setReservationId] = useQueryState('reservationId');
+
+  const [resume, setResume] = useQueryState(
+    'resume',
+    parseAsStringLiteral(['record', 'checkup'] as const),
+  );
+
+  const { data: linkedVisit } = useQuery(
+    trpc.reservations.getReservation.queryOptions(
+      { id: reservationId ?? '' },
+      { enabled: !!reservationId, refetchOnMount: 'always' },
+    ),
+  );
+
+  const detail = useDeferredDisclosure<Reservation>();
+  const show = detail.show;
+  useEffect(() => {
+    if (!reservationId || linkedVisit?.data.id !== reservationId) return;
+    const reservation = mapApiReservationToReservation(linkedVisit.data);
+
+    if (reservation) show(reservation);
+  }, [reservationId, linkedVisit, show]);
+
+  const closeDetail = (open: boolean) => {
+    detail.setOpen(open);
+
+    if (!open && reservationId) {
+      void setReservationId(null);
+      void setResume(null);
+    }
+  };
+
+  const [bookingDoctor, setBookingDoctor] = useState<Doctor>();
+
+  const [dentist, setSelectedDoctorId] = useQueryState('doctorId');
+  const myId = viewer?.role === 'doctor' ? viewer.staffId : null;
+  const selectedDoctorId = dentist || myId || 'all';
 
   const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = useState<ReservationFilterType>({});
@@ -100,9 +148,14 @@ export const useReservationsCalendar = () => {
     enabled: calendarActive && !patientId,
   });
 
+  const activeSlot =
+    waitlist.value && bookingDoctor
+      ? { ...waitlist.value, doctor: bookingDoctor }
+      : waitlist.value;
+
   const { data: treatmentList, isLoading: treatmentsLoading } = useQuery({
     ...trpc.treatments.getReservationTreatmentOptions.queryOptions({
-      staffId: waitlist.value?.doctor.id ?? '',
+      staffId: activeSlot?.doctor.id ?? '',
     }),
     enabled: Boolean(waitlist.value),
   });
@@ -140,7 +193,7 @@ export const useReservationsCalendar = () => {
   }, [patientList?.data, patientId, selected]);
 
   const treatmentOptions = useMemo(() => {
-    const slotDoctorTreatmentIds = waitlist.value?.doctor.assignedTreatmentIds;
+    const slotDoctorTreatmentIds = activeSlot?.doctor.assignedTreatmentIds;
 
     const options = (treatmentList?.data ?? []).map(
       mapApiTreatmentToTreatmentOption,
@@ -151,7 +204,7 @@ export const useReservationsCalendar = () => {
     return options.filter((treatment) =>
       slotDoctorTreatmentIds.includes(treatment.id),
     );
-  }, [treatmentList?.data, waitlist.value?.doctor.assignedTreatmentIds]);
+  }, [treatmentList?.data, activeSlot?.doctor.assignedTreatmentIds]);
 
   const peripheralSetOptions = useMemo(() => {
     if (!waitlist.value) return [];
@@ -318,7 +371,22 @@ export const useReservationsCalendar = () => {
     setFilterOpen,
     filters,
     setFilters,
-    waitlist,
+    myId,
+    detail: { ...detail, setOpen: closeDetail },
+    resume:
+      viewer?.permissions?.clinicalRecords &&
+      (resume === 'record' || resume === 'checkup')
+        ? resume
+        : undefined,
+    waitlist: {
+      ...waitlist,
+      value: activeSlot,
+      show: (slot: ReservationAddSlot) => {
+        setBookingDoctor(undefined);
+        waitlist.show(slot);
+      },
+    },
+    setBookingDoctor,
     rescheduleRequest,
     setRescheduleRequest,
     reservationsLoading: reservationsLoading || doctorsLoading,

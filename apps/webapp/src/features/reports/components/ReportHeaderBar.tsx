@@ -67,7 +67,6 @@ const ReportHeaderBar: React.FC<Props> = ({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
               className="min-h-11 sm:min-h-9 shrink-0 text-slate-700"
               onClick={onResetRange}
             >

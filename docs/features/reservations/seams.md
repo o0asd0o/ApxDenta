@@ -144,8 +144,7 @@ stays mounted behind the checkup. Cancel or closing the checkup returns to
 the reservation. Oral hygiene is a read-only dialog over the current draft.
 The detail query loads patient information, bills and medical data. Payment
 labels come from Bill rows, independent of the calendar card's color.
-`reservations.updateReservationDetails` can only edit the note and switch
-between Registered (PENDING) and Doing Treatment (ENCOUNTER). It checks
+`reservations.updateReservationDetails` can edit the note, switch between Registered (PENDING) and Doing Treatment (ENCOUNTER), or cancel an active Reservation. It checks
 the previous note and status to avoid overwriting another staff member's edit.
 
 A new checkup carries forward the Patient's latest
@@ -185,6 +184,16 @@ Choices, quantities and step changes save immediately. Reopening resumes
 the last step. A draft cannot complete work or unlock Finish.
 The Treatment Summary covers completed work only. Saving it locks the plan,
 clears drafts based on that plan, and prevents rescheduling.
-Staff can correct the record until Finish closes the Reservation. Follow-up
+Clinical editors can correct the record until Finish closes the Reservation. Follow-up
 advice is recorded without scheduling another visit. Finish requires a saved
 record and leaves payments and stock quantities unchanged.
+
+## Doctor schedule and Reservation notifications
+
+An absent doctorId selects the linked Doctor's schedule. Persist doctorId=all for an explicit clinic-wide view. A local date and reservationId open a visit independently of the filtered calendar. Dashboard draft links may add resume=checkup or resume=record.
+
+Create, reschedule and cancellation write notifications in the same transaction as the Reservation. Lock the previous schedule before comparing times and Doctor. Reassignment includes both linked Doctors. Doctor actions also reach active owners and admins. Exclude the actor, inactive Staff and other Organizations. Finish and note-only edits stay silent. Each recipient has independent read state. The inbox filters by both membership Organization and user. Store the clinic date in Asia/Manila for deep links.
+
+General Staff can check in Patients and review clinical information. Only owners, admins and Doctors can submit checkups, save drafts and records or Finish. Doctor responses omit financial figures.
+
+Doctor calendars and history show Finished for closed visits without querying Bill flags. The Doctor dashboard limits the queue, snapshot and schedule alerts to linked Staff. Pending Documentation includes private drafts and incomplete records. Dashboard date range changes affect the snapshot independently of today's queue.

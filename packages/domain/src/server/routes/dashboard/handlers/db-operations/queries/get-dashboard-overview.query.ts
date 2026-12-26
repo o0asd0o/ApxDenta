@@ -16,11 +16,13 @@ import {
   resolveGranularity,
   roundMoney,
 } from './__helpers';
+import type { DoctorDashboardOverview } from './get-doctor-dashboard.query';
 
 type OverviewQueryParams = {
   db: DatabaseInstance;
   organizationId: string;
   includeFinance: boolean;
+  includePhysicalAsset: boolean;
   input: DashboardOverviewInput;
 };
 
@@ -482,12 +484,39 @@ const queryStockAvailability = async (
   };
 };
 
+export type DashboardFinanceOverview = Awaited<
+  ReturnType<typeof queryFinanceOverview>
+>;
+
+export type DashboardPatientsSummary = Awaited<
+  ReturnType<typeof queryPatientsSummary>
+>;
+
+export type DashboardPopularTreatmentItem = Awaited<
+  ReturnType<typeof queryPopularTreatments>
+>[number];
+
+export type DashboardStockAvailabilityOverview = Awaited<
+  ReturnType<typeof queryStockAvailability>
+>;
+
+export type DashboardOverviewData = {
+  canViewFinance: boolean;
+  canViewPhysicalAsset: boolean;
+  finance: DashboardFinanceOverview | null;
+  patients: DashboardPatientsSummary | null;
+  popularTreatments: DashboardPopularTreatmentItem[];
+  stockAvailability: DashboardStockAvailabilityOverview | null;
+  doctorOverview: DoctorDashboardOverview | null;
+};
+
 export const getDashboardOverview = async ({
   db,
   organizationId,
   includeFinance,
+  includePhysicalAsset,
   input,
-}: OverviewQueryParams) => {
+}: OverviewQueryParams): Promise<DashboardOverviewData> => {
   const [finance, patients, popularTreatments, stockAvailability] =
     await Promise.all([
       includeFinance
@@ -501,14 +530,18 @@ export const getDashboardOverview = async ({
         : Promise.resolve(null),
       queryPatientsSummary(db, organizationId, input.from, input.until),
       queryPopularTreatments(db, organizationId, input.from, input.until),
-      queryStockAvailability(db, organizationId),
+      includePhysicalAsset
+        ? queryStockAvailability(db, organizationId)
+        : Promise.resolve(null),
     ]);
 
   return {
     canViewFinance: includeFinance,
+    canViewPhysicalAsset: includePhysicalAsset,
     finance,
     patients,
     popularTreatments,
     stockAvailability,
+    doctorOverview: null,
   };
 };

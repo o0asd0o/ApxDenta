@@ -12,6 +12,7 @@ export const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
   '/verify-email': '',
   '/verification-sent': '',
 
+  '/my-profile': 'My Profile & Schedule',
   '/patients': 'Patients',
   '/patients/$patientId': 'Patients',
   '/reservations': 'Reservations',

@@ -173,3 +173,7 @@ icons inline so printed pages and downloaded bills work offline. Render patient
 and staff input as text. Keep internal comments out of patient copies.
 
 Use useViewer for Organization permissions and linked Staff identity. The protected layout checks canOpenWorkspace before loading child data and redirects disallowed links to the dashboard. Server permissions remain authoritative.
+
+## Workspace shell
+
+Use the same viewer capabilities for route admission, sidebar groups, global search pages and Quick Add. The server separately filters entity matches. The header bell opens a popover on desktop and DialogDrawer on mobile. Count queries refresh on focus and every minute. Invalidate the inbox with Reservation mutations, and clear query data when signing out.

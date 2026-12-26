@@ -10,6 +10,7 @@ import billing from './routes/billing';
 import dashboard from './routes/dashboard';
 import expenses from './routes/expenses';
 import { materializeDueRecurringExpenses } from './routes/expenses/handlers/db-operations/commands/recurring-expense.command';
+import notifications from './routes/notifications';
 import patients from './routes/patient';
 import paymentMethods from './routes/payment-methods';
 import peripherals from './routes/peripherals';
@@ -32,6 +33,7 @@ const routes = {
   billing,
   dashboard,
   expenses,
+  notifications,
   patients,
   paymentMethods,
   peripherals,

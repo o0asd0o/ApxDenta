@@ -24,7 +24,9 @@ describe.skipIf(!databaseUrl)('Sales settlement', () => {
     >,
   };
 
-  const calendar = () => reservationListQuery(db, id).executeTakeFirstOrThrow();
+  const calendar = () =>
+    reservationListQuery(db, id, true).executeTakeFirstOrThrow();
+
   const api = billing.createCaller(ctx);
 
   const filters = {

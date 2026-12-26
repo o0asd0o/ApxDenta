@@ -1,23 +1,81 @@
 import type { ExpressionBuilder } from 'kysely';
 
 import type { DB } from '@/db';
+import type {
+  TreatmentCategory,
+  TreatmentStatus,
+  TreatmentVisitType,
+} from '@/db/prisma/out/enums';
 import { executeWithOffsetPagination } from '@/server/utils/pagination';
 
 import type { GetAllTreatmentsParams } from '../../get-all-treatments';
 
+type GetAllTreatmentsQueryParams = GetAllTreatmentsParams & {
+  organizationId: string;
+  includePricing: boolean;
+  assignedStaffId?: string;
+};
+
+export type TreatmentListItem = {
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
+  name: string;
+  category: TreatmentCategory;
+  visitType: TreatmentVisitType;
+  duration: number;
+  status: TreatmentStatus;
+  unit: string | null;
+  organizationId: string | null;
+  description: string;
+  isArchived: boolean;
+  averageRating: number | null;
+  totalReviews: number | null;
+  averageDuration: number | null;
+  pricePerDuration?: number;
+  startingPrice?: number | null;
+};
+
+type TreatmentPageResult = {
+  items: TreatmentListItem[];
+  hasNextPage?: boolean;
+  hasPrevPage?: boolean;
+  endCursor: string | null;
+  count: number;
+};
+
+const TREATMENT_BASE_COLUMNS = [
+  'Treatment.id',
+  'Treatment.createdAt',
+  'Treatment.updatedAt',
+  'Treatment.name',
+  'Treatment.category',
+  'Treatment.visitType',
+  'Treatment.duration',
+  'Treatment.status',
+  'Treatment.unit',
+  'Treatment.organizationId',
+  'Treatment.description',
+  'Treatment.isArchived',
+] as const;
+
 export const getAllTreatments = async ({
   ctx,
   input,
-}: GetAllTreatmentsParams) => {
-  let query = ctx.db
+  organizationId,
+  includePricing,
+  assignedStaffId,
+}: GetAllTreatmentsQueryParams): Promise<TreatmentPageResult> => {
+  let baseQuery = ctx.db
     .selectFrom('Treatment')
-    .where('Treatment.organizationId', '=', ctx.organizationId)
+    .where('Treatment.organizationId', '=', organizationId)
     .where('Treatment.isArchived', '=', false)
     .where(
       'Treatment.status',
       'in',
       input.status === 'ACTIVE' ? ['FINALIZED', 'SAMPLE'] : ['INACTIVE'],
     )
+    .select(TREATMENT_BASE_COLUMNS)
     .select((eb) =>
       eb
         .selectFrom('Rating')
@@ -32,29 +90,33 @@ export const getAllTreatments = async ({
         .select(({ fn }) => fn.count<number>('Review.id').as('totalReviews'))
         .as('totalReviews'),
     )
-    .select((eb) => getAverageDuration(eb).as('averageDuration'))
-    .select((eb) => getStartingPrice(eb).as('startingPrice'))
-    .orderBy('Treatment.createdAt', 'desc')
-    .selectAll();
+    .select((eb) => getAverageDuration(eb).as('averageDuration'));
 
-  if (input.treatmentIdIn && input.treatmentIdIn.length > 0) {
-    query = query.where('Treatment.id', 'in', input.treatmentIdIn);
+  if (input.orderBy?.field === 'name') {
+    baseQuery = baseQuery.orderBy('Treatment.name', input.orderBy.direction);
+  } else {
+    baseQuery = baseQuery.orderBy('Treatment.createdAt', 'desc');
   }
 
-  if (input.staffId) {
-    const staffId = input.staffId;
-    query = query.where(({ exists, selectFrom }) =>
+  if (input.treatmentIdIn && input.treatmentIdIn.length > 0) {
+    baseQuery = baseQuery.where('Treatment.id', 'in', input.treatmentIdIn);
+  }
+
+  if (assignedStaffId) {
+    baseQuery = baseQuery.where(({ exists, selectFrom }) =>
       exists(
         selectFrom('_StaffAssignedTreatment')
-          .select('id')
+          .innerJoin('Staff', 'Staff.id', '_StaffAssignedTreatment.A')
+          .select('_StaffAssignedTreatment.A')
           .whereRef('_StaffAssignedTreatment.B', '=', 'Treatment.id')
-          .where('_StaffAssignedTreatment.A', '=', staffId),
+          .where('_StaffAssignedTreatment.A', '=', assignedStaffId)
+          .where('Staff.organizationId', '=', organizationId),
       ),
     );
   }
 
   if (input.search) {
-    query = query.where((eb) => {
+    baseQuery = baseQuery.where((eb) => {
       const search = input.search?.toLowerCase();
 
       return eb.or([
@@ -69,26 +131,54 @@ export const getAllTreatments = async ({
   }
 
   if (input.type) {
-    query = query.where('Treatment.visitType', '=', input.type);
+    baseQuery = baseQuery.where('Treatment.visitType', '=', input.type);
   }
 
   if (input.rating?.[0] && input.rating?.[1]) {
-    query = query.where((eb) => filterRatingRange(eb, input.rating));
+    baseQuery = baseQuery.where((eb) => filterRatingRange(eb, input.rating));
   }
 
-  if (input.priceRange?.[0] && input.priceRange?.[1]) {
-    query = query.where((eb) => filterPriceRange(eb, input.priceRange));
+  if (
+    includePricing &&
+    input.priceRange?.[0] !== undefined &&
+    input.priceRange?.[1] !== undefined
+  ) {
+    baseQuery = baseQuery.where((eb) => filterPriceRange(eb, input.priceRange));
+  }
+
+  if (includePricing) {
+    const pricedQuery = baseQuery
+      .select('Treatment.pricePerDuration')
+      .select((eb) => getStartingPrice(eb).as('startingPrice'));
+
+    if (input.perPage) {
+      return executeWithOffsetPagination(pricedQuery, {
+        page: input.page || 1,
+        perPage: input.perPage,
+        excludeTotalCount: input.excludeTotalCount,
+      });
+    }
+
+    const items = await pricedQuery.execute();
+
+    return {
+      items,
+      hasNextPage: false,
+      hasPrevPage: false,
+      endCursor: null,
+      count: items.length,
+    };
   }
 
   if (input.perPage) {
-    return executeWithOffsetPagination(query, {
+    return executeWithOffsetPagination(baseQuery, {
       page: input.page || 1,
       perPage: input.perPage,
       excludeTotalCount: input.excludeTotalCount,
     });
   }
 
-  const items = await query.execute();
+  const items = await baseQuery.execute();
 
   return {
     items,

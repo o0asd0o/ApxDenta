@@ -116,6 +116,7 @@ export const hasReservationOverlap = async ({
     .where('Reservation.organizationId', '=', organizationId)
     .where('Reservation.peripheralSetId', '=', peripheralSetId)
     .where('Reservation.isArchived', '=', false)
+    .where('Reservation.status', '!=', 'CANCELLED')
     .where('Reservation.startTime', '<', endTime)
     .where('Reservation.endTime', '>', startTime);
 

@@ -117,16 +117,42 @@ export const clearRecordDrafts = (
     .where('checkupId', '=', checkupId)
     .execute();
 
+const formatCatalogPrice = (value: number | null | undefined) => {
+  const amount =
+    value !== null &&
+    value !== undefined &&
+    Number.isFinite(value) &&
+    value >= 0
+      ? value
+      : 0;
+
+  return amount.toFixed(2);
+};
+
 export const saveRecordDraft = (
   db: DatabaseInstance,
   organizationId: string,
   userId: string,
   input: SaveRecordDraftInput,
+  canEditPrices = true,
 ) =>
   db.transaction().execute(async (trx) => {
     const { current } = await getVisit(trx, organizationId, input);
-    const { checkupId, progress } = input;
-    completedTreatments(current, progress.outcomes, progress.step === 0);
+    const { checkupId } = input;
+    completedTreatments(
+      current,
+      input.progress.outcomes,
+      input.progress.step === 0,
+    );
+
+    const progress = canEditPrices
+      ? input.progress
+      : {
+          ...input.progress,
+          summary: input.progress.summary.map(
+            ({ price: _price, ...row }) => row,
+          ),
+        };
 
     await trx
       .insertInto('MedicalRecordDraft')
@@ -147,20 +173,44 @@ export const saveMedicalRecord = (
   organizationId: string,
   userId: string,
   input: SaveMedicalRecordInput,
+  canEditPrices = true,
 ) =>
   db.transaction().execute(async (trx) => {
     const { current } = await getVisit(trx, organizationId, input);
 
     const completed = completedTreatments(current, input.outcomes);
-    const options = await getRecordOptions(trx, organizationId);
+    const options = await getRecordOptions(trx, organizationId, true);
+
+    const existingPrices = new Map(
+      (current.record?.summary ?? []).map((row) => [
+        row.treatmentId,
+        row.price,
+      ]),
+    );
+
+    const catalogPrices = new Map(
+      options.prices.map((row) => [row.id, row.price]),
+    );
 
     const summary = input.summary.map((row) => {
       if (!completed.delete(row.treatmentId))
         throw invalid('Check the completed treatments.');
 
+      let price: string;
+
+      if (canEditPrices) {
+        if (row.price === undefined)
+          throw invalid('Enter a price for each completed treatment.');
+        price = row.price;
+      } else {
+        price =
+          existingPrices.get(row.treatmentId) ??
+          formatCatalogPrice(catalogPrices.get(row.treatmentId));
+      }
+
       return {
         treatmentId: row.treatmentId,
-        price: row.price,
+        price,
         components: withNames(row.components, options.components),
         medicines: withNames(row.medicines, options.medicines),
       };

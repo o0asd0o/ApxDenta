@@ -5,7 +5,7 @@ import { DataTable } from '@/components/data-table/DataTable';
 import Paginate from '@/components/Paginate';
 import { useTRPC } from '@/lib/trpc';
 
-import { columns } from '../__columns';
+import { getTreatmentColumns } from '../__columns';
 import { useArchiveMultipleTreatmentIdAction } from '../__common/context/context';
 import type { LayoutProps } from '../__types';
 import TreatmentListLoaderItem from './TreatmentListLoaderItem';
@@ -19,6 +19,9 @@ const TreatmentListLayout: React.FC<Props> = ({
   sorting,
   setSorting,
   setPagination,
+  assignedOnly,
+  canManage,
+  canViewPricing,
 }) => {
   const trpc = useTRPC();
   const onShowArchiveMultipleModal = useArchiveMultipleTreatmentIdAction();
@@ -27,8 +30,9 @@ const TreatmentListLayout: React.FC<Props> = ({
     trpc.treatments.getAllTreatments.queryOptions({
       search: filters.search,
       status,
+      assignedOnly,
       type: filters.type === 'ALL' ? undefined : filters.type,
-      priceRange: filters.priceRange,
+      priceRange: canViewPricing ? filters.priceRange : undefined,
       rating: filters.rating,
       perPage: pagination.pageSize,
       page: pagination.current,
@@ -47,11 +51,20 @@ const TreatmentListLayout: React.FC<Props> = ({
         data={treatmentsList?.data || []}
         sort={{ sorting, setSorting }}
         loading={isLoading}
-        columns={columns}
+        columns={getTreatmentColumns({ canManage, canViewPricing })}
         loaderCount={pagination.pageSize}
         LoaderRow={TreatmentListLoaderItem}
-        onDeleteItems={async (items, callback) =>
-          onShowArchiveMultipleModal(items, callback)
+        loaderMeta={{ canManage, canViewPricing }}
+        emptyMessage={
+          assignedOnly
+            ? 'No assigned treatments found.'
+            : 'No treatments found.'
+        }
+        onDeleteItems={
+          canManage
+            ? async (items, callback) =>
+                onShowArchiveMultipleModal(items, callback)
+            : undefined
         }
       />
       {treatmentsList?.count !== 0 && !isLoading && (

@@ -1,15 +1,14 @@
-import type {
-  MedicalComponent,
-  TreatmentComponent,
-  TreatmentVisit,
-} from '@repo/domain/db';
+import type { TreatmentComponent, TreatmentVisit } from '@repo/domain/db';
 
 export type TreatmentComponents = (Omit<
   TreatmentComponent,
   'id' | 'createdAt' | 'updatedAt' | 'treatmentId' | 'medicalComponentId'
 > & {
   id: string;
-  medicalComponent: Pick<MedicalComponent, 'name' | 'price'> | null;
+  medicalComponent: {
+    name: string;
+    price?: number;
+  } | null;
 })[];
 
 export type TreatmentVisits = (Omit<

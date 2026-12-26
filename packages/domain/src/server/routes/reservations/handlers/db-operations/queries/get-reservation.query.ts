@@ -95,3 +95,18 @@ export const getReservationById = async ({
     .where('Reservation.isArchived', '=', false)
     .executeTakeFirst();
 };
+
+export function lockReservation(
+  db: DatabaseInstance,
+  organizationId: string,
+  id: string,
+) {
+  return db
+    .selectFrom('Reservation')
+    .select(['staffId', 'startTime', 'endTime'])
+    .where('id', '=', id)
+    .where('organizationId', '=', organizationId)
+    .where('isArchived', '=', false)
+    .forUpdate()
+    .executeTakeFirst();
+}

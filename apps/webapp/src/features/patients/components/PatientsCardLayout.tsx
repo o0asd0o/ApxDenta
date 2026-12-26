@@ -7,11 +7,12 @@ import InfiniteScroll from 'react-infinite-scroll-component';
 import type { PaginationState } from '@/components/__types';
 import { useTRPCClient } from '@/lib/trpc';
 
-import type { PatientFilterType } from '../__types';
+import type { PatientFilterType, PatientScope } from '../__types';
 import PatientCard from './PatientCard';
 
 type Props = {
   isActive: boolean;
+  scope: PatientScope;
   filters: PatientFilterType;
   pagination: PaginationState;
   sorting: SortingState;
@@ -21,6 +22,7 @@ type Props = {
 
 const PatientsCardLayout: React.FC<Props> = ({
   isActive,
+  scope,
   filters,
   pagination,
   sorting,
@@ -34,10 +36,14 @@ const PatientsCardLayout: React.FC<Props> = ({
     hasNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['patientsList', { isActive, filters, pagination, sorting }],
+    queryKey: [
+      'patientsList',
+      { isActive, scope, filters, pagination, sorting },
+    ],
     queryFn: ({ pageParam = 1 }) => {
       return trpc.patients.getAllPatients.query({
         isActive,
+        scope,
         excludeTotalCount: true,
         search: filters.search,
         perPage: 12,
@@ -85,7 +91,7 @@ const PatientsCardLayout: React.FC<Props> = ({
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {(flatten || []).map((patient) => (
-          <PatientCard key={patient.id} patient={patient} />
+          <PatientCard key={patient.id} patient={patient} scope={scope} />
         ))}
         {isLoading && (
           <div className="h-[400px] justify-center items-center w-full col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">
@@ -94,7 +100,9 @@ const PatientsCardLayout: React.FC<Props> = ({
         )}
         {!isLoading && flatten.length === 0 && (
           <div className="col-span-full text-center text-gray-400 py-10">
-            No patients found.
+            {scope === 'mine'
+              ? 'No patients found in your list.'
+              : 'No patients found.'}
           </div>
         )}
       </div>

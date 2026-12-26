@@ -15,14 +15,18 @@ import type { TreatmentComponents } from '../__types';
 type Props = {
   treatment: {
     description: string;
-    pricePerDuration: number;
+    pricePerDuration?: number;
     averageDuration: number | null;
     duration: number;
     components: TreatmentComponents;
   };
+  canViewPricing: boolean;
 };
 
-const OverviewTab: React.FC<Props> = ({ treatment }) => {
+const OverviewTab: React.FC<Props> = ({ treatment, canViewPricing }) => {
+  const showPriceBreakdown =
+    canViewPricing && treatment.pricePerDuration !== undefined;
+
   return (
     <div className="space-y-6">
       <Card>
@@ -82,45 +86,47 @@ const OverviewTab: React.FC<Props> = ({ treatment }) => {
         </Card>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Price Breakdown</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center pb-3 border-b">
-              <span className="text-sm text-muted-foreground">
-                Price per Duration
-              </span>
-              <span className="font-medium">
-                ₱
-                {new Intl.NumberFormat('en-PH', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }).format(treatment.pricePerDuration)}
-              </span>
+      {showPriceBreakdown && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Price Breakdown</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              <div className="flex justify-between items-center pb-3 border-b">
+                <span className="text-sm text-muted-foreground">
+                  Price per Duration
+                </span>
+                <span className="font-medium">
+                  ₱
+                  {new Intl.NumberFormat('en-PH', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }).format(treatment.pricePerDuration!)}
+                </span>
+              </div>
+              <div className="flex justify-between items-center pb-3 border-b">
+                <span className="text-sm text-muted-foreground">
+                  Duration (hours)
+                </span>
+                <span className="font-medium">
+                  {treatment.averageDuration || treatment.duration} hr
+                </span>
+              </div>
+              <div className="flex justify-between items-center pt-2">
+                <span className="font-semibold">Total Starting Price</span>
+                <span className="text-xl font-semibold text-primary">
+                  ₱
+                  {new Intl.NumberFormat('en-PH', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }).format(treatment.pricePerDuration! * treatment.duration)}
+                </span>
+              </div>
             </div>
-            <div className="flex justify-between items-center pb-3 border-b">
-              <span className="text-sm text-muted-foreground">
-                Duration (hours)
-              </span>
-              <span className="font-medium">
-                {treatment.averageDuration || treatment.duration} hr
-              </span>
-            </div>
-            <div className="flex justify-between items-center pt-2">
-              <span className="font-semibold">Total Starting Price</span>
-              <span className="text-xl font-semibold text-primary">
-                ₱
-                {new Intl.NumberFormat('en-PH', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                }).format(treatment.pricePerDuration * treatment.duration)}
-              </span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 };

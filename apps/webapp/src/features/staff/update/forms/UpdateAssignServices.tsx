@@ -24,11 +24,13 @@ const UpdateStaffServices: React.FC<Props> = ({ onSubmitted }) => {
   const directTrpc = useTRPCClient();
   const staffId = useUpdateStaffId();
 
-  const form = useForm({
+  const form = useForm<Partial<AssignedServicesFormType>>({
     mode: 'onTouched',
     resolver: zodResolver(assignedServicesSchema.partial()),
     defaultValues: async () => {
-      const cache = objectStorage.getItem(`UpdateAssignServices:${staffId}`);
+      const cache = objectStorage.getItem<Partial<AssignedServicesFormType>>(
+        `UpdateAssignServices:${staffId}`,
+      );
 
       if (cache) return cache;
 

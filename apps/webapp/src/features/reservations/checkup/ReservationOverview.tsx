@@ -27,6 +27,8 @@ const sections = [
 type Props = {
   reservation: Reservation;
   data: CheckupData;
+  canViewPrices?: boolean;
+  canEditClinical?: boolean;
   fetching: boolean;
   saving: boolean;
   error?: string;
@@ -38,6 +40,8 @@ type Props = {
 const ReservationOverview: React.FC<Props> = ({
   reservation,
   data,
+  canViewPrices,
+  canEditClinical,
   fetching,
   saving,
   error,
@@ -49,6 +53,8 @@ const ReservationOverview: React.FC<Props> = ({
   const [edit, setEdit] = useState<ReservationEdit>();
   const { status, note } = data.reservation;
   const active = status === 'PENDING' || status === 'ENCOUNTER';
+  const showPrices = canViewPrices ?? data.canViewPrices;
+  const allowClinicalEdit = canEditClinical ?? data.canEditClinical;
 
   const openEditor = () => {
     if (!active) return;
@@ -114,7 +120,11 @@ const ReservationOverview: React.FC<Props> = ({
             onEdit={openEditor}
           />
           {section === 0 ? (
-            <ReservationInfo reservation={reservation} data={data} />
+            <ReservationInfo
+              reservation={reservation}
+              data={data}
+              canViewPrices={showPrices}
+            />
           ) : (
             <div className="space-y-4 px-4 pt-6 sm:px-6">
               {!data.current ? (
@@ -124,7 +134,7 @@ const ReservationOverview: React.FC<Props> = ({
                     : 'Save a medical checkup to view agreement documents.'}
                 </p>
               ) : section === 1 ? (
-                <CheckupSummary data={data} />
+                <CheckupSummary data={data} canViewPrices={showPrices} />
               ) : (
                 <AgreementDocuments
                   reservationId={reservation.id}
@@ -136,7 +146,7 @@ const ReservationOverview: React.FC<Props> = ({
             </div>
           )}
         </div>
-        {active && (
+        {active && allowClinicalEdit && (
           <ReservationOverviewFooter
             data={data}
             fetching={fetching}
