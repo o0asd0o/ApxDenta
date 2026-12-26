@@ -14,6 +14,7 @@ import type { Reservation } from './types';
 type ReservationStatus = Reservation['status'];
 
 export type ReservationVisualState =
+  | 'finished'
   | 'unbilled'
   | 'partial'
   | 'paid'
@@ -73,6 +74,12 @@ export const getReservationVisualState = (
 ): ReservationVisualState => {
   switch (reservation.status) {
     case 'DONE':
+      if (
+        reservation.hasPaidBill === undefined &&
+        reservation.hasUnpaidBill === undefined
+      )
+        return 'finished';
+
       return billingState(
         !!reservation.hasPaidBill,
         !!reservation.hasUnpaidBill,
@@ -121,9 +128,10 @@ export const getReservationVisualMeta = (
         iconClassName: 'size-3',
         Icon: ReceiptText,
       };
+    case 'finished':
     case 'paid':
       return {
-        label: 'Issued bills paid',
+        label: visualState === 'finished' ? 'Finished' : 'Issued bills paid',
         cardClassName: 'bg-emerald-50 border-emerald-200',
         iconWrapClassName: 'bg-emerald-500 text-white',
         iconClassName: 'size-3',

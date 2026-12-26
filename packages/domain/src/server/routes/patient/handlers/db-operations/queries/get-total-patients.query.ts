@@ -1,15 +1,40 @@
+import { sql } from 'kysely';
+
 import type { GetTotalPatientsProps } from '../../get-total-patients';
 
-export const getTotalPatients = async (context: GetTotalPatientsProps) => {
+type GetTotalPatientsQueryParams = GetTotalPatientsProps & {
+  organizationId: string;
+  staffId: string | null;
+};
+
+export const getTotalPatients = async (
+  context: GetTotalPatientsQueryParams,
+) => {
   const {
-    ctx: { db, organizationId },
+    ctx: { db },
     input: { isActive },
+    organizationId,
+    staffId,
   } = context;
 
   let query = db
     .selectFrom('Patient')
     .select(db.fn.countAll().as('count'))
     .where('Patient.organizationId', '=', organizationId);
+
+  if (staffId) {
+    query = query.where((eb) =>
+      eb.exists(
+        eb
+          .selectFrom('Reservation')
+          .select(sql`1`.as('one'))
+          .whereRef('Reservation.patientId', '=', 'Patient.id')
+          .where('Reservation.organizationId', '=', organizationId)
+          .where('Reservation.staffId', '=', staffId)
+          .where('Reservation.isArchived', '=', false),
+      ),
+    );
+  }
 
   if (isActive !== undefined) {
     query = query.where(

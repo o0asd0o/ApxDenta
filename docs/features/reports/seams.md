@@ -14,3 +14,7 @@
 - `@repo/domain/reports` (`packages/domain/src/reports/index.ts`) defines the `ReportDocument`, `ReportCell` (`textCell` / `numberCell`), `createReportPdf`, and `createReportXlsx` contract.
 - Both `createReportPdf` and `createReportXlsx` lazy-import their builders so `pdfmake` and the OOXML serializer stay split out of the main webapp bundle.
 - `apps/webapp/src/features/reports/__export-builders.ts` maps each tab's tRPC response into a `ReportDocument`, keeping export formatting consistent between `.xlsx` and `.pdf`.
+
+## Workspace access
+
+Doctor reports derive the provider from the linked Staff. Clinical, Patients, Providers and their exports use the same scope and omit monetary values. General Staff can use Clinical, Patients and Inventory. Providers and Financial requests require separate authorization even when a tab is hidden.

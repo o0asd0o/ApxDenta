@@ -26,7 +26,7 @@ export type GetProviderDoctorsProps = HandlerType<GetProviderDoctorsInput>;
 const handler = async ({ ctx, input }: GetProviderDoctorsProps) => {
   const access = await getReportAccess(ctx);
 
-  if (!access.canViewClinic) {
+  if (!access.canViewProviders) {
     throw errors.forbidden();
   }
 

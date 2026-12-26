@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { getViewer } from '@/server/common/access';
 import * as errors from '@/server/common/errors';
 import type { HandlerType } from '@/server/types';
 
@@ -50,13 +51,12 @@ const inputSchema = z.object({
 export type UpdatePatientParams = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: UpdatePatientParams) => {
-  if (!ctx.organizationId)
-    throw errors.unauthorized('Missing organization context');
+  const viewer = await getViewer(ctx);
   const { patientId, ...updateData } = input;
 
   const updated = await updatePatient(
     ctx.db,
-    ctx.organizationId,
+    viewer.organizationId,
     patientId,
     updateData,
   ).catch((error) => {

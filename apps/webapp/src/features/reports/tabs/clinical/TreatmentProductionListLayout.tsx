@@ -14,6 +14,7 @@ import type React from 'react';
 
 import type { PaginationState } from '@/components/__types';
 import Paginate from '@/components/Paginate';
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPC } from '@/lib/trpc';
 
 import {
@@ -46,6 +47,7 @@ const TreatmentProductionListLayout: React.FC<Props> = ({
   onClearFilters,
 }) => {
   const trpc = useTRPC();
+  const viewer = useViewer();
 
   const { data, isPending, isError, refetch } = useQuery(
     trpc.reports.getClinicalTreatments.queryOptions({
@@ -59,7 +61,9 @@ const TreatmentProductionListLayout: React.FC<Props> = ({
 
   const rows = data?.data ?? [];
   const totalCount = data?.count ?? 0;
-  const canViewFinance = data?.canViewFinance ?? false;
+
+  const canViewFinance =
+    Boolean(data?.canViewFinance) && viewer?.role !== 'doctor';
 
   if (isPending) {
     return (

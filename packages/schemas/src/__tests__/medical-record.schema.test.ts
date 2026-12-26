@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 
 import {
   finishReservationSchema,
+  medicalRecordSchema,
   saveMedicalRecordSchema,
   saveRecordDraftSchema,
 } from '../medical-record.schema';
@@ -95,6 +96,36 @@ it('requires the target of follow-up advice', () => {
     finishReservationSchema.safeParse({
       ...version,
       advice: { action: 'SUGGEST', serviceIds: [] },
+    }).success,
+  ).toBe(false);
+});
+
+it('allows omitted prices on doctor save/draft inputs while requiring prices on stored records', () => {
+  const { price: _price, ...clinicalUsage } = usage;
+
+  expect(
+    saveRecordDraftSchema.safeParse({
+      ...version,
+      progress: { step: 1, outcomes: [outcome], summary: [clinicalUsage] },
+    }).success,
+  ).toBe(true);
+  expect(
+    saveMedicalRecordSchema.safeParse({
+      ...version,
+      outcomes: [outcome],
+      summary: [clinicalUsage],
+    }).success,
+  ).toBe(true);
+  expect(
+    medicalRecordSchema.safeParse({
+      outcomes: [outcome],
+      summary: [
+        {
+          ...clinicalUsage,
+          components: [{ id: 'component', quantity: 1, name: 'Composite' }],
+          medicines: [],
+        },
+      ],
     }).success,
   ).toBe(false);
 });

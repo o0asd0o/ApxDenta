@@ -18,6 +18,7 @@ import {
 } from '@testing-library/react';
 import { createTRPCClient } from '@trpc/client';
 import { observable } from '@trpc/server/observable';
+import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import {
   afterEach,
   beforeAll,
@@ -29,7 +30,9 @@ import {
 } from 'vitest';
 
 import { TRPCProvider } from '@/lib/trpc';
+import type { Viewer } from '@/lib/workspace-access';
 
+import { workspaceMenu } from '../side-bar/side-bar-menu';
 import {
   getVisibleGlobalAddGroups,
   getVisibleSearchPages,
@@ -42,8 +45,28 @@ import {
   resolveHeaderScrollTransition,
 } from './use-header-scroll-state';
 
+function viewer(role: Viewer['role']): Viewer {
+  const manager = role === 'owner' || role === 'admin';
+
+  return {
+    role,
+    staffId: 'me',
+    staffType: role === 'doctor' ? 'DOCTOR' : 'STAFF',
+    permissions: {
+      clinic: true,
+      finance: manager,
+      staff: manager,
+      treatmentsManage: manager,
+      clinicalRecords: role !== 'genStaff',
+      billing: role !== 'doctor',
+      physicalAsset: role !== 'doctor',
+    },
+  };
+}
+
 const MAX_SCROLL_Y = 1200;
 
+let AppSideBar: typeof import('../side-bar/AppSideBar').default;
 let HeaderComponent: typeof import('./Header').default;
 
 beforeAll(async () => {
@@ -51,6 +74,7 @@ beforeAll(async () => {
 
   const headerModule = await import('./Header');
   HeaderComponent = headerModule.default;
+  AppSideBar = (await import('../side-bar/AppSideBar')).default;
 
   if (!window.matchMedia) {
     Object.defineProperty(window, 'matchMedia', {
@@ -97,12 +121,42 @@ const setScrollMetrics = (scrollY: number, scrollHeight = 2000) => {
   });
 };
 
-const createFakeTRPCClient = () =>
+const notificationAction = vi.fn();
+
+const createFakeTRPCClient = (role: Viewer['role'] = 'owner') =>
   createTRPCClient<AppRouter>({
     links: [
       () =>
         ({ op }) =>
           observable((observer) => {
+            if (op.path.startsWith('notifications.')) {
+              notificationAction(op.path, op.input);
+
+              const data =
+                op.path === 'notifications.list'
+                  ? {
+                      items: [
+                        {
+                          id: 'notice',
+                          entityId: 'visit',
+                          reservationDate: '2026-05-03',
+                          title: 'New reservation',
+                          message: 'Clinic visit',
+                          createdAt: new Date(),
+                          readAt: null,
+                        },
+                      ],
+                    }
+                  : 1;
+
+              observer.next({
+                result: { type: 'data', data: { status: 'SUCCESS', data } },
+              });
+              observer.complete();
+
+              return;
+            }
+
             if (op.path === 'search.global') {
               const input = op.input as { query?: string } | undefined;
               const normalized = (input?.query ?? '').toLowerCase();
@@ -181,7 +235,11 @@ const createFakeTRPCClient = () =>
             observer.next({
               result: {
                 type: 'data',
-                data: { status: 'SUCCESS', data: [] },
+                data: {
+                  status: 'SUCCESS',
+                  data:
+                    op.path === 'staffs.getViewerContext' ? viewer(role) : [],
+                },
               },
             });
             observer.complete();
@@ -192,6 +250,7 @@ const createFakeTRPCClient = () =>
 const renderHeader = async (
   initialPath = '/dashboard',
   defaultSidebarOpen = true,
+  sidebarRole?: Viewer['role'],
 ) => {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -201,11 +260,12 @@ const renderHeader = async (
     },
   });
 
-  const trpcClient = createFakeTRPCClient();
+  const trpcClient = createFakeTRPCClient(sidebarRole);
 
   const rootRoute = createRootRoute({
     component: () => (
       <SidebarProvider defaultOpen={defaultSidebarOpen}>
+        {sidebarRole && <AppSideBar />}
         <HeaderComponent />
       </SidebarProvider>
     ),
@@ -257,7 +317,9 @@ const renderHeader = async (
   const view = render(
     <QueryClientProvider client={queryClient}>
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
-        <RouterProvider router={router} />
+        <NuqsTestingAdapter>
+          <RouterProvider router={router} />
+        </NuqsTestingAdapter>
       </TRPCProvider>
     </QueryClientProvider>,
   );
@@ -268,6 +330,43 @@ const renderHeader = async (
 
   return { ...view, router };
 };
+
+it.each(['doctor', 'genStaff'] as const)(
+  'shows permitted AppSideBar links for %s',
+  async (role) => {
+    const { unmount } = await renderHeader('/dashboard', true, role);
+    await screen.findByRole('link', { name: 'Reservations' });
+    const links = screen.getAllByRole('link').map((link) => link.textContent);
+    expect(links).toContain('Report');
+    expect(links).toContain('Treatments');
+
+    for (const label of ['Staff List', 'Accounts', 'Expenses', 'Purchases'])
+      expect(links).not.toContain(label);
+
+    for (const label of ['Sales', 'Payment Methods', 'Stocks', 'Peripherals'])
+      expect(links.includes(label)).toBe(role === 'genStaff');
+    unmount();
+  },
+);
+
+it('opens the inbox and marks the linked reservation read on navigation', async () => {
+  const { router, unmount } = await renderHeader();
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Notifications, 1 unread' }),
+  );
+  fireEvent.click(await screen.findByText('New reservation'));
+  await waitFor(() =>
+    expect(router.state.location.pathname).toBe('/reservations'),
+  );
+  expect(router.state.location.search).toMatchObject({
+    date: '2026-05-03',
+    reservationId: 'visit',
+  });
+  expect(notificationAction).toHaveBeenCalledWith('notifications.markAsRead', {
+    id: 'notice',
+  });
+  unmount();
+});
 
 describe('resolveHeaderScrollTransition', () => {
   it('stays at top near the top of the page and does not shrink on small top nudges', () => {
@@ -405,26 +504,36 @@ describe('resolveHeaderScrollTransition', () => {
 });
 
 describe('global header actions catalog', () => {
-  it('returns all three domain groups for owners and scopes non-owners to clinic actions', () => {
-    const ownerGroups = getVisibleGlobalAddGroups('owner');
-    expect(ownerGroups.map((group) => group.label)).toEqual([
-      'Clinic',
-      'Finance',
-      'Physical Asset',
+  it('matches sidebar, add actions and search pages to the viewer', () => {
+    const doctor = viewer('doctor');
+    expect(workspaceMenu(viewer('admin'))).toEqual(
+      workspaceMenu(viewer('owner')),
+    );
+    expect(
+      workspaceMenu(doctor).flatMap(
+        (group) => group.subMenu?.map((item) => item.path) ?? [group.path],
+      ),
+    ).toEqual(['/dashboard', '/reservations', '/patients', '/treatments']);
+    expect(
+      getVisibleGlobalAddGroups(doctor).flatMap((group) =>
+        group.items.map((item) => item.id),
+      ),
+    ).toEqual(['patient', 'reservation']);
+    expect(getVisibleSearchPages(doctor).map((page) => page.to)).toEqual([
+      '/dashboard',
+      '/reservations',
+      '/patients',
+      '/treatments',
+      '/reports',
     ]);
-
-    const staffGroups = getVisibleGlobalAddGroups('genStaff');
-    expect(staffGroups.map((group) => group.label)).toEqual(['Clinic']);
-    expect(staffGroups[0]?.items.map((item) => item.id)).toEqual([
-      'patient',
-      'reservation',
-      'treatment',
-    ]);
+    expect(
+      getVisibleGlobalAddGroups(viewer('owner')).map((group) => group.label),
+    ).toEqual(['Clinic', 'Finance', 'Physical Asset']);
   });
 
   it('filters searchable pages by role, supports fuzzy matching, and maps all entity navigations', () => {
-    expect(getVisibleSearchPages('owner').length).toBeGreaterThan(
-      getVisibleSearchPages('doctor').length,
+    expect(getVisibleSearchPages(viewer('owner')).length).toBeGreaterThan(
+      getVisibleSearchPages(viewer('doctor')).length,
     );
     expect(matchesSearchQuery('chair', 'Add Peripheral Set', ['chair'])).toBe(
       true,

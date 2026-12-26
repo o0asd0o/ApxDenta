@@ -17,10 +17,102 @@ export const getProvidersReport = async ({
   access,
   input,
 }: ProvidersParams) => {
-  const { db, organizationId, canViewFinance } = access;
+  const { db, organizationId, canViewFinance, scopedStaffId } = access;
   const { from, until } = input;
   const now = new Date();
   const soonThreshold = new Date(now.getTime() + SIXTY_DAYS_MS);
+
+  let doctorsQuery = db
+    .selectFrom('Staff as s')
+    .leftJoin('SpecialistsRecord as sr', 'sr.id', 's.specialistsRecordId')
+    .where('s.organizationId', '=', organizationId)
+    .where('s.type', '=', 'DOCTOR')
+    .where((eb) =>
+      eb.or([eb('s.isArchived', '=', false), eb('s.isArchived', 'is', null)]),
+    );
+
+  let doctorReservationsQuery = db
+    .selectFrom('Reservation as r')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.startTime', '>=', from)
+    .where('r.startTime', '<', until);
+
+  let doctorCheckupsQuery = db
+    .selectFrom('MedicalCheckup as mc')
+    .innerJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.startTime', '>=', from)
+    .where('r.startTime', '<', until);
+
+  let doctorMedicalPlanQuery = db
+    .selectFrom('MedicalService as ms')
+    .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
+    .innerJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.startTime', '>=', from)
+    .where('r.startTime', '<', until);
+
+  let doctorCosmeticPlanQuery = db
+    .selectFrom('CosmeticService as cs')
+    .innerJoin('MedicalCheckup as mc', 'mc.id', 'cs.medicalCheckupId')
+    .innerJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.startTime', '>=', from)
+    .where('r.startTime', '<', until);
+
+  let peripheralSetReservationsQuery = db
+    .selectFrom('Reservation as r')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.peripheralSetId', 'is not', null)
+    .where('r.startTime', '>=', from)
+    .where('r.startTime', '<', until);
+
+  let certificationsQuery = db
+    .selectFrom('StaffCertification as sc')
+    .innerJoin('Staff as s', 's.id', 'sc.staffId')
+    .where('s.organizationId', '=', organizationId)
+    .where((eb) =>
+      eb.or([eb('s.isArchived', '=', false), eb('s.isArchived', 'is', null)]),
+    );
+
+  if (scopedStaffId) {
+    doctorsQuery = doctorsQuery.where('s.id', '=', scopedStaffId);
+    doctorReservationsQuery = doctorReservationsQuery.where(
+      'r.staffId',
+      '=',
+      scopedStaffId,
+    );
+    doctorCheckupsQuery = doctorCheckupsQuery.where(
+      'r.staffId',
+      '=',
+      scopedStaffId,
+    );
+    doctorMedicalPlanQuery = doctorMedicalPlanQuery.where(
+      'r.staffId',
+      '=',
+      scopedStaffId,
+    );
+    doctorCosmeticPlanQuery = doctorCosmeticPlanQuery.where(
+      'r.staffId',
+      '=',
+      scopedStaffId,
+    );
+    peripheralSetReservationsQuery = peripheralSetReservationsQuery.where(
+      'r.staffId',
+      '=',
+      scopedStaffId,
+    );
+    certificationsQuery = certificationsQuery.where(
+      'sc.staffId',
+      '=',
+      scopedStaffId,
+    );
+  }
 
   const [
     doctorRows,
@@ -33,14 +125,7 @@ export const getProvidersReport = async ({
     peripheralSetReservationRows,
     certificationRows,
   ] = await Promise.all([
-    db
-      .selectFrom('Staff as s')
-      .leftJoin('SpecialistsRecord as sr', 'sr.id', 's.specialistsRecordId')
-      .where('s.organizationId', '=', organizationId)
-      .where('s.type', '=', 'DOCTOR')
-      .where((eb) =>
-        eb.or([eb('s.isArchived', '=', false), eb('s.isArchived', 'is', null)]),
-      )
+    doctorsQuery
       .select([
         's.id',
         sql<string>`concat_ws(' ', s."firstName", s."lastName")`.as('name'),
@@ -52,12 +137,7 @@ export const getProvidersReport = async ({
       .orderBy('s.firstName', 'asc')
       .orderBy('s.lastName', 'asc')
       .execute(),
-    db
-      .selectFrom('Reservation as r')
-      .where('r.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.startTime', '>=', from)
-      .where('r.startTime', '<', until)
+    doctorReservationsQuery
       .groupBy('r.staffId')
       .select([
         'r.staffId',
@@ -77,13 +157,7 @@ export const getProvidersReport = async ({
         ),
       ])
       .execute(),
-    db
-      .selectFrom('MedicalCheckup as mc')
-      .innerJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('r.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.startTime', '>=', from)
-      .where('r.startTime', '<', until)
+    doctorCheckupsQuery
       .groupBy('r.staffId')
       .select([
         'r.staffId',
@@ -93,14 +167,7 @@ export const getProvidersReport = async ({
         ),
       ])
       .execute(),
-    db
-      .selectFrom('MedicalService as ms')
-      .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
-      .innerJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('r.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.startTime', '>=', from)
-      .where('r.startTime', '<', until)
+    doctorMedicalPlanQuery
       .groupBy('r.staffId')
       .select([
         'r.staffId',
@@ -110,14 +177,7 @@ export const getProvidersReport = async ({
         ),
       ])
       .execute(),
-    db
-      .selectFrom('CosmeticService as cs')
-      .innerJoin('MedicalCheckup as mc', 'mc.id', 'cs.medicalCheckupId')
-      .innerJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('r.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.startTime', '>=', from)
-      .where('r.startTime', '<', until)
+    doctorCosmeticPlanQuery
       .groupBy('r.staffId')
       .select([
         'r.staffId',
@@ -164,13 +224,7 @@ export const getProvidersReport = async ({
       .orderBy('ps.isActive', 'desc')
       .orderBy('ps.name', 'asc')
       .execute(),
-    db
-      .selectFrom('Reservation as r')
-      .where('r.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.peripheralSetId', 'is not', null)
-      .where('r.startTime', '>=', from)
-      .where('r.startTime', '<', until)
+    peripheralSetReservationsQuery
       .groupBy('r.peripheralSetId')
       .select([
         'r.peripheralSetId',
@@ -183,13 +237,7 @@ export const getProvidersReport = async ({
         ),
       ])
       .execute(),
-    db
-      .selectFrom('StaffCertification as sc')
-      .innerJoin('Staff as s', 's.id', 'sc.staffId')
-      .where('s.organizationId', '=', organizationId)
-      .where((eb) =>
-        eb.or([eb('s.isArchived', '=', false), eb('s.isArchived', 'is', null)]),
-      )
+    certificationsQuery
       .select([
         'sc.id',
         'sc.name',

@@ -4,6 +4,7 @@ import { getStartingPrice } from '@/server/routes/treatments/handlers/db-operati
 export async function getRecordOptions(
   db: DatabaseInstance,
   organizationId: string,
+  includePrices = true,
 ) {
   const components = await db
     .selectFrom('MedicalComponent')
@@ -19,7 +20,7 @@ export async function getRecordOptions(
     .orderBy('name')
     .execute();
 
-  const defaults = await db
+  const rawDefaults = await db
     .selectFrom('TreatmentComponent as c')
     .innerJoin('Treatment as t', 't.id', 'c.treatmentId')
     .innerJoin('MedicalComponent as m', 'm.id', 'c.medicalComponentId')
@@ -35,12 +36,30 @@ export async function getRecordOptions(
     .orderBy('m.name')
     .execute();
 
-  const prices = await db
-    .selectFrom('Treatment')
-    .where('organizationId', '=', organizationId)
-    .select('id')
-    .select((eb) => getStartingPrice(eb).as('price'))
-    .execute();
+  const defaults = includePrices
+    ? rawDefaults
+    : rawDefaults.map(({ id, quantity, treatmentId }) => ({
+        id,
+        quantity,
+        free: null,
+        freeUpTo: null,
+        treatmentId,
+      }));
 
-  return { components, medicines, defaults, prices };
+  const prices: { id: string; price: number | null }[] = includePrices
+    ? await db
+        .selectFrom('Treatment')
+        .where('organizationId', '=', organizationId)
+        .select('id')
+        .select((eb) => getStartingPrice(eb).as('price'))
+        .execute()
+    : [];
+
+  return {
+    components,
+    medicines,
+    defaults,
+    prices,
+    canViewPrices: includePrices,
+  };
 }

@@ -8,7 +8,10 @@ import {
 } from '@repo/ui/components';
 import React from 'react';
 
+import { SelectField } from '@/components/SelectField';
+
 import type { ReservationRescheduleRequest } from './__types';
+import type { Doctor } from './types';
 
 type Props = {
   open: boolean;
@@ -16,6 +19,8 @@ type Props = {
   request: ReservationRescheduleRequest | null;
   onConfirm: () => void;
   isSaving?: boolean;
+  doctors?: Doctor[];
+  onDoctorChange?: (doctor: Doctor) => void;
 };
 
 const formatTime = (date: Date) => {
@@ -32,6 +37,8 @@ const RescheduleReservationDialog: React.FC<Props> = ({
   request,
   onConfirm,
   isSaving = false,
+  doctors,
+  onDoctorChange,
 }) => {
   const patientName = request?.reservation.patient.name;
 
@@ -41,7 +48,7 @@ const RescheduleReservationDialog: React.FC<Props> = ({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader className="mb-3">
           <DialogTitle>Reschedule Appointment</DialogTitle>
         </DialogHeader>
@@ -68,6 +75,24 @@ const RescheduleReservationDialog: React.FC<Props> = ({
             ? This will update the appointment time in the current calendar.
           </p>
         </div>
+        {doctors && request && onDoctorChange && (
+          <label className="grid gap-1 text-sm">
+            Dentist
+            <SelectField
+              aria-label="Dentist"
+              value={request.doctor.id}
+              onValueChange={(value) => {
+                const doctor = doctors.find((row) => row.id === value);
+
+                if (doctor) onDoctorChange(doctor);
+              }}
+              options={doctors.map((doctor) => ({
+                label: 'Dr. ' + doctor.firstName + ' ' + doctor.lastName,
+                value: doctor.id,
+              }))}
+            />
+          </label>
+        )}
         <DialogFooter>
           <Button
             variant="outline"

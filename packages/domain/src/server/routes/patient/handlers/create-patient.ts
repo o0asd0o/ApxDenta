@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { getViewer } from '@/server/common/access';
 import type { HandlerType } from '@/server/types';
 
 import { createPatient } from './db-operations/commands/create-patient.command';
@@ -48,7 +49,12 @@ const inputSchema = z.object({
 export type CreatePatientParams = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: CreatePatientParams) => {
-  const created = await createPatient({ input, ctx });
+  const viewer = await getViewer(ctx);
+
+  const created = await createPatient({
+    input,
+    ctx: { ...ctx, organizationId: viewer.organizationId },
+  });
 
   return { status: 'SUCCESS' as const, id: created.id };
 };

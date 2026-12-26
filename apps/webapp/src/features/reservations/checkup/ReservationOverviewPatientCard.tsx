@@ -1,4 +1,4 @@
-import { ChevronDown, StickyNote } from 'lucide-react';
+import { AlertTriangle, ChevronDown, StickyNote } from 'lucide-react';
 import React from 'react';
 
 import { ReservationStatusPill } from '../components/reservationVisuals';
@@ -17,6 +17,10 @@ const ReservationOverviewPatientCard: React.FC<Props> = ({
 }) => {
   const { firstName, lastName, status, note } = data.reservation;
   const name = `${firstName} ${lastName}`;
+  const clinical = data.current ?? data.history;
+  const allergies = clinical?.allergies ?? [];
+  const conditions = clinical?.particularSickness ?? [];
+  const hasAlerts = allergies.length > 0 || conditions.length > 0;
 
   return (
     <div className="mx-4 sm:mx-6 rounded-lg border border-gray-200">
@@ -64,6 +68,29 @@ const ReservationOverviewPatientCard: React.FC<Props> = ({
           </button>
         )}
       </div>
+      {hasAlerts && (
+        <div
+          role="note"
+          aria-label="Clinical alerts"
+          className="flex items-start gap-2 border-t border-amber-200 bg-amber-50/70 px-3 py-2 sm:px-4 text-xs text-amber-900"
+        >
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-700" />
+          <div className="space-y-0.5">
+            {allergies.length > 0 && (
+              <p>
+                <span className="font-semibold">Allergies:</span>{' '}
+                {allergies.join(', ')}
+              </p>
+            )}
+            {conditions.length > 0 && (
+              <p>
+                <span className="font-semibold">Medical conditions:</span>{' '}
+                {conditions.join(', ')}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -6,6 +6,11 @@ export const resetOrganizationData = async (
   trx: Transaction<DB>,
   organizationId: string,
 ): Promise<void> => {
+  await trx
+    .deleteFrom('Notification')
+    .where('organizationId', '=', organizationId)
+    .execute();
+
   const [
     reservations,
     treatments,

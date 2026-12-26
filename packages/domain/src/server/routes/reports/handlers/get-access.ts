@@ -15,8 +15,11 @@ const handler = async ({ ctx }: GetReportAccessProps) => {
     status: 'SUCCESS' as const,
     data: {
       clinic: access.clinic,
+      role: access.role,
+      isSelfScoped: access.scopedStaffId !== null,
       permissions: {
         canViewClinic: access.canViewClinic,
+        canViewProviders: access.canViewProviders,
         canViewFinance: access.canViewFinance,
         canViewPhysicalAsset: access.canViewPhysicalAsset,
       },

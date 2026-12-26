@@ -7,6 +7,11 @@ export const invalidateReservationLists = (
   trpc: ReturnType<typeof useTRPC>,
 ) =>
   Promise.all([
+    client.invalidateQueries({ queryKey: trpc.notifications.pathKey() }),
+    client.invalidateQueries({ queryKey: trpc.dashboard.pathKey() }),
+    client.invalidateQueries({
+      queryKey: trpc.reservations.getReservation.queryKey(),
+    }),
     client.invalidateQueries({
       queryKey: trpc.reservations.getAllReservations.queryKey(),
     }),

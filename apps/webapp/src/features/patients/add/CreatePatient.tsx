@@ -1,4 +1,3 @@
-import { zodResolver } from '@hookform/resolvers/zod';
 import type {
   PatientBasicInfoFormType,
   PatientOralHygieneFormType,
@@ -10,7 +9,6 @@ import { PlusIcon } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import type { z } from 'zod';
 
 import { DialogDrawer } from '@/components/dialog/DialogDrawer';
 import { SheetFormActions } from '@/components/dialog/SheetFormActions';
@@ -18,7 +16,12 @@ import { useUploadFile } from '@/hooks/upload/useUploadFile';
 import { useActiveOrganization } from '@/lib/auth-client';
 import { useTRPC } from '@/lib/trpc';
 
-import { buildCreatePatientPayload } from './__helpers';
+import { invalidatePatientsList } from '../__common/queries';
+import {
+  buildCreatePatientPayload,
+  type CombinedPatientForm,
+  createPatientStepResolver,
+} from './__helpers';
 import type { PatientFormValuesType } from './__types';
 import {
   useFormStepper,
@@ -63,12 +66,9 @@ const CreatePatient: React.FC<Props> = ({
   const steps = useStepperSteps();
   const [formValues, setFormValues] = useFormValues();
 
-  const form = useForm({
+  const form = useForm<CombinedPatientForm>({
     mode: 'onTouched',
-    resolver: stepper.current.schema
-      ? // @ts-ignore type mismatch between step schemas
-        zodResolver(stepper.current.schema)
-      : undefined,
+    resolver: createPatientStepResolver(() => stepper.current.schema),
   });
 
   const { data: activeOrg } = useActiveOrganization();
@@ -77,14 +77,7 @@ const CreatePatient: React.FC<Props> = ({
     trpc.patients.createPatient.mutationOptions({
       onSuccess: async () => {
         toast.success('Patient created successfully');
-        await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: trpc.patients.getAllPatients.queryKey(),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: trpc.patients.getTotalPatients.queryKey(),
-          }),
-        ]);
+        await invalidatePatientsList(queryClient, trpc);
 
         form.reset();
         setDrawerOpen(false);
@@ -101,27 +94,27 @@ const CreatePatient: React.FC<Props> = ({
 
   const onSubmit = useCallback(
     async (params: {
-      id: typeof stepper.current.id;
-      values: z.infer<typeof stepper.current.schema>;
+      id: 'basicInfo' | 'oralHygiene';
+      values: CombinedPatientForm;
     }) => {
       const { id, values: _values } = params;
-
-      const currentValues = _values as
-        | PatientBasicInfoFormType
-        | PatientOralHygieneFormType;
 
       setFormValues?.(
         produce((_draft) => {
           const draft = _draft as WritableDraft<PatientFormValuesType>;
-          // @ts-ignore type mismatch
-          draft[id] = currentValues;
+
+          if (id === 'basicInfo') {
+            draft.basicInfo = _values;
+          } else {
+            draft.oralHygiene = _values;
+          }
         }),
       );
 
       if (stepper.isLast) {
         setSubmitting(true);
         const basicInfo = formValues?.basicInfo as PatientBasicInfoFormType;
-        const oralHygiene = currentValues as PatientOralHygieneFormType;
+        const oralHygiene: PatientOralHygieneFormType = _values;
 
         let avatarId: string | undefined;
 

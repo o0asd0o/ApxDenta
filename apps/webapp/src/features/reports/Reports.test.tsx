@@ -22,6 +22,10 @@ import { z } from 'zod';
 
 import { TRPCProvider } from '@/lib/trpc';
 
+import {
+  buildClinicalReportDocument,
+  buildProvidersReportDocument,
+} from './__export-builders';
 import type {
   ClinicalReportData,
   FinancialReportData,
@@ -488,14 +492,26 @@ const inventoryFixture: InventoryReportData = {
 };
 
 const renderReports = (options?: {
+  role?: 'owner' | 'admin' | 'doctor' | 'genStaff';
+  canViewProviders?: boolean;
   canViewFinance?: boolean;
   canViewPhysicalAsset?: boolean;
+  isSelfScoped?: boolean;
+  pendingAccess?: boolean;
+  initialUrl?: string;
   failClinical?: boolean;
   viewportWidth?: number;
   customTreatments?: ClinicalReportData['treatments'];
+  customProviders?: ProvidersReportData;
 }) => {
-  const canViewFinance = options?.canViewFinance ?? true;
-  const canViewPhysicalAsset = options?.canViewPhysicalAsset ?? true;
+  const role = options?.role ?? 'owner';
+  const canViewFinance = options?.canViewFinance ?? role === 'owner';
+
+  const canViewPhysicalAsset =
+    options?.canViewPhysicalAsset ?? role !== 'doctor';
+
+  const canViewProviders = options?.canViewProviders ?? role !== 'genStaff';
+  const isSelfScoped = options?.isSelfScoped ?? role === 'doctor';
   const viewportWidth = options?.viewportWidth ?? 1280;
 
   const calledOps: {
@@ -511,8 +527,11 @@ const renderReports = (options?: {
 
   const accessData: ReportAccessData = {
     clinic: clinicInfo,
+    role,
+    isSelfScoped,
     permissions: {
       canViewClinic: true,
+      canViewProviders,
       canViewFinance,
       canViewPhysicalAsset,
     },
@@ -521,6 +540,23 @@ const renderReports = (options?: {
   const clinicalData: ClinicalReportData = {
     ...clinicalFixture(canViewFinance),
     ...(options?.customTreatments && { treatments: options.customTreatments }),
+  };
+
+  const providersData: ProvidersReportData = options?.customProviders ?? {
+    ...providersFixture,
+    canViewFinance,
+    summary: {
+      ...providersFixture.summary,
+      averageBilledPerChairHour: canViewFinance
+        ? providersFixture.summary.averageBilledPerChairHour
+        : null,
+    },
+    doctors: providersFixture.doctors.map((doctor) => ({
+      ...doctor,
+      billedTotal: canViewFinance ? doctor.billedTotal : null,
+      billedPerChairHour: canViewFinance ? doctor.billedPerChairHour : null,
+      collectedTotal: canViewFinance ? doctor.collectedTotal : null,
+    })),
   };
 
   const client = new QueryClient({
@@ -536,7 +572,38 @@ const renderReports = (options?: {
 
             calledOps.push({ path: op.path, input: parsedInput });
 
+            if (op.path === 'staffs.getViewerContext') {
+              observer.next({
+                result: {
+                  data: {
+                    status: 'SUCCESS',
+                    data: {
+                      role,
+                      staffId: role === 'doctor' ? 'doc-1' : null,
+                      staffType: role === 'doctor' ? 'DOCTOR' : null,
+                      permissions: {
+                        clinic: true,
+                        billing: role !== 'doctor',
+                        finance: canViewFinance,
+                        physicalAsset: canViewPhysicalAsset,
+                        staff: role === 'owner' || role === 'admin',
+                        treatmentsManage: role === 'owner' || role === 'admin',
+                        clinicalRecords: role !== 'genStaff',
+                      },
+                    },
+                  },
+                },
+              });
+              observer.complete();
+
+              return;
+            }
+
             if (op.path === 'reports.getAccess') {
+              if (options?.pendingAccess) {
+                return;
+              }
+
               observer.next({
                 result: { data: { status: 'SUCCESS', data: accessData } },
               });
@@ -619,7 +686,7 @@ const renderReports = (options?: {
             if (op.path === 'reports.getProviders') {
               observer.next({
                 result: {
-                  data: { status: 'SUCCESS', data: providersFixture },
+                  data: { status: 'SUCCESS', data: providersData },
                 },
               });
               observer.complete();
@@ -634,7 +701,7 @@ const renderReports = (options?: {
                     status: 'SUCCESS',
                     canViewFinance,
                     ...paginateArray(
-                      providersFixture.doctors,
+                      providersData.doctors,
                       parsedInput.page,
                       parsedInput.perPage,
                       parsedInput.excludeTotalCount,
@@ -720,13 +787,19 @@ const renderReports = (options?: {
     component: Reports,
   });
 
+  const initialUrl = options?.initialUrl ?? '/reports';
+
+  const searchParams = initialUrl.includes('?')
+    ? initialUrl.slice(initialUrl.indexOf('?'))
+    : '';
+
   const router = createRouter({
     routeTree: rootRoute.addChildren([reportsRoute]),
-    history: createMemoryHistory({ initialEntries: ['/reports'] }),
+    history: createMemoryHistory({ initialEntries: [initialUrl] }),
   });
 
   render(
-    <NuqsTestingAdapter>
+    <NuqsTestingAdapter searchParams={searchParams}>
       <QueryClientProvider client={client}>
         <TRPCProvider queryClient={client} trpcClient={trpcClient}>
           <RouterProvider router={router} />
@@ -811,8 +884,14 @@ describe('Reports page', () => {
     expect(stockCall?.input.status).toBe('ALERTS');
   });
 
-  it('hides financial and inventory tabs and billed columns for doctors without those permissions', async () => {
-    renderReports({ canViewFinance: false, canViewPhysicalAsset: false });
+  it('hides financial and inventory tabs and all monetary figures for doctors across tabs and exports', async () => {
+    const { calledOps } = renderReports({
+      role: 'doctor',
+      canViewFinance: false,
+      canViewPhysicalAsset: false,
+      canViewProviders: true,
+      initialUrl: '/reports?tab=financial',
+    });
 
     expect(
       (await screen.findAllByText('Oral Prophylaxis')).length,
@@ -823,7 +902,110 @@ describe('Reports page', () => {
     expect(
       screen.queryByRole('tab', { name: /Supplies & Assets/i }),
     ).toBeNull();
-    expect(screen.queryByText('₱28,000.00')).toBeNull();
+    expect(document.body.textContent).not.toContain('₱');
+    expect(
+      calledOps.some((entry) => entry.path === 'reports.getFinancial'),
+    ).toBe(false);
+
+    fireEvent.click(
+      screen.getByRole('tab', { name: /Providers & Operatories/i }),
+    );
+    expect(
+      (await screen.findAllByText('Dr. Carlo Mendoza')).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByRole('link', { name: 'Dr. Carlo Mendoza' }),
+    ).toBeNull();
+    expect(screen.queryByText(/Billed \/ Chair Hr/i)).toBeNull();
+    expect(document.body.textContent).not.toContain('₱');
+
+    const clinicalExport = JSON.stringify(
+      buildClinicalReportDocument(
+        clinicalFixture(true),
+        'Nov 25 - Dec 24, 2026',
+        new Date('2026-12-24T00:00:00Z'),
+        false,
+      ),
+    );
+
+    expect(clinicalExport).not.toContain('Billed');
+    expect(clinicalExport).not.toContain('Collected');
+    expect(clinicalExport).not.toContain('₱');
+
+    const providersExport = JSON.stringify(
+      buildProvidersReportDocument(
+        providersFixture,
+        'Nov 25 - Dec 24, 2026',
+        new Date('2026-12-24T00:00:00Z'),
+        false,
+      ),
+    );
+
+    expect(providersExport).not.toContain('Billed');
+    expect(providersExport).not.toContain('₱');
+  });
+
+  it('does not flash forbidden tabs or monetary figures while doctor report access is loading', async () => {
+    const { calledOps } = renderReports({
+      role: 'doctor',
+      pendingAccess: true,
+      initialUrl: '/reports?tab=financial',
+    });
+
+    await waitFor(() => {
+      expect(
+        calledOps.some((entry) => entry.path === 'reports.getAccess'),
+      ).toBe(true);
+    });
+
+    expect(
+      screen.queryByRole('tab', { name: /Financial & Billing/i }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('tab', { name: /Supplies & Assets/i }),
+    ).toBeNull();
+    expect(document.body.textContent).not.toContain('₱');
+    expect(
+      calledOps.some((entry) => entry.path === 'reports.getFinancial'),
+    ).toBe(false);
+    expect(
+      calledOps.some((entry) => entry.path === 'reports.getInventory'),
+    ).toBe(false);
+  });
+
+  it('restricts genStaff tabs to Clinical, Patients, and Inventory and ignores ?tab=providers', async () => {
+    const { calledOps } = renderReports({
+      role: 'genStaff',
+      canViewProviders: false,
+      canViewFinance: false,
+      canViewPhysicalAsset: true,
+      initialUrl: '/reports?tab=providers',
+    });
+
+    expect(
+      (await screen.findAllByText('Oral Prophylaxis')).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('tab', { name: /Clinical & Treatments/i }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: /Patients & Oral Health/i }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: /Supplies & Assets/i }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole('tab', { name: /Providers & Operatories/i }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('tab', { name: /Financial & Billing/i }),
+    ).toBeNull();
+    expect(
+      calledOps.some((entry) => entry.path === 'reports.getProviders'),
+    ).toBe(false);
+    expect(
+      calledOps.some((entry) => entry.path === 'reports.getProviderDoctors'),
+    ).toBe(false);
   });
 
   it('filters treatments via server query and downloads a real .xlsx file when Export Excel is clicked', async () => {

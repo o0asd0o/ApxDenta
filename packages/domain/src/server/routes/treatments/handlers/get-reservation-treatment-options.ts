@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
+import { getViewer } from '@/server/common/access';
 import type { HandlerType } from '@/server/types';
 
+import { canViewTreatmentPrices } from './__helpers';
 import { getReservationTreatmentOptions } from './db-operations/queries/get-reservation-treatment-options.query';
 
 const inputSchema = z.object({
@@ -13,7 +15,14 @@ export type GetReservationTreatmentOptionsParams = HandlerType<
 >;
 
 const handler = async (params: GetReservationTreatmentOptionsParams) => {
-  const result = await getReservationTreatmentOptions(params);
+  const viewer = await getViewer(params.ctx);
+  const includePricing = canViewTreatmentPrices(viewer);
+
+  const result = await getReservationTreatmentOptions({
+    ...params,
+    organizationId: viewer.organizationId,
+    includePricing,
+  });
 
   return {
     status: 'SUCCESS' as const,

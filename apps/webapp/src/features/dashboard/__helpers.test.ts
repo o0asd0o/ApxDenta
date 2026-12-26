@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildReservationLinkSearch,
   dashboardDatePresets,
   formatCompactAxisCurrency,
   formatDashboardCurrency,
+  formatDayOffRange,
   formatDeltaPercent,
+  formatExpiryBadgeText,
+  formatLocalIsoDate,
   formatRangeLabel,
   getDefaultDashboardRange,
   getFirstName,
+  getPendingDocMeta,
+  getQueueProgressBadge,
   isSameDashboardRange,
   toStripeCount,
 } from './__helpers';
@@ -80,5 +86,94 @@ describe('Dashboard helpers', () => {
     expect(toStripeCount(120)).toBe(20);
     expect(getFirstName('Jane Doe')).toBe('Jane');
     expect(getFirstName('   ')).toBe('there');
+  });
+
+  it('preserves doctor honorific titles when formatting first names', () => {
+    expect(getFirstName('Dr. Rafael Test')).toBe('Dr. Rafael');
+    expect(getFirstName('Drg. Siti Rahma')).toBe('Drg. Siti');
+    expect(getFirstName('Dra. Elena Cruz')).toBe('Dra. Elena');
+    expect(getFirstName('Dr Maria Santos')).toBe('Dr Maria');
+    expect(getFirstName('dr. santos')).toBe('dr. santos');
+    expect(getFirstName('Dr.')).toBe('there');
+  });
+
+  it('builds local reservation deep-link search params with optional draft resume', () => {
+    const localVisit = new Date(2026, 11, 26, 9, 30);
+
+    expect(formatLocalIsoDate(localVisit)).toBe('2026-12-26');
+    expect(buildReservationLinkSearch(localVisit, 'res-10')).toEqual({
+      date: '2026-12-26',
+      reservationId: 'res-10',
+    });
+    expect(buildReservationLinkSearch(localVisit, 'res-10', 'checkup')).toEqual(
+      {
+        date: '2026-12-26',
+        reservationId: 'res-10',
+        resume: 'checkup',
+      },
+    );
+    expect(buildReservationLinkSearch(localVisit, 'res-10', 'record')).toEqual({
+      date: '2026-12-26',
+      reservationId: 'res-10',
+      resume: 'record',
+    });
+  });
+
+  it('formats doctor schedule, expiry, queue progress, and pending doc labels', () => {
+    expect(
+      formatDayOffRange(new Date(2026, 11, 28), new Date(2026, 11, 30)),
+    ).toBe('Dec 28 – Dec 30, 2026');
+    expect(formatDayOffRange(new Date(2026, 11, 28), null)).toBe(
+      'Dec 28, 2026',
+    );
+    expect(formatExpiryBadgeText('EXPIRED', -5)).toBe('Expired 5d ago');
+    expect(formatExpiryBadgeText('EXPIRING_SOON', 0)).toBe('Expires today');
+    expect(formatExpiryBadgeText('EXPIRING_SOON', 14)).toBe('Expires in 14d');
+
+    expect(
+      getQueueProgressBadge({
+        hasCheckup: true,
+        hasCheckupDraft: false,
+        hasRecord: true,
+        hasRecordDraft: false,
+      }).label,
+    ).toBe('Record finalized');
+    expect(
+      getQueueProgressBadge({
+        hasCheckup: true,
+        hasCheckupDraft: false,
+        hasRecord: false,
+        hasRecordDraft: true,
+      }).label,
+    ).toBe('Record draft');
+    expect(
+      getQueueProgressBadge({
+        hasCheckup: false,
+        hasCheckupDraft: true,
+        hasRecord: false,
+        hasRecordDraft: false,
+      }).label,
+    ).toBe('Checkup draft');
+    expect(
+      getQueueProgressBadge({
+        hasCheckup: false,
+        hasCheckupDraft: false,
+        hasRecord: false,
+        hasRecordDraft: false,
+      }).label,
+    ).toBe('Not started');
+
+    expect(getPendingDocMeta('checkup_draft', 'checkup').actionLabel).toBe(
+      'Resume checkup',
+    );
+    expect(getPendingDocMeta('record_draft', 'record').actionLabel).toBe(
+      'Resume record',
+    );
+    expect(getPendingDocMeta('missing_record', 'record').actionLabel).toBe(
+      'Complete record',
+    );
+    expect(getPendingDocMeta('missing_record', 'checkup').actionLabel).toBe(
+      'Start checkup',
+    );
   });
 });

@@ -18,7 +18,7 @@ type ClinicalParams = {
 };
 
 export const getClinicalReport = async ({ access, input }: ClinicalParams) => {
-  const { db, organizationId, canViewFinance } = access;
+  const { db, organizationId, canViewFinance, scopedStaffId } = access;
   const { from, until, timeZone } = input;
   const granularity = resolveGranularity(from, until);
   const { previousFrom, previousUntil } = getPreviousPeriod(from, until);
@@ -30,6 +30,95 @@ export const getClinicalReport = async ({ access, input }: ClinicalParams) => {
     timeZone,
   );
 
+  let trendQuery = db
+    .selectFrom('Reservation as r')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.startTime', '>=', from)
+    .where('r.startTime', '<', until);
+
+  let previousSummaryQuery = db
+    .selectFrom('Reservation as r')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.startTime', '>=', previousFrom)
+    .where('r.startTime', '<', previousUntil);
+
+  let treatmentQuery = db
+    .selectFrom('Reservation as r')
+    .innerJoin('Treatment as t', 't.id', 'r.initialTreatmentId')
+    .where('r.organizationId', '=', organizationId)
+    .where('t.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.startTime', '>=', from)
+    .where('r.startTime', '<', until);
+
+  let medicalServiceQuery = db
+    .selectFrom('MedicalService as ms')
+    .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
+    .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('ms.organizationId', '=', organizationId)
+    .where(
+      sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
+    );
+
+  let cosmeticServiceQuery = db
+    .selectFrom('CosmeticService as cs')
+    .innerJoin('MedicalCheckup as mc', 'mc.id', 'cs.medicalCheckupId')
+    .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('cs.organizationId', '=', organizationId)
+    .where(
+      sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
+    );
+
+  let toothConditionQuery = db
+    .selectFrom('MedicalService as ms')
+    .innerJoin('ToothCondition as tc', 'tc.id', 'ms.toothConditionId')
+    .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
+    .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('ms.organizationId', '=', organizationId)
+    .where(
+      sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
+    );
+
+  let recentEncountersQuery = db
+    .selectFrom('Reservation as r')
+    .innerJoin('Patient as p', 'p.id', 'r.patientId')
+    .innerJoin('Staff as s', 's.id', 'r.staffId')
+    .innerJoin('Treatment as t', 't.id', 'r.initialTreatmentId')
+    .leftJoin('PeripheralSet as ps', 'ps.id', 'r.peripheralSetId')
+    .where('r.organizationId', '=', organizationId)
+    .where('r.isArchived', '=', false)
+    .where('r.startTime', '>=', from)
+    .where('r.startTime', '<', until);
+
+  if (scopedStaffId) {
+    trendQuery = trendQuery.where('r.staffId', '=', scopedStaffId);
+    previousSummaryQuery = previousSummaryQuery.where(
+      'r.staffId',
+      '=',
+      scopedStaffId,
+    );
+    treatmentQuery = treatmentQuery.where('r.staffId', '=', scopedStaffId);
+    medicalServiceQuery = medicalServiceQuery
+      .where('r.organizationId', '=', organizationId)
+      .where('r.isArchived', '=', false)
+      .where('r.staffId', '=', scopedStaffId);
+    cosmeticServiceQuery = cosmeticServiceQuery
+      .where('r.organizationId', '=', organizationId)
+      .where('r.isArchived', '=', false)
+      .where('r.staffId', '=', scopedStaffId);
+    toothConditionQuery = toothConditionQuery
+      .where('r.organizationId', '=', organizationId)
+      .where('r.isArchived', '=', false)
+      .where('r.staffId', '=', scopedStaffId);
+    recentEncountersQuery = recentEncountersQuery.where(
+      'r.staffId',
+      '=',
+      scopedStaffId,
+    );
+  }
+
   const [
     trendRows,
     previousSummaryRow,
@@ -40,12 +129,7 @@ export const getClinicalReport = async ({ access, input }: ClinicalParams) => {
     toothConditionRows,
     recentEncounters,
   ] = await Promise.all([
-    db
-      .selectFrom('Reservation as r')
-      .where('r.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.startTime', '>=', from)
-      .where('r.startTime', '<', until)
+    trendQuery
       .select([
         reservationBucket.as('bucket'),
         sql<number>`count(*)::int`.as('total'),
@@ -65,12 +149,7 @@ export const getClinicalReport = async ({ access, input }: ClinicalParams) => {
       ])
       .groupBy(sql`bucket`)
       .execute(),
-    db
-      .selectFrom('Reservation as r')
-      .where('r.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.startTime', '>=', previousFrom)
-      .where('r.startTime', '<', previousUntil)
+    previousSummaryQuery
       .select([
         sql<number>`count(*)::int`.as('total'),
         sql<number>`count(*) filter (where r.status = 'DONE')::int`.as(
@@ -78,27 +157,13 @@ export const getClinicalReport = async ({ access, input }: ClinicalParams) => {
         ),
       ])
       .executeTakeFirstOrThrow(),
-    db
-      .selectFrom('Reservation as r')
-      .innerJoin('Treatment as t', 't.id', 'r.initialTreatmentId')
-      .where('r.organizationId', '=', organizationId)
-      .where('t.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.startTime', '>=', from)
-      .where('r.startTime', '<', until)
-      .groupBy([
-        't.id',
-        't.name',
-        't.category',
-        't.visitType',
-        't.pricePerDuration',
-      ])
+    treatmentQuery
+      .groupBy(['t.id', 't.name', 't.category', 't.visitType'])
       .select([
         't.id',
         't.name',
         't.category',
         't.visitType',
-        't.pricePerDuration',
         sql<number>`count(r.id)::int`.as('totalVisits'),
         sql<number>`count(r.id) filter (where r.status = 'DONE')::int`.as(
           'completedVisits',
@@ -144,14 +209,7 @@ export const getClinicalReport = async ({ access, input }: ClinicalParams) => {
           ])
           .execute()
       : Promise.resolve([]),
-    db
-      .selectFrom('MedicalService as ms')
-      .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
-      .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('ms.organizationId', '=', organizationId)
-      .where(
-        sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
-      )
+    medicalServiceQuery
       .select([
         'ms.treatmentId',
         'ms.approved',
@@ -159,25 +217,10 @@ export const getClinicalReport = async ({ access, input }: ClinicalParams) => {
         'ms.unapprovedReason',
       ])
       .execute(),
-    db
-      .selectFrom('CosmeticService as cs')
-      .innerJoin('MedicalCheckup as mc', 'mc.id', 'cs.medicalCheckupId')
-      .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('cs.organizationId', '=', organizationId)
-      .where(
-        sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
-      )
+    cosmeticServiceQuery
       .select(['cs.treatmentId', 'cs.approved', 'cs.unapprovedReason'])
       .execute(),
-    db
-      .selectFrom('MedicalService as ms')
-      .innerJoin('ToothCondition as tc', 'tc.id', 'ms.toothConditionId')
-      .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
-      .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('ms.organizationId', '=', organizationId)
-      .where(
-        sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
-      )
+    toothConditionQuery
       .groupBy(['tc.id', 'tc.code', 'tc.name'])
       .select([
         'tc.id',
@@ -194,16 +237,7 @@ export const getClinicalReport = async ({ access, input }: ClinicalParams) => {
       .orderBy(sql`count(ms.id)`, 'desc')
       .orderBy('tc.name', 'asc')
       .execute(),
-    db
-      .selectFrom('Reservation as r')
-      .innerJoin('Patient as p', 'p.id', 'r.patientId')
-      .innerJoin('Staff as s', 's.id', 'r.staffId')
-      .innerJoin('Treatment as t', 't.id', 'r.initialTreatmentId')
-      .leftJoin('PeripheralSet as ps', 'ps.id', 'r.peripheralSetId')
-      .where('r.organizationId', '=', organizationId)
-      .where('r.isArchived', '=', false)
-      .where('r.startTime', '>=', from)
-      .where('r.startTime', '<', until)
+    recentEncountersQuery
       .select([
         'r.id',
         'r.startTime',

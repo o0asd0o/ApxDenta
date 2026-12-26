@@ -438,13 +438,17 @@ const buildSectionSheet = (
   };
 };
 
-const buildStylesXml = () =>
-  [
+const buildStylesXml = (includeCurrencyFormat: boolean) => {
+  const currencyFormatCode = includeCurrencyFormat
+    ? '&quot;₱&quot;#,##0.00'
+    : '#,##0.00';
+
+  return [
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
     '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
     '<numFmts count="3">',
     '<numFmt numFmtId="164" formatCode="#,##0.##"/>',
-    '<numFmt numFmtId="165" formatCode="&quot;₱&quot;#,##0.00"/>',
+    `<numFmt numFmtId="165" formatCode="${currencyFormatCode}"/>`,
     '<numFmt numFmtId="166" formatCode="0.0%"/>',
     '</numFmts>',
     '<fonts count="4">',
@@ -476,6 +480,7 @@ const buildStylesXml = () =>
     '</cellXfs>',
     '</styleSheet>',
   ].join('');
+};
 
 const buildContentTypesXml = (sheetCount: number) => {
   const sheetOverrides: string[] = [];
@@ -548,6 +553,10 @@ export function buildReportXlsx(
   const usedNames = new Set<string>(['summary']);
   const sheets: WorksheetSpec[] = [buildSummarySheet(doc, timeZone)];
 
+  const includeCurrencyFormat = doc.sections.some((section) =>
+    section.columns.some((column) => column.format === 'currency'),
+  );
+
   for (const section of doc.sections) {
     const safeName = sanitizeSheetName(section.sheetName, usedNames);
     sheets.push(buildSectionSheet(section, doc.periodLabel, safeName));
@@ -572,7 +581,7 @@ export function buildReportXlsx(
     },
     {
       name: 'xl/styles.xml',
-      data: TEXT_ENCODER.encode(buildStylesXml()),
+      data: TEXT_ENCODER.encode(buildStylesXml(includeCurrencyFormat)),
     },
   ];
 

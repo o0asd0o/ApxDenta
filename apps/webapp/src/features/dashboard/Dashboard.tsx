@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import React, { useMemo, useState } from 'react';
 
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPC } from '@/lib/trpc';
 
 import {
@@ -14,14 +15,12 @@ import {
   getGreeting,
   isSameDashboardRange,
 } from './__helpers';
-import CashflowOverviewCard from './components/CashflowOverviewCard';
-import ExpensesChart from './components/ExpensesChart';
-import PatientsCard from './components/PatientsCard';
-import PopularTreatmentsCard from './components/PopularTreatmentsCard';
-import StockAvailabilityCard from './components/StockAvailabilityCard';
+import ClinicDashboardContent from './components/ClinicDashboardContent';
+import DoctorDashboardContent from './components/DoctorDashboardContent';
 
 const Dashboard: React.FC = () => {
   const trpc = useTRPC();
+  const viewer = useViewer();
 
   const today = useMemo(() => new Date(), []);
   const defaultRange = useMemo(() => getDefaultDashboardRange(today), [today]);
@@ -44,11 +43,27 @@ const Dashboard: React.FC = () => {
   );
 
   const { data, isPending, isError, refetch } = useQuery(
-    trpc.dashboard.getOverview.queryOptions(queryInput),
+    trpc.dashboard.getOverview.queryOptions(queryInput, {
+      refetchOnMount: 'always',
+    }),
   );
 
   const overview = data?.data;
-  const canViewFinance = overview ? overview.canViewFinance : true;
+
+  const isDoctor = overview
+    ? overview.role === 'doctor'
+    : viewer?.role === 'doctor';
+
+  const canViewFinance =
+    !isDoctor &&
+    (overview ? overview.canViewFinance : Boolean(viewer?.permissions.finance));
+
+  const canViewPhysicalAsset =
+    !isDoctor &&
+    (overview
+      ? overview.canViewPhysicalAsset
+      : Boolean(viewer?.permissions.physicalAsset));
+
   const rangeLabel = formatRangeLabel(range.from, range.to);
   const isCustomRange = !isSameDashboardRange(range, defaultRange);
 
@@ -70,7 +85,7 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="p-6 space-y-6 bg-gray-50 min-h-screen">
+    <div className="p-4 sm:p-6 space-y-6 bg-gray-50 min-h-screen">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-semibold text-gray-900">
@@ -97,8 +112,7 @@ const Dashboard: React.FC = () => {
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="min-h-11 sm:min-h-9 shrink-0"
+              className="min-h-11 sm:min-h-9 px-3 py-1.5 text-xs shrink-0"
               onClick={() => setRange(defaultRange)}
             >
               Reset
@@ -116,7 +130,7 @@ const Dashboard: React.FC = () => {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            className="px-3 py-1.5 text-xs"
             onClick={() => refetch()}
           >
             Retry
@@ -124,40 +138,24 @@ const Dashboard: React.FC = () => {
         </div>
       )}
 
-      {canViewFinance && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <CashflowOverviewCard
-            cashflow={overview?.finance?.cashflow}
-            incomeExpense={overview?.finance?.incomeExpense}
-            granularity={overview?.finance?.granularity}
-            liquidBalance={overview?.finance?.liquidBalance}
-            rangeLabel={rangeLabel}
-            isLoading={isPending}
-          />
-
-          <ExpensesChart
-            data={overview?.finance?.expenses}
-            isLoading={isPending}
-          />
-        </div>
+      {isDoctor ? (
+        <DoctorDashboardContent
+          overview={overview?.doctorOverview ?? undefined}
+          rangeLabel={rangeLabel}
+          isLoading={isPending}
+        />
+      ) : (
+        <ClinicDashboardContent
+          canViewFinance={canViewFinance}
+          canViewPhysicalAsset={canViewPhysicalAsset}
+          finance={overview?.finance ?? undefined}
+          patients={overview?.patients ?? undefined}
+          popularTreatments={overview?.popularTreatments}
+          stockAvailability={overview?.stockAvailability ?? undefined}
+          rangeLabel={rangeLabel}
+          isLoading={isPending}
+        />
       )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-6 min-h-[370px]">
-          <PatientsCard data={overview?.patients} isLoading={isPending} />
-          <PopularTreatmentsCard
-            data={overview?.popularTreatments}
-            isLoading={isPending}
-          />
-        </div>
-
-        <div className="min-h-[370px]">
-          <StockAvailabilityCard
-            data={overview?.stockAvailability}
-            isLoading={isPending}
-          />
-        </div>
-      </div>
     </div>
   );
 };

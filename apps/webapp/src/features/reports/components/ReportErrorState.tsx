@@ -20,7 +20,6 @@ const ReportErrorState: React.FC<Props> = ({ message, onRetry }) => {
       <Button
         type="button"
         variant="outline"
-        size="sm"
         className="min-h-11 sm:min-h-8 bg-white text-slate-900 border-rose-200 hover:bg-rose-50"
         onClick={onRetry}
       >

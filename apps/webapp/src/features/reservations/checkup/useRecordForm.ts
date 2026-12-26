@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import {
   initialUsage,
   recordGroups,
+  sanitizeTreatmentUsage,
   type RecordOptions,
   type RecordRow,
   type SubmittedCheckup,
@@ -21,6 +22,7 @@ type Params = {
   checkup: SubmittedCheckup;
   options?: RecordOptions;
   progress?: RecordProgress;
+  canViewPrices: boolean;
   onSaveDraft: (draft: SaveRecordDraftInput) => void;
 };
 
@@ -29,6 +31,7 @@ export function useRecordForm({
   checkup,
   options,
   progress,
+  canViewPrices,
   onSaveDraft,
 }: Params) {
   const [current] = useState(checkup);
@@ -51,7 +54,18 @@ export function useRecordForm({
   const { step, outcomes, summary: usages } = form.watch();
 
   const { schedule, flush, editingText, persist } = useDraftAutosave(() => {
-    onSaveDraft({ ...version, progress: form.getValues() });
+    const values = form.getValues();
+    onSaveDraft({
+      ...version,
+      progress: canViewPrices
+        ? values
+        : {
+            ...values,
+            summary: values.summary.map((item) =>
+              sanitizeTreatmentUsage(item, false),
+            ),
+          },
+    });
   });
 
   const groups = recordGroups(current, outcomes);
@@ -67,16 +81,20 @@ export function useRecordForm({
   });
 
   const summary = options
-    ? completed.map(
-        (group) =>
-          usages.find((item) => item.treatmentId === group.treatmentId) ??
-          initialUsage(group, current, options),
-      )
+    ? completed.map((group) => {
+        const existing = usages.find(
+          (item) => item.treatmentId === group.treatmentId,
+        );
+
+        return existing
+          ? sanitizeTreatmentUsage(existing, canViewPrices)
+          : initialUsage(group, current, options, canViewPrices);
+      })
     : [];
 
-  const invalidPrice = summary.some(
-    (row) => !recordPriceSchema.safeParse(row.price).success,
-  );
+  const invalidPrice =
+    canViewPrices &&
+    summary.some((row) => !recordPriceSchema.safeParse(row.price).success);
 
   const changeOutcome = (
     { serviceId, area, done, reason }: RecordRow,
@@ -100,7 +118,10 @@ export function useRecordForm({
       (item) => item.treatmentId !== usage.treatmentId,
     );
 
-    form.setValue('summary', [...remaining, usage]);
+    form.setValue('summary', [
+      ...remaining,
+      sanitizeTreatmentUsage(usage, canViewPrices),
+    ]);
     schedule(timing);
   };
 
@@ -108,9 +129,12 @@ export function useRecordForm({
     if (target === step || (target === 1 && (incomplete || !options))) return;
 
     if (target === 1) {
-      const hidden = usages.filter(
-        (item) => !summary.some((row) => row.treatmentId === item.treatmentId),
-      );
+      const hidden = usages
+        .filter(
+          (item) =>
+            !summary.some((row) => row.treatmentId === item.treatmentId),
+        )
+        .map((item) => sanitizeTreatmentUsage(item, canViewPrices));
 
       form.setValue('summary', [...summary, ...hidden]);
     }

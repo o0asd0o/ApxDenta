@@ -2,7 +2,11 @@ import { jsonObjectFrom } from 'kysely/helpers/postgres';
 
 import type { DatabaseInstance } from '@/db';
 
-export const getStaffById = async (db: DatabaseInstance, staffId: string) => {
+export const getStaffById = async (
+  db: DatabaseInstance,
+  staffId: string,
+  organizationId: string | null,
+) => {
   return db
     .selectFrom('Staff')
     .select((eb) => {
@@ -26,6 +30,7 @@ export const getStaffById = async (db: DatabaseInstance, staffId: string) => {
       ).as('specialist');
     })
     .selectAll()
+    .where('Staff.organizationId', '=', organizationId)
     .where('Staff.id', '=', staffId)
     .executeTakeFirstOrThrow();
 };

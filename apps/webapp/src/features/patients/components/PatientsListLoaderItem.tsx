@@ -34,6 +34,9 @@ const PatientsListLoaderItem: React.FC = () => {
       <TableCell>
         <Skeleton className="h-4 w-28" />
       </TableCell>
+      <TableCell className="w-[50px]">
+        <Skeleton className="h-8 w-8 rounded-full" />
+      </TableCell>
     </TableRow>
   );
 };

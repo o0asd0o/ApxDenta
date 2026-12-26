@@ -56,10 +56,57 @@ const useDesktopViewport = () => {
   });
 };
 
+const ownerViewer = {
+  role: 'owner' as const,
+  staffId: null,
+  staffType: null,
+  permissions: {
+    clinic: true,
+    billing: true,
+    finance: true,
+    physicalAsset: true,
+    staff: true,
+    treatmentsManage: true,
+    clinicalRecords: true,
+  },
+};
+
+const doctorViewer = {
+  role: 'doctor' as const,
+  staffId: 'doctor',
+  staffType: 'DOCTOR' as const,
+  permissions: {
+    clinic: true,
+    billing: false,
+    finance: false,
+    physicalAsset: false,
+    staff: false,
+    treatmentsManage: false,
+    clinicalRecords: true,
+  },
+};
+
+const genStaffViewer = {
+  role: 'genStaff' as const,
+  staffId: 'desk',
+  staffType: 'STAFF' as const,
+  permissions: {
+    clinic: true,
+    billing: true,
+    finance: false,
+    physicalAsset: true,
+    staff: false,
+    treatmentsManage: false,
+    clinicalRecords: false,
+  },
+};
+
 const data: CheckupData = {
   progress: undefined,
   recordProgress: undefined,
   billingAccess: { canCreate: true, canUpdate: true },
+  canViewPrices: true,
+  canEditClinical: true,
   bills: [],
   reservation: {
     age: 30,
@@ -220,13 +267,16 @@ describe('reservation details', () => {
         () =>
           ({ op }) =>
             observable((observer) => {
-              if (op.path === 'reservations.getMedicalCheckup')
+              if (op.path === 'staffs.getViewerContext')
+                observer.next({ result: { data: { data: ownerViewer } } });
+              else if (op.path === 'reservations.getMedicalCheckup')
                 observer.next({ result: { data: { data: detail } } });
               else if (op.path === 'reservations.getRecordOptions')
                 observer.next({
                   result: {
                     data: {
                       data: {
+                        canViewPrices: true,
                         prices: [
                           { id: 'filling', price: 500 },
                           { id: 'cleaning', price: 350 },
@@ -234,7 +284,13 @@ describe('reservation details', () => {
                         components: [{ id: 'c', name: 'Composite' }],
                         medicines: [],
                         defaults: [
-                          { id: 'c', quantity: 1, treatmentId: 'filling' },
+                          {
+                            id: 'c',
+                            quantity: 1,
+                            free: true,
+                            freeUpTo: 2,
+                            treatmentId: 'filling',
+                          },
                         ],
                       },
                     },
@@ -386,6 +442,13 @@ describe('reservation details', () => {
                 observer.complete();
               };
 
+              if (op.path === 'staffs.getViewerContext') {
+                observer.next({ result: { data: { data: ownerViewer } } });
+                observer.complete();
+
+                return;
+              }
+
               if (op.path === 'reservations.getMedicalCheckup') {
                 send({ data: { ...data, progress } });
 
@@ -490,6 +553,8 @@ describe('reservation details', () => {
               };
 
               switch (op.path) {
+                case 'staffs.getViewerContext':
+                  return respond(ownerViewer);
                 case 'reservations.getMedicalCheckup':
                   return respond({ ...data, reservation: visit, bills });
                 case 'assets.getAllAssets':
@@ -645,30 +710,387 @@ describe('reservation details', () => {
     ).toBeTruthy();
   });
 
-  it('keeps finance actions out of a clinical-only visit', () => {
+  it('hides billing and monetary data completely for doctor visits', () => {
     render(
       <ReservationOverview
         {...props}
         data={{
           ...data,
           billingAccess: null,
-          bills: [
-            {
-              id: 15,
-              amount: null,
-              status: 'UNPAID',
-              billType: 'RESERVATION_FEE',
-            },
-          ],
+          canViewPrices: false,
+          bills: [],
         }}
       />,
     );
+    expect(screen.queryByText('Payment')).toBeNull();
+    expect(screen.queryByText('Balance due')).toBeNull();
     expect(
       screen.queryByRole('button', {
         name: /Issue bill|Set payment|View bill/,
       }),
     ).toBeNull();
-    expect(screen.getByText('Bill #15')).toBeTruthy();
+    expect(document.body.textContent).not.toContain('₱');
+  });
+
+  it('hides monetary data and clinical write actions while viewer context is loading', async () => {
+    const client = new QueryClient();
+
+    const trpcClient = createTRPCClient<AppRouter>({
+      links: [
+        () =>
+          ({ op }) =>
+            observable((observer) => {
+              if (op.path === 'staffs.getViewerContext') return;
+
+              if (op.path === 'reservations.getMedicalCheckup') {
+                observer.next({
+                  result: {
+                    data: {
+                      data: {
+                        ...data,
+                        bills: [
+                          {
+                            id: 20,
+                            amount: 900,
+                            status: 'UNPAID',
+                            billType: 'TREATMENT_FEE',
+                          },
+                        ],
+                      },
+                    },
+                  },
+                });
+                observer.complete();
+              }
+            }),
+      ],
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <TRPCProvider queryClient={client} trpcClient={trpcClient}>
+          <ReservationDetail reservation={reservation} open setOpen={vi.fn()} />
+        </TRPCProvider>
+      </QueryClientProvider>,
+    );
+
+    await screen.findByRole('heading', { name: 'Test Patient' });
+    expect(screen.queryByText('Payment')).toBeNull();
+    expect(screen.queryByText('₱900.00')).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Add Medical Checkup' }),
+    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Finish' })).toBeNull();
+  });
+
+  it('keeps doctor medical record draft, save, summary, print and finish free of monetary values', async () => {
+    const startTime = new Date('2020-01-01T08:30:00Z');
+    const endTime = new Date('2020-01-01T09:00:00Z');
+
+    if (!data.history) throw new Error('Missing fixture');
+
+    const current: NonNullable<CheckupData['current']> = {
+      ...data.history,
+      id: 'checkup',
+      status: 'LATEST',
+      reservationId: 'visit',
+      patientRefId: 'patient',
+      createdAt: startTime,
+      updatedAt: endTime,
+      record: null,
+      recordedAt: null,
+      recordedById: null,
+      bloodPressureMm: 120,
+      bloodPressureHg: 80,
+      medicalServices: [
+        {
+          id: 'tooth',
+          name: 'Filling',
+          treatmentId: 'filling',
+          approved: true,
+          status: 'PENDING',
+          toothNumber: 18,
+          toothConditionId: 'condition',
+          note: null,
+          unapprovedReason: null,
+        },
+      ],
+      cosmeticServices: [],
+    };
+
+    let detail: CheckupData = {
+      ...data,
+      billingAccess: null,
+      canViewPrices: false,
+      canEditClinical: true,
+      bills: [],
+      current,
+      reservation: { ...data.reservation, status: 'ENCOUNTER', startTime },
+    };
+
+    const drafts: unknown[] = [];
+    const writes: SaveMedicalRecordInput[] = [];
+    const client = new QueryClient();
+
+    const trpcClient = createTRPCClient<AppRouter>({
+      links: [
+        () =>
+          ({ op }) =>
+            observable((observer) => {
+              const respond = <T,>(result: T) => {
+                observer.next({ result: { data: { data: result } } });
+                observer.complete();
+              };
+
+              if (op.path === 'staffs.getViewerContext')
+                return respond(doctorViewer);
+
+              if (op.path === 'reservations.getMedicalCheckup')
+                return respond(detail);
+
+              if (op.path === 'reservations.getRecordOptions')
+                return respond({
+                  canViewPrices: false,
+                  prices: [],
+                  components: [{ id: 'c', name: 'Composite' }],
+                  medicines: [],
+                  defaults: [
+                    {
+                      id: 'c',
+                      quantity: 1,
+                      free: null,
+                      freeUpTo: null,
+                      treatmentId: 'filling',
+                    },
+                  ],
+                });
+
+              if (op.path === 'reservations.saveRecordDraft') {
+                const parsed = saveRecordDraftSchema.parse(op.input);
+                drafts.push(parsed.progress);
+                detail = { ...detail, recordProgress: parsed.progress };
+
+                return respond({ reservationId: 'visit' });
+              }
+
+              if (op.path === 'reservations.saveMedicalRecord') {
+                const saved = saveMedicalRecordSchema.parse(op.input);
+                writes.push(saved);
+                detail = {
+                  ...detail,
+                  recordProgress: undefined,
+                  editable: false,
+                  current: {
+                    ...current,
+                    record: {
+                      outcomes: saved.outcomes,
+                      summary: saved.summary.map((item) => ({
+                        treatmentId: item.treatmentId,
+                        components: item.components.map((c) => ({
+                          ...c,
+                          name: 'Composite',
+                        })),
+                        medicines: [],
+                      })),
+                    },
+                    recordedAt: endTime,
+                  },
+                };
+
+                return respond({ reservationId: 'visit' });
+              }
+
+              expect(op.path).toBe('reservations.finishReservation');
+              detail = {
+                ...detail,
+                reservation: { ...detail.reservation, status: 'DONE' },
+              };
+
+              return respond({ reservationId: 'visit' });
+            }),
+      ],
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <TRPCProvider queryClient={client} trpcClient={trpcClient}>
+          <ReservationDetail
+            open
+            setOpen={vi.fn()}
+            reservation={{
+              ...reservation,
+              status: 'ENCOUNTER',
+              startTime,
+              endTime,
+            }}
+          />
+        </TRPCProvider>
+      </QueryClientProvider>,
+    );
+
+    const add = await screen.findByRole('button', {
+      name: 'Add Medical Record',
+    });
+
+    expect(screen.queryByText('Payment')).toBeNull();
+    expect(screen.queryByText(/Balance due/i)).toBeNull();
+    expect(document.body.textContent).not.toContain('₱');
+
+    fireEvent.click(add);
+    await screen.findByText('Filling');
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Done' }));
+    await screen.findByText('Draft saved');
+    fireEvent.click(screen.getByText('Next'));
+    await screen.findByText(/Review supplies and quantities/);
+    expect(screen.queryByLabelText('Filling price')).toBeNull();
+    expect(screen.queryByText(/Treatment price/i)).toBeNull();
+    expect(screen.queryByText(/Free up to|Included in service/i)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Composite' }));
+    await waitFor(() =>
+      expect(detail.recordProgress?.summary[0]?.components[0]?.quantity).toBe(
+        2,
+      ),
+    );
+    expect('price' in (detail.recordProgress?.summary[0] ?? {})).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText('Edit Medical Record');
+    expect(writes).toHaveLength(1);
+    expect('price' in writes[0].summary[0]).toBe(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Medical Checkup' }));
+    await screen.findByText('Medical Record');
+    expect(screen.queryByText(/Treatment price/i)).toBeNull();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Agreement documents' }),
+    );
+
+    const frame = (await screen.findByTitle(
+      'Print preview',
+    )) as HTMLIFrameElement;
+
+    vi.spyOn(frame.contentWindow as Window, 'print').mockImplementation(
+      () => {},
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Print Informed Consent' }),
+    );
+    expect(frame.contentDocument?.body.textContent).toContain('Tooth 18');
+    expect(frame.contentDocument?.body.textContent).not.toMatch(/₱|price/i);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    fireEvent.click(await screen.findByText('Just Finish'));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish Treatment' }));
+    await screen.findByText('Finished');
+    expect(screen.queryByText('Payment')).toBeNull();
+    expect(drafts.length).toBeGreaterThan(0);
+  });
+
+  it('enforces genStaff clinical read-only UI while retaining intake, check-in, allergy alerts and billing', async () => {
+    const client = new QueryClient();
+    const recordOptionsCalled = vi.fn();
+
+    const trpcClient = createTRPCClient<AppRouter>({
+      links: [
+        () =>
+          ({ op }) =>
+            observable((observer) => {
+              const respond = <T,>(result: T) => {
+                observer.next({ result: { data: { data: result } } });
+                observer.complete();
+              };
+
+              if (op.path === 'staffs.getViewerContext')
+                return respond(genStaffViewer);
+
+              if (op.path === 'reservations.getMedicalCheckup')
+                return respond({
+                  ...data,
+                  editable: false,
+                  canEditClinical: false,
+                  canViewPrices: true,
+                  billingAccess: { canCreate: true, canUpdate: true },
+                  bills: [
+                    {
+                      id: 31,
+                      amount: 750,
+                      status: 'UNPAID',
+                      billType: 'RESERVATION_FEE',
+                    },
+                  ],
+                });
+
+              if (op.path === 'reservations.getRecordOptions') {
+                recordOptionsCalled();
+
+                return respond({
+                  canViewPrices: true,
+                  prices: [],
+                  components: [],
+                  medicines: [],
+                  defaults: [],
+                });
+              }
+            }),
+      ],
+    });
+
+    render(
+      <QueryClientProvider client={client}>
+        <TRPCProvider queryClient={client} trpcClient={trpcClient}>
+          <ReservationDetail
+            resume="checkup"
+            reservation={reservation}
+            open
+            setOpen={vi.fn()}
+          />
+        </TRPCProvider>
+      </QueryClientProvider>,
+    );
+
+    await screen.findByRole('heading', { name: 'Test Patient' });
+    expect(screen.getByLabelText('Clinical alerts').textContent).toContain(
+      'Pollen',
+    );
+    expect(screen.getByLabelText('Clinical alerts').textContent).toContain(
+      'Heart disease',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Edit reservation' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Edit reservation status' }),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add note' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Oral hygiene intake' }),
+    ).toBeTruthy();
+    expect(screen.getByText('Payment')).toBeTruthy();
+    expect(screen.getAllByText('₱750.00').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Set payment' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Issue treatment bill' }),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: /Medical Checkup$/i }),
+    ).not.toBeNull();
+    expect(
+      screen.queryByRole('button', {
+        name: /Add Medical Checkup|Edit Medical Checkup|Resume Medical Checkup|Add Medical Record|Edit Medical Record|Resume Medical Record|Finish/,
+      }),
+    ).toBeNull();
+    expect(recordOptionsCalled).not.toHaveBeenCalled();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Oral hygiene intake' }),
+    );
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Oral Hygiene Habits',
+    });
+
+    expect(dialog.textContent).toContain('About a year ago');
   });
 
   it('shows real bill status, patient details and checkup actions for the visit', () => {
@@ -728,6 +1150,7 @@ describe('reservation details', () => {
     expect(options.map((option) => option.textContent)).toEqual([
       'Registered',
       'Doing Treatment',
+      'Cancelled',
     ]);
     fireEvent.keyDown(options[0], { key: 'Enter' });
     expect(status.textContent).toBe('Registered');

@@ -1,4 +1,3 @@
-import type { TreatmentVisitType } from '@repo/domain/db';
 import { Input, Separator } from '@repo/ui/components';
 import type { SortingState } from '@tanstack/react-table';
 import { debounce } from 'lodash';
@@ -7,9 +6,11 @@ import React, { useCallback, useState } from 'react';
 
 import type { PaginationState } from '@/components/__types';
 import FilterButton from '@/components/FilterButton';
+import PillTabs from '@/components/PillTabs';
 import useLayoutState from '@/hooks/use-layout-state';
 
 import { TreatmentActionsProvider } from './__common/context/TreatmentActionsProvider';
+import type { TreatmentFilterType, TreatmentScope } from './__types';
 import ArchiveMultipleTreatment from './archive/ArchiveMultipleTreatment';
 import ArchiveTreatment from './archive/ArchiveTreatment';
 import FilterTreatmentDialog from './components/FilterTreatmentDialog';
@@ -21,16 +22,24 @@ import UpdateTreatment from './update/UpdateTreatment';
 
 type Props = {
   status: 'ACTIVE' | 'INACTIVE';
+  scope: TreatmentScope;
+  showScopeToggle: boolean;
+  onChangeScope: (scope: TreatmentScope) => void;
+  canManage: boolean;
+  canViewPricing: boolean;
 };
 
-const Treatments: React.FC<Props> = ({ status }) => {
+const Treatments: React.FC<Props> = ({
+  status,
+  scope,
+  showScopeToggle,
+  onChangeScope,
+  canManage,
+  canViewPricing,
+}) => {
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
   const [searchInput, setSearchInput] = useState<string>('');
-
-  const [filters, setFilters] = useState<{
-    search?: string;
-    type?: TreatmentVisitType | 'ALL';
-  }>({});
+  const [filters, setFilters] = useState<TreatmentFilterType>({});
 
   const [pagination, setPagination] = useState<PaginationState>({
     current: 1,
@@ -48,24 +57,72 @@ const Treatments: React.FC<Props> = ({ status }) => {
   );
 
   const [layoutTab, setLayoutTab] = useLayoutState();
+  const assignedOnly = scope === 'assigned';
+
+  const handleScopeChange = (nextScope: TreatmentScope) => {
+    setPagination((prev) => ({ ...prev, current: 1 }));
+    onChangeScope(nextScope);
+  };
+
+  const layoutProps = {
+    status,
+    filters,
+    pagination,
+    sorting,
+    setSorting,
+    setPagination,
+    assignedOnly,
+    canManage,
+    canViewPricing,
+  };
+
+  const hasFilters = Object.entries(filters).some(([key, value]) => {
+    if (key === 'search') return false;
+
+    if (!canViewPricing && key === 'priceRange') return false;
+
+    return value !== undefined && value !== '';
+  });
 
   return (
     <div className="gap-5 flex flex-col">
       <div className="flex flex-col lg:flex-row gap-5">
-        <div className="flex">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5">
             <span className="p-1.5 rounded-sm bg-accent">
               <Stethoscope className="size-4" />
             </span>
-            <TotalTreatments treatmentStatus={status} />
+            <TotalTreatments
+              treatmentStatus={status}
+              assignedOnly={assignedOnly}
+            />
             <span className="text-xs text-gray-400">Treatment(s)</span>
           </div>
+          {showScopeToggle && (
+            <PillTabs
+              ariaLabel="Treatment catalog scope"
+              selectedTab={scope}
+              onChangeTab={handleScopeChange}
+              defaultSelectedTab="assigned"
+              tabs={[
+                {
+                  value: 'assigned',
+                  label: <span className="px-2 text-xs">My Assigned</span>,
+                },
+                {
+                  value: 'all',
+                  label: <span className="px-2 text-xs">All Treatments</span>,
+                },
+              ]}
+            />
+          )}
           <TreatmentActions
             className="lg:hidden flex ml-auto"
             layoutTab={layoutTab}
             setLayoutTab={setLayoutTab}
             setPagination={setPagination}
             status={status}
+            canManage={canManage}
           />
         </div>
 
@@ -82,9 +139,7 @@ const Treatments: React.FC<Props> = ({ status }) => {
           />
           <FilterButton
             onClick={() => setFilterOpen(true)}
-            hasFilters={Object.entries(filters).some(([key, value]) => {
-              return key !== 'search' && value !== undefined && value !== '';
-            })}
+            hasFilters={hasFilters}
           />
           <Separator
             orientation="vertical"
@@ -97,40 +152,35 @@ const Treatments: React.FC<Props> = ({ status }) => {
             setLayoutTab={setLayoutTab}
             setPagination={setPagination}
             status={status}
+            canManage={canManage}
           />
         </div>
         <FilterTreatmentDialog
-          applyFilters={setFilters}
+          applyFilters={(nextFilters) => {
+            setFilters(
+              canViewPricing
+                ? nextFilters
+                : { ...nextFilters, priceRange: undefined },
+            );
+            setPagination((prev) => ({ ...prev, current: 1 }));
+          }}
           defaultFilters={filters}
           open={filterOpen}
           setOpen={setFilterOpen}
+          canViewPricing={canViewPricing}
         />
       </div>
       <div>
         <TreatmentActionsProvider>
-          <UpdateTreatment />
-          <ArchiveTreatment />
-          <ArchiveMultipleTreatment />
-          {layoutTab === 'card' && (
-            <TreatmentCardLayout
-              status={status}
-              filters={filters}
-              pagination={pagination}
-              sorting={sorting}
-              setSorting={setSorting}
-              setPagination={setPagination}
-            />
+          {canManage && (
+            <>
+              <UpdateTreatment />
+              <ArchiveTreatment />
+              <ArchiveMultipleTreatment />
+            </>
           )}
-          {layoutTab === 'list' && (
-            <TreatmentListLayout
-              status={status}
-              filters={filters}
-              pagination={pagination}
-              sorting={sorting}
-              setSorting={setSorting}
-              setPagination={setPagination}
-            />
-          )}
+          {layoutTab === 'card' && <TreatmentCardLayout {...layoutProps} />}
+          {layoutTab === 'list' && <TreatmentListLayout {...layoutProps} />}
         </TreatmentActionsProvider>
       </div>
     </div>

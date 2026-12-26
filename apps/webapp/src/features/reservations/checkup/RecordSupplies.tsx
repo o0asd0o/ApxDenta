@@ -13,10 +13,17 @@ type Props = {
   kind: 'components' | 'medicines';
   usage: TreatmentUsage;
   options: RecordOptions;
+  canViewPrices: boolean;
   update: (rows: TreatmentUsage['components']) => void;
 };
 
-const RecordSupplies: React.FC<Props> = ({ kind, usage, options, update }) => {
+const RecordSupplies: React.FC<Props> = ({
+  kind,
+  usage,
+  options,
+  canViewPrices,
+  update,
+}) => {
   const rows = usage[kind];
   const medicine = kind === 'medicines';
   const label = medicine ? 'medicine' : 'component';
@@ -55,7 +62,7 @@ const RecordSupplies: React.FC<Props> = ({ kind, usage, options, update }) => {
           <div key={id} className="flex items-center gap-2">
             <div className="mr-auto min-w-0 break-words">
               {name}
-              {preset && preset.free && (
+              {canViewPrices && preset && preset.free && (
                 <p className="text-xs text-slate-500">
                   {preset.freeUpTo
                     ? 'Free up to ' + preset.freeUpTo

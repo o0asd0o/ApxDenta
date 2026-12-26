@@ -12,28 +12,24 @@ import { Link } from '@tanstack/react-router';
 import { CalendarCheck, Mail, MapPin, Phone, Stethoscope } from 'lucide-react';
 import React from 'react';
 
+import { formatDate } from '@/lib/utils';
+
 import { RenderPatientActions } from '../__renderers';
-import type { PatientColumnType } from '../__types';
+import type { PatientColumnType, PatientScope } from '../__types';
+import PatientSafetyBadges from './PatientSafetyBadges';
 
 type Props = {
   patient: PatientColumnType;
+  scope?: PatientScope;
 };
 
-const PatientCard: React.FC<Props> = ({ patient }) => {
+const PatientCard: React.FC<Props> = ({ patient, scope = 'all' }) => {
   const initials = [patient.firstName?.[0], patient.lastName?.[0]]
     .filter(Boolean)
     .join('')
     .toUpperCase();
 
   const fullName = `${patient.firstName} ${patient.lastName}`;
-
-  const formatDate = (date: Date) => {
-    return new Date(date).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
-  };
 
   return (
     <Card className="relative overflow-hidden bg-white border border-gray-200 hover:shadow-lg hover:border-gray-300 transition-all duration-200 py-0 gap-2">
@@ -100,6 +96,12 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
       <Separator />
 
       <div className="p-4 pt-3 space-y-3">
+        <PatientSafetyBadges
+          allergies={patient.safetyAlerts?.allergies}
+          particularSickness={patient.safetyAlerts?.particularSickness}
+          compact
+        />
+
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
           <div className="flex items-center gap-1.5 text-gray-600">
             <Phone className="size-3.5 text-gray-400" />
@@ -120,42 +122,74 @@ const PatientCard: React.FC<Props> = ({ patient }) => {
 
         <Separator />
 
-        <div className="grid grid-cols-2 gap-3">
-          <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2.5 border border-gray-100">
-            <div className="flex items-center gap-1.5 text-[10px] text-primary-600 uppercase font-semibold mb-1">
-              <CalendarCheck className="size-3" />
-              Last Visit
+        {scope === 'mine' ? (
+          <div className="space-y-1.5 text-xs">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Last Visit</span>
+              <span className="font-medium text-gray-900">
+                {patient.lastVisit
+                  ? formatDate(patient.lastVisit)
+                  : 'No visits'}
+              </span>
             </div>
-            <div className="text-xs font-medium text-gray-900">
-              {patient.lastReservation ? (
-                formatDate(patient.lastReservation.createdAt)
-              ) : (
-                <span className="text-gray-400 font-normal">No visits yet</span>
-              )}
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Next Appointment</span>
+              <span className="font-medium text-blue-600">
+                {patient.nextAppointment
+                  ? formatDate(patient.nextAppointment)
+                  : '—'}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Treatments</span>
+              <span className="font-medium text-gray-900">
+                {patient.completedTreatments ?? 0} /{' '}
+                {patient.totalTreatments ?? 0}
+              </span>
             </div>
           </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2.5 border border-gray-100">
+              <div className="flex items-center gap-1.5 text-[10px] text-primary-600 uppercase font-semibold mb-1">
+                <CalendarCheck className="size-3" />
+                Last Visit
+              </div>
+              <div className="text-xs font-medium text-gray-900">
+                {patient.lastReservation ? (
+                  formatDate(patient.lastReservation.createdAt)
+                ) : (
+                  <span className="text-gray-400 font-normal">
+                    No visits yet
+                  </span>
+                )}
+              </div>
+            </div>
 
-          <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2.5 border border-gray-100">
-            <div className="flex items-center gap-1.5 text-[10px] text-primary-600 uppercase font-semibold mb-1">
-              <Stethoscope className="size-3" />
-              Treatment
-            </div>
-            <div className="text-xs font-medium text-gray-900 truncate">
-              {patient.lastTreatment ? (
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="cursor-default">
+            <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2.5 border border-gray-100">
+              <div className="flex items-center gap-1.5 text-[10px] text-primary-600 uppercase font-semibold mb-1">
+                <Stethoscope className="size-3" />
+                Treatment
+              </div>
+              <div className="text-xs font-medium text-gray-900 truncate">
+                {patient.lastTreatment ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="cursor-default">
+                        {patient.lastTreatment.name}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
                       {patient.lastTreatment.name}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>{patient.lastTreatment.name}</TooltipContent>
-                </Tooltip>
-              ) : (
-                <span className="text-gray-400 font-normal">None</span>
-              )}
+                    </TooltipContent>
+                  </Tooltip>
+                ) : (
+                  <span className="text-gray-400 font-normal">None</span>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </Card>
   );

@@ -12,9 +12,13 @@ import DoctorProductivityListLayout from './DoctorProductivityListLayout';
 
 type Props = {
   queryInput: ReportQueryRange;
+  canLinkStaff?: boolean;
 };
 
-const DoctorProductivityTable: React.FC<Props> = ({ queryInput }) => {
+const DoctorProductivityTable: React.FC<Props> = ({
+  queryInput,
+  canLinkStaff = true,
+}) => {
   const isMobile = useReportMobile();
   const [searchInput, setSearchInput] = useState('');
   const search = useDebouncedValue(searchInput.trim(), 300);
@@ -45,6 +49,7 @@ const DoctorProductivityTable: React.FC<Props> = ({ queryInput }) => {
         <DoctorProductivityInfiniteLayout
           queryInput={queryInput}
           search={search}
+          canLinkStaff={canLinkStaff}
           hasFilters={hasFilters}
           onClearFilters={() => setSearchInput('')}
         />
@@ -52,6 +57,7 @@ const DoctorProductivityTable: React.FC<Props> = ({ queryInput }) => {
         <DoctorProductivityListLayout
           queryInput={queryInput}
           search={search}
+          canLinkStaff={canLinkStaff}
           pagination={pagination}
           setPagination={setPagination}
           hasFilters={hasFilters}

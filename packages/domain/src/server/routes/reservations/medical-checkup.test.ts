@@ -748,6 +748,13 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     ).rejects.toMatchObject(bad);
     const advice = { action: 'SUGGEST' as const, serviceIds: [second.id] };
     await api.finishReservation({ ...finish, advice });
+    expect(
+      await db
+        .selectFrom('Notification')
+        .select('id')
+        .where('entityId', '=', finish.reservationId)
+        .execute(),
+    ).toEqual([]);
     const closed = (await api.getMedicalCheckup(visit)).data;
     expect(closed.current?.record?.advice).toEqual(advice);
     expect(closed.reservation.status).toBe('DONE');
@@ -845,5 +852,349 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       advice: { action: 'RECOMMEND', name: filling },
     });
     expect(finished.reservation.status).toBe('DONE');
+  });
+
+  it('enforces zero monetary values for doctor across options, drafts, submitted records, preserves author prices and locks genStaff clinical writes', async () => {
+    const visitId = crypto.randomUUID();
+    const assetId = crypto.randomUUID();
+    const componentId = crypto.randomUUID();
+    const treatmentComponentId = crypto.randomUUID();
+    const doctorApi = caller(org, peer);
+    const deskApi = caller(org, frontDesk);
+
+    await db
+      .insertInto('Asset')
+      .values({
+        id: assetId,
+        organizationId: org,
+        userId: org,
+        name: 'Register',
+        icon: 'wallet',
+        color: 'blue',
+        currentAmount: '0.00',
+      })
+      .execute();
+
+    await db
+      .insertInto('MedicalComponent')
+      .values({
+        id: componentId,
+        organizationId: org,
+        name: 'Composite',
+        price: 150,
+      })
+      .execute();
+
+    await db
+      .insertInto('TreatmentComponent')
+      .values({
+        id: treatmentComponentId,
+        medicalComponentId: componentId,
+        treatmentId: filling,
+        quantity: 1,
+        free: true,
+        freeUpTo: 2,
+      })
+      .execute();
+
+    await db
+      .insertInto('Reservation')
+      .values({
+        id: visitId,
+        organizationId: org,
+        patientId,
+        staffId,
+        initialTreatmentId: filling,
+        startTime: new Date('2020-01-01T08:30Z'),
+        endTime: new Date('2020-01-01T09:00Z'),
+        duration: 30,
+        status: 'ENCOUNTER',
+      })
+      .execute();
+
+    await db
+      .insertInto('Bill')
+      .values({
+        reservationId: visitId,
+        assetId,
+        billType: 'RESERVATION_FEE',
+        amount: 450,
+        status: 'UNPAID',
+      })
+      .execute();
+
+    try {
+      const visit = { reservationId: visitId };
+
+      if (!input.medicalServices[0] || !input.cosmeticServices[0])
+        throw new Error('Missing services');
+
+      await doctorApi.saveMedicalCheckup({
+        ...input,
+        ...visit,
+        cosmeticServices: [
+          {
+            ...input.cosmeticServices[0],
+            approved: true,
+            unapprovedReason: '',
+          },
+        ],
+      });
+
+      const doctorOptions = await doctorApi.getRecordOptions();
+      expect(doctorOptions.data.canViewPrices).toBe(false);
+      expect(doctorOptions.data.prices).toEqual([]);
+
+      const doctorDefault = doctorOptions.data.defaults.find(
+        (row) => row.id === componentId && row.treatmentId === filling,
+      );
+
+      expect(doctorDefault).toMatchObject({
+        id: componentId,
+        quantity: 1,
+        free: null,
+        freeUpTo: null,
+        treatmentId: filling,
+      });
+
+      const ownerOptions = await api.getRecordOptions();
+      expect(ownerOptions.data.canViewPrices).toBe(true);
+      expect(ownerOptions.data.prices).toContainEqual({
+        id: filling,
+        price: 1,
+      });
+      expect(
+        ownerOptions.data.defaults.find(
+          (row) => row.id === componentId && row.treatmentId === filling,
+        ),
+      ).toMatchObject({ free: true, freeUpTo: 2 });
+
+      const doctorBefore = (await doctorApi.getMedicalCheckup(visit)).data;
+      expect(doctorBefore.canViewPrices).toBe(false);
+      expect(doctorBefore.canEditClinical).toBe(true);
+      expect(doctorBefore.billingAccess).toBeNull();
+      expect(doctorBefore.bills).toEqual([]);
+
+      const current = doctorBefore.current;
+
+      if (!current?.medicalServices[0] || !current.cosmeticServices[0])
+        throw new Error('Missing checkup services');
+
+      const version = {
+        ...visit,
+        checkupId: current.id,
+        expectedUpdatedAt: current.updatedAt,
+      };
+
+      const toothOutcome = {
+        serviceId: current.medicalServices[0].id,
+        area: 'TOOTH' as const,
+        done: true,
+        reason: '',
+      };
+
+      const firstOutcomes = [
+        toothOutcome,
+        {
+          serviceId: current.cosmeticServices[0].id,
+          area: 'MAXILLA' as const,
+          done: false,
+          reason: 'Later',
+        },
+      ];
+
+      await doctorApi.saveRecordDraft({
+        ...version,
+        progress: {
+          step: 1,
+          outcomes: firstOutcomes,
+          summary: [
+            {
+              treatmentId: filling,
+              price: '999.99',
+              components: [{ id: componentId, quantity: 1 }],
+              medicines: [],
+            },
+          ],
+        },
+      });
+
+      const doctorDraftRead = (await doctorApi.getMedicalCheckup(visit)).data;
+      expect(doctorDraftRead.recordProgress?.summary).toHaveLength(1);
+      expect(
+        'price' in (doctorDraftRead.recordProgress?.summary[0] ?? {}),
+      ).toBe(false);
+
+      await expect(
+        api.saveMedicalRecord({
+          ...version,
+          outcomes: firstOutcomes,
+          summary: [
+            {
+              treatmentId: filling,
+              components: [{ id: componentId, quantity: 1 }],
+              medicines: [],
+            },
+          ],
+        }),
+      ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
+
+      await doctorApi.saveMedicalRecord({
+        ...version,
+        outcomes: firstOutcomes,
+        summary: [
+          {
+            treatmentId: filling,
+            price: '999.99',
+            components: [{ id: componentId, quantity: 1 }],
+            medicines: [],
+          },
+        ],
+      });
+
+      const doctorAfterFirst = (await doctorApi.getMedicalCheckup(visit)).data;
+      expect(doctorAfterFirst.current?.record?.summary).toHaveLength(1);
+      expect(
+        'price' in (doctorAfterFirst.current?.record?.summary[0] ?? {}),
+      ).toBe(false);
+
+      const ownerAfterFirst = (await api.getMedicalCheckup(visit)).data;
+      expect(ownerAfterFirst.canViewPrices).toBe(true);
+      expect(ownerAfterFirst.bills).toHaveLength(1);
+      expect(ownerAfterFirst.current?.record?.summary[0]?.price).toBe('1.00');
+
+      if (!ownerAfterFirst.current) throw new Error('Missing saved checkup');
+
+      await api.saveMedicalRecord({
+        ...visit,
+        checkupId: ownerAfterFirst.current.id,
+        expectedUpdatedAt: ownerAfterFirst.current.updatedAt,
+        outcomes: firstOutcomes,
+        summary: [
+          {
+            treatmentId: filling,
+            price: '670.50',
+            components: [{ id: componentId, quantity: 1 }],
+            medicines: [],
+          },
+        ],
+      });
+
+      const ownerAfterCustom = (await api.getMedicalCheckup(visit)).data;
+
+      if (!ownerAfterCustom.current) throw new Error('Missing updated checkup');
+
+      const bothDoneOutcomes = [
+        toothOutcome,
+        {
+          serviceId: current.cosmeticServices[0].id,
+          area: 'MAXILLA' as const,
+          done: true,
+          reason: '',
+        },
+      ];
+
+      await doctorApi.saveMedicalRecord({
+        ...visit,
+        checkupId: ownerAfterCustom.current.id,
+        expectedUpdatedAt: ownerAfterCustom.current.updatedAt,
+        outcomes: bothDoneOutcomes,
+        summary: [
+          {
+            treatmentId: filling,
+            components: [{ id: componentId, quantity: 2 }],
+            medicines: [],
+          },
+          {
+            treatmentId: cleaning,
+            components: [],
+            medicines: [],
+          },
+        ],
+      });
+
+      const ownerAfterDoctorEdit = (await api.getMedicalCheckup(visit)).data;
+      expect(ownerAfterDoctorEdit.current?.record?.summary).toMatchObject([
+        { treatmentId: filling, price: '670.50' },
+        { treatmentId: cleaning, price: '1.00' },
+      ]);
+
+      const doctorAfterEdit = (await doctorApi.getMedicalCheckup(visit)).data;
+
+      for (const row of doctorAfterEdit.current?.record?.summary ?? []) {
+        expect('price' in row).toBe(false);
+      }
+
+      const deskRead = (await deskApi.getMedicalCheckup(visit)).data;
+      expect(deskRead.canEditClinical).toBe(false);
+      expect(deskRead.editable).toBe(false);
+      expect(deskRead.canViewPrices).toBe(true);
+      expect(deskRead.billingAccess).toEqual({
+        canCreate: true,
+        canUpdate: true,
+      });
+      expect(deskRead.bills).toHaveLength(1);
+      expect(deskRead.bills[0]?.amount).toBe(450);
+      expect(deskRead.current?.allergies).toEqual(['Pollen']);
+      expect(deskRead.progress).toBeUndefined();
+      expect(deskRead.recordProgress).toBeUndefined();
+
+      await expect(deskApi.getRecordOptions()).rejects.toMatchObject({
+        code: 'FORBIDDEN',
+      });
+      await expect(
+        deskApi.saveRecordDraft({
+          ...visit,
+          checkupId: current.id,
+          expectedUpdatedAt: doctorAfterEdit.current?.updatedAt ?? now,
+          progress: { step: 0, outcomes: [], summary: [] },
+        }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(
+        deskApi.saveMedicalRecord({
+          ...visit,
+          checkupId: current.id,
+          expectedUpdatedAt: doctorAfterEdit.current?.updatedAt ?? now,
+          outcomes: bothDoneOutcomes,
+          summary: [],
+        }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+      await expect(
+        deskApi.finishReservation({
+          ...visit,
+          checkupId: current.id,
+          expectedUpdatedAt: doctorAfterEdit.current?.updatedAt ?? now,
+          advice: { action: 'FINISH' },
+        }),
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' });
+
+      if (!doctorAfterEdit.current) throw new Error('Missing edited checkup');
+
+      await doctorApi.finishReservation({
+        ...visit,
+        checkupId: doctorAfterEdit.current.id,
+        expectedUpdatedAt: doctorAfterEdit.current.updatedAt,
+        advice: { action: 'FINISH' },
+      });
+
+      const doctorFinished = (await doctorApi.getMedicalCheckup(visit)).data;
+      expect(doctorFinished.reservation.status).toBe('DONE');
+      expect(doctorFinished.bills).toEqual([]);
+      expect(doctorFinished.billingAccess).toBeNull();
+    } finally {
+      await db
+        .deleteFrom('Bill')
+        .where('reservationId', '=', visitId)
+        .execute();
+      await db
+        .deleteFrom('TreatmentComponent')
+        .where('id', '=', treatmentComponentId)
+        .execute();
+      await db
+        .deleteFrom('MedicalComponent')
+        .where('id', '=', componentId)
+        .execute();
+      await db.deleteFrom('Asset').where('id', '=', assetId).execute();
+    }
   });
 });

@@ -49,6 +49,7 @@ const handler = async ({
     ctx.db,
     ctx.organizationId,
     input,
+    ctx.viewer?.permissions.billing ?? false,
   );
 
   return { status: 'SUCCESS' as const, data: items, ...result };

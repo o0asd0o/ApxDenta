@@ -104,9 +104,7 @@ const GlobalSearchDialog: React.FC<Props> = ({
         <DialogHeader className="sr-only">
           <DialogTitle>Global Search</DialogTitle>
           <DialogDescription>
-            Search patients, doctors, staff, bills, reservations, treatments,
-            stocks, peripherals, expenses, purchases, vendors, quick add
-            actions, and pages.
+            Search clinic records, quick actions and pages.
           </DialogDescription>
         </DialogHeader>
         <Command
@@ -129,7 +127,11 @@ const GlobalSearchDialog: React.FC<Props> = ({
               data-slot="command-input"
               value={query}
               onValueChange={setQuery}
-              placeholder="Search patients, bills, stocks..."
+              placeholder={
+                pages.some((page) => page.to === '/sales')
+                  ? 'Search patients, bills, stocks...'
+                  : 'Search patients, reservations, treatments...'
+              }
               aria-label="Global search"
               className="flex h-11 min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-hidden"
             />

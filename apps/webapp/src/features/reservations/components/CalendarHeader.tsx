@@ -12,6 +12,7 @@ type Props = {
   viewMode: ViewMode;
   totalAppointments: number;
   doctors: Doctor[];
+  myId?: string | null;
   selectedDoctorId: string;
   onDateChange: (date: Date) => void;
   onViewModeChange: (mode: ViewMode) => void;
@@ -25,6 +26,7 @@ const CalendarHeader: React.FC<Props> = ({
   viewMode,
   totalAppointments,
   doctors,
+  myId,
   selectedDoctorId,
   onDateChange,
   onViewModeChange,
@@ -112,6 +114,7 @@ const CalendarHeader: React.FC<Props> = ({
         </Tabs>
 
         <DentistFilter
+          myId={myId}
           doctors={doctors}
           selectedDoctorId={selectedDoctorId}
           onDoctorChange={onDoctorChange}

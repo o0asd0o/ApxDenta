@@ -14,11 +14,11 @@ import { useLocation } from '@tanstack/react-router';
 import type React from 'react';
 
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useActiveMember } from '@/lib/auth-client';
+import { useViewer } from '@/hooks/use-viewer';
 
 import { UserMenu } from '../header/UserMenu';
 import { CompanySection } from './company/CompanySection';
-import { EXTRA_MENUS, MENU_LIST } from './side-bar-menu';
+import { EXTRA_MENUS, workspaceMenu } from './side-bar-menu';
 import { SideBarButton } from './SideBarButton';
 import { SideBarLogo } from './SideBarLogo';
 import { SideTrigger } from './SideTrigger';
@@ -28,9 +28,7 @@ const AppSideBar: React.FC = () => {
   const { toggleSidebar } = useSidebar();
   const isMobile = useIsMobile();
 
-  const { data } = useActiveMember();
-
-  const role = data?.role as 'genStaff' | 'doctor' | 'owner' | 'admin' | null;
+  const viewer = useViewer();
 
   return (
     <Sidebar collapsible="icon">
@@ -46,7 +44,7 @@ const AppSideBar: React.FC = () => {
             slogan="845 Euclid Avenue, CA"
           />
         </div>
-        {(role === 'owner' ? MENU_LIST : [MENU_LIST[0]]).map((menu) => {
+        {workspaceMenu(viewer).map((menu) => {
           if (menu.subMenu && !menu.path) {
             return (
               <SidebarGroup key={menu.title}>

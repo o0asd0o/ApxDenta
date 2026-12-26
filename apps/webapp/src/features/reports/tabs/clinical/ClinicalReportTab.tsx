@@ -5,6 +5,7 @@ import type React from 'react';
 import { useEffect, useMemo } from 'react';
 
 import CompactValue from '@/components/CompactValue';
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPC } from '@/lib/trpc';
 
 import { buildClinicalReportDocument } from '../../__export-builders';
@@ -30,6 +31,8 @@ const ClinicalReportTab: React.FC<Props> = ({
   onResetRange,
 }) => {
   const trpc = useTRPC();
+  const viewer = useViewer();
+  const allowFinance = viewer?.role !== 'doctor';
 
   const { data, isPending, isError, refetch } = useQuery(
     trpc.reports.getClinical.queryOptions(queryInput),
@@ -45,9 +48,14 @@ const ClinicalReportTab: React.FC<Props> = ({
     }
 
     onDocumentChange(
-      buildClinicalReportDocument(report, periodLabel, new Date()),
+      buildClinicalReportDocument(
+        report,
+        periodLabel,
+        new Date(),
+        allowFinance,
+      ),
     );
-  }, [report, periodLabel, onDocumentChange]);
+  }, [report, periodLabel, onDocumentChange, allowFinance]);
 
   const metrics: ReportMetricItem[] = useMemo(() => {
     const summary = report?.summary;

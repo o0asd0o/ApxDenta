@@ -4,13 +4,12 @@ import { Search } from 'lucide-react';
 import type React from 'react';
 import { useEffect, useMemo, useState } from 'react';
 
-import { useActiveMember } from '@/lib/auth-client';
+import { useViewer } from '@/hooks/use-viewer';
 import { cn } from '@/lib/utils';
 
 import {
   type GlobalAddAction,
   type GlobalAddSheetActionId,
-  type MemberRole,
   getVisibleGlobalAddGroups,
   getVisibleSearchPages,
   isSheetAddAction,
@@ -20,6 +19,7 @@ import GlobalAddSheetHost from './GlobalAddSheetHost';
 import GlobalSearchDialog from './GlobalSearchDialog';
 import { getHeaderPageLabel } from './header-routes';
 import { HeaderSidebarTrigger } from './HeaderSidebarTrigger';
+import NotificationBell from './NotificationBell';
 import { SearchBox } from './SearchBox';
 import { useHeaderScrollState } from './use-header-scroll-state';
 import { UserMenu } from './UserMenu';
@@ -28,8 +28,9 @@ const Header: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { state } = useSidebar();
-  const { data: activeMember } = useActiveMember();
+  const viewer = useViewer();
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
+  const [inboxOpen, setInboxOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -37,14 +38,13 @@ const Header: React.FC = () => {
   const [activeAddSheet, setActiveAddSheet] =
     useState<GlobalAddSheetActionId | null>(null);
 
-  const role = (activeMember?.role as MemberRole) ?? null;
-
-  const addGroups = useMemo(() => getVisibleGlobalAddGroups(role), [role]);
-  const searchPages = useMemo(() => getVisibleSearchPages(role), [role]);
+  const addGroups = useMemo(() => getVisibleGlobalAddGroups(viewer), [viewer]);
+  const searchPages = useMemo(() => getVisibleSearchPages(viewer), [viewer]);
 
   const mode = useHeaderScrollState({
     pathname: location.pathname,
-    isLockedVisible: hasFocusWithin || menuOpen || addMenuOpen || searchOpen,
+    isLockedVisible:
+      hasFocusWithin || inboxOpen || menuOpen || addMenuOpen || searchOpen,
   });
 
   useEffect(() => {
@@ -137,30 +137,37 @@ const Header: React.FC = () => {
             onSelectAddAction={handleSelectAddAction}
             onAddMenuOpenChange={setAddMenuOpen}
           />
-          <div className="hidden md:flex ml-auto items-center justify-end gap-2 divide-accent-foreground">
-            <UserMenu compact={isCompact} onOpenChange={setMenuOpen} />
-          </div>
-          <div className="flex md:hidden items-center gap-0.5 ml-auto">
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label="Search"
-              aria-haspopup="dialog"
-              aria-expanded={searchOpen}
-              data-slot="global-search-trigger-mobile"
-              className="size-11 p-0 rounded-full flex items-center justify-center"
-              onClick={() => setSearchOpen(true)}
-            >
-              <Search className="size-5" aria-hidden="true" />
-            </Button>
-            <GlobalAddMenu
-              variant="mobile"
+          <div className="flex items-center justify-end gap-0.5 md:gap-2">
+            <NotificationBell
               compact={isCompact}
-              groups={addGroups}
-              onSelectAction={handleSelectAddAction}
-              onOpenChange={setAddMenuOpen}
+              open={inboxOpen}
+              setOpen={setInboxOpen}
             />
-            <HeaderSidebarTrigger />
+            <div className="hidden md:flex items-center justify-end gap-2 divide-accent-foreground">
+              <UserMenu compact={isCompact} onOpenChange={setMenuOpen} />
+            </div>
+            <div className="flex md:hidden items-center gap-0.5">
+              <Button
+                type="button"
+                variant="ghost"
+                aria-label="Search"
+                aria-haspopup="dialog"
+                aria-expanded={searchOpen}
+                data-slot="global-search-trigger-mobile"
+                className="size-11 p-0 rounded-full flex items-center justify-center"
+                onClick={() => setSearchOpen(true)}
+              >
+                <Search className="size-5" aria-hidden="true" />
+              </Button>
+              <GlobalAddMenu
+                variant="mobile"
+                compact={isCompact}
+                groups={addGroups}
+                onSelectAction={handleSelectAddAction}
+                onOpenChange={setAddMenuOpen}
+              />
+              <HeaderSidebarTrigger />
+            </div>
           </div>
         </div>
       </header>

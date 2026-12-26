@@ -22,6 +22,7 @@ type Props = {
   };
   isMobile: boolean;
   isDuplicating: boolean;
+  canManage: boolean;
   onEdit: () => void;
   onDuplicate: () => void;
   onArchive: () => void;
@@ -31,6 +32,7 @@ const ViewTreatmentHeader: React.FC<Props> = ({
   treatment,
   isMobile,
   isDuplicating,
+  canManage,
   onEdit,
   onDuplicate,
   onArchive,
@@ -55,50 +57,54 @@ const ViewTreatmentHeader: React.FC<Props> = ({
         </div>
       </div>
 
-      <div className="flex gap-2 items-start">
-        {!isMobile && (
-          <Button variant="outline" className="gap-2" onClick={onEdit}>
-            <EditIcon className="size-4" />
-            Edit Treatment
-          </Button>
-        )}
-        <V2.DropdownMenu modal={false}>
-          <V2.DropdownMenuTrigger asChild>
-            <Button variant="outline" className="h-[38px] w-10 p-0">
-              <span className="sr-only">Open menu</span>
-              <MoreVertical className="size-5" />
+      {canManage && (
+        <div className="flex gap-2 items-start">
+          {!isMobile && (
+            <Button variant="outline" className="gap-2" onClick={onEdit}>
+              <EditIcon className="size-4" />
+              Edit Treatment
             </Button>
-          </V2.DropdownMenuTrigger>
-          <V2.DropdownMenuContent className="min-w-36">
-            <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
-            <V2.DropdownMenuGroup>
-              {isMobile && (
-                <V2.DropdownMenuItem onClick={onEdit}>
+          )}
+          <V2.DropdownMenu modal={false}>
+            <V2.DropdownMenuTrigger asChild>
+              <Button variant="outline" className="h-[38px] w-10 p-0">
+                <span className="sr-only">Open menu</span>
+                <MoreVertical className="size-5" />
+              </Button>
+            </V2.DropdownMenuTrigger>
+            <V2.DropdownMenuContent className="min-w-36">
+              <V2.DropdownMenuLabel>Actions</V2.DropdownMenuLabel>
+              <V2.DropdownMenuGroup>
+                {isMobile && (
+                  <V2.DropdownMenuItem onClick={onEdit}>
+                    <span className="flex items-center gap-x-2">
+                      <EditIcon className="size-4 text-inherit" />
+                      <span>Edit</span>
+                    </span>
+                  </V2.DropdownMenuItem>
+                )}
+                <V2.DropdownMenuItem
+                  disabled={isDuplicating}
+                  onClick={onDuplicate}
+                >
                   <span className="flex items-center gap-x-2">
-                    <EditIcon className="size-4 text-inherit" />
-                    <span>Edit</span>
+                    <CopyIcon className="size-4 text-inherit" />
+                    <span>
+                      {isDuplicating ? 'Duplicating...' : 'Duplicate'}
+                    </span>
                   </span>
                 </V2.DropdownMenuItem>
-              )}
-              <V2.DropdownMenuItem
-                disabled={isDuplicating}
-                onClick={onDuplicate}
-              >
-                <span className="flex items-center gap-x-2">
-                  <CopyIcon className="size-4 text-inherit" />
-                  <span>{isDuplicating ? 'Duplicating...' : 'Duplicate'}</span>
-                </span>
-              </V2.DropdownMenuItem>
-              <V2.DropdownMenuItem onClick={onArchive}>
-                <span className="flex items-center gap-x-2 text-red-500">
-                  <ArchiveIcon className="size-4 text-inherit" />
-                  <span>Archive</span>
-                </span>
-              </V2.DropdownMenuItem>
-            </V2.DropdownMenuGroup>
-          </V2.DropdownMenuContent>
-        </V2.DropdownMenu>
-      </div>
+                <V2.DropdownMenuItem onClick={onArchive}>
+                  <span className="flex items-center gap-x-2 text-red-500">
+                    <ArchiveIcon className="size-4 text-inherit" />
+                    <span>Archive</span>
+                  </span>
+                </V2.DropdownMenuItem>
+              </V2.DropdownMenuGroup>
+            </V2.DropdownMenuContent>
+          </V2.DropdownMenu>
+        </div>
+      )}
     </div>
   );
 };

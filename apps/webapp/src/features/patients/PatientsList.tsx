@@ -1,4 +1,3 @@
-import { useQueryState } from 'nuqs';
 import type React from 'react';
 
 import {
@@ -7,15 +6,18 @@ import {
   Root,
   TabContent,
 } from '@/components/tabs/NavigationTabs';
+import { useViewer } from '@/hooks/use-viewer';
 
 import { PatientActionsProvider } from './__common/context/PatientActionsProvider';
 import DeleteMultiplePatients from './delete/DeleteMultiplePatients';
 import DeletePatient from './delete/DeletePatient';
 import PatientsTab from './PatientsTab';
 import UpdatePatient from './update/UpdatePatient';
+import { usePatientListState } from './use-patient-list-state';
 
 const PatientsList: React.FC = () => {
-  const [tab, setTab] = useQueryState('tab', { defaultValue: 'active' });
+  const isDoctor = useViewer()?.role === 'doctor';
+  const { tab, setTab, scope, setScope } = usePatientListState(isDoctor);
 
   return (
     <PatientActionsProvider>
@@ -29,13 +31,23 @@ const PatientsList: React.FC = () => {
             value="active"
             className="py-5 gap-5 flex flex-col flex-1"
           >
-            <PatientsTab isActive={true} />
+            <PatientsTab
+              isActive={true}
+              scope={scope}
+              showScopeToggle={isDoctor}
+              onChangeScope={(nextScope) => void setScope(nextScope)}
+            />
           </TabContent>
           <TabContent
             value="inactive"
             className="py-5 gap-5 flex flex-col flex-1"
           >
-            <PatientsTab isActive={false} />
+            <PatientsTab
+              isActive={false}
+              scope={scope}
+              showScopeToggle={isDoctor}
+              onChangeScope={(nextScope) => void setScope(nextScope)}
+            />
           </TabContent>
         </Root>
       </div>

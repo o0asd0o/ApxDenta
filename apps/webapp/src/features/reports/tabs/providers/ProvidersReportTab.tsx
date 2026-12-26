@@ -4,6 +4,7 @@ import type React from 'react';
 import { useEffect, useMemo } from 'react';
 
 import CompactValue from '@/components/CompactValue';
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPC } from '@/lib/trpc';
 
 import { buildProvidersReportDocument } from '../../__export-builders';
@@ -18,15 +19,19 @@ import OperatoryUtilizationCard from './OperatoryUtilizationCard';
 type Props = {
   queryInput: ReportQueryRange;
   periodLabel: string;
+  canLinkStaff?: boolean;
   onDocumentChange: (document: ReportDocument | null) => void;
 };
 
 const ProvidersReportTab: React.FC<Props> = ({
   queryInput,
   periodLabel,
+  canLinkStaff = true,
   onDocumentChange,
 }) => {
   const trpc = useTRPC();
+  const viewer = useViewer();
+  const allowFinance = viewer?.role !== 'doctor';
 
   const { data, isPending, isError, refetch } = useQuery(
     trpc.reports.getProviders.queryOptions(queryInput),
@@ -42,9 +47,14 @@ const ProvidersReportTab: React.FC<Props> = ({
     }
 
     onDocumentChange(
-      buildProvidersReportDocument(report, periodLabel, new Date()),
+      buildProvidersReportDocument(
+        report,
+        periodLabel,
+        new Date(),
+        allowFinance,
+      ),
     );
-  }, [report, periodLabel, onDocumentChange]);
+  }, [report, periodLabel, onDocumentChange, allowFinance]);
 
   const certAlertCount =
     (report?.summary.expiredCertificationsCount ?? 0) +
@@ -52,7 +62,7 @@ const ProvidersReportTab: React.FC<Props> = ({
 
   const metrics: ReportMetricItem[] = useMemo(() => {
     const summary = report?.summary;
-    const canViewFinance = report?.canViewFinance ?? false;
+    const canViewFinance = Boolean(report?.canViewFinance) && allowFinance;
 
     const productivityMetric: ReportMetricItem = canViewFinance
       ? {
@@ -106,7 +116,7 @@ const ProvidersReportTab: React.FC<Props> = ({
               : 'success',
       },
     ];
-  }, [report?.summary, report?.canViewFinance, certAlertCount]);
+  }, [report?.summary, report?.canViewFinance, allowFinance, certAlertCount]);
 
   return (
     <div
@@ -133,7 +143,10 @@ const ProvidersReportTab: React.FC<Props> = ({
         isLoading={isPending}
       />
 
-      <DoctorProductivityTable queryInput={queryInput} />
+      <DoctorProductivityTable
+        queryInput={queryInput}
+        canLinkStaff={canLinkStaff}
+      />
 
       {!isPending && report && (
         <CertificationComplianceSection

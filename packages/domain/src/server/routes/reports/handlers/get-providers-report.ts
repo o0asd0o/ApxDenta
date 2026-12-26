@@ -16,7 +16,7 @@ export type GetProvidersReportProps = HandlerType<ReportDateRangeInput>;
 const handler = async ({ ctx, input }: GetProvidersReportProps) => {
   const access = await getReportAccess(ctx);
 
-  if (!access.canViewClinic) {
+  if (!access.canViewProviders) {
     throw errors.forbidden();
   }
 

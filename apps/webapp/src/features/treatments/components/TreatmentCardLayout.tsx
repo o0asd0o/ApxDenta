@@ -15,6 +15,9 @@ const TreatmentCardLayout: React.FC<Props> = ({
   pagination,
   sorting,
   status,
+  assignedOnly,
+  canManage,
+  canViewPricing,
 }) => {
   const trpc = useTRPCClient();
 
@@ -25,15 +28,19 @@ const TreatmentCardLayout: React.FC<Props> = ({
     hasNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['treatmentList', { filters, pagination, sorting, status }],
+    queryKey: [
+      'treatmentList',
+      { filters, pagination, sorting, status, assignedOnly },
+    ],
     queryFn: ({ pageParam = 1 }) => {
       return trpc.treatments.getAllTreatments.query({
         status,
+        assignedOnly,
         excludeTotalCount: true,
         search: filters.search,
         type: filters.type === 'ALL' ? undefined : filters.type,
         rating: filters.rating,
-        priceRange: filters.priceRange,
+        priceRange: canViewPricing ? filters.priceRange : undefined,
         perPage: 12,
         page: pageParam,
         ...(sorting.length > 0 && {
@@ -80,7 +87,12 @@ const TreatmentCardLayout: React.FC<Props> = ({
     >
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {(flatten || []).map((treatment) => (
-          <TreatmentCard key={treatment.id} treatment={treatment} />
+          <TreatmentCard
+            key={treatment.id}
+            treatment={treatment}
+            canManage={canManage}
+            canViewPricing={canViewPricing}
+          />
         ))}
         {isLoading && (
           <div className="h-[567px] justify-center items-center w-full col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">
@@ -89,7 +101,9 @@ const TreatmentCardLayout: React.FC<Props> = ({
         )}
         {!isLoading && flatten.length === 0 && (
           <div className="col-span-full text-center text-gray-400 py-10">
-            No results found.
+            {assignedOnly
+              ? 'No assigned treatments found.'
+              : 'No results found.'}
           </div>
         )}
       </div>

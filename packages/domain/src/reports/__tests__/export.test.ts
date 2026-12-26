@@ -162,4 +162,36 @@ describe('report export builders', () => {
       ),
     ).toBe('apxdenta-patients-report-2026-01-05.pdf');
   });
+
+  it('omits currency symbols from workbook styles and PDF output when no currency columns exist', async () => {
+    const doctorDoc: ReportDocument = {
+      ...sampleReport,
+      sections: [
+        {
+          title: 'Treatment Production',
+          sheetName: 'Treatment Production',
+          columns: [
+            { header: 'Treatment', width: 26 },
+            { header: 'Visits', format: 'number', width: 10 },
+            { header: 'Acceptance', format: 'percent', width: 12 },
+          ],
+          rows: [
+            [textCell('Oral Prophylaxis'), numberCell(18), numberCell(88.9)],
+          ],
+        },
+      ],
+    };
+
+    const bytes = await createReportXlsx(doctorDoc, 'UTC');
+    const entries = extractZipEntries(bytes);
+
+    for (const content of entries.values()) {
+      expect(content).not.toContain('₱');
+      expect(content).not.toContain('PHP');
+    }
+
+    const pdfDef = JSON.stringify(buildReportPdfDefinition(doctorDoc, 'UTC'));
+    expect(pdfDef).not.toContain('₱');
+    expect(pdfDef).not.toContain('PHP');
+  });
 });

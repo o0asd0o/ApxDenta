@@ -21,3 +21,7 @@ Initial candidates to validate before documenting deeply:
 ### Patient details and editing
 
 `/patients/$patientId` and the calendar handoff share the basic Patient query. Profile updates must match both the active Organization and the requested Patient. The separate record query restores nested timestamps as dates before transport so the detail tabs and calendar interpret times consistently.
+
+## Role workspaces
+
+Doctor lists default to My Patients. Keep scope=mine|all independent from tab=active|inactive. Only unarchived Reservations for the linked Doctor in the active Organization qualify for My Patients. Clinic-wide lookups remain available for intake. Safety alerts come from the latest Medical Checkup. Doctor record summaries omit prices.

@@ -10,6 +10,7 @@ import type { Doctor } from './types';
 
 type Props = {
   doctors: Doctor[];
+  myId?: string | null;
   selectedDoctorId: string;
   onDoctorChange: (doctorId: string) => void;
 };
@@ -33,8 +34,11 @@ const allDentists = {
   ),
 };
 
-const dentistOption = (doctor: Doctor) => {
-  const name = `Drg ${doctor.firstName} ${doctor.lastName}`;
+const dentistOption = (doctor: Doctor, mine: boolean) => {
+  const name = mine
+    ? 'My Schedule'
+    : `Drg ${doctor.firstName} ${doctor.lastName}`;
+
   const specialty = doctor.specialty || doctor.position;
 
   const avatar = (
@@ -56,7 +60,9 @@ const dentistOption = (doctor: Doctor) => {
         <span className="truncate" title={name}>
           <span className="hidden @[11rem]:inline">{name}</span>
           <span className="@[11rem]:hidden">
-            {doctor.firstName[0]}. {doctor.lastName}
+            {mine
+              ? 'My Schedule'
+              : doctor.firstName[0] + '. ' + doctor.lastName}
           </span>
         </span>
       </span>
@@ -88,14 +94,18 @@ const filterDentist = (
 
 const DentistFilter: React.FC<Props> = ({
   doctors,
+  myId,
   selectedDoctorId,
   onDoctorChange,
 }) => {
   const isMobile = useIsMobile();
 
   const items = React.useMemo(
-    () => [allDentists, ...doctors.map(dentistOption)],
-    [doctors],
+    () => [
+      allDentists,
+      ...doctors.map((doctor) => dentistOption(doctor, doctor.id === myId)),
+    ],
+    [doctors, myId],
   );
 
   const selected = items.find((item) => item.value === selectedDoctorId);

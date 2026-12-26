@@ -14,7 +14,9 @@ import { getWorkflowStatusVisual } from '../components/reservationVisuals';
 
 const activeStatuses = ['PENDING', 'ENCOUNTER'] as const;
 
-const statusOptions = activeStatuses.map((value) => ({
+const statuses = [...activeStatuses, 'CANCELLED'] as const;
+
+const statusOptions = statuses.map((value) => ({
   value,
   label: getWorkflowStatusVisual(value).label,
 }));
@@ -24,7 +26,7 @@ type ActiveStatus = (typeof activeStatuses)[number];
 export type ReservationEdit = {
   previousStatus: ActiveStatus;
   previousNote: string | null;
-  status: ActiveStatus;
+  status: (typeof statuses)[number];
   note: string;
 };
 
@@ -91,7 +93,9 @@ const ReservationOverviewEditDialog: React.FC<Props> = ({
               isLoading={saving}
               onClick={() => onUpdate(edit, onClose)}
             >
-              Save changes
+              {edit.status === 'CANCELLED'
+                ? 'Cancel reservation'
+                : 'Save changes'}
             </Button>
           </DialogFooter>
         </DialogContent>

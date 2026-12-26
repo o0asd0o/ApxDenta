@@ -13,7 +13,7 @@ type Params = {
 };
 
 export const getProviderDoctors = async ({ access, input }: Params) => {
-  const { db, organizationId, canViewFinance } = access;
+  const { db, organizationId, canViewFinance, scopedStaffId } = access;
   const { from, until, search } = input;
   const page = input.page ?? 1;
   const perPage = input.perPage ?? 10;
@@ -26,6 +26,10 @@ export const getProviderDoctors = async ({ access, input }: Params) => {
     .where((eb) =>
       eb.or([eb('s.isArchived', '=', false), eb('s.isArchived', 'is', null)]),
     );
+
+  if (scopedStaffId) {
+    baseQuery = baseQuery.where('s.id', '=', scopedStaffId);
+  }
 
   if (search?.trim()) {
     const term = `%${search.trim()}%`;

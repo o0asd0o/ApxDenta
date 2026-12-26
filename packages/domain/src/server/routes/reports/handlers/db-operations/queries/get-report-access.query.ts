@@ -6,7 +6,16 @@ export async function getReportAccess(ctx: TrpcContextSession) {
   const { organizationId, userId, role, staffId, permissions } =
     await getViewer(ctx);
 
-  if (role === 'doctor' && !staffId) throw errors.forbidden();
+  const isDoctor = role === 'doctor';
+
+  if (isDoctor && !staffId) throw errors.forbidden();
+
+  const scopedStaffId = isDoctor ? staffId : null;
+  const canViewClinic = permissions.clinic;
+  const canViewProviders = permissions.clinic && role !== 'genStaff';
+  const canViewFinance = !isDoctor && permissions.finance;
+  const canViewPhysicalAsset = !isDoctor && permissions.physicalAsset;
+
   const { db } = ctx;
 
   const org = await db
@@ -21,9 +30,12 @@ export async function getReportAccess(ctx: TrpcContextSession) {
     userId,
     role,
     staffId,
-    canViewClinic: permissions.clinic,
-    canViewFinance: permissions.finance,
-    canViewPhysicalAsset: permissions.physicalAsset,
+    scopedStaffId,
+    isDoctor,
+    canViewClinic,
+    canViewProviders,
+    canViewFinance,
+    canViewPhysicalAsset,
     clinic: {
       name: org?.name ?? 'ApxDenta Clinic',
       address: org?.address ?? null,

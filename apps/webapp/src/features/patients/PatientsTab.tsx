@@ -5,9 +5,10 @@ import { Users } from 'lucide-react';
 import React, { useCallback, useState } from 'react';
 
 import type { PaginationState } from '@/components/__types';
+import PillTabs from '@/components/PillTabs';
 import useLayoutState from '@/hooks/use-layout-state';
 
-import type { PatientFilterType } from './__types';
+import type { PatientFilterType, PatientScope } from './__types';
 import PatientsActions from './components/PatientsActions';
 import PatientsCardLayout from './components/PatientsCardLayout';
 import PatientsListLayout from './components/PatientsListLayout';
@@ -15,9 +16,17 @@ import TotalPatients from './components/TotalPatients';
 
 type Props = {
   isActive: boolean;
+  scope: PatientScope;
+  showScopeToggle: boolean;
+  onChangeScope: (scope: PatientScope) => void;
 };
 
-const PatientsTab: React.FC<Props> = ({ isActive }) => {
+const PatientsTab: React.FC<Props> = ({
+  isActive,
+  scope,
+  showScopeToggle,
+  onChangeScope,
+}) => {
   const [pagination, setPagination] = useState<PaginationState>({
     current: 1,
     pageSize: 10,
@@ -39,19 +48,44 @@ const PatientsTab: React.FC<Props> = ({ isActive }) => {
     [],
   );
 
+  const handleScopeChange = (nextScope: PatientScope) => {
+    setPagination((prev) => ({ ...prev, current: 1 }));
+    onChangeScope(nextScope);
+  };
+
   return (
     <div className="gap-5 flex flex-col">
       <div className="flex flex-col lg:flex-row gap-5">
-        <div className="flex">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5">
             <span className="p-1.5 rounded-sm bg-accent">
               <Users className="size-4" />
             </span>
-            <TotalPatients isActive={isActive} />
+            <TotalPatients isActive={isActive} scope={scope} />
             <span className="text-xs text-gray-400">
               {isActive ? 'Active' : 'Inactive'} Patient(s)
             </span>
           </div>
+          {showScopeToggle && (
+            <PillTabs
+              ariaLabel="Patient visibility scope"
+              selectedTab={scope}
+              onChangeTab={handleScopeChange}
+              defaultSelectedTab="mine"
+              tabs={[
+                {
+                  value: 'mine',
+                  label: <span className="px-2 text-xs">My Patients</span>,
+                },
+                {
+                  value: 'all',
+                  label: (
+                    <span className="px-2 text-xs">All Clinic Patients</span>
+                  ),
+                },
+              ]}
+            />
+          )}
           <PatientsActions
             className="lg:hidden flex ml-auto"
             layoutTab={layoutTab}
@@ -90,6 +124,7 @@ const PatientsTab: React.FC<Props> = ({ isActive }) => {
         {layoutTab === 'card' && (
           <PatientsCardLayout
             isActive={isActive}
+            scope={scope}
             filters={filters}
             pagination={pagination}
             sorting={sorting}
@@ -100,6 +135,7 @@ const PatientsTab: React.FC<Props> = ({ isActive }) => {
         {layoutTab === 'list' && (
           <PatientsListLayout
             isActive={isActive}
+            scope={scope}
             filters={filters}
             pagination={pagination}
             sorting={sorting}

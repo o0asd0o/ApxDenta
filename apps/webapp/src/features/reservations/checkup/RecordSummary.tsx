@@ -2,9 +2,9 @@ import React from 'react';
 
 import { recordGroups, type SubmittedCheckup } from './record';
 
-type Props = { current: SubmittedCheckup };
+type Props = { current: SubmittedCheckup; canViewPrices: boolean };
 
-const RecordSummary: React.FC<Props> = ({ current }) => {
+const RecordSummary: React.FC<Props> = ({ current, canViewPrices }) => {
   const record = current.record;
 
   if (!record) return null;
@@ -28,7 +28,9 @@ const RecordSummary: React.FC<Props> = ({ current }) => {
                 {r.done ? 'Done' : 'Not Done'} {r.reason && '· ' + r.reason}
               </p>
             ))}
-            {usage && <p>Treatment price · {usage.price}</p>}
+            {canViewPrices && usage?.price && (
+              <p>Treatment price · {usage.price}</p>
+            )}
             {usage?.components.map((c) => (
               <p key={c.id}>
                 Component · {c.name} × {c.quantity}

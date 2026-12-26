@@ -12,18 +12,15 @@ import {
 } from '@repo/ui/components';
 import { Mail, Phone } from 'lucide-react';
 import React from 'react';
-import { type UseFormReturn, useWatch } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 
 import AddressInput from '@/components/maps/AddressInput';
 import { UploadAvatar } from '@/components/UploadAvatar';
 
 import BasicInfoNameFields from './BasicInfoNameFields';
 
-type Props = {
-  form: UseFormReturn<PatientBasicInfoFormType, any, any>;
-};
-
-const BasicInfoForm: React.FC<Props> = ({ form }) => {
+const BasicInfoForm: React.FC = () => {
+  const form = useFormContext<PatientBasicInfoFormType>();
   const genderLabelId = React.useId();
 
   const [lat, long] = useWatch({
@@ -41,7 +38,7 @@ const BasicInfoForm: React.FC<Props> = ({ form }) => {
             <FormControl>
               <UploadAvatar
                 name="file"
-                value={field.value}
+                value={field.value ?? null}
                 onChange={field.onChange}
               />
             </FormControl>

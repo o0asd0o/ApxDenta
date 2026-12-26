@@ -5,6 +5,7 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
+import dayjs from 'dayjs';
 import React, { useEffect, useMemo, useState } from 'react';
 import ScrollContainer from 'react-indiana-drag-scroll';
 
@@ -95,7 +96,9 @@ const DayView: React.FC<Props> = ({
           <div className="sticky left-0 z-10 flex h-[72px] w-20 shrink-0 flex-col justify-center border-r bg-gray-50 px-4">
             <span className="text-[10px] text-gray-500 font-medium">GMT</span>
             <br />
-            <span className="text-[10px] text-gray-400">+07:00</span>
+            <span className="text-[10px] text-gray-400">
+              {dayjs(date).format('Z')}
+            </span>
           </div>
 
           {doctors.map((doctor) => (

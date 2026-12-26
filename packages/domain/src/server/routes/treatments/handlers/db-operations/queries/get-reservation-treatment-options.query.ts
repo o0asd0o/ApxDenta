@@ -4,33 +4,51 @@ import {
   getStartingPrice,
 } from './get-all-treatments.query';
 
+type QueryParams = GetReservationTreatmentOptionsParams & {
+  organizationId: string;
+  includePricing: boolean;
+};
+
+export type ReservationTreatmentOption = {
+  id: string;
+  name: string;
+  duration: number;
+  averageDuration: number | null;
+  pricePerDuration?: number;
+  startingPrice?: number | null;
+};
+
 export const getReservationTreatmentOptions = async ({
   ctx,
   input,
-}: GetReservationTreatmentOptionsParams) => {
-  const items = await ctx.db
+  organizationId,
+  includePricing,
+}: QueryParams) => {
+  const baseQuery = ctx.db
     .selectFrom('Treatment')
-    .where('Treatment.organizationId', '=', ctx.organizationId)
+    .where('Treatment.organizationId', '=', organizationId)
     .where('Treatment.isArchived', '=', false)
     .where('Treatment.status', 'in', ['FINALIZED', 'SAMPLE'])
     .where(({ exists, selectFrom }) =>
       exists(
         selectFrom('_StaffAssignedTreatment')
-          .select('id')
+          .innerJoin('Staff', 'Staff.id', '_StaffAssignedTreatment.A')
+          .select('_StaffAssignedTreatment.A')
           .whereRef('_StaffAssignedTreatment.B', '=', 'Treatment.id')
-          .where('_StaffAssignedTreatment.A', '=', input.staffId),
+          .where('_StaffAssignedTreatment.A', '=', input.staffId)
+          .where('Staff.organizationId', '=', organizationId),
       ),
     )
-    .select([
-      'Treatment.id',
-      'Treatment.name',
-      'Treatment.duration',
-      'Treatment.pricePerDuration',
-    ])
+    .select(['Treatment.id', 'Treatment.name', 'Treatment.duration'])
     .select((eb) => getAverageDuration(eb).as('averageDuration'))
-    .select((eb) => getStartingPrice(eb).as('startingPrice'))
-    .orderBy('Treatment.name', 'asc')
-    .execute();
+    .orderBy('Treatment.name', 'asc');
+
+  const items: ReservationTreatmentOption[] = includePricing
+    ? await baseQuery
+        .select('Treatment.pricePerDuration')
+        .select((eb) => getStartingPrice(eb).as('startingPrice'))
+        .execute()
+    : await baseQuery.execute();
 
   return {
     items,

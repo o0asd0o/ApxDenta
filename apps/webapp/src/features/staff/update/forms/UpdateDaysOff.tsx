@@ -25,11 +25,13 @@ export const UpdateDaysOff: React.FC<Props> = ({ onSubmitted }) => {
 
   const [extraDayOffs, setAdditionalDayOff] = useAdditionalDayOff();
 
-  const form = useForm({
+  const form = useForm<Partial<DayOffsFormType>>({
     mode: 'onTouched',
     resolver: zodResolver(dayOffsSchema.partial()),
     defaultValues: async () => {
-      const cache = objectStorage.getItem(`UpdateDaysOff:${staffId}`);
+      const cache = objectStorage.getItem<Partial<DayOffsFormType>>(
+        `UpdateDaysOff:${staffId}`,
+      );
 
       if (cache) return cache;
 

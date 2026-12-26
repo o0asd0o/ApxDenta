@@ -4,16 +4,20 @@ import type React from 'react';
 import CompactValue from '@/components/CompactValue';
 import { useTRPC } from '@/lib/trpc';
 
+import type { PatientScope } from '../__types';
+
 type Props = {
   isActive: boolean;
+  scope: PatientScope;
 };
 
-const TotalPatients: React.FC<Props> = ({ isActive }) => {
+const TotalPatients: React.FC<Props> = ({ isActive, scope }) => {
   const trpc = useTRPC();
 
   const { data } = useQuery(
     trpc.patients.getTotalPatients.queryOptions({
       isActive,
+      scope,
     }),
   );
 

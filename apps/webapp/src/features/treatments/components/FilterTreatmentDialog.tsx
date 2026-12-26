@@ -22,6 +22,7 @@ type Props = {
   setOpen: (open: boolean) => void;
   applyFilters: (filters: TreatmentFilterType) => void;
   defaultFilters: TreatmentFilterType;
+  canViewPricing?: boolean;
 };
 
 const FilterTreatmentDialog: React.FC<Props> = ({
@@ -29,6 +30,7 @@ const FilterTreatmentDialog: React.FC<Props> = ({
   setOpen,
   applyFilters,
   defaultFilters,
+  canViewPricing = false,
 }) => {
   const [filters, setFilters] = useState<TreatmentFilterType>(defaultFilters);
 
@@ -86,34 +88,36 @@ const FilterTreatmentDialog: React.FC<Props> = ({
               </RadioCardItem>
             </RadioCardGroup>
           </div>
-          <div>
-            <label
-              htmlFor="priceRange"
-              className="flex text-[13px] items-center font-semibold text-gray-600 uppercase mb-3 gap-1.5"
-            >
-              <span className="font-semibold text-xl">₱</span>
-              <span>Price Range</span>
-            </label>
-            <div className="w-full space-y-3">
-              <Slider
-                name="priceRange"
-                value={filters.priceRange || [0, 5000]}
-                onValueChange={(value) => {
-                  setFilters(
-                    produce((draft) => {
-                      draft.priceRange = value as [number, number];
-                    }),
-                  );
-                }}
-                max={5000}
-                step={1}
-              />
-              <div className="flex justify-between text-sm text-muted-foreground">
-                <span>Min: ₱{filters.priceRange?.[0] || 0}</span>
-                <span>Max: ₱{filters.priceRange?.[1] || 5000}</span>
+          {canViewPricing && (
+            <div>
+              <label
+                htmlFor="priceRange"
+                className="flex text-[13px] items-center font-semibold text-gray-600 uppercase mb-3 gap-1.5"
+              >
+                <span className="font-semibold text-xl">₱</span>
+                <span>Price Range</span>
+              </label>
+              <div className="w-full space-y-3">
+                <Slider
+                  name="priceRange"
+                  value={filters.priceRange || [0, 5000]}
+                  onValueChange={(value) => {
+                    setFilters(
+                      produce((draft) => {
+                        draft.priceRange = value as [number, number];
+                      }),
+                    );
+                  }}
+                  max={5000}
+                  step={1}
+                />
+                <div className="flex justify-between text-sm text-muted-foreground">
+                  <span>Min: ₱{filters.priceRange?.[0] || 0}</span>
+                  <span>Max: ₱{filters.priceRange?.[1] || 5000}</span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
           <div>
             <label
               htmlFor="rating"
@@ -164,7 +168,11 @@ const FilterTreatmentDialog: React.FC<Props> = ({
           </Button>
           <Button
             onClick={() => {
-              applyFilters(filters);
+              applyFilters(
+                canViewPricing
+                  ? filters
+                  : { ...filters, priceRange: undefined },
+              );
               setOpen(false);
             }}
           >

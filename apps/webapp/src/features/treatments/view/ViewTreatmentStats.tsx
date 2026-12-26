@@ -3,9 +3,11 @@ import { Clock, DollarSign, DoorOpen, Package } from 'lucide-react';
 import type React from 'react';
 
 import CompactValue from '@/components/CompactValue';
+import { cn } from '@/lib/utils';
 
 type Props = {
-  totalPrice: number;
+  totalPrice: number | null;
+  canViewPricing: boolean;
   duration: number;
   visits: string | number;
   componentsCount: number;
@@ -13,33 +15,43 @@ type Props = {
 
 const ViewTreatmentStats: React.FC<Props> = ({
   totalPrice,
+  canViewPricing,
   duration,
   visits,
   componentsCount,
 }) => {
+  const showPriceCard = canViewPricing && totalPrice !== null;
+
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      <Card className="py-0">
-        <CardContent className="p-5 py-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-muted-foreground font-medium">
-                Starting Price
-              </p>
-              <p className="text-2xl font-semibold mt-1">
-                <CompactValue
-                  value={totalPrice}
-                  format="currency"
-                  fixedDecimals
-                />
-              </p>
+    <div
+      className={cn(
+        'grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6',
+        showPriceCard ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+      )}
+    >
+      {showPriceCard && (
+        <Card className="py-0">
+          <CardContent className="p-5 py-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">
+                  Starting Price
+                </p>
+                <p className="text-2xl font-semibold mt-1">
+                  <CompactValue
+                    value={totalPrice}
+                    format="currency"
+                    fixedDecimals
+                  />
+                </p>
+              </div>
+              <div className="p-3 rounded-lg">
+                <DollarSign className="size-10 md:size-12 text-gray-200" />
+              </div>
             </div>
-            <div className="p-3 rounded-lg">
-              <DollarSign className="size-10 md:size-12 text-gray-200" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="py-0">
         <CardContent className="p-5 py-3">

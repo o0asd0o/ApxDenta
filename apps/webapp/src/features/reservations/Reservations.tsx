@@ -6,7 +6,6 @@ import {
   Root,
   TabContent,
 } from '@/components/tabs/NavigationTabs';
-import { useDeferredDisclosure } from '@/hooks/use-deferred-disclosure';
 
 import { CreateWaitlistProvider } from './add/context/CreateWaitlistProvider';
 import { CreateWaitlistReservation } from './add/CreateWaitlistReservation';
@@ -15,7 +14,6 @@ import CalendarHeader from './components/CalendarHeader';
 import DayView from './components/DayView';
 import RescheduleReservationDialog from './components/RescheduleReservationDialog';
 import ReservationFilterDialog from './components/ReservationFilterDialog';
-import type { Reservation } from './components/types';
 import WeekView from './components/WeekView';
 import ReservationHistory from './history/ReservationHistory';
 import ReservationsPatientBanner from './ReservationsPatientBanner';
@@ -39,6 +37,10 @@ const Reservations: React.FC = () => {
     filters,
     setFilters,
     waitlist,
+    detail,
+    resume,
+    setBookingDoctor,
+    myId,
     rescheduleRequest,
     setRescheduleRequest,
     reservationsLoading,
@@ -60,11 +62,13 @@ const Reservations: React.FC = () => {
     handleConfirmReschedule,
   } = useReservationsCalendar();
 
-  const detail = useDeferredDisclosure<Reservation>();
-
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <Root defaultValue={activeTab ?? 'calendar'} onChangeTab={setActiveTab}>
+      <Root
+        key={activeTab}
+        defaultValue={activeTab ?? 'calendar'}
+        onChangeTab={setActiveTab}
+      >
         <List>
           <ListItem value="calendar">Calendar</ListItem>
           <ListItem value="log">Log History</ListItem>
@@ -85,6 +89,7 @@ const Reservations: React.FC = () => {
             viewMode={viewMode}
             totalAppointments={filteredReservations.length}
             doctors={doctors}
+            myId={myId}
             selectedDoctorId={selectedDoctorId}
             hasFilters={hasActiveFilters}
             onDateChange={setSelectedDate}
@@ -132,13 +137,12 @@ const Reservations: React.FC = () => {
             applyFilters={setFilters}
           />
           {waitlist.value && (
-            <CreateWaitlistProvider
-              key={`${waitlist.value.doctor.id}-${waitlist.value.startTime.toISOString()}`}
-            >
+            <CreateWaitlistProvider>
               <CreateWaitlistReservation
                 open={waitlist.open}
                 setOpen={waitlist.setOpen}
                 slot={waitlist.value}
+                onDoctorChange={setBookingDoctor}
                 doctors={doctors}
                 patients={patientOptions}
                 initialPatient={patientId ? patientOptions[0] : undefined}
@@ -156,6 +160,12 @@ const Reservations: React.FC = () => {
               if (!open) setRescheduleRequest(null);
             }}
             request={rescheduleRequest}
+            doctors={doctors}
+            onDoctorChange={(doctor) =>
+              setRescheduleRequest((current) =>
+                current ? { ...current, doctor } : null,
+              )
+            }
             onConfirm={handleConfirmReschedule}
             isSaving={isReschedulingReservation}
           />
@@ -169,6 +179,7 @@ const Reservations: React.FC = () => {
         {detail.value && (
           <ReservationDetail
             key={detail.value.id}
+            resume={resume}
             reservation={detail.value}
             open={detail.open}
             setOpen={detail.setOpen}

@@ -11,6 +11,7 @@ import {
   TabContent,
 } from '@/components/tabs/NavigationTabs';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { useViewer } from '@/hooks/use-viewer';
 import { useTRPC } from '@/lib/trpc';
 import { queryClient } from '@/providers/Root';
 import { Route } from '@/routes/_protected/(clinic)/treatments/$treatmentId';
@@ -20,7 +21,7 @@ import {
   useUpdateTreatmentIdAction,
 } from '../__common/context/context';
 import { invalidateTreatmentList } from '../__common/queries';
-import type { TreatmentColumnType } from '../__types';
+import { getTreatmentCapabilities, toArchiveTreatmentItem } from '../__helpers';
 import ArchiveTreatment from '../archive/ArchiveTreatment';
 import UpdateTreatment from '../update/UpdateTreatment';
 import OverviewTab from './sub-pages/OverviewTab';
@@ -34,6 +35,8 @@ import ViewTreatmentStats from './ViewTreatmentStats';
 const ViewTreatmentContent: React.FC = () => {
   const { treatmentId } = Route.useParams();
   const navigate = useNavigate();
+  const viewer = useViewer();
+  const { canManage, canViewPricing } = getTreatmentCapabilities(viewer);
 
   const trpc = useTRPC();
 
@@ -77,7 +80,12 @@ const ViewTreatmentContent: React.FC = () => {
   }
 
   const treatment = routeData.data;
-  const totalPrice = treatment.pricePerDuration * treatment.duration;
+
+  const totalPrice =
+    canViewPricing && treatment.pricePerDuration !== undefined
+      ? treatment.pricePerDuration * treatment.duration
+      : null;
+
   const duration = treatment.averageDuration || treatment.duration;
 
   const visits =
@@ -89,25 +97,7 @@ const ViewTreatmentContent: React.FC = () => {
 
   const handleArchive = () => {
     onShowArchiveModal?.(
-      {
-        id: treatmentId,
-        name: treatment.name,
-        category: treatment.category,
-        visitType: treatment.visitType,
-        duration: treatment.duration,
-        pricePerDuration: treatment.pricePerDuration,
-        organizationId: treatment.organizationId,
-        unit: treatment.unit,
-        averageDuration: treatment.averageDuration,
-        startingPrice: null,
-        totalReviews: null,
-        averageRating: null,
-        createdAt: treatment.createdAt,
-        updatedAt: treatment.updatedAt,
-        status: treatment.status,
-        description: treatment.description || '',
-        isArchived: treatment.isArchived || false,
-      } as TreatmentColumnType,
+      toArchiveTreatmentItem(treatmentId, treatment),
       handleArchiveSuccess,
     );
   };
@@ -122,6 +112,7 @@ const ViewTreatmentContent: React.FC = () => {
             treatment={treatment}
             isMobile={isMobile}
             isDuplicating={isDuplicating}
+            canManage={canManage}
             onEdit={() =>
               onShowUpdateModal?.({
                 treatmentId,
@@ -133,6 +124,7 @@ const ViewTreatmentContent: React.FC = () => {
           />
           <ViewTreatmentStats
             totalPrice={totalPrice}
+            canViewPricing={canViewPricing}
             duration={duration}
             visits={visits}
             componentsCount={componentsCount}
@@ -160,7 +152,10 @@ const ViewTreatmentContent: React.FC = () => {
             value="overview"
             className="py-5 gap-5 flex flex-col bg-sidebar flex-1"
           >
-            <OverviewTab treatment={treatment} />
+            <OverviewTab
+              treatment={treatment}
+              canViewPricing={canViewPricing}
+            />
           </TabContent>
 
           <TabContent
@@ -185,8 +180,12 @@ const ViewTreatmentContent: React.FC = () => {
           </TabContent>
         </Root>
       </div>
-      <UpdateTreatment />
-      <ArchiveTreatment />
+      {canManage && (
+        <>
+          <UpdateTreatment />
+          <ArchiveTreatment />
+        </>
+      )}
     </div>
   );
 };

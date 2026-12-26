@@ -25,6 +25,25 @@ export type RecordGroup = {
 
 export type RecordPanel = 'checkup' | 'record' | 'finish';
 
+export const panelTitle = (panel: RecordPanel, hasRecord: boolean) =>
+  panel === 'record'
+    ? hasRecord
+      ? 'Edit Medical Record'
+      : 'Add Medical Record'
+    : panel === 'finish'
+      ? 'Finish Treatment'
+      : 'Medical Checkup';
+
+export const canResumePanel = (
+  resume: 'record' | 'checkup',
+  data: CheckupData,
+) =>
+  resume === 'checkup'
+    ? data.editable
+    : !!data.current &&
+      (data.reservation.status === 'PENDING' ||
+        data.reservation.status === 'ENCOUNTER');
+
 export function recordGroups(
   current: SubmittedCheckup,
   outcomes = current.record?.outcomes,
@@ -79,16 +98,30 @@ export function recordGroups(
   return [...groups.values()];
 }
 
+export function sanitizeTreatmentUsage(
+  item: TreatmentUsage,
+  canViewPrices: boolean,
+): TreatmentUsage {
+  if (canViewPrices) return item;
+
+  return {
+    treatmentId: item.treatmentId,
+    components: item.components,
+    medicines: item.medicines,
+  };
+}
+
 export function initialUsage(
   group: RecordGroup,
   current: SubmittedCheckup,
   options: RecordOptions,
+  canViewPrices: boolean,
 ): TreatmentUsage {
   const saved = current.record?.summary.find(
     (s) => s.treatmentId === group.treatmentId,
   );
 
-  if (saved) return saved;
+  if (saved) return sanitizeTreatmentUsage(saved, canViewPrices);
   const components = new Map<string, number>();
 
   for (const row of options.defaults) {
@@ -96,13 +129,19 @@ export function initialUsage(
       components.set(row.id, (components.get(row.id) ?? 0) + row.quantity);
   }
 
-  return {
+  const base: TreatmentUsage = {
     treatmentId: group.treatmentId,
+    components: [...components].map(([id, quantity]) => ({ id, quantity })),
+    medicines: [],
+  };
+
+  if (!canViewPrices) return base;
+
+  return {
+    ...base,
     price:
       options.prices
         .find((p) => p.id === group.treatmentId)
         ?.price?.toFixed(2) ?? '',
-    components: [...components].map(([id, quantity]) => ({ id, quantity })),
-    medicines: [],
   };
 }

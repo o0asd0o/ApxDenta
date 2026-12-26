@@ -24,6 +24,10 @@ _Avoid_: Procedure, service, operation
 A scheduled appointment tying a patient, a doctor (`Staff` of type `DOCTOR`), a treatment, and a peripheral set to a specific time window.
 _Avoid_: Appointment, booking, slot
 
+**Reservation notification**:
+A private clinic notice of a new, rescheduled, reassigned or cancelled Reservation for the affected Doctor or clinic managers.
+_Avoid_: Patient reminder, booking email
+
 **Staff**:
 A clinic employee. May be a `DOCTOR` (can perform treatments and owns reservations) or `STAFF` (front desk, hygienist, etc., cannot own reservations).
 _Avoid_: Employee, worker, practitioner

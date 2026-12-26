@@ -13,7 +13,7 @@ type Params = {
 };
 
 export const getClinicalTreatments = async ({ access, input }: Params) => {
-  const { db, organizationId, canViewFinance } = access;
+  const { db, organizationId, canViewFinance, scopedStaffId } = access;
   const { from, until, search, category } = input;
   const page = input.page ?? 1;
   const perPage = input.perPage ?? 10;
@@ -27,6 +27,10 @@ export const getClinicalTreatments = async ({ access, input }: Params) => {
     .where('r.startTime', '>=', from)
     .where('r.startTime', '<', until);
 
+  if (scopedStaffId) {
+    baseQuery = baseQuery.where('r.staffId', '=', scopedStaffId);
+  }
+
   if (category) {
     baseQuery = baseQuery.where('t.category', '=', category);
   }
@@ -37,13 +41,7 @@ export const getClinicalTreatments = async ({ access, input }: Params) => {
   }
 
   const groupedQuery = baseQuery
-    .groupBy([
-      't.id',
-      't.name',
-      't.category',
-      't.visitType',
-      't.pricePerDuration',
-    ])
+    .groupBy(['t.id', 't.name', 't.category', 't.visitType'])
     .select([
       't.id',
       't.name',
@@ -88,16 +86,39 @@ export const getClinicalTreatments = async ({ access, input }: Params) => {
 
   const treatmentIds = paged.items.map((item) => item.id);
 
+  let medicalQuery = db
+    .selectFrom('MedicalService as ms')
+    .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
+    .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('ms.organizationId', '=', organizationId)
+    .where('ms.treatmentId', 'in', treatmentIds)
+    .where(
+      sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
+    );
+
+  let cosmeticQuery = db
+    .selectFrom('CosmeticService as cs')
+    .innerJoin('MedicalCheckup as mc', 'mc.id', 'cs.medicalCheckupId')
+    .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
+    .where('cs.organizationId', '=', organizationId)
+    .where('cs.treatmentId', 'in', treatmentIds)
+    .where(
+      sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
+    );
+
+  if (scopedStaffId) {
+    medicalQuery = medicalQuery
+      .where('r.organizationId', '=', organizationId)
+      .where('r.isArchived', '=', false)
+      .where('r.staffId', '=', scopedStaffId);
+    cosmeticQuery = cosmeticQuery
+      .where('r.organizationId', '=', organizationId)
+      .where('r.isArchived', '=', false)
+      .where('r.staffId', '=', scopedStaffId);
+  }
+
   const [medicalRows, cosmeticRows, billRows] = await Promise.all([
-    db
-      .selectFrom('MedicalService as ms')
-      .innerJoin('MedicalCheckup as mc', 'mc.id', 'ms.medicalCheckupId')
-      .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('ms.organizationId', '=', organizationId)
-      .where('ms.treatmentId', 'in', treatmentIds)
-      .where(
-        sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
-      )
+    medicalQuery
       .groupBy('ms.treatmentId')
       .select([
         'ms.treatmentId',
@@ -107,15 +128,7 @@ export const getClinicalTreatments = async ({ access, input }: Params) => {
         ),
       ])
       .execute(),
-    db
-      .selectFrom('CosmeticService as cs')
-      .innerJoin('MedicalCheckup as mc', 'mc.id', 'cs.medicalCheckupId')
-      .leftJoin('Reservation as r', 'r.id', 'mc.reservationId')
-      .where('cs.organizationId', '=', organizationId)
-      .where('cs.treatmentId', 'in', treatmentIds)
-      .where(
-        sql<boolean>`coalesce(r."startTime", mc."createdAt") >= ${from} and coalesce(r."startTime", mc."createdAt") < ${until}`,
-      )
+    cosmeticQuery
       .groupBy('cs.treatmentId')
       .select([
         'cs.treatmentId',

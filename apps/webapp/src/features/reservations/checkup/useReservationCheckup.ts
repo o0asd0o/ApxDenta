@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { invalidatePatientsList } from '@/features/patients/__common/queries';
 import { useTRPC } from '@/lib/trpc';
 
 import { invalidateReservationLists } from '../__common/queries';
@@ -81,7 +82,14 @@ export function useReservationCheckup(
       scope,
       onSuccess: async () => {
         draft.reset();
-        await refresh();
+        await Promise.all([
+          refresh(),
+          invalidateReservationLists(client, trpc),
+          invalidatePatientsList(client, trpc),
+          client.invalidateQueries({
+            queryKey: trpc.patients.getPatientRecord.queryKey(),
+          }),
+        ]);
         close();
         toast.success('Medical checkup saved', {
           position: 'top-left',

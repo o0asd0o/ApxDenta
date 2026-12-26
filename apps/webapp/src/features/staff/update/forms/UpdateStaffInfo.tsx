@@ -30,11 +30,13 @@ const UpdateStaffInfo: React.FC<Props> = ({ onSubmitted, type }) => {
 
   const trpc = useTRPC();
 
-  const form = useForm({
+  const form = useForm<Partial<StaffInfoFormType>>({
     mode: 'onTouched',
     resolver: zodResolver(staffInfoSchema.partial()),
     defaultValues: async () => {
-      const cache = objectStorage.getItem(`UpdateStaffInfo:${staffId}`);
+      const cache = objectStorage.getItem<Partial<StaffInfoFormType>>(
+        `UpdateStaffInfo:${staffId}`,
+      );
 
       if (cache) return cache;
 

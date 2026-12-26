@@ -9,6 +9,7 @@ import type { GetAllReservationsParams } from '../../get-all-reservations';
 export const reservationListQuery = (
   db: DatabaseInstance,
   organizationId: string | null,
+  canViewBilling: boolean,
 ) =>
   db
     .selectFrom('Reservation')
@@ -32,27 +33,31 @@ export const reservationListQuery = (
         )
         .$castTo<boolean>()
         .as('hasMedicalRecord'),
-      eb
-        .exists(
-          eb
-            .selectFrom('Bill')
-            .select('id')
-            .whereRef('reservationId', '=', 'Reservation.id')
-            .where('status', '=', 'UNPAID'),
-        )
-        .$castTo<boolean>()
-        .as('hasUnpaidBill'),
-      eb
-        .exists(
-          eb
-            .selectFrom('Bill')
-            .select('id')
-            .whereRef('reservationId', '=', 'Reservation.id')
-            .where('status', '=', 'PAID'),
-        )
-        .$castTo<boolean>()
-        .as('hasPaidBill'),
     ])
+    .$if(canViewBilling, (q) =>
+      q.select((eb) => [
+        eb
+          .exists(
+            eb
+              .selectFrom('Bill')
+              .select('id')
+              .whereRef('reservationId', '=', 'Reservation.id')
+              .where('status', '=', 'UNPAID'),
+          )
+          .$castTo<boolean>()
+          .as('hasUnpaidBill'),
+        eb
+          .exists(
+            eb
+              .selectFrom('Bill')
+              .select('id')
+              .whereRef('reservationId', '=', 'Reservation.id')
+              .where('status', '=', 'PAID'),
+          )
+          .$castTo<boolean>()
+          .as('hasPaidBill'),
+      ]),
+    )
     .select((eb) =>
       jsonObjectFrom(
         eb
@@ -122,10 +127,14 @@ export const reservationListQuery = (
     .where('Reservation.isArchived', '=', false);
 
 export const getAllReservations = async ({
-  ctx: { db, organizationId },
+  ctx: { db, organizationId, viewer },
   input,
 }: GetAllReservationsParams) => {
-  let query = reservationListQuery(db, organizationId);
+  let query = reservationListQuery(
+    db,
+    organizationId,
+    viewer?.permissions.billing ?? false,
+  );
 
   if (input.staffId) {
     query = query.where('Reservation.staffId', '=', input.staffId);

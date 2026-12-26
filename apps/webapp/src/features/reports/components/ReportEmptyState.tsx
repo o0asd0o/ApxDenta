@@ -22,7 +22,6 @@ const ReportEmptyState: React.FC<Props> = ({
         <Button
           type="button"
           variant="outline"
-          size="sm"
           className="mt-3 min-h-11 sm:min-h-8 bg-white"
           onClick={onAction}
         >

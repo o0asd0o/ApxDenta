@@ -5,7 +5,7 @@ import {
 } from '@repo/schemas';
 import { useMutation } from '@tanstack/react-query';
 import React from 'react';
-import { type UseFormReturn, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 
 import UpdateWrapper from '@/components/UpdateWrapper';
 import { useUploadFile } from '@/hooks/upload/useUploadFile';
@@ -32,11 +32,13 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
 
   const trpc = useTRPC();
 
-  const form = useForm({
+  const form = useForm<Partial<PatientBasicInfoFormType>>({
     mode: 'onTouched',
     resolver: zodResolver(patientBasicInfoSchema.partial()),
     defaultValues: async () => {
-      const cache = objectStorage.getItem(`UpdateBasicInfo:${patientId}`);
+      const cache = objectStorage.getItem(
+        `UpdateBasicInfo:${patientId}`,
+      ) as PatientBasicInfoFormType | null;
 
       if (cache) return cache;
 
@@ -46,9 +48,19 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
 
       const data = patient.data;
 
-      if (!data) return {};
+      if (!data) {
+        return {
+          firstName: '',
+          lastName: '',
+          email: '',
+          phoneNumber: '',
+          address: '',
+          age: 0,
+          gender: 'MALE',
+        };
+      }
 
-      const defaultValues = {
+      const defaultValues: PatientBasicInfoFormType = {
         file: data.avatar?.url
           ? `${import.meta.env.VITE_PUBLIC_CDN_URL}${data.avatar.url}`
           : undefined,
@@ -59,9 +71,9 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
         address: data.address || '',
         lat: data.lat ?? null,
         long: data.long ?? null,
-        age: data.age || undefined,
-        gender: data.gender || undefined,
-      } satisfies Partial<PatientBasicInfoFormType>;
+        age: data.age,
+        gender: data.gender,
+      };
 
       objectStorage.setItem(`UpdateBasicInfo:${patientId}`, defaultValues);
 
@@ -136,7 +148,7 @@ const UpdateBasicInfo: React.FC<Props> = ({ onSubmitted }) => {
         });
       }}
     >
-      <BasicInfoForm form={form as UseFormReturn<PatientBasicInfoFormType>} />
+      <BasicInfoForm />
     </UpdateWrapper>
   );
 };

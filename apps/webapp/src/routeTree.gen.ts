@@ -14,6 +14,7 @@ import { Route as rootRoute } from './routes/__root'
 import { Route as ProtectedLayoutImport } from './routes/_protected/layout'
 import { Route as IndexImport } from './routes/index'
 import { Route as ProtectedReportsImport } from './routes/_protected/reports'
+import { Route as ProtectedMyProfileImport } from './routes/_protected/my-profile'
 import { Route as ProtectedDashboardImport } from './routes/_protected/dashboard'
 import { Route as authVerifyEmailImport } from './routes/(auth)/verify-email'
 import { Route as authVerificationSentImport } from './routes/(auth)/verification-sent'
@@ -62,6 +63,12 @@ const IndexRoute = IndexImport.update({
 const ProtectedReportsRoute = ProtectedReportsImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => ProtectedLayoutRoute,
+} as any)
+
+const ProtectedMyProfileRoute = ProtectedMyProfileImport.update({
+  id: '/my-profile',
+  path: '/my-profile',
   getParentRoute: () => ProtectedLayoutRoute,
 } as any)
 
@@ -340,6 +347,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedDashboardImport
       parentRoute: typeof ProtectedLayoutImport
     }
+    '/_protected/my-profile': {
+      id: '/_protected/my-profile'
+      path: '/my-profile'
+      fullPath: '/my-profile'
+      preLoaderRoute: typeof ProtectedMyProfileImport
+      parentRoute: typeof ProtectedLayoutImport
+    }
     '/_protected/reports': {
       id: '/_protected/reports'
       path: '/reports'
@@ -572,6 +586,7 @@ const ProtectedphysicalAssetStocksRouteWithChildren =
 
 interface ProtectedLayoutRouteChildren {
   ProtectedDashboardRoute: typeof ProtectedDashboardRoute
+  ProtectedMyProfileRoute: typeof ProtectedMyProfileRoute
   ProtectedReportsRoute: typeof ProtectedReportsRoute
   ProtectedclinicReservationsRoute: typeof ProtectedclinicReservationsRoute
   ProtectedfinanceAccountsRoute: typeof ProtectedfinanceAccountsRoute
@@ -592,6 +607,7 @@ interface ProtectedLayoutRouteChildren {
 
 const ProtectedLayoutRouteChildren: ProtectedLayoutRouteChildren = {
   ProtectedDashboardRoute: ProtectedDashboardRoute,
+  ProtectedMyProfileRoute: ProtectedMyProfileRoute,
   ProtectedReportsRoute: ProtectedReportsRoute,
   ProtectedclinicReservationsRoute: ProtectedclinicReservationsRoute,
   ProtectedfinanceAccountsRoute: ProtectedfinanceAccountsRoute,
@@ -627,6 +643,7 @@ export interface FileRoutesByFullPath {
   '/verification-sent': typeof authVerificationSentRoute
   '/verify-email': typeof authVerifyEmailRoute
   '/dashboard': typeof ProtectedDashboardRoute
+  '/my-profile': typeof ProtectedMyProfileRoute
   '/reports': typeof ProtectedReportsRoute
   '/reservations': typeof ProtectedclinicReservationsRoute
   '/accounts': typeof ProtectedfinanceAccountsRoute
@@ -664,6 +681,7 @@ export interface FileRoutesByTo {
   '/verification-sent': typeof authVerificationSentRoute
   '/verify-email': typeof authVerifyEmailRoute
   '/dashboard': typeof ProtectedDashboardRoute
+  '/my-profile': typeof ProtectedMyProfileRoute
   '/reports': typeof ProtectedReportsRoute
   '/reservations': typeof ProtectedclinicReservationsRoute
   '/accounts': typeof ProtectedfinanceAccountsRoute
@@ -700,6 +718,7 @@ export interface FileRoutesById {
   '/(auth)/verification-sent': typeof authVerificationSentRoute
   '/(auth)/verify-email': typeof authVerifyEmailRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
+  '/_protected/my-profile': typeof ProtectedMyProfileRoute
   '/_protected/reports': typeof ProtectedReportsRoute
   '/_protected/(clinic)/reservations': typeof ProtectedclinicReservationsRoute
   '/_protected/(finance)/accounts': typeof ProtectedfinanceAccountsRoute
@@ -739,6 +758,7 @@ export interface FileRouteTypes {
     | '/verification-sent'
     | '/verify-email'
     | '/dashboard'
+    | '/my-profile'
     | '/reports'
     | '/reservations'
     | '/accounts'
@@ -775,6 +795,7 @@ export interface FileRouteTypes {
     | '/verification-sent'
     | '/verify-email'
     | '/dashboard'
+    | '/my-profile'
     | '/reports'
     | '/reservations'
     | '/accounts'
@@ -809,6 +830,7 @@ export interface FileRouteTypes {
     | '/(auth)/verification-sent'
     | '/(auth)/verify-email'
     | '/_protected/dashboard'
+    | '/_protected/my-profile'
     | '/_protected/reports'
     | '/_protected/(clinic)/reservations'
     | '/_protected/(finance)/accounts'
@@ -886,6 +908,7 @@ export const routeTree = rootRoute
       "filePath": "_protected/layout.tsx",
       "children": [
         "/_protected/dashboard",
+        "/_protected/my-profile",
         "/_protected/reports",
         "/_protected/(clinic)/reservations",
         "/_protected/(finance)/accounts",
@@ -924,6 +947,10 @@ export const routeTree = rootRoute
     },
     "/_protected/dashboard": {
       "filePath": "_protected/dashboard.tsx",
+      "parent": "/_protected"
+    },
+    "/_protected/my-profile": {
+      "filePath": "_protected/my-profile.tsx",
       "parent": "/_protected"
     },
     "/_protected/reports": {

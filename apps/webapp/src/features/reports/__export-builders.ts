@@ -2,6 +2,7 @@ import {
   formatReportCurrency,
   formatReportPercent,
   numberCell,
+  type ReportCell,
   type ReportColumn,
   type ReportDocument,
   textCell,
@@ -34,7 +35,10 @@ export const buildClinicalReportDocument = (
   data: ClinicalReportData,
   periodLabel: string,
   generatedAt: Date,
+  allowFinance = true,
 ): ReportDocument => {
+  const includeFinance = data.canViewFinance && allowFinance;
+
   const treatmentColumns: ReportColumn[] = [
     { header: 'Treatment', width: 26 },
     { header: 'Category', width: 12 },
@@ -46,7 +50,7 @@ export const buildClinicalReportDocument = (
     { header: 'Avg Rating', format: 'number', width: 10 },
   ];
 
-  if (data.canViewFinance) {
+  if (includeFinance) {
     treatmentColumns.push(
       { header: 'Billed (PHP)', format: 'currency', width: 15 },
       { header: 'Collected (PHP)', format: 'currency', width: 15 },
@@ -90,7 +94,7 @@ export const buildClinicalReportDocument = (
         sheetName: 'Treatment Production',
         columns: treatmentColumns,
         rows: data.treatments.map((item) => {
-          const cells = [
+          const cells: ReportCell[] = [
             textCell(item.name),
             textCell(lookupText(TREATMENT_CATEGORY_LABELS, item.category)),
             numberCell(item.totalVisits),
@@ -103,7 +107,7 @@ export const buildClinicalReportDocument = (
             numberCell(item.averageRating),
           ];
 
-          if (data.canViewFinance) {
+          if (includeFinance) {
             cells.push(
               numberCell(item.billedTotal),
               numberCell(item.collectedTotal),
@@ -279,7 +283,10 @@ export const buildProvidersReportDocument = (
   data: ProvidersReportData,
   periodLabel: string,
   generatedAt: Date,
+  allowFinance = true,
 ): ReportDocument => {
+  const includeFinance = data.canViewFinance && allowFinance;
+
   const doctorColumns: ReportColumn[] = [
     { header: 'Doctor', width: 22 },
     { header: 'Specialty', width: 20 },
@@ -292,7 +299,7 @@ export const buildProvidersReportDocument = (
     { header: 'Acceptance', format: 'percent', width: 11 },
   ];
 
-  if (data.canViewFinance) {
+  if (includeFinance) {
     doctorColumns.push(
       {
         header: 'Billed / Chair Hr (PHP)',
@@ -327,7 +334,7 @@ export const buildProvidersReportDocument = (
         value: `${data.summary.totalChairHours} hrs`,
         detail: `${formatReportPercent(data.summary.doctorCompletionRate)} visit completion rate`,
       },
-      data.canViewFinance
+      includeFinance
         ? {
             label: 'Billed / Chair Hr',
             value:
@@ -356,7 +363,7 @@ export const buildProvidersReportDocument = (
         sheetName: 'Doctor Productivity',
         columns: doctorColumns,
         rows: data.doctors.map((doctor) => {
-          const cells = [
+          const cells: ReportCell[] = [
             textCell(doctor.name),
             textCell(doctor.specialty),
             textCell(lookupText(EMPLOYMENT_TYPE_LABELS, doctor.employmentType)),
@@ -370,7 +377,7 @@ export const buildProvidersReportDocument = (
               : { kind: 'empty' },
           ];
 
-          if (data.canViewFinance) {
+          if (includeFinance) {
             cells.push(
               doctor.billedPerChairHour !== null
                 ? numberCell(doctor.billedPerChairHour)

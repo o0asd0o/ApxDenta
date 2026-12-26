@@ -14,6 +14,8 @@ import {
   Wrench,
 } from 'lucide-react';
 
+import { canOpenWorkspace, type Viewer } from '@/lib/workspace-access';
+
 import type { MenuItem } from '../__types';
 
 export const MENU_LIST: MenuItem[] = [
@@ -101,3 +103,17 @@ export const EXTRA_MENUS: MenuItem[] = [
     icon: FileChartColumnIncreasing,
   },
 ];
+
+export function workspaceMenu(viewer: Viewer | undefined): MenuItem[] {
+  if (!viewer) return [];
+
+  return MENU_LIST.flatMap<MenuItem>((menu) => {
+    if (menu.path) return canOpenWorkspace(menu.path, viewer) ? [menu] : [];
+
+    const subMenu = menu.subMenu?.filter((item) =>
+      canOpenWorkspace(item.path, viewer),
+    );
+
+    return subMenu?.length ? [{ ...menu, subMenu }] : [];
+  });
+}

@@ -22,6 +22,8 @@ const ReservationBilling: React.FC<Props> = ({ reservation, data }) => {
   const close = () => setPanel(undefined);
   const { bills, billingAccess, reservation: patient } = data;
 
+  if (!billingAccess) return null;
+
   const state = billingState(
     bills.some((b) => b.status === 'PAID'),
     bills.some((b) => b.status === 'UNPAID'),
