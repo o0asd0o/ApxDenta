@@ -1,4 +1,4 @@
-import type { EmploymentType, StaffStatus } from '@repo/domain/db';
+import type { EmploymentType, StaffStatus, StaffType } from '@repo/domain/db';
 
 export type StaffData = {
   id: string;
@@ -12,6 +12,7 @@ export type StaffData = {
   emergencyContactPhone?: string | null;
   employmentType: EmploymentType;
   status: StaffStatus;
+  type?: StaffType;
   createdAt: Date;
   specialist?: { title: string; code: string } | null;
 };

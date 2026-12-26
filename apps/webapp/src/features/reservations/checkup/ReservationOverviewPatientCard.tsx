@@ -55,14 +55,14 @@ const ReservationOverviewPatientCard: React.FC<Props> = ({
       </div>
       <div className="flex items-center gap-2 border-t bg-gray-50/60 px-3 py-2 sm:px-4 sm:py-3 text-xs text-slate-500">
         <StickyNote className="size-[17px] shrink-0" />
-        <span className="whitespace-pre-wrap">
+        <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">
           {note || 'No appointment note'}
         </span>
         {active && (
           <button
             type="button"
             onClick={onEdit}
-            className="ml-auto py-1 font-medium text-primary hover:underline"
+            className="ml-auto shrink-0 whitespace-nowrap py-1 font-medium text-primary hover:underline"
           >
             {note ? 'Edit' : 'Add note'}
           </button>

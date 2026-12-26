@@ -63,7 +63,7 @@ const TreatmentCard: React.FC<Props> = ({
             <Link
               to="/treatments/$treatmentId"
               params={{ treatmentId: treatment.id }}
-              className="hover:text-primary"
+              className="inline-flex max-sm:min-h-11 max-sm:items-center hover:text-primary"
             >
               {treatment.name}
             </Link>

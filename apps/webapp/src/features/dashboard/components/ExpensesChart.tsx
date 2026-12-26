@@ -1,6 +1,6 @@
 import { Card, CardContent, CardHeader, Skeleton } from '@repo/ui/components';
 import React from 'react';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
+import { Cell, Pie, PieChart, Tooltip } from 'recharts';
 
 import CompactValue from '@/components/CompactValue';
 
@@ -61,29 +61,27 @@ const ExpensesChart: React.FC<Props> = ({ data, isLoading }) => {
         ) : (
           <>
             <div className="flex flex-col @[300px]:flex-row items-center gap-4">
-              <div className="relative w-[140px] h-[140px] shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={slices}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={45}
-                      outerRadius={65}
-                      paddingAngle={2}
-                      dataKey="amount"
-                      isAnimationActive={false}
-                    >
-                      {slices.map((entry) => (
-                        <Cell key={entry.category} fill={entry.color} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      content={<ExpensesTooltip />}
-                      wrapperStyle={{ zIndex: 20 }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
+              <div className="relative shrink-0">
+                <PieChart width={140} height={140}>
+                  <Pie
+                    data={slices}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={45}
+                    outerRadius={65}
+                    paddingAngle={2}
+                    dataKey="amount"
+                    isAnimationActive={false}
+                  >
+                    {slices.map((entry) => (
+                      <Cell key={entry.category} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    content={<ExpensesTooltip />}
+                    wrapperStyle={{ zIndex: 20 }}
+                  />
+                </PieChart>
                 <div className="pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center px-2 text-center">
                   <p className="text-[10px] text-gray-500">Total Expense</p>
                   <p className="pointer-events-auto text-sm font-semibold text-gray-900 tabular-nums">

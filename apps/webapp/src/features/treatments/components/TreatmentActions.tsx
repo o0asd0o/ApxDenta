@@ -1,7 +1,6 @@
-import { LayoutGrid, ListIcon } from 'lucide-react';
 import React from 'react';
 
-import PillTabs from '@/components/PillTabs';
+import ListLayoutTabs from '@/components/ListLayoutTabs';
 import { cn } from '@/lib/utils';
 
 import CreateTreatment from '../add/CreateTreatment';
@@ -27,20 +26,11 @@ const TreatmentActions: React.FC<Props> = ({
 }) => {
   return (
     <div className={cn('items-center gap-2', className)}>
-      <PillTabs
-        selectedTab={layoutTab}
-        onChangeTab={(value) => {
-          setPagination({
-            current: 1,
-            pageSize: value === 'card' ? 12 : 10,
-          });
-          setLayoutTab(value);
-        }}
-        defaultSelectedTab="list"
-        tabs={[
-          { label: <ListIcon className="size-4" />, value: 'list' },
-          { label: <LayoutGrid className="size-4" />, value: 'card' },
-        ]}
+      <ListLayoutTabs
+        ariaLabel="Treatment view layout"
+        layoutTab={layoutTab}
+        setLayoutTab={setLayoutTab}
+        setPagination={setPagination}
       />
       {status === 'ACTIVE' && canManage && <CreateTreatment />}
     </div>

@@ -85,15 +85,17 @@ const DayView: React.FC<Props> = ({
     onRequestReschedule?.(request);
   };
 
+  const singleDoctor = doctors.length === 1;
+
   return (
     <ScrollContainer
-      className="h-full bg-white rounded-lg border"
+      className="relative h-full w-full max-w-full bg-white rounded-lg border"
       hideScrollbars={false}
       ignoreElements="[data-reservation-card], [data-slot-drop-target]"
     >
-      <div className="min-w-max">
+      <div className={cn(singleDoctor ? 'w-full sm:min-w-max' : 'min-w-max')}>
         <div className="sticky top-0 z-20 flex border-b bg-white">
-          <div className="sticky left-0 z-10 flex h-[72px] w-20 shrink-0 flex-col justify-center border-r bg-gray-50 px-4">
+          <div className="sticky left-0 z-10 flex h-[72px] w-14 sm:w-20 shrink-0 flex-col justify-center border-r bg-gray-50 px-2 sm:px-4">
             <span className="text-[10px] text-gray-500 font-medium">GMT</span>
             <br />
             <span className="text-[10px] text-gray-400">
@@ -105,7 +107,10 @@ const DayView: React.FC<Props> = ({
             <div
               key={doctor.id}
               className={cn(
-                'w-[340px] shrink-0 border-r last:border-r-0',
+                'border-r last:border-r-0',
+                singleDoctor
+                  ? 'min-w-0 flex-1 sm:w-[340px] sm:flex-none'
+                  : 'w-[280px] sm:w-[340px] shrink-0',
                 !doctor.isAvailable && 'bg-gray-50/50',
               )}
             >
@@ -122,6 +127,7 @@ const DayView: React.FC<Props> = ({
               <DayViewDoctorColumn
                 key={doctor.id}
                 doctor={doctor}
+                singleDoctor={singleDoctor}
                 date={date}
                 startHour={startHour}
                 startMinutes={startMinutes}

@@ -160,4 +160,18 @@ describe('useReservationsCalendar doctorId query param', () => {
     expect(result.current.selectedDoctorId).toBe('all');
     expect(result.current.filteredDoctors).toHaveLength(2);
   });
+
+  it('defaults log history doctor scope to My Schedule and preserves explicit doctorId=all', async () => {
+    const mineLog = renderCalendarHook('?tab=log');
+
+    await waitFor(() =>
+      expect(mineLog.result.current.historyDoctorId).toBe('doctor-1'),
+    );
+    mineLog.unmount();
+
+    const allLog = renderCalendarHook('?tab=log&doctorId=all');
+
+    await waitFor(() => expect(allLog.result.current.myId).toBe('doctor-1'));
+    expect(allLog.result.current.historyDoctorId).toBe('all');
+  });
 });

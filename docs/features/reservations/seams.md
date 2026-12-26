@@ -190,7 +190,7 @@ record and leaves payments and stock quantities unchanged.
 
 ## Doctor schedule and Reservation notifications
 
-An absent doctorId selects the linked Doctor's schedule. Persist doctorId=all for an explicit clinic-wide view. A local date and reservationId open a visit independently of the filtered calendar. Dashboard draft links may add resume=checkup or resume=record.
+Calendar and Log History share the dentist filter. An absent doctorId selects the linked Doctor's schedule. Persist doctorId=all for an explicit clinic-wide view across tabs and reloads. A local date and reservationId open a visit independently of the filtered calendar. Dashboard draft links may add resume=checkup or resume=record.
 
 Create, reschedule and cancellation write notifications in the same transaction as the Reservation. Lock the previous schedule before comparing times and Doctor. Reassignment includes both linked Doctors. Doctor actions also reach active owners and admins. Exclude the actor, inactive Staff and other Organizations. Finish and note-only edits stay silent. Each recipient has independent read state. The inbox filters by both membership Organization and user. Store the clinic date in Asia/Manila for deep links.
 

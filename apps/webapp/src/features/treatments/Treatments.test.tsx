@@ -6,13 +6,22 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import type React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import ListLayoutTabs from '@/components/ListLayoutTabs';
 
 import { getTreatmentColumns } from './__columns';
 import { TreatmentActionsProvider } from './__common/context/TreatmentActionsProvider';
 import { getTreatmentCapabilities } from './__helpers';
+import RenderTreatmentActions from './__renderers';
 import type { TreatmentColumnType } from './__types';
 import FilterTreatmentDialog from './components/FilterTreatmentDialog';
 import TreatmentCard from './components/TreatmentCard';
@@ -245,6 +254,46 @@ describe('Treatment catalog read-only and zero pricing rules', () => {
     expect(screen.getByText('Type of Visit')).toBeTruthy();
     expect(screen.queryByText('Price Range')).toBeNull();
     expect(document.body.textContent).not.toContain('₱');
+  });
+
+  it('exposes accessible layout tab labels and mobile 44px tap targets for treatments', async () => {
+    const setLayoutTab = vi.fn();
+    const setPagination = vi.fn();
+
+    render(
+      <ListLayoutTabs
+        ariaLabel="Treatment view layout"
+        layoutTab="card"
+        setLayoutTab={setLayoutTab}
+        setPagination={setPagination}
+      />,
+    );
+
+    const listTab = screen.getByRole('tab', { name: 'List view' });
+    const cardTab = screen.getByRole('tab', { name: 'Card view' });
+    expect(listTab.parentElement?.className).toContain(
+      '[&>button]:max-sm:min-h-11',
+    );
+    expect(cardTab.getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(listTab, { key: 'Enter' });
+    expect(setLayoutTab).toHaveBeenCalledWith('list');
+    expect(setPagination).toHaveBeenCalledWith({ current: 1, pageSize: 10 });
+
+    cleanup();
+    await renderInRouter(
+      <RenderTreatmentActions
+        treatmentId={doctorTreatment.id}
+        name={doctorTreatment.name}
+        original={doctorTreatment}
+        canManage={false}
+      />,
+    );
+
+    const viewLink = await screen.findByRole('link', {
+      name: `View ${doctorTreatment.name}`,
+    });
+
+    expect(viewLink.className).toContain('size-11');
   });
 });
 

@@ -24,11 +24,17 @@ import HistorySummary from './HistorySummary';
 
 type Props = {
   doctors: Doctor[];
+  myId?: string | null;
+  selectedDoctorId?: string;
+  onDoctorChange?: (doctorId: string | null) => void;
   onSelectReservation: (reservation: Reservation) => void;
 };
 
 const ReservationHistory: React.FC<Props> = ({
   doctors,
+  myId,
+  selectedDoctorId,
+  onDoctorChange,
   onSelectReservation,
 }) => {
   const trpc = useTRPC();
@@ -36,13 +42,26 @@ const ReservationHistory: React.FC<Props> = ({
   const search = useDebouncedValue(input.trim(), 300);
   const [range, setRange] = useState<DateRange>();
   const today = new Date();
-  const [doctorId, setDoctorId] = useState('all');
+  const defaultDoctorId = myId || 'all';
+  const [localDoctorId, setLocalDoctorId] = useState(defaultDoctorId);
+  const doctorId = selectedDoctorId ?? localDoctorId;
   const [filters, setFilters] = useState<ReservationFilterType>({});
   const [filterOpen, setFilterOpen] = useState(false);
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10 });
   const firstPage = () => setPagination((prev) => ({ ...prev, current: 1 }));
   const hasFilters = hasReservationFilters(filters);
-  const filtered = Boolean(input || range || doctorId !== 'all' || hasFilters);
+
+  const filtered = Boolean(
+    input || range || doctorId !== defaultDoctorId || hasFilters,
+  );
+
+  const updateDoctorId = (next: string | null) => {
+    if (onDoctorChange) {
+      onDoctorChange(next);
+    } else {
+      setLocalDoctorId(next ?? defaultDoctorId);
+    }
+  };
 
   const { data, isLoading, isError, refetch } = useQuery(
     trpc.reservations.getReservationHistory.queryOptions({
@@ -76,7 +95,7 @@ const ReservationHistory: React.FC<Props> = ({
   const reset = () => {
     setInput('');
     setRange(undefined);
-    setDoctorId('all');
+    updateDoctorId(null);
     setFilters({});
     firstPage();
   };
@@ -111,9 +130,10 @@ const ReservationHistory: React.FC<Props> = ({
         />
         <DentistFilter
           doctors={doctors}
+          myId={myId}
           selectedDoctorId={doctorId}
           onDoctorChange={(id) => {
-            setDoctorId(id);
+            updateDoctorId(id);
             firstPage();
           }}
         />

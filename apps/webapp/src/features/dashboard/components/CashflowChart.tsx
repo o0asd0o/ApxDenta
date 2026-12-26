@@ -25,6 +25,8 @@ type Props = {
   headerAction?: React.ReactNode;
 };
 
+const CHART_HEIGHT = 240;
+
 const CashflowChart: React.FC<Props> = ({
   data,
   liquidBalance,
@@ -98,7 +100,7 @@ const CashflowChart: React.FC<Props> = ({
           <p className="text-xs text-gray-500">{rangeLabel}</p>
         </div>
 
-        <div className="h-[240px]">
+        <div style={{ height: CHART_HEIGHT }}>
           {isLoading ? (
             <Skeleton className="h-full w-full rounded-md" />
           ) : !hasActivity ? (
@@ -106,7 +108,7 @@ const CashflowChart: React.FC<Props> = ({
               No cashflow recorded in this date range.
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
               <AreaChart
                 data={series}
                 margin={{ top: 10, right: 12, left: 4, bottom: 0 }}

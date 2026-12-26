@@ -34,3 +34,9 @@ Record reusable debugging lessons only. Do not log one-off command output or tra
   check that the scrollable grid body keeps `grid-cols-1` (`minmax(0, 1fr)`)
   instead of an implicit `auto` grid track, and that flex row wrappers around
   truncating controls use `min-w-0 flex-1`.
+- If closing a menu inside a mobile sheet leaves the page unclickable, check
+  that Vite deduplicates `@radix-ui/react-dismissable-layer` so Radix Dialog
+  and Menu share Escape handling. The mobile sidebar owns the pointer lock.
+  Its `UserMenu` uses `modal={false}` and prevents focus dismissal when the
+  sheet reclaims focus. Verify that Escape closes the menu first, then the
+  sheet, and that the next tap works.

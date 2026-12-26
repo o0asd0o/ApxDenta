@@ -69,57 +69,55 @@ const BalanceDueAgingCard: React.FC<Props> = ({ data, isLoading }) => {
           </div>
         ) : (
           <>
-            <div className="h-[190px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={buckets}
-                  margin={{ top: 8, right: 8, left: 4, bottom: 0 }}
+            <ResponsiveContainer width="100%" height={190}>
+              <BarChart
+                data={buckets}
+                margin={{ top: 8, right: 8, left: 4, bottom: 0 }}
+              >
+                <CartesianGrid
+                  vertical={false}
+                  strokeDasharray="3 3"
+                  stroke="#E5E7EB"
+                />
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 11, fill: '#475569' }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  width={56}
+                  tick={{ fontSize: 11, fill: '#475569' }}
+                  tickFormatter={(value) =>
+                    formatCompactAxisCurrency(Number(value))
+                  }
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(148, 163, 184, 0.14)' }}
+                  content={
+                    <ReportTooltip
+                      formatValue={(value) => formatReportMoney(value, true)}
+                    />
+                  }
+                />
+                <Bar
+                  dataKey="amount"
+                  name="Unpaid balance"
+                  radius={[4, 4, 0, 0]}
+                  maxBarSize={42}
+                  isAnimationActive={false}
                 >
-                  <CartesianGrid
-                    vertical={false}
-                    strokeDasharray="3 3"
-                    stroke="#E5E7EB"
-                  />
-                  <XAxis
-                    dataKey="label"
-                    axisLine={false}
-                    tickLine={false}
-                    tick={{ fontSize: 11, fill: '#475569' }}
-                  />
-                  <YAxis
-                    axisLine={false}
-                    tickLine={false}
-                    width={56}
-                    tick={{ fontSize: 11, fill: '#475569' }}
-                    tickFormatter={(value) =>
-                      formatCompactAxisCurrency(Number(value))
-                    }
-                  />
-                  <Tooltip
-                    cursor={{ fill: 'rgba(148, 163, 184, 0.14)' }}
-                    content={
-                      <ReportTooltip
-                        formatValue={(value) => formatReportMoney(value, true)}
-                      />
-                    }
-                  />
-                  <Bar
-                    dataKey="amount"
-                    name="Unpaid balance"
-                    radius={[4, 4, 0, 0]}
-                    maxBarSize={42}
-                    isAnimationActive={false}
-                  >
-                    {buckets.map((bucket) => (
-                      <Cell
-                        key={bucket.key}
-                        fill={lookupText(AGING_COLORS, bucket.key, '#4258EB')}
-                      />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+                  {buckets.map((bucket) => (
+                    <Cell
+                      key={bucket.key}
+                      fill={lookupText(AGING_COLORS, bucket.key, '#4258EB')}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
 
             <div className="grid grid-cols-2 gap-2 border-t border-gray-200 pt-3 sm:grid-cols-4">
               {buckets.map((bucket) => (

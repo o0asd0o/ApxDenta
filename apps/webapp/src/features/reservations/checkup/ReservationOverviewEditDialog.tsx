@@ -47,6 +47,8 @@ const ReservationOverviewEditDialog: React.FC<Props> = ({
   onChange,
   onUpdate,
 }) => {
+  const cancelling = edit?.status === 'CANCELLED';
+
   return (
     <Dialog
       open={!!edit}
@@ -86,16 +88,15 @@ const ReservationOverviewEditDialog: React.FC<Props> = ({
           )}
           <DialogFooter>
             <Button disabled={saving} variant="ghost" onClick={onClose}>
-              Cancel
+              {cancelling ? 'Keep reservation' : 'Cancel'}
             </Button>
             <Button
               disabled={saving}
+              variant={cancelling ? 'destructive' : 'primary'}
               isLoading={saving}
               onClick={() => onUpdate(edit, onClose)}
             >
-              {edit.status === 'CANCELLED'
-                ? 'Cancel reservation'
-                : 'Save changes'}
+              {cancelling ? 'Cancel reservation' : 'Save changes'}
             </Button>
           </DialogFooter>
         </DialogContent>

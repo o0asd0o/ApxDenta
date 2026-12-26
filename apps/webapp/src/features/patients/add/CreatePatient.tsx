@@ -23,6 +23,7 @@ import {
   createPatientStepResolver,
 } from './__helpers';
 import type { PatientFormValuesType } from './__types';
+import AddPatientTrigger from './AddPatientTrigger';
 import {
   useFormStepper,
   useFormValues,
@@ -143,15 +144,16 @@ const CreatePatient: React.FC<Props> = ({
         open={drawerOpen}
         setOpen={setDrawerOpen}
         onCloseComplete={onCloseComplete}
-        className="ml-auto"
+        trigger={!hideTrigger && activeOrg ? <AddPatientTrigger /> : undefined}
+        className="ml-auto max-sm:size-11 max-sm:p-0"
         title="Add new Patient"
-        actionText={hideTrigger ? undefined : 'Add Patient'}
+        actionText={!hideTrigger && !activeOrg ? 'Add Patient' : undefined}
         disabledTooltip={
           hideTrigger || activeOrg
             ? undefined
             : 'You need to setup an organization first'
         }
-        mobileIcon={<PlusIcon className="size-5" />}
+        mobileIcon={<PlusIcon aria-hidden="true" className="size-5" />}
         onSubmit={form.handleSubmit((values) =>
           onSubmit({
             id: stepper?.current.id as 'basicInfo' | 'oralHygiene',

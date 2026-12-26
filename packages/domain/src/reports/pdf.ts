@@ -115,7 +115,10 @@ const buildMetricsBlock = (metrics: ReportMetric[]): Content[] => {
   return rows;
 };
 
-const buildSectionBlock = (section: ReportTableSection): Content => {
+const buildSectionBlock = (
+  section: ReportTableSection,
+  isLast: boolean,
+): Content => {
   const headingStack: Content[] = [
     {
       text: section.title,
@@ -146,7 +149,7 @@ const buildSectionBlock = (section: ReportTableSection): Content => {
 
     return {
       marginTop: 8,
-      marginBottom: 10,
+      marginBottom: isLast ? 0 : 10,
       stack: headingStack,
     };
   }
@@ -175,7 +178,7 @@ const buildSectionBlock = (section: ReportTableSection): Content => {
 
   return {
     marginTop: 8,
-    marginBottom: 12,
+    marginBottom: isLast ? 0 : 12,
     stack: [
       ...headingStack,
       {
@@ -280,7 +283,9 @@ export function buildReportPdfDefinition(
         marginBottom: 14,
       },
       ...buildMetricsBlock(doc.metrics),
-      ...doc.sections.map((section) => buildSectionBlock(section)),
+      ...doc.sections.map((section, index) =>
+        buildSectionBlock(section, index === doc.sections.length - 1),
+      ),
     ],
   };
 }

@@ -7,6 +7,7 @@ import {
   STAFF_STATUS_BADGES,
 } from '@/constants/badges';
 
+import { getStaffRoleLabel } from '../../__helpers';
 import type { StaffData } from './__employee-data-types';
 
 type Props = {
@@ -32,7 +33,7 @@ const EmploymentDetailsCard: React.FC<Props> = ({ staff }) => {
         <div className="flex justify-between items-center py-3 border-b">
           <span className="text-sm text-muted-foreground">Position</span>
           <span className="text-sm font-medium">
-            {staff.specialist?.title || 'General Staff'}
+            {getStaffRoleLabel(staff)}
           </span>
         </div>
         <div className="flex justify-between items-center py-3 border-b">

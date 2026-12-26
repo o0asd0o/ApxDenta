@@ -305,4 +305,25 @@ describe('ViewStaffHeader', () => {
       screen.queryByRole('menuitem', { name: /Copy invite link/i }),
     ).toBeNull();
   });
+
+  it('falls back to Doctor for doctors without a specialist and General Staff for general staff', async () => {
+    await renderHeader({
+      isMobile: false,
+      staffId: 'doctor-no-specialist',
+      staff: { ...baseStaff, type: 'DOCTOR', specialist: null },
+    });
+
+    expect(screen.getByText('Doctor')).toBeTruthy();
+    expect(screen.queryByText('General Staff')).toBeNull();
+
+    cleanup();
+
+    await renderHeader({
+      isMobile: false,
+      staffId: 'staff-no-specialist',
+      staff: { ...baseStaff, type: 'STAFF', specialist: null },
+    });
+
+    expect(screen.getByText('General Staff')).toBeTruthy();
+  });
 });

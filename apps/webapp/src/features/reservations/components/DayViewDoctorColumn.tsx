@@ -16,6 +16,7 @@ import { BREAK_TIME, HOUR_HEIGHT, TIME_SLOTS } from './types';
 
 type Props = {
   doctor: Doctor;
+  singleDoctor?: boolean;
   date: Date;
   startHour: number;
   startMinutes: number;
@@ -28,6 +29,7 @@ type Props = {
 
 const DayViewDoctorColumn: React.FC<Props> = ({
   doctor,
+  singleDoctor = false,
   date,
   startHour,
   startMinutes,
@@ -39,7 +41,10 @@ const DayViewDoctorColumn: React.FC<Props> = ({
 }) => (
   <div
     className={cn(
-      'w-[340px] shrink-0 border-r last:border-r-0 relative',
+      'border-r last:border-r-0 relative',
+      singleDoctor
+        ? 'min-w-0 flex-1 sm:w-[340px] sm:flex-none'
+        : 'w-[280px] sm:w-[340px] shrink-0',
       !doctor.isAvailable && 'bg-gray-100/50',
     )}
   >

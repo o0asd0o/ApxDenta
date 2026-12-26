@@ -23,9 +23,9 @@ export const Protected: React.FC = () => {
       <AppSideBar />
       <SidebarInset className="flex flex-col">
         <Header />
-        <main className="flex flex-col w-full flex-1">
+        <div className="flex flex-col w-full flex-1">
           <Outlet />
-        </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

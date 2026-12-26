@@ -1,32 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { toast } from 'sonner';
 import z from 'zod';
 
-import {
-  VeifyEmailPending,
-  VerifyEmailError,
-  VerifyEmailPage,
-} from '@/features/auth/VerifyEmail';
-import { verifyEmail } from '@/lib/auth-client';
+import { verifyEmailToken } from '@/features/auth/__verify-email-helpers';
+import VeifyEmailPending from '@/features/auth/VeifyEmailPending';
+import VerifyEmailPage from '@/features/auth/VerifyEmail';
+import VerifyEmailError from '@/features/auth/VerifyEmailError';
+
+const verifyEmailSearchSchema = z.object({
+  token: z.string().optional().catch(undefined),
+});
 
 export const Route = createFileRoute('/(auth)/verify-email')({
-  validateSearch: z.object({ token: z.string() }),
+  validateSearch: verifyEmailSearchSchema,
   loaderDeps: ({ search: { token } }) => ({ token }),
-  loader: async ({ deps }) => {
-    const response = await verifyEmail({ query: { token: deps.token } });
-
-    if (response.error) {
-      throw new Error(response.error.message);
-    }
-
-    toast.success('Email verified successfully!');
-
-    return true;
-  },
-
-  onError: (error) => {
-    toast.error('Error verifying email:', error.message || 'Unknown');
-  },
+  loader: async ({ deps }) => verifyEmailToken(deps.token),
   pendingComponent: VeifyEmailPending,
   errorComponent: VerifyEmailError,
   component: VerifyEmailPage,

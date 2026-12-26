@@ -18,11 +18,11 @@ const PersonalInformationCard: React.FC<Props> = ({ staff }) => {
         </h3>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-3 grid grid-cols-1 lg:grid-cols-2">
-          <div>
+        <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+          <div className="min-w-0 space-y-3">
             <div className="flex items-start gap-3">
-              <User className="size-5 text-muted-foreground mt-0.5" />
-              <div className="flex-1">
+              <User className="size-5 shrink-0 text-muted-foreground mt-0.5" />
+              <div className="min-w-0 flex-1 wrap-anywhere">
                 <p className="text-sm font-medium text-muted-foreground">
                   Full Name
                 </p>
@@ -32,8 +32,8 @@ const PersonalInformationCard: React.FC<Props> = ({ staff }) => {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Mail className="size-5 text-muted-foreground mt-0.5" />
-              <div className="flex-1">
+              <Mail className="size-5 shrink-0 text-muted-foreground mt-0.5" />
+              <div className="min-w-0 flex-1 wrap-anywhere">
                 <p className="text-sm font-medium text-muted-foreground">
                   Email
                 </p>
@@ -41,10 +41,10 @@ const PersonalInformationCard: React.FC<Props> = ({ staff }) => {
               </div>
             </div>
           </div>
-          <div>
+          <div className="min-w-0 space-y-3">
             <div className="flex items-start gap-3">
-              <Phone className="size-5 text-muted-foreground mt-0.5" />
-              <div className="flex-1">
+              <Phone className="size-5 shrink-0 text-muted-foreground mt-0.5" />
+              <div className="min-w-0 flex-1 wrap-anywhere">
                 <p className="text-sm font-medium text-muted-foreground">
                   Phone
                 </p>
@@ -52,8 +52,8 @@ const PersonalInformationCard: React.FC<Props> = ({ staff }) => {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <MapPin className="size-5 text-muted-foreground mt-0.5" />
-              <div className="flex-1">
+              <MapPin className="size-5 shrink-0 text-muted-foreground mt-0.5" />
+              <div className="min-w-0 flex-1 wrap-anywhere">
                 <p className="text-sm font-medium text-muted-foreground">
                   Address
                 </p>

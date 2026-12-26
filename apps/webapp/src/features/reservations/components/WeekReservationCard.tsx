@@ -31,7 +31,7 @@ const WeekReservationCard: React.FC<Props> = ({
       data-reservation-card
       onClick={() => onSelectReservation?.(reservation)}
       className={cn(
-        'w-full text-left rounded-lg border p-2 text-xs cursor-pointer hover:shadow-sm transition-shadow',
+        'relative overflow-hidden w-full text-left rounded-lg border p-2 text-xs cursor-pointer hover:shadow-sm transition-shadow',
         visual.cardClassName,
       )}
     >
@@ -53,12 +53,12 @@ const WeekReservationCard: React.FC<Props> = ({
         </div>
         <ReservationStatusPill
           status={reservation.status}
-          className="max-w-[94px] px-1.5 text-[9px]"
+          className="shrink-0 max-w-[94px] px-1.5 text-[9px]"
         />
       </div>
       <Badge
         variant="outline"
-        className="ml-5 rounded-full bg-white px-1.5 py-0 text-[9px] font-medium text-gray-700"
+        className="ml-5 max-w-[calc(100%-1.25rem)] truncate rounded-full bg-white px-1.5 py-0 text-[9px] font-medium text-gray-700"
       >
         {reservation.treatment.name}
       </Badge>

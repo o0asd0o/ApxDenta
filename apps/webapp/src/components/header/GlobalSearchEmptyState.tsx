@@ -15,8 +15,7 @@ const GlobalSearchEmptyState: React.FC<Props> = ({ query, onClearQuery }) => {
         No results for &ldquo;{trimmed}&rdquo;
       </p>
       <p className="max-w-xs text-xs text-muted-foreground">
-        Try searching by patient name, doctor or staff member, treatment, stock
-        item, or page name.
+        Try a patient name, treatment, or page title.
       </p>
       {trimmed && (
         <Button

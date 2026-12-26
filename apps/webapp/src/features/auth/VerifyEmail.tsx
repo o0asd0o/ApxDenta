@@ -11,15 +11,21 @@ import { Route } from '@/routes/(auth)/verify-email';
 import VerifyEmailError from './VerifyEmailError';
 
 export const VerifyEmailPage: React.FC = () => {
-  const isVerified = Route.useLoaderData();
+  const result = Route.useLoaderData();
 
   const navigate = Route.useNavigate();
 
   useEffect(() => {
-    setTimeout(() => navigate({ to: '/login' }), 3000);
-  }, [navigate]);
+    if (!result.verified) {
+      return;
+    }
 
-  if (isVerified) {
+    const timer = setTimeout(() => navigate({ to: '/login' }), 3000);
+
+    return () => clearTimeout(timer);
+  }, [navigate, result.verified]);
+
+  if (result.verified) {
     return (
       <div className="flex min-h-dvh bg-gray-50">
         <div className="hidden lg:flex lg:w-1/2 bg-[url('/images/svg/blurry-gradient-4.svg')] bg-cover relative overflow-hidden">
@@ -70,7 +76,7 @@ export const VerifyEmailPage: React.FC = () => {
     );
   }
 
-  return <VerifyEmailError />;
+  return <VerifyEmailError reason={result.reason} />;
 };
 
 export { default as VeifyEmailPending } from './VeifyEmailPending';

@@ -14,7 +14,7 @@ import { Link } from '@tanstack/react-router';
 import { PlusIcon } from 'lucide-react';
 import React from 'react';
 
-import { EMPLOYEE_STATUS } from '../__helpers';
+import { EMPLOYEE_STATUS, getStaffRoleLabel } from '../__helpers';
 import type { StaffColumnType } from '../__types';
 import type { ViewStaffDetails } from './__view-staff-helpers';
 import ViewStaffHeaderMenu from './ViewStaffHeaderMenu';
@@ -95,7 +95,7 @@ const ViewStaffHeader: React.FC<Props> = ({
             <div className="flex gap-1 flex-col">
               <span className="text-xl font-semibold">{name}</span>
               <span className="text-gray-600 text-base capitalize">
-                {staff.specialist?.title || 'General Staff'}{' '}
+                {getStaffRoleLabel(staff)}{' '}
                 {staff.specialist?.title && (
                   <span className="text-xs text-muted-foreground">
                     ({staff.specialist?.code})

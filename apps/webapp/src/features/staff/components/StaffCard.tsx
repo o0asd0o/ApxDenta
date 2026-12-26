@@ -19,6 +19,7 @@ import React from 'react';
 
 import { EMPLOYMENT_TYPE_BADGES } from '@/constants/badges';
 
+import { getStaffRoleLabel } from '../__helpers';
 import { RenderStaffActions, renderWorkingDays } from '../__renderers';
 import type { StaffColumnType } from '../__types';
 
@@ -52,7 +53,7 @@ const StaffCard: React.FC<Props> = ({ staff }) => {
             {staff.firstName} {staff.lastName}
           </h3>
           <div className="text-xs text-gray-500 mt-0.5">
-            {staff?.specialistRecord?.title || 'N/A'}
+            {getStaffRoleLabel(staff)}
           </div>
           <div className="flex items-center gap-0 mt-1">
             <Tooltip>

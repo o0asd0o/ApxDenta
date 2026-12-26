@@ -27,6 +27,8 @@ type Props = {
   onResetRange?: () => void;
 };
 
+const CHART_HEIGHT = 250;
+
 const ClinicalTrendChart: React.FC<Props> = ({
   data,
   isLoading,
@@ -74,7 +76,7 @@ const ClinicalTrendChart: React.FC<Props> = ({
           </span>
         </div>
 
-        <div className="h-[250px] w-full">
+        <div style={{ height: CHART_HEIGHT }}>
           {isLoading ? (
             <Skeleton className="h-full w-full rounded-lg" />
           ) : !hasActivity ? (
@@ -85,7 +87,7 @@ const ClinicalTrendChart: React.FC<Props> = ({
               onAction={onResetRange}
             />
           ) : (
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
               <BarChart
                 data={series}
                 margin={{ top: 8, right: 8, left: -12, bottom: 0 }}

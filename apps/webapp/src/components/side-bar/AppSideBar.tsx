@@ -25,7 +25,7 @@ import { SideTrigger } from './SideTrigger';
 
 const AppSideBar: React.FC = () => {
   const location = useLocation();
-  const { toggleSidebar } = useSidebar();
+  const { setOpenMobile, toggleSidebar } = useSidebar();
   const isMobile = useIsMobile();
 
   const viewer = useViewer();
@@ -99,7 +99,7 @@ const AppSideBar: React.FC = () => {
         ))}
       </SidebarContent>
       <div className="flex md:hidden items-center p-2 [&>button]:w-full! justify-center gap-2 divide-accent-foreground border-t border-s-gray-200">
-        <UserMenu />
+        <UserMenu modal={false} onNavigate={() => setOpenMobile(false)} />
       </div>
     </Sidebar>
   );
