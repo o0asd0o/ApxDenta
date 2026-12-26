@@ -45,7 +45,7 @@ const handler = async ({ ctx, input }: Params) => {
           ctx.session.user.id,
         )
       : undefined,
-    getFinanceAccess(ctx),
+    getFinanceAccess(ctx, 'billing'),
   ]);
 
   const billingAccess = finance && {
@@ -53,7 +53,7 @@ const handler = async ({ ctx, input }: Params) => {
     canUpdate: finance.canUpdate,
   };
 
-  const bills = data.bills.map((bill) => ({
+  const bills = (finance ? data.bills : []).map((bill) => ({
     ...bill,
     amount: finance ? bill.amount : null,
   }));

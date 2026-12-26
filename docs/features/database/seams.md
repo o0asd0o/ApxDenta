@@ -18,3 +18,5 @@ Initial candidates to validate before documenting deeply:
 - Invariants:
 - Extension points:
 - Avoid:
+
+The demo seed links verified owner, doctor and genStaff users to Staff through account.id. Keep these links when regenerating the clinic catalog so role-specific screens can be exercised with the demo clinic.

@@ -24,3 +24,7 @@ Resolve the user and optional Staff from organization membership. Enforce organi
 ## Sales
 
 - Bill and receipt PDF downloads use `@repo/domain/billing` (`createBillPdf`), sharing the lazy-loaded `pdfmake` client in `packages/domain/src/pdf/` with `@repo/domain/stock-order`. Print flows still render `<BillDocument>` via `renderDocument`.
+
+## Workspace access
+
+Issue Bill uses the active account choices from Payment Methods. Keep balance queries behind finance permission even when a user can issue and collect Bills.

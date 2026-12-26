@@ -35,7 +35,11 @@ import {
 } from '../seeder-fixtures/stocks';
 import { TOOTH_CONDITION_FIXTURES } from '../seeder-fixtures/tooth-conditions';
 import { VENDOR_FIXTURES } from '../seeder-fixtures/vendors';
-import { DEFAULT_DEMO_ACCOUNT } from './default-account';
+import {
+  DEFAULT_DEMO_ACCOUNT,
+  DEMO_STAFF_ACCOUNTS,
+  OWNER_DEMO_STAFF_KEY,
+} from './default-account';
 import {
   addMinutes,
   atLocalDateTime,
@@ -50,6 +54,52 @@ describe('backend seeder configuration and time anchoring', () => {
   it('preserves the default demo credentials', () => {
     expect(DEFAULT_DEMO_ACCOUNT.email).toBe('demo@gmail.com');
     expect(DEFAULT_DEMO_ACCOUNT.password).toBe('demopassword123!');
+  });
+
+  it('configures linked doctor and genStaff demo accounts against active staff fixtures', () => {
+    const staffByKey = new Map(
+      STAFF_FIXTURES.map((staff) => [staff.key, staff]),
+    );
+
+    const doctorAccount = DEMO_STAFF_ACCOUNTS.find(
+      (account) => account.role === 'doctor',
+    );
+
+    const genStaffAccount = DEMO_STAFF_ACCOUNTS.find(
+      (account) => account.role === 'genStaff',
+    );
+
+    expect(doctorAccount).toMatchObject({
+      staffKey: 'dr-santos',
+      email: 'doctor@apxdenta.demo',
+      password: 'demopassword123!',
+      role: 'doctor',
+    });
+
+    expect(genStaffAccount).toMatchObject({
+      staffKey: 'staff-ramos',
+      email: 'staff@apxdenta.demo',
+      password: 'demopassword123!',
+      role: 'genStaff',
+    });
+
+    const seenEmails = new Set<string>([DEFAULT_DEMO_ACCOUNT.email]);
+    const seenStaffKeys = new Set<string>([OWNER_DEMO_STAFF_KEY]);
+
+    for (const demoStaffAccount of DEMO_STAFF_ACCOUNTS) {
+      expect(seenEmails.has(demoStaffAccount.email)).toBe(false);
+      expect(seenStaffKeys.has(demoStaffAccount.staffKey)).toBe(false);
+      seenEmails.add(demoStaffAccount.email);
+      seenStaffKeys.add(demoStaffAccount.staffKey);
+
+      const staffFixture = staffByKey.get(demoStaffAccount.staffKey);
+      expect(staffFixture).toBeDefined();
+      expect(staffFixture?.status).toBe('ACTIVE');
+
+      expect(staffFixture?.type).toBe(
+        demoStaffAccount.role === 'doctor' ? 'DOCTOR' : 'STAFF',
+      );
+    }
   });
 
   it('adjusts Philippine holidays dynamically to the seed year', () => {

@@ -17,3 +17,9 @@ Initial candidates to validate before documenting deeply:
 - Invariants:
 - Extension points:
 - Avoid:
+
+## Workspace access
+
+Staff directory queries require staff management access. Reservation pickers use reservations.getBookingDoctors for names, avatars, specialty and assigned Treatments. Do not request directory records to populate a calendar.
+
+Use the staff management actions to resend or copy an invitation. Public registration requires both the Staff and invitation identifiers to load the name, email and inviting Organization.

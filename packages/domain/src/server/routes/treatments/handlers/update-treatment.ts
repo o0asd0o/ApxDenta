@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { HandlerType } from '@/server/types';
 
 import { updateTreatment } from './db-operations/commands/update-treatment.command';
+import { requireTreatment } from './db-operations/queries/require-treatment.query';
 
 const inputSchema = z.object({
   id: z.string(),
@@ -42,6 +43,8 @@ const inputSchema = z.object({
 export type UpdateTreatmentParams = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: UpdateTreatmentParams) => {
+  await requireTreatment(ctx, input.id);
+
   const updated = await updateTreatment({ input, ctx });
 
   return { status: 'SUCCESS' as const, id: updated.id };

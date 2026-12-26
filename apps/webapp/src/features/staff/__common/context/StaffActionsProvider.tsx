@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 
 import type { StaffColumnType } from '../../__types';
 import { CreateStaffContext } from '../../add/context/context';
+import { useStaffInviteActions } from '../use-staff-invite-actions';
 import { UpdateStaffContext } from './context';
 
 type Props = {
@@ -13,6 +14,9 @@ export const StaffActionsProvider: React.FC<Props> = ({ children }) => {
   const [additionDayOff, setAdditionDayOff] = useState<Pick<DayOff, 'name'>[]>(
     [],
   );
+
+  const { pendingInviteStaffId, onResendInvitation, onCopyInviteLink } =
+    useStaffInviteActions();
 
   const [{ open, mode, staffId, name, callback }, setState] = React.useState<{
     open: boolean;
@@ -72,12 +76,15 @@ export const StaffActionsProvider: React.FC<Props> = ({ children }) => {
         staffId,
         name,
         staffsForArchive,
+        pendingInviteStaffId,
         callback,
         onHide,
         setOpen,
         onShowUpdateModal,
         onShowArchiveModal,
         onShowArchiveMultipleModal,
+        onResendInvitation,
+        onCopyInviteLink,
       }}
     >
       <CreateStaffContext.Provider

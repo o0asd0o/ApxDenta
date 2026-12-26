@@ -14,6 +14,7 @@ import { updateStaffAssignedServices } from './db-operations/commands/update-ass
 import { updateStaffDayOffs } from './db-operations/commands/update-days-off.command';
 import { updateStaffInfo } from './db-operations/commands/update-staff-info.command';
 import { updateStaffWorkSchedules } from './db-operations/commands/update-working-hours.command';
+import { requireStaff } from './db-operations/queries/require-staff.query';
 
 const inputSchema = z.object({
   staffId: z.string(),
@@ -31,6 +32,8 @@ const inputSchema = z.object({
 export type UpdateStaffParams = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: UpdateStaffParams) => {
+  await requireStaff(ctx, input.staffId);
+
   try {
     if (input.staffData) {
       await updateStaffInfo(ctx.db, input.staffId, input.staffData);

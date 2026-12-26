@@ -29,10 +29,14 @@ const renderHeader = async ({
   isMobile,
   staff = baseStaff,
   staffId = 'doctor-1',
+  onResendInvitation,
+  onCopyInviteLink,
 }: {
   isMobile: boolean;
   staff?: ViewStaffDetails;
   staffId?: string;
+  onResendInvitation?: (param: { staffId: string; name: string }) => void;
+  onCopyInviteLink?: (param: { staffId: string; name: string }) => void;
 }) => {
   const rootRoute = createRootRoute();
 
@@ -52,6 +56,8 @@ const renderHeader = async ({
         staff={staff}
         staffId={staffId}
         isMobile={isMobile}
+        onResendInvitation={onResendInvitation}
+        onCopyInviteLink={onCopyInviteLink}
         onArchiveSuccess={vi.fn()}
       />
     ),
@@ -192,5 +198,111 @@ describe('ViewStaffHeader', () => {
     expect(terminatedRouter.state.location.pathname).toBe(
       '/staff-list/doctor-terminated',
     );
+  });
+
+  it('shows Resend invitation and Copy invite link for pending staff and invokes callbacks', async () => {
+    const onResendInvitation = vi.fn();
+    const onCopyInviteLink = vi.fn();
+
+    await renderHeader({
+      isMobile: false,
+      staffId: 'doctor-pending',
+      staff: { ...baseStaff, accountId: null },
+      onResendInvitation,
+      onCopyInviteLink,
+    });
+
+    const menuTrigger = screen.getByRole('button', { name: 'Open menu' });
+    fireEvent.keyDown(menuTrigger, { key: 'Enter' });
+
+    const resendItem = await screen.findByRole('menuitem', {
+      name: /Resend invitation/i,
+    });
+
+    fireEvent.click(resendItem);
+    expect(onResendInvitation).toHaveBeenCalledWith({
+      staffId: 'doctor-pending',
+      name: 'Terrance Daniel',
+    });
+
+    cleanup();
+
+    await renderHeader({
+      isMobile: false,
+      staffId: 'doctor-pending',
+      staff: { ...baseStaff, accountId: null },
+      onResendInvitation,
+      onCopyInviteLink,
+    });
+
+    const copyMenuTrigger = screen.getByRole('button', { name: 'Open menu' });
+    fireEvent.keyDown(copyMenuTrigger, { key: 'Enter' });
+
+    const copyItem = await screen.findByRole('menuitem', {
+      name: /Copy invite link/i,
+    });
+
+    fireEvent.click(copyItem);
+    expect(onCopyInviteLink).toHaveBeenCalledWith({
+      staffId: 'doctor-pending',
+      name: 'Terrance Daniel',
+    });
+  });
+
+  it('hides invite actions when staff already has a linked account or is inactive', async () => {
+    await renderHeader({
+      isMobile: false,
+      staffId: 'doctor-linked',
+      staff: { ...baseStaff, accountId: 'account-1' },
+    });
+
+    const linkedTrigger = screen.getByRole('button', { name: 'Open menu' });
+    fireEvent.keyDown(linkedTrigger, { key: 'Enter' });
+    await screen.findByRole('menuitem', { name: /Update staff/i });
+
+    expect(
+      screen.queryByRole('menuitem', { name: /Resend invitation/i }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('menuitem', { name: /Copy invite link/i }),
+    ).toBeNull();
+
+    cleanup();
+
+    await renderHeader({
+      isMobile: false,
+      staffId: 'doctor-inactive',
+      staff: { ...baseStaff, accountId: null, status: 'INACTIVE' },
+    });
+
+    const inactiveTrigger = screen.getByRole('button', { name: 'Open menu' });
+    fireEvent.keyDown(inactiveTrigger, { key: 'Enter' });
+    await screen.findByRole('menuitem', { name: /Update staff/i });
+
+    expect(
+      screen.queryByRole('menuitem', { name: /Resend invitation/i }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('menuitem', { name: /Copy invite link/i }),
+    ).toBeNull();
+
+    cleanup();
+
+    await renderHeader({
+      isMobile: false,
+      staffId: 'doctor-null-status',
+      staff: { ...baseStaff, accountId: null, status: null },
+    });
+
+    const nullStatusTrigger = screen.getByRole('button', { name: 'Open menu' });
+    fireEvent.keyDown(nullStatusTrigger, { key: 'Enter' });
+    await screen.findByRole('menuitem', { name: /Update staff/i });
+
+    expect(
+      screen.queryByRole('menuitem', { name: /Resend invitation/i }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole('menuitem', { name: /Copy invite link/i }),
+    ).toBeNull();
   });
 });

@@ -16,7 +16,11 @@ import {
 import { STAFF_FIXTURES } from '../seeder-fixtures/staff';
 import { STOCK_FIXTURES } from '../seeder-fixtures/stocks';
 import { VENDOR_FIXTURES } from '../seeder-fixtures/vendors';
-import type { SeededDemoAccount } from './default-account';
+import {
+  OWNER_DEMO_STAFF_KEY,
+  type SeededDemoAccount,
+  type SeededDemoStaffAccount,
+} from './default-account';
 import type { ReferenceDataResult } from './seed-reference-data';
 import {
   daysAgo,
@@ -62,6 +66,7 @@ export const seedClinicCatalog = async (
   demoAccount: SeededDemoAccount,
   referenceData: ReferenceDataResult,
   startedAt: Date,
+  demoStaffAccounts: readonly SeededDemoStaffAccount[] = [],
 ): Promise<ClinicCatalogResult> => {
   const { organizationId } = demoAccount;
 
@@ -202,6 +207,17 @@ export const seedClinicCatalog = async (
     }
   }
 
+  const accountIdsByStaffKey = new Map<string, string>([
+    [OWNER_DEMO_STAFF_KEY, demoAccount.accountId],
+  ]);
+
+  for (const demoStaffAccount of demoStaffAccounts) {
+    accountIdsByStaffKey.set(
+      demoStaffAccount.staffKey,
+      demoStaffAccount.accountId,
+    );
+  }
+
   const staffIdsByKey = new Map<string, string>();
 
   for (const staff of STAFF_FIXTURES) {
@@ -215,7 +231,7 @@ export const seedClinicCatalog = async (
       .insertInto('Staff')
       .values({
         type: staff.type,
-        accountId: staff.key === 'dr-mendoza' ? demoAccount.accountId : null,
+        accountId: accountIdsByStaffKey.get(staff.key) ?? null,
         firstName: staff.firstName,
         lastName: staff.lastName,
         email: staff.email,
@@ -317,7 +333,15 @@ export const seedClinicCatalog = async (
     }
   }
 
-  const leadDoctorId = staffIdsByKey.get('dr-mendoza') ?? null;
+  for (const demoStaffAccount of demoStaffAccounts) {
+    if (!staffIdsByKey.has(demoStaffAccount.staffKey)) {
+      throw new Error(
+        `Unknown staff key "${demoStaffAccount.staffKey}" for demo account "${demoStaffAccount.email}"`,
+      );
+    }
+  }
+
+  const leadDoctorId = staffIdsByKey.get(OWNER_DEMO_STAFF_KEY) ?? null;
 
   const peripheralSetIdsByName = new Map<string, string>();
   const roomIdsBySetName = new Map<string, string>();

@@ -13,7 +13,7 @@ export type ArchiveStaffParams = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: ArchiveStaffParams) => {
   try {
-    await archiveStaffByIds(ctx.db, input.staffIds);
+    await archiveStaffByIds(ctx.db, ctx.organizationId, input.staffIds);
 
     return { data: null, status: 'SUCCESS' };
   } catch (error) {

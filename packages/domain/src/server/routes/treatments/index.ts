@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from '@/server/trpc';
+import { requirePermission, protectedProcedure, router } from '@/server/trpc';
 
 import * as archiveTreatment from './handlers/archive-treatments';
 import * as createTreatment from './handlers/create-treatment';
@@ -11,14 +11,16 @@ import * as getTreatmentRatings from './handlers/get-treatment-ratings';
 import * as getTreatmentReviews from './handlers/get-treatment-reviews';
 import * as updateTreatment from './handlers/update-treatment';
 
+const treatmentsManageProcedure = requirePermission('treatmentsManage');
+
 const treatments = router({
-  createTreatment: protectedProcedure
+  createTreatment: treatmentsManageProcedure
     .input(createTreatment.inputSchema)
     .mutation(createTreatment.handler),
-  updateTreatment: protectedProcedure
+  updateTreatment: treatmentsManageProcedure
     .input(updateTreatment.inputSchema)
     .mutation(updateTreatment.handler),
-  duplicateTreatment: protectedProcedure
+  duplicateTreatment: treatmentsManageProcedure
     .input(duplicateTreatment.inputSchema)
     .mutation(duplicateTreatment.handler),
   getAllTreatments: protectedProcedure
@@ -30,7 +32,7 @@ const treatments = router({
   getTotalTreatments: protectedProcedure
     .input(getTotalTreatments.inputSchema)
     .query(getTotalTreatments.handler),
-  archiveTreatment: protectedProcedure
+  archiveTreatment: treatmentsManageProcedure
     .input(archiveTreatment.inputSchema)
     .mutation(archiveTreatment.handler),
   getTreatmentRatings: protectedProcedure

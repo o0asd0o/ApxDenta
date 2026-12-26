@@ -13,7 +13,7 @@ export type DeletePatientParams = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: DeletePatientParams) => {
   try {
-    await deletePatients(ctx.db, input.patientIds);
+    await deletePatients(ctx.db, ctx.organizationId, input.patientIds);
 
     return { status: 'SUCCESS' as const, data: null };
   } catch (error) {

@@ -1,61 +1,31 @@
-import { admin } from '@/auth/permissions/admin';
-import { genStaff } from '@/auth/permissions/genStaff';
-import { owner } from '@/auth/permissions/owner';
+import { getViewer } from '@/server/common/access';
 import * as errors from '@/server/common/errors';
 import type { TrpcContextSession } from '@/server/types';
 
-const permissions = new Map<string, readonly string[]>([
-  ['admin', admin.statements.finance],
-  ['genStaff', genStaff.statements.finance],
-  ['owner', owner.statements.finance],
-]);
+export async function getFinanceAccess(
+  ctx: TrpcContextSession,
+  scope: 'finance' | 'billing' = 'finance',
+) {
+  const { organizationId, userId, staffId, permissions } = await getViewer(ctx);
 
-export async function getFinanceAccess({
-  db,
-  session,
-  organizationId,
-}: TrpcContextSession) {
-  if (!organizationId || !session) throw errors.forbidden();
-  const userId = session.user.id;
-
-  const member = await db
-    .selectFrom('member')
-    .leftJoin('account', 'account.userId', 'member.userId')
-    .leftJoin('Staff', (join) =>
-      join
-        .onRef('Staff.accountId', '=', 'account.id')
-        .on('Staff.organizationId', '=', organizationId),
-    )
-    .where('member.organizationId', '=', organizationId)
-    .where('member.userId', '=', userId)
-    .select([
-      'member.role',
-      'Staff.id as staffId',
-      'Staff.status',
-      'Staff.isArchived',
-    ])
-    .orderBy('Staff.id')
-    .executeTakeFirst();
-
-  const role = member && permissions.get(member.role);
-
-  if (
-    !member ||
-    !role ||
-    member.isArchived ||
-    (member.staffId && member.status !== 'ACTIVE') ||
-    !role.includes('view')
-  )
-    return null;
+  if (!permissions[scope]) return null;
 
   return {
-    db,
+    db: ctx.db,
     organizationId,
     userId,
-    staffId: member.staffId,
-    canCreate: role.includes('create'),
-    canUpdate: role.includes('update'),
+    staffId,
+    canCreate: true,
+    canUpdate: true,
   };
+}
+
+export async function getBillingAccess(ctx: TrpcContextSession) {
+  const access = await getFinanceAccess(ctx, 'billing');
+
+  if (!access) throw errors.forbidden();
+
+  return access;
 }
 
 export async function getAccess(

@@ -20,3 +20,5 @@ Load this context for staff list, detail, create, update, archive, permission, v
 ## Update Triggers
 
 Update this file when staff roles, permissions, lifecycle, archive behavior, invitation flows, or staff schema contracts change.
+
+A Staff invitation is specific to the Organization and recipient email. Only active unlinked Staff can accept a pending unexpired invitation. Acceptance commits membership, account linkage and invitation state together. Resending replaces the previous pending invitation.

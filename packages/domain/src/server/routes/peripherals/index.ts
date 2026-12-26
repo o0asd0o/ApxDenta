@@ -1,4 +1,4 @@
-import { protectedProcedure, router } from '@/server/trpc';
+import { requirePermission, router } from '@/server/trpc';
 
 import * as archivePeripheralProduct from './handlers/archive-peripheral-product';
 import * as archivePeripheralProducts from './handlers/archive-peripheral-products';
@@ -22,70 +22,72 @@ import * as unassignPeripheralUnit from './handlers/unassign-peripheral-unit';
 import * as updatePeripheralProduct from './handlers/update-peripheral-product';
 import * as updatePeripheralSet from './handlers/update-peripheral-set';
 
+const physicalAssetProcedure = requirePermission('physicalAsset');
+
 const peripherals = router({
-  getPeripheralProducts: protectedProcedure
+  getPeripheralProducts: physicalAssetProcedure
     .input(getPeripheralProducts.inputSchema)
     .query(getPeripheralProducts.handler),
-  getPeripheralProduct: protectedProcedure
+  getPeripheralProduct: physicalAssetProcedure
     .input(getPeripheralProduct.inputSchema)
     .query(getPeripheralProduct.handler),
-  getPeripheralProductSummary: protectedProcedure
+  getPeripheralProductSummary: physicalAssetProcedure
     .input(getPeripheralProductSummary.inputSchema)
     .query(getPeripheralProductSummary.handler),
-  getPeripheralProductView: protectedProcedure
+  getPeripheralProductView: physicalAssetProcedure
     .input(getPeripheralProductView.inputSchema)
     .query(getPeripheralProductView.handler),
-  getPeripheralSets: protectedProcedure
+  getPeripheralSets: physicalAssetProcedure
     .input(getPeripheralSets.inputSchema)
     .query(getPeripheralSets.handler),
-  getAvailablePeripheralSets: protectedProcedure
+  getAvailablePeripheralSets: physicalAssetProcedure
     .input(getAvailablePeripheralSets.inputSchema)
     .query(getAvailablePeripheralSets.handler),
-  getAssignablePeripheralUnits: protectedProcedure
+  getAssignablePeripheralUnits: physicalAssetProcedure
     .input(getAssignablePeripheralUnits.inputSchema)
     .query(getAssignablePeripheralUnits.handler),
-  getManagedPeripheralSets: protectedProcedure
+  getManagedPeripheralSets: physicalAssetProcedure
     .input(getManagedPeripheralSets.inputSchema)
     .query(getManagedPeripheralSets.handler),
-  getManagedPeripheralSet: protectedProcedure
+  getManagedPeripheralSet: physicalAssetProcedure
     .input(getManagedPeripheralSet.inputSchema)
     .query(getManagedPeripheralSet.handler),
 
-  createPeripheralProduct: protectedProcedure
+  createPeripheralProduct: physicalAssetProcedure
     .input(createPeripheralProduct.inputSchema)
     .mutation(createPeripheralProduct.handler),
-  updatePeripheralProduct: protectedProcedure
+  updatePeripheralProduct: physicalAssetProcedure
     .input(updatePeripheralProduct.inputSchema)
     .mutation(updatePeripheralProduct.handler),
-  archivePeripheralProduct: protectedProcedure
+  archivePeripheralProduct: physicalAssetProcedure
     .input(archivePeripheralProduct.inputSchema)
     .mutation(archivePeripheralProduct.handler),
-  archivePeripheralProducts: protectedProcedure
+  archivePeripheralProducts: physicalAssetProcedure
     .input(archivePeripheralProducts.inputSchema)
     .mutation(archivePeripheralProducts.handler),
-  createPeripheralSet: protectedProcedure
+  createPeripheralSet: physicalAssetProcedure
     .input(createPeripheralSet.inputSchema)
     .mutation(createPeripheralSet.handler),
-  updatePeripheralSet: protectedProcedure
+  updatePeripheralSet: physicalAssetProcedure
     .input(updatePeripheralSet.inputSchema)
     .mutation(updatePeripheralSet.handler),
-  archivePeripheralSet: protectedProcedure
+  archivePeripheralSet: physicalAssetProcedure
     .input(archivePeripheralSet.inputSchema)
     .mutation(archivePeripheralSet.handler),
-  archivePeripheralSets: protectedProcedure
+  archivePeripheralSets: physicalAssetProcedure
     .input(archivePeripheralSets.inputSchema)
     .mutation(archivePeripheralSets.handler),
 
-  archivePeripheralUnit: protectedProcedure
+  archivePeripheralUnit: physicalAssetProcedure
     .input(archivePeripheralUnit.inputSchema)
     .mutation(archivePeripheralUnit.handler),
-  archivePeripheralUnits: protectedProcedure
+  archivePeripheralUnits: physicalAssetProcedure
     .input(archivePeripheralUnits.inputSchema)
     .mutation(archivePeripheralUnits.handler),
-  assignPeripheralUnitToSet: protectedProcedure
+  assignPeripheralUnitToSet: physicalAssetProcedure
     .input(assignPeripheralUnitToSet.inputSchema)
     .mutation(assignPeripheralUnitToSet.handler),
-  unassignPeripheralUnit: protectedProcedure
+  unassignPeripheralUnit: physicalAssetProcedure
     .input(unassignPeripheralUnit.inputSchema)
     .mutation(unassignPeripheralUnit.handler),
 });

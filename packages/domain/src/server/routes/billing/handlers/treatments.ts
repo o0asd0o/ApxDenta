@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import * as errors from '@/server/common/errors';
-import { getAccess } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
+import { getBillingAccess } from '@/server/routes/assets/handlers/db-operations/queries/get-access.query';
 import type { HandlerType } from '@/server/types';
 
 import {
@@ -15,7 +15,7 @@ export const handler = async ({
   ctx,
   input,
 }: HandlerType<z.infer<typeof inputSchema>>) => {
-  const access = await getAccess(ctx, 'create');
+  const access = await getBillingAccess(ctx);
 
   const visit = await reservations(access, '')
     .where('r.id', '=', input.reservationId)

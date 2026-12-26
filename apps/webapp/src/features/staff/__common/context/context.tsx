@@ -13,6 +13,7 @@ export const UpdateStaffContext = createContext<{
   name?: string;
   callback?: () => void;
   staffsForArchive: StaffColumnType[];
+  pendingInviteStaffId: string | null;
 
   onShowUpdateModal: (param: { staffId: string; name: string }) => void;
   onShowArchiveModal: (params: StaffColumnType, callback?: () => void) => void;
@@ -20,6 +21,8 @@ export const UpdateStaffContext = createContext<{
     params: StaffColumnType[],
     callback: () => void,
   ) => void;
+  onResendInvitation: (param: { staffId: string; name: string }) => void;
+  onCopyInviteLink: (param: { staffId: string; name: string }) => void;
 } | null>(null);
 
 export const useUpdateModalVisibility = () => {
@@ -99,5 +102,34 @@ export const useArchiveMultipleStaffIdAction = () => {
         params: StaffColumnType[],
         callback: () => void,
       ) => void,
+  );
+};
+
+export const useResendStaffInvitationAction = () => {
+  return useContextSelector(
+    UpdateStaffContext,
+    (state) =>
+      state?.onResendInvitation as (param: {
+        staffId: string;
+        name: string;
+      }) => void,
+  );
+};
+
+export const useCopyStaffInviteLinkAction = () => {
+  return useContextSelector(
+    UpdateStaffContext,
+    (state) =>
+      state?.onCopyInviteLink as (param: {
+        staffId: string;
+        name: string;
+      }) => void,
+  );
+};
+
+export const usePendingInviteStaffId = () => {
+  return useContextSelector(
+    UpdateStaffContext,
+    (state) => state?.pendingInviteStaffId ?? null,
   );
 };

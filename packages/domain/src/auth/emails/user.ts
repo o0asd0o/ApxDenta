@@ -4,6 +4,7 @@ export const sendResetPasswordEmail = async (data: {
   email: string;
   name: string;
   token: string;
+  publicWebUrl?: string;
 }) => {
   const email = data.email;
   await mailer.sendEmail({
@@ -14,6 +15,7 @@ export const sendResetPasswordEmail = async (data: {
       name: data.name,
       firstName: data.name.split(' ')[0] as string,
       token: data.token,
+      publicWebUrl: data.publicWebUrl,
     },
   });
 };
@@ -22,6 +24,7 @@ export const sendVerificationEmail = async (data: {
   email: string;
   name: string;
   token: string;
+  publicWebUrl?: string;
 }) => {
   const email = data.email;
   await mailer.sendEmail({
@@ -31,6 +34,7 @@ export const sendVerificationEmail = async (data: {
       email,
       firstName: data.name.split(' ')[0] as string,
       token: data.token,
+      publicWebUrl: data.publicWebUrl,
     },
   });
 };

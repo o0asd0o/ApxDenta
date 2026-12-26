@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { HandlerType } from '@/server/types';
 
 import { getStaffAppointments } from './db-operations/queries/get-staff-appointments.query';
+import { requireStaff } from './db-operations/queries/require-staff.query';
 
 const inputSchema = z.object({
   staffId: z.string(),
@@ -17,6 +18,8 @@ const inputSchema = z.object({
 type Params = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: Params) => {
+  await requireStaff(ctx, input.staffId);
+
   const result = await getStaffAppointments(ctx.db, {
     staffId: input.staffId,
     page: input.page,

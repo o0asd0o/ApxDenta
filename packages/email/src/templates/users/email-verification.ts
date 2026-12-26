@@ -1,16 +1,23 @@
 import templateShell from '../../template-shell';
+import { buildPublicWebUrl } from '../../url';
 
 export type EmailVerificationProps = {
   firstName: string;
   email: string;
   token: string;
+  publicWebUrl: string;
 };
 
 export const emailVerification = ({
   firstName,
   email,
   token,
+  publicWebUrl,
 }: EmailVerificationProps) => {
+  const verifyUrl = buildPublicWebUrl(publicWebUrl, '/verify-email', [
+    ['token', token],
+  ]);
+
   return templateShell(
     `
       <div style="padding:1.35rem;padding-bottom:0;">
@@ -31,8 +38,7 @@ export const emailVerification = ({
           </code>
         </p>
         <a
-
-          href="https://www.dev.apxdenta.trackd-ph.cc/verify-email?token=${token}"
+          href="${verifyUrl}"
           style="display:inline-block;width:calc(100% - 22px);background-color:#4258eb;border-radius:0.375rem;color:#fff;font-size:1rem;text-decoration:none;text-align:center;padding:0.75rem;margin:0.25rem 0 1em 0;box-sizing:border-box;"
         >
           Verify Email

@@ -6,6 +6,7 @@ import {
   getTreatmentRatingSummary,
   getTreatmentRatings,
 } from './db-operations/queries/get-treatment-ratings.query';
+import { requireTreatment } from './db-operations/queries/require-treatment.query';
 
 const inputSchema = z.object({
   treatmentId: z.string(),
@@ -16,6 +17,8 @@ const inputSchema = z.object({
 type Params = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: Params) => {
+  await requireTreatment(ctx, input.treatmentId);
+
   const [ratings, summary] = await Promise.all([
     getTreatmentRatings(ctx.db, {
       treatmentId: input.treatmentId,

@@ -11,6 +11,9 @@ const databaseUrl = process.env.CHECKUP_TEST_DATABASE_URL;
 describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
   const db = createDb({ databaseUrl: databaseUrl ?? '' });
   const org = crypto.randomUUID();
+  const peer = crypto.randomUUID();
+  const frontDesk = crypto.randomUUID();
+  const otherOrg = crypto.randomUUID();
   const patientId = crypto.randomUUID();
   const staffId = crypto.randomUUID();
   const filling = crypto.randomUUID();
@@ -102,6 +105,62 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     await db
       .insertInto('organization')
       .values({ id: org, name: org, slug: org, createdAt: now, slogan: '' })
+      .execute();
+    await db
+      .insertInto('organization')
+      .values({
+        id: otherOrg,
+        name: otherOrg,
+        slug: otherOrg,
+        createdAt: now,
+        slogan: '',
+      })
+      .execute();
+    await db
+      .insertInto('user')
+      .values(
+        [peer, frontDesk].map((id) => ({
+          id,
+          email: id + '@example.invalid',
+          name: 'Staff',
+          emailVerified: true,
+          createdAt: now,
+          updatedAt: now,
+        })),
+      )
+      .execute();
+    await db
+      .insertInto('member')
+      .values([
+        {
+          id: org,
+          userId: org,
+          organizationId: org,
+          role: 'owner',
+          createdAt: now,
+        },
+        {
+          id: peer,
+          userId: peer,
+          organizationId: org,
+          role: 'doctor',
+          createdAt: now,
+        },
+        {
+          id: frontDesk,
+          userId: frontDesk,
+          organizationId: org,
+          role: 'genStaff',
+          createdAt: now,
+        },
+        {
+          id: otherOrg,
+          userId: org,
+          organizationId: otherOrg,
+          role: 'admin',
+          createdAt: now,
+        },
+      ])
       .execute();
     await db
       .insertInto('Patient')
@@ -204,8 +263,18 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     await db.deleteFrom('ToothCondition').where('id', '=', org).execute();
     await db.deleteFrom('Staff').where('id', '=', staffId).execute();
     await db.deleteFrom('Patient').where('id', '=', patientId).execute();
-    await db.deleteFrom('organization').where('id', '=', org).execute();
-    await db.deleteFrom('user').where('id', '=', org).execute();
+    await db
+      .deleteFrom('member')
+      .where('organizationId', 'in', [org, otherOrg])
+      .execute();
+    await db
+      .deleteFrom('organization')
+      .where('id', 'in', [org, otherOrg])
+      .execute();
+    await db
+      .deleteFrom('user')
+      .where('id', 'in', [org, peer, frontDesk])
+      .execute();
     await db.destroy();
   });
 
@@ -263,9 +332,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       (await api.getReservationHistory({ ...input, search: 'unmatched' }))
         .count,
     ).toBe(0);
-    expect(
-      await caller(crypto.randomUUID()).getReservationHistory(input),
-    ).toMatchObject({
+    expect(await caller(otherOrg).getReservationHistory(input)).toMatchObject({
       data: [],
       count: 0,
       treatments: [],
@@ -297,7 +364,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     });
     expect(data.bills).toEqual([]);
     await expect(
-      caller(crypto.randomUUID()).updateReservationDetails(input),
+      caller(otherOrg).updateReservationDetails(input),
     ).rejects.toMatchObject({ code: 'BAD_REQUEST' });
     await api.updateReservationDetails(input);
     expect(
@@ -315,8 +382,20 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     });
   });
 
+  it('allows front desk intake without chart writes', async () => {
+    const desk = caller(org, frontDesk);
+    await expect(
+      desk.getMedicalCheckup({ reservationId }),
+    ).resolves.toMatchObject({ status: 'SUCCESS' });
+    await expect(desk.saveCheckupDraft(draft)).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+    await expect(desk.saveMedicalCheckup(input)).rejects.toMatchObject({
+      code: 'FORBIDDEN',
+    });
+  });
   it('denies cross-organization reads and writes', async () => {
-    const other = caller(crypto.randomUUID());
+    const other = caller(otherOrg);
     await expect(
       other.getMedicalCheckup({ reservationId }),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -335,7 +414,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
     expect(reloaded.data.current).toBeUndefined();
     expect(
       (
-        await caller(org, crypto.randomUUID()).getMedicalCheckup({
+        await caller(org, peer).getMedicalCheckup({
           reservationId,
         })
       ).data.progress,
@@ -581,11 +660,10 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       partial.progress,
     );
     expect(
-      (await caller(org, crypto.randomUUID()).getMedicalCheckup(visit)).data
-        .recordProgress,
+      (await caller(org, peer).getMedicalCheckup(visit)).data.recordProgress,
     ).toBeUndefined();
     await expect(
-      caller(crypto.randomUUID()).saveRecordDraft(partial),
+      caller(otherOrg).saveRecordDraft(partial),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(
       api.saveRecordDraft({
@@ -609,7 +687,7 @@ describe.skipIf(!databaseUrl)('medical checkups on migrated PostgreSQL', () => {
       api.finishReservation({ ...version, advice: { action: 'FINISH' } }),
     ).rejects.toMatchObject(bad);
     await expect(
-      caller(crypto.randomUUID()).saveMedicalRecord(record),
+      caller(otherOrg).saveMedicalRecord(record),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(
       api.saveMedicalRecord({ ...record, outcomes: outcomes.slice(1) }),

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { HandlerType } from '@/server/types';
 
 import { getTreatmentReviews } from './db-operations/queries/get-treatment-reviews.query';
+import { requireTreatment } from './db-operations/queries/require-treatment.query';
 
 const inputSchema = z.object({
   treatmentId: z.string(),
@@ -13,6 +14,8 @@ const inputSchema = z.object({
 type Params = HandlerType<z.infer<typeof inputSchema>>;
 
 const handler = async ({ input, ctx }: Params) => {
+  await requireTreatment(ctx, input.treatmentId);
+
   const reviews = await getTreatmentReviews(ctx.db, {
     treatmentId: input.treatmentId,
     page: input.page,

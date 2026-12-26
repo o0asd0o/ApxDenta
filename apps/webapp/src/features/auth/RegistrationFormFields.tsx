@@ -16,14 +16,14 @@ import type { UseFormReturn } from 'react-hook-form';
 
 type Props = {
   form: UseFormReturn<RegistrationFormType>;
-  staffId: string | undefined;
+  isInvited: boolean;
   isPending: boolean;
   onSubmit: (values: RegistrationFormType) => void;
 };
 
 const RegistrationFormFields: React.FC<Props> = ({
   form,
-  staffId,
+  isInvited,
   isPending,
   onSubmit,
 }) => {
@@ -41,8 +41,9 @@ const RegistrationFormFields: React.FC<Props> = ({
                 </FormLabel>
                 <FormControl>
                   <Input
-                    disabled={!!staffId}
+                    disabled={isInvited}
                     {...field}
+                    value={field.value ?? ''}
                     placeholder="John"
                     className="h-12 border-gray-300 bg-gray-50 focus:bg-white [&>input]:h-full"
                   />
@@ -61,8 +62,9 @@ const RegistrationFormFields: React.FC<Props> = ({
                 </FormLabel>
                 <FormControl>
                   <Input
-                    disabled={!!staffId}
+                    disabled={isInvited}
                     {...field}
+                    value={field.value ?? ''}
                     placeholder="Doe"
                     className="h-12 border-gray-300 bg-gray-50 focus:bg-white [&>input]:h-full"
                   />
@@ -83,8 +85,9 @@ const RegistrationFormFields: React.FC<Props> = ({
               </FormLabel>
               <FormControl>
                 <Input
-                  disabled={!!staffId}
+                  disabled={isInvited}
                   {...field}
+                  value={field.value ?? ''}
                   type="email"
                   placeholder="john.doe@example.com"
                   className="h-12 border-gray-300 bg-gray-50 focus:bg-white [&>input]:h-full"
@@ -106,6 +109,7 @@ const RegistrationFormFields: React.FC<Props> = ({
               <FormControl>
                 <Input
                   {...field}
+                  value={field.value ?? ''}
                   type="password"
                   autoComplete="new-password"
                   placeholder="••••••••••"
@@ -128,6 +132,7 @@ const RegistrationFormFields: React.FC<Props> = ({
               <FormControl>
                 <Input
                   {...field}
+                  value={field.value ?? ''}
                   type="password"
                   autoComplete="new-password"
                   placeholder="••••••••••"

@@ -15,6 +15,7 @@ const GlobalExpenseSheet: React.FC<Props> = ({ onClose }) => {
 
   return (
     <SaveExpenseSheet
+      categories={summary?.categories ?? []}
       vendors={summary?.vendors ?? []}
       accounts={summary?.activeAccounts ?? []}
       onClose={onClose}

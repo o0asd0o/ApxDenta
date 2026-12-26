@@ -1,7 +1,7 @@
-import { accessControl } from './__common';
+import { accessControl, statement } from './__common';
 
 export const genStaff = accessControl.newRole({
-  clinic: ['view', 'update', 'create', 'delete', 'cancel'],
-  finance: ['view', 'update', 'delete'],
-  physicalAsset: ['view', 'update', 'delete'],
+  clinic: [...statement.clinic],
+  billing: [...statement.billing],
+  physicalAsset: [...statement.physicalAsset],
 });

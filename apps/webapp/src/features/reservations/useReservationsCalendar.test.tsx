@@ -56,15 +56,12 @@ const renderCalendarHook = (searchParams: string) => {
       () =>
         ({ op }) =>
           observable((observer) => {
-            if (op.path === 'staffs.getAllStaffs') {
+            if (op.path === 'reservations.getBookingDoctors') {
               staffInputs.push(op.input);
-              const input = op.input as { statusIn?: string[] } | undefined;
 
-              const items = input?.statusIn?.length
-                ? doctorsFixture.filter((doctor) =>
-                    input.statusIn?.includes(doctor.status),
-                  )
-                : doctorsFixture;
+              const items = doctorsFixture.filter(
+                (doctor) => doctor.status === 'ACTIVE',
+              );
 
               observer.next({
                 result: { data: { status: 'SUCCESS', data: items } },
@@ -113,8 +110,7 @@ describe('useReservationsCalendar doctorId query param', () => {
     });
 
     expect(staffInputs).toContainEqual({
-      type: 'DOCTOR',
-      statusIn: ['ACTIVE'],
+      history: false,
     });
     expect(
       result.current.doctors.some(

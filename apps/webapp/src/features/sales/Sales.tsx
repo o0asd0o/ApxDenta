@@ -55,6 +55,15 @@ const Sales: React.FC = () => {
     }),
   );
 
+  if (
+    query.error?.data?.code === 'FORBIDDEN' ||
+    query.error?.data?.code === 'UNAUTHORIZED'
+  )
+    return (
+      <div role="alert" className="p-10 text-center">
+        You need billing access to view sales.
+      </div>
+    );
   const result = query.data;
 
   const close = () => setPanel(undefined);
@@ -142,16 +151,10 @@ const Sales: React.FC = () => {
         )}
         {query.error && (
           <div role="alert" className="py-10 text-center">
-            {query.error.data?.code === 'FORBIDDEN' ? (
-              'Finance access required.'
-            ) : (
-              <>
-                Could not load sales.{' '}
-                <Button variant="outline" onClick={() => query.refetch()}>
-                  Retry
-                </Button>
-              </>
-            )}
+            Could not load sales.{' '}
+            <Button variant="outline" onClick={() => query.refetch()}>
+              Retry
+            </Button>
           </div>
         )}
         {result?.count === 0 && (
