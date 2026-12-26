@@ -177,3 +177,5 @@ Use useViewer for Organization permissions and linked Staff identity. The protec
 ## Workspace shell
 
 Use the same viewer capabilities for route admission, sidebar groups, global search pages and Quick Add. The server separately filters entity matches. The header bell opens a popover on desktop and DialogDrawer on mobile. Count queries refresh on focus and every minute. Invalidate the inbox with Reservation mutations, and clear query data when signing out.
+
+Search checks Staff, billing, finance and physical asset capabilities independently. A General Staff search can match Bills, Payment Methods, Stocks and Peripherals without enabling Staff or treasury matches. Doctor searches include only Patients, Reservations and unpriced Treatments.

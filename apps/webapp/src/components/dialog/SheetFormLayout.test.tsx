@@ -1,3 +1,4 @@
+import { TooltipProvider } from '@repo/ui/components';
 import {
   act,
   cleanup,
@@ -32,6 +33,29 @@ function DismissibleSheet({ onClose }: { onClose: () => void }) {
 }
 
 describe('SheetFormLayout & DialogDrawer', () => {
+  it('keeps disabled actions focusable for the tooltip without nesting buttons or opening a sheet', () => {
+    const setOpen = vi.fn();
+
+    const { container } = render(
+      <TooltipProvider>
+        <DialogDrawer
+          title="Register patient"
+          actionText="Add Patient"
+          disabledTooltip="Select an organization"
+          setOpen={setOpen}
+        >
+          <p>Details</p>
+        </DialogDrawer>
+      </TooltipProvider>,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Add Patient' });
+    expect(container.querySelector('button button')).toBeNull();
+    expect(trigger.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(trigger);
+    expect(setOpen).not.toHaveBeenCalled();
+  });
+
   it('renders standalone form layout with right-aligned ghost cancel and primary submit buttons', () => {
     const onSubmit = vi.fn((event) => event.preventDefault());
     const onCancel = vi.fn();

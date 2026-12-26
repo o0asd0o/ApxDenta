@@ -157,12 +157,8 @@ export const searchTreatments = async (
     .where('Treatment.isArchived', '=', false)
     .where('Treatment.status', '!=', 'INACTIVE')
     .where(matchCondition)
-    .select([
-      'Treatment.id',
-      'Treatment.name',
-      'Treatment.category',
-      'Treatment.pricePerDuration',
-    ])
+    .select(['Treatment.id', 'Treatment.name', 'Treatment.category'])
+    .$if(showPrice, (query) => query.select('Treatment.pricePerDuration'))
     .orderBy(rank, 'desc')
     .orderBy('Treatment.updatedAt', 'desc')
     .limit(limit)
@@ -173,7 +169,10 @@ export const searchTreatments = async (
     kind: 'treatment' as const,
     title: row.name,
     subtitle: formatEnumLabel(row.category),
-    meta: showPrice ? formatPesoAmount(row.pricePerDuration) : undefined,
+    meta:
+      row.pricePerDuration !== undefined
+        ? formatPesoAmount(row.pricePerDuration)
+        : undefined,
   }));
 };
 

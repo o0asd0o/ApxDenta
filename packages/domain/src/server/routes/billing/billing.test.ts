@@ -7,6 +7,7 @@ import type { TrpcContextSession } from '@/server/types';
 import paymentMethods from '../payment-methods';
 import reservations from '../reservations';
 import { reservationListQuery } from '../reservations/handlers/db-operations/queries/get-all-reservations.query';
+import search from '../search';
 import billing from './index';
 
 const databaseUrl = process.env.SALES_TEST_DATABASE_URL;
@@ -213,6 +214,17 @@ describe.skipIf(!databaseUrl)('Sales settlement', () => {
       .createCaller(ctx)
       .getMedicalCheckup({ reservationId: id });
 
+    const lookup = search.createCaller(ctx);
+    const doctorResults = await lookup.global({ query: 'Smith' });
+    expect(doctorResults.data.groups.map((group) => group.kind)).toEqual([
+      'patient',
+      'reservation',
+    ]);
+    const cleaning = await lookup.global({ query: 'Cleaning' });
+    expect(
+      cleaning.data.groups.find((group) => group.kind === 'treatment')?.items[0]
+        ?.meta,
+    ).toBeUndefined();
     expect(clinical.data.billingAccess).toBeNull();
     expect(clinical.data.bills).toEqual([]);
     await expect(api.issue(booking)).rejects.toMatchObject({
@@ -223,6 +235,12 @@ describe.skipIf(!databaseUrl)('Sales settlement', () => {
       .set({ role: 'genStaff' })
       .where('id', '=', id)
       .execute();
+    const frontDeskResults = await lookup.global({ query: 'Smith' });
+    expect(frontDeskResults.data.groups.map((group) => group.kind)).toEqual([
+      'patient',
+      'bill',
+      'reservation',
+    ]);
     expect(
       (await api.findReservations({ search: 'Jane' })).data[0],
     ).toMatchObject({

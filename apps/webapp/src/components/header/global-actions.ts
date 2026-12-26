@@ -32,6 +32,7 @@ export type GlobalAddSheetActionId =
   | 'treatment'
   | 'doctor'
   | 'staff'
+  | 'bill'
   | 'expense'
   | 'purchase'
   | 'vendor'
@@ -124,6 +125,14 @@ export const GLOBAL_ADD_GROUPS: readonly GlobalAddGroup[] = [
     id: 'finance',
     label: 'Finance',
     items: [
+      {
+        id: 'bill',
+        label: 'Issue Bill',
+        description: 'Bill a patient for a reservation or treatment',
+        icon: ReceiptText,
+        keywords: ['bill', 'sales', 'collect', 'payment', 'booking fee'],
+        kind: 'sheet',
+      },
       {
         id: 'expense',
         label: 'Add Expense',
@@ -322,6 +331,7 @@ const sheetPermissions = {
   treatment: 'treatmentsManage',
   doctor: 'staff',
   staff: 'staff',
+  bill: 'billing',
   expense: 'finance',
   purchase: 'finance',
   vendor: 'finance',
