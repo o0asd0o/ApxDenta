@@ -28,3 +28,5 @@ Resolve the user and optional Staff from organization membership. Enforce organi
 ## Workspace access
 
 Issue Bill uses the active account choices from Payment Methods. Keep balance queries behind finance permission even when a user can issue and collect Bills.
+
+General Staff can open Issue Bill from Quick Add or Sales. Both use the same issue form and payment drawer. Payment method lookup exposes active receiving account choices without treasury balances. Account management, transfers, expenses, purchases and vendor payouts require finance permission.

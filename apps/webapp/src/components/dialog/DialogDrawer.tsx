@@ -106,17 +106,17 @@ const DialogDrawer: React.FC<Props> = ({
       {trigger && <SheetTrigger asChild>{trigger}</SheetTrigger>}
       {disabledTooltip && (
         <Tooltip>
-          <TooltipTrigger>
-            <SheetTrigger asChild>
-              <Button
-                variant="primary"
-                disabled
-                className={cn(className, 'cursor-not-allowed')}
-              >
-                <span className="hidden sm:inline">{actionText || 'Open'}</span>
-                <span className="sm:hidden inline">{mobileIcon}</span>
-              </Button>
-            </SheetTrigger>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="primary"
+              aria-disabled="true"
+              aria-label={actionText || 'Open'}
+              className={cn(className, 'cursor-not-allowed opacity-50')}
+            >
+              <span className="hidden sm:inline">{actionText || 'Open'}</span>
+              <span className="sm:hidden inline">{mobileIcon}</span>
+            </Button>
           </TooltipTrigger>
           <TooltipContent
             side="top"

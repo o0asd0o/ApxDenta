@@ -1,6 +1,7 @@
 import type { GlobalSearchGroup } from '@repo/schemas';
 
 import type { DatabaseInstance } from '@/db';
+import type { Viewer } from '@/server/common/access';
 
 import {
   type EntitySearchParams,
@@ -30,8 +31,7 @@ export type GlobalSearchQueryParams = {
   organizationId: string;
   query: string;
   limitPerGroup: number;
-  canViewOwnerEntities: boolean;
-  canBill: boolean;
+  permissions: Viewer['permissions'];
 };
 
 export const executeGlobalSearch = async (
@@ -50,128 +50,104 @@ export const executeGlobalSearch = async (
     limit: params.limitPerGroup,
   };
 
-  const clinicPromise = Promise.all([
+  const {
+    staff: manageStaff,
+    billing,
+    finance,
+    physicalAsset,
+  } = params.permissions;
+
+  const [
+    patients,
+    doctors,
+    staff,
+    reservations,
+    treatments,
+    bills,
+    stocks,
+    stockOrders,
+    peripherals,
+    peripheralSets,
+    expenses,
+    purchases,
+    vendors,
+    clinicAccounts,
+    paymentMethods,
+  ] = await Promise.all([
     searchPatients(searchParams),
-    params.canViewOwnerEntities
-      ? searchStaffByType(searchParams, 'DOCTOR')
-      : [],
-    params.canViewOwnerEntities ? searchStaffByType(searchParams, 'STAFF') : [],
+    manageStaff ? searchStaffByType(searchParams, 'DOCTOR') : [],
+    manageStaff ? searchStaffByType(searchParams, 'STAFF') : [],
     searchReservations(searchParams),
-    searchTreatments(searchParams, params.canBill),
+    searchTreatments(searchParams, billing),
+    billing ? searchBills(searchParams) : [],
+    physicalAsset ? searchStocks(searchParams) : [],
+    physicalAsset ? searchStockOrders(searchParams) : [],
+    physicalAsset ? searchPeripherals(searchParams) : [],
+    physicalAsset ? searchPeripheralSets(searchParams) : [],
+    finance ? searchExpenses(searchParams) : [],
+    finance ? searchPurchases(searchParams) : [],
+    finance ? searchVendors(searchParams) : [],
+    finance ? searchClinicAccounts(searchParams) : [],
+    billing ? searchPaymentMethods(searchParams) : [],
   ]);
-
-  const ownerPromise = params.canBill
-    ? Promise.all([
-        searchBills(searchParams),
-        searchStocks(searchParams),
-        searchStockOrders(searchParams),
-        searchPeripherals(searchParams),
-        searchPeripheralSets(searchParams),
-        params.canViewOwnerEntities ? searchExpenses(searchParams) : [],
-        params.canViewOwnerEntities ? searchPurchases(searchParams) : [],
-        params.canViewOwnerEntities ? searchVendors(searchParams) : [],
-        params.canViewOwnerEntities ? searchClinicAccounts(searchParams) : [],
-        searchPaymentMethods(searchParams),
-      ])
-    : Promise.resolve(null);
-
-  const [clinicResults, ownerResults] = await Promise.all([
-    clinicPromise,
-    ownerPromise,
-  ]);
-
-  const [patients, doctors, staff, reservations, treatments] = clinicResults;
 
   const candidateGroups: GlobalSearchGroup[] = [
     { id: 'patients', heading: 'Patients', kind: 'patient', items: patients },
     { id: 'doctors', heading: 'Doctors', kind: 'doctor', items: doctors },
     { id: 'staff', heading: 'Staff', kind: 'staff', items: staff },
+    { id: 'bills', heading: 'Bills', kind: 'bill', items: bills },
+    {
+      id: 'reservations',
+      heading: 'Reservations',
+      kind: 'reservation',
+      items: reservations,
+    },
+    {
+      id: 'treatments',
+      heading: 'Treatments',
+      kind: 'treatment',
+      items: treatments,
+    },
+    { id: 'stocks', heading: 'Stocks', kind: 'stock', items: stocks },
+    {
+      id: 'stock-orders',
+      heading: 'Stock Orders',
+      kind: 'stockOrder',
+      items: stockOrders,
+    },
+    {
+      id: 'peripherals',
+      heading: 'Peripherals',
+      kind: 'peripheral',
+      items: peripherals,
+    },
+    {
+      id: 'peripheral-sets',
+      heading: 'Peripheral Sets',
+      kind: 'peripheralSet',
+      items: peripheralSets,
+    },
+    { id: 'expenses', heading: 'Expenses', kind: 'expense', items: expenses },
+    {
+      id: 'purchases',
+      heading: 'Purchases',
+      kind: 'purchase',
+      items: purchases,
+    },
+    { id: 'vendors', heading: 'Vendors', kind: 'vendor', items: vendors },
+    {
+      id: 'clinic-accounts',
+      heading: 'Clinic Accounts',
+      kind: 'clinicAccount',
+      items: clinicAccounts,
+    },
+    {
+      id: 'payment-methods',
+      heading: 'Payment Methods',
+      kind: 'paymentMethod',
+      items: paymentMethods,
+    },
   ];
-
-  if (ownerResults) {
-    const [
-      bills,
-      stocks,
-      stockOrders,
-      peripherals,
-      peripheralSets,
-      expenses,
-      purchases,
-      vendors,
-      clinicAccounts,
-      paymentMethods,
-    ] = ownerResults;
-
-    candidateGroups.push(
-      { id: 'bills', heading: 'Bills', kind: 'bill', items: bills },
-      {
-        id: 'reservations',
-        heading: 'Reservations',
-        kind: 'reservation',
-        items: reservations,
-      },
-      {
-        id: 'treatments',
-        heading: 'Treatments',
-        kind: 'treatment',
-        items: treatments,
-      },
-      { id: 'stocks', heading: 'Stocks', kind: 'stock', items: stocks },
-      {
-        id: 'stock-orders',
-        heading: 'Stock Orders',
-        kind: 'stockOrder',
-        items: stockOrders,
-      },
-      {
-        id: 'peripherals',
-        heading: 'Peripherals',
-        kind: 'peripheral',
-        items: peripherals,
-      },
-      {
-        id: 'peripheral-sets',
-        heading: 'Peripheral Sets',
-        kind: 'peripheralSet',
-        items: peripheralSets,
-      },
-      { id: 'expenses', heading: 'Expenses', kind: 'expense', items: expenses },
-      {
-        id: 'purchases',
-        heading: 'Purchases',
-        kind: 'purchase',
-        items: purchases,
-      },
-      { id: 'vendors', heading: 'Vendors', kind: 'vendor', items: vendors },
-      {
-        id: 'clinic-accounts',
-        heading: 'Clinic Accounts',
-        kind: 'clinicAccount',
-        items: clinicAccounts,
-      },
-      {
-        id: 'payment-methods',
-        heading: 'Payment Methods',
-        kind: 'paymentMethod',
-        items: paymentMethods,
-      },
-    );
-  } else {
-    candidateGroups.push(
-      {
-        id: 'reservations',
-        heading: 'Reservations',
-        kind: 'reservation',
-        items: reservations,
-      },
-      {
-        id: 'treatments',
-        heading: 'Treatments',
-        kind: 'treatment',
-        items: treatments,
-      },
-    );
-  }
 
   return candidateGroups.filter((group) => group.items.length > 0);
 };

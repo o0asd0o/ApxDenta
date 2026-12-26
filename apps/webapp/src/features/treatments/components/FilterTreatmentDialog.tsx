@@ -40,7 +40,7 @@ const FilterTreatmentDialog: React.FC<Props> = ({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader className="mb-3">
           <DialogTitle>Filter Treatment By:</DialogTitle>
         </DialogHeader>

@@ -531,6 +531,34 @@ describe('global header actions catalog', () => {
     ).toEqual(['Clinic', 'Finance', 'Physical Asset']);
   });
 
+  it('offers General Staff billing and inventory without treasury or administrative actions', () => {
+    const staff = viewer('genStaff');
+    expect(
+      getVisibleGlobalAddGroups(staff).flatMap((group) =>
+        group.items.map((action) => action.id),
+      ),
+    ).toEqual([
+      'patient',
+      'reservation',
+      'bill',
+      'stock',
+      'stock-order',
+      'peripheral',
+      'peripheral-set',
+    ]);
+    expect(getVisibleSearchPages(staff).map((page) => page.to)).toEqual([
+      '/dashboard',
+      '/reservations',
+      '/patients',
+      '/treatments',
+      '/sales',
+      '/payment-methods',
+      '/stocks',
+      '/peripherals',
+      '/reports',
+    ]);
+  });
+
   it('filters searchable pages by role, supports fuzzy matching, and maps all entity navigations', () => {
     expect(getVisibleSearchPages(viewer('owner')).length).toBeGreaterThan(
       getVisibleSearchPages(viewer('doctor')).length,

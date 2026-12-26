@@ -1,10 +1,12 @@
-import type React from 'react';
+import React, { useState } from 'react';
 
 import { useSheetDismiss } from '@/components/dialog/use-sheet-dismiss';
 import { SaveAccount } from '@/features/accounts/SaveAccount';
 import { CreatePatientProvider } from '@/features/patients/add/context/CreatePatientProvider';
 import CreatePatient from '@/features/patients/add/CreatePatient';
 import SaveVendorSheet from '@/features/purchases/vendors/SaveVendorSheet';
+import BillDrawer from '@/features/sales/BillDrawer';
+import IssueBill from '@/features/sales/IssueBill';
 import { CreateStaffProvider } from '@/features/staff/add/context/CreateStaffProvider';
 import CreateStaff from '@/features/staff/add/CreateStaff';
 import CreateTreatment from '@/features/treatments/add/CreateTreatment';
@@ -20,6 +22,7 @@ type Props = {
 };
 
 const GlobalAddSheetHost: React.FC<Props> = ({ activeAction, onClose }) => {
+  const [issued, setIssued] = useState<number>();
   const { drawerProps } = useSheetDismiss(onClose);
 
   if (!activeAction) {
@@ -78,6 +81,14 @@ const GlobalAddSheetHost: React.FC<Props> = ({ activeAction, onClose }) => {
         onOpenChange={handleTreatmentOpenChange}
         hideTrigger
       />
+    );
+  }
+
+  if (activeAction === 'bill') {
+    return issued === undefined ? (
+      <IssueBill close={onClose} issued={setIssued} />
+    ) : (
+      <BillDrawer billId={issued} close={onClose} />
     );
   }
 
