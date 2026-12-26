@@ -16,6 +16,7 @@ import { formatDate } from '@/lib/utils';
 
 import { RenderPatientActions } from '../__renderers';
 import type { PatientColumnType, PatientScope } from '../__types';
+import PatientCardContactLinks from './PatientCardContactLinks';
 import PatientSafetyBadges from './PatientSafetyBadges';
 
 type Props = {
@@ -55,41 +56,20 @@ const PatientCard: React.FC<Props> = ({ patient, scope = 'all' }) => {
         </Avatar>
 
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-base leading-tight truncate pr-2">
+          <h3 className="font-semibold text-base leading-tight truncate pr-8 sm:pr-2">
             <Link
               to="/patients/$patientId"
               params={{ patientId: patient.id }}
-              className="hover:text-primary"
+              className="inline-flex max-sm:min-h-11 max-sm:items-center hover:text-primary"
             >
               {fullName}
             </Link>
           </h3>
-          <div className="flex items-center gap-0 mt-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <a
-                  href={`mailto:${patient.email}`}
-                  className="p-1 rounded-full hover:bg-primary-50 transition-colors"
-                >
-                  <Mail className="size-3.5 text-primary-600" />
-                </a>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">{patient.email}</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <a
-                  href={`tel:${patient.phoneNumber}`}
-                  className="p-1 rounded-full hover:bg-primary-50 transition-colors"
-                >
-                  <Phone className="size-3.5 text-primary-600" />
-                </a>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {patient.phoneNumber}
-              </TooltipContent>
-            </Tooltip>
-          </div>
+          <PatientCardContactLinks
+            fullName={fullName}
+            email={patient.email}
+            phoneNumber={patient.phoneNumber}
+          />
         </div>
       </div>
 

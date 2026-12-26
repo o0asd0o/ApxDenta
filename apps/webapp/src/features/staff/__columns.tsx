@@ -43,7 +43,7 @@ export const getStaffColumns = (
       />
     ),
     enableHiding: false,
-    size: 20,
+    size: 40,
   },
   {
     accessorKey: 'name',
@@ -83,10 +83,12 @@ export const getStaffColumns = (
       const staff = row.original;
 
       return (
-        <Contact
-          email={staff.account?.user.email || (staff.email as string)}
-          phone={staff.contactNumber}
-        />
+        <div className="max-w-[220px] [&_a]:block [&_a]:truncate">
+          <Contact
+            email={staff.account?.user.email || (staff.email as string)}
+            phone={staff.contactNumber}
+          />
+        </div>
       );
     },
   },
@@ -112,15 +114,18 @@ export const getStaffColumns = (
               cell.getValue<{ name: string; id: string }[]>();
 
             return (
-              <div className="w-full items-center gap-1">
-                <span className="text-[13px]">
+              <div className="flex max-w-[180px] items-center gap-1">
+                <span
+                  className="truncate text-[13px]"
+                  title={assignedTreatments[0]?.name}
+                >
                   {assignedTreatments[0]?.name}
                 </span>
                 {assignedTreatments.length > 1 && (
                   <Tooltip>
                     <TooltipTrigger
                       asChild
-                      className="bg-transparent text-primary text-xs font-semibold"
+                      className="bg-transparent text-primary text-xs font-semibold shrink-0"
                     >
                       <span className="ml-1 cursor-default">
                         +{assignedTreatments.length - 1}

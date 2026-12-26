@@ -53,13 +53,18 @@ const ReservationInfo: React.FC<Props> = ({
     },
   ];
 
-  const fields = [
-    ['Full name', `${patient.firstName} ${patient.lastName}`],
-    ['Phone number', patient.phoneNumber],
-    ['Age', `${patient.age} years`],
-    ['Email', patient.email],
-    ['Gender', patient.gender.toLowerCase()],
-    ['Address', patient.address],
+  const fields: ReadonlyArray<{
+    label: string;
+    value: string;
+    fullWidth?: boolean;
+    capitalize?: boolean;
+  }> = [
+    { label: 'Full name', value: `${patient.firstName} ${patient.lastName}` },
+    { label: 'Phone number', value: patient.phoneNumber },
+    { label: 'Age', value: `${patient.age} years` },
+    { label: 'Gender', value: patient.gender.toLowerCase(), capitalize: true },
+    { label: 'Email', value: patient.email, fullWidth: true },
+    { label: 'Address', value: patient.address, fullWidth: true },
   ];
 
   return (
@@ -96,12 +101,15 @@ const ReservationInfo: React.FC<Props> = ({
           />
         </div>
         <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
-          {fields.map(([label, value]) => (
-            <div key={label}>
+          {fields.map(({ label, value, fullWidth, capitalize }) => (
+            <div
+              key={label}
+              className={fullWidth ? 'col-span-2 min-w-0' : 'min-w-0'}
+            >
               <dt className="mb-1 text-[10px] uppercase font-semibold text-slate-500">
                 {label}
               </dt>
-              <dd className={label === 'Gender' ? 'capitalize' : undefined}>
+              <dd className={capitalize ? 'capitalize' : undefined}>
                 {value || '—'}
               </dd>
             </div>

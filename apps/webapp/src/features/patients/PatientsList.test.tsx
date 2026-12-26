@@ -17,8 +17,11 @@ import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import type React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import ListLayoutTabs from '@/components/ListLayoutTabs';
+
 import { PatientActionsProvider } from './__common/context/PatientActionsProvider';
 import type { PatientColumnType } from './__types';
+import AddPatientTrigger from './add/AddPatientTrigger';
 import PatientCard from './components/PatientCard';
 import PatientSafetyBadges from './components/PatientSafetyBadges';
 import { usePatientListState } from './use-patient-list-state';
@@ -152,5 +155,37 @@ describe('PatientCard', () => {
 
     expect(await screen.findByText('Oral Prophylaxis')).toBeTruthy();
     expect(screen.queryByText('Next Appointment')).toBeNull();
+  });
+
+  it('exposes accessible labels and mobile 44px tap target classes on card and toolbar actions', async () => {
+    await renderInRouter(<PatientCard patient={basePatient} scope="mine" />);
+
+    const emailLink = await screen.findByRole('link', {
+      name: 'Email Ana Reyes',
+    });
+
+    const callLink = screen.getByRole('link', { name: 'Call Ana Reyes' });
+    const menuButton = screen.getByRole('button', { name: 'Open menu' });
+    expect(emailLink.className).toContain('size-11');
+    expect(callLink.className).toContain('size-11');
+    expect(menuButton.className).toContain('size-11');
+
+    cleanup();
+    render(
+      <>
+        <ListLayoutTabs
+          ariaLabel="Patient view layout"
+          layoutTab="card"
+          setLayoutTab={() => {}}
+          setPagination={() => {}}
+        />
+        <AddPatientTrigger />
+      </>,
+    );
+
+    expect(screen.getByRole('tab', { name: 'List view' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Card view' })).toBeTruthy();
+    const addBtn = screen.getByRole('button', { name: 'Add Patient' });
+    expect(addBtn.className).toContain('max-sm:size-11');
   });
 });

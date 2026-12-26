@@ -10,6 +10,7 @@ import WeekReservationCard from './WeekReservationCard';
 
 type Props = {
   doctor: Doctor;
+  singleDoctor?: boolean;
   dayReservations: Reservation[];
   addSlot: ReservationAddSlot | null;
   onAddSlot?: (slot: ReservationAddSlot) => void;
@@ -18,6 +19,7 @@ type Props = {
 
 const WeekViewDayCell: React.FC<Props> = ({
   doctor,
+  singleDoctor = false,
   dayReservations,
   addSlot,
   onAddSlot,
@@ -25,7 +27,10 @@ const WeekViewDayCell: React.FC<Props> = ({
 }) => (
   <div
     className={cn(
-      'w-[340px] shrink-0 border-r last:border-r-0 p-2 min-h-[100px]',
+      'relative border-r last:border-r-0 p-2 min-h-[100px]',
+      singleDoctor
+        ? 'min-w-0 flex-1 sm:w-[340px] sm:flex-none'
+        : 'w-[280px] sm:w-[340px] shrink-0',
       !doctor.isAvailable && 'bg-gray-100/50',
     )}
   >

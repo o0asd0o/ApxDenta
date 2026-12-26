@@ -28,7 +28,7 @@ export const RenderPatientActions: React.FC<Props> = ({
     <div className="flex justify-end">
       <V2.DropdownMenu modal={false}>
         <V2.DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="h-8 w-8 p-0">
+          <Button variant="ghost" className="size-11 sm:size-8 p-0">
             <span className="sr-only">Open menu</span>
             <MoreVertical className="h-4 w-4" />
           </Button>

@@ -101,6 +101,7 @@ const Treatments: React.FC<Props> = ({
           {showScopeToggle && (
             <PillTabs
               ariaLabel="Treatment catalog scope"
+              className="max-sm:h-auto [&>button]:max-sm:min-h-11"
               selectedTab={scope}
               onChangeTab={handleScopeChange}
               defaultSelectedTab="assigned"
@@ -128,6 +129,7 @@ const Treatments: React.FC<Props> = ({
 
         <div className="lg:ml-auto flex gap-2 items-center">
           <Input
+            aria-label="Search treatments"
             value={searchInput}
             placeholder="Search treatment name"
             className="flex-1 w-full lg:w-[400px]!"

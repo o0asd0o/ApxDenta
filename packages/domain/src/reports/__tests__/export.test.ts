@@ -112,6 +112,26 @@ describe('report export builders', () => {
     expect(buffer.subarray(0, 5).toString('utf8')).toBe('%PDF-');
   });
 
+  it('keeps spacing between sections without pushing a footer onto a final page', () => {
+    for (const sections of [
+      sampleReport.sections,
+      [...sampleReport.sections].reverse(),
+    ]) {
+      const { content } = buildReportPdfDefinition(
+        { ...sampleReport, sections },
+        'UTC',
+      );
+
+      if (!Array.isArray(content)) throw new Error('Expected report sections');
+
+      expect(content.at(-2)).toMatchObject({
+        marginBottom: expect.any(Number),
+      });
+      expect(content.at(-2)).not.toMatchObject({ marginBottom: 0 });
+      expect(content.at(-1)).toMatchObject({ marginBottom: 0 });
+    }
+  });
+
   it('generates a valid multi-sheet OOXML .xlsx workbook with formula neutralization', async () => {
     const bytes = await createReportXlsx(sampleReport, 'UTC');
 

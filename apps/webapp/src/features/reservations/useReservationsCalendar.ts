@@ -274,6 +274,13 @@ export const useReservationsCalendar = () => {
       ? selectedDoctorId
       : 'all';
 
+  const historyDoctorId =
+    selectedDoctorId === 'all' ||
+    !historyDoctors.length ||
+    historyDoctors.some((doctor) => doctor.id === selectedDoctorId)
+      ? selectedDoctorId
+      : 'all';
+
   const filteredReservations = useMemo(() => {
     const activeDoctorIds = new Set(doctors.map((doctor) => doctor.id));
 
@@ -366,6 +373,7 @@ export const useReservationsCalendar = () => {
     selectedDate,
     setSelectedDate,
     selectedDoctorId: effectiveDoctorId,
+    historyDoctorId,
     setSelectedDoctorId,
     filterOpen,
     setFilterOpen,

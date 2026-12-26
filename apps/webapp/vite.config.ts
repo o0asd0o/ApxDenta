@@ -22,6 +22,7 @@ export default defineConfig({
   },
   define: { global: 'window' },
   resolve: {
+    dedupe: ['@radix-ui/react-dismissable-layer'],
     alias: [
       {
         find: /zod\/v4\/core/,

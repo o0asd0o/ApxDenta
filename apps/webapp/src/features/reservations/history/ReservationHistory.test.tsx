@@ -21,12 +21,43 @@ const request = z.object({
   page: z.number(),
   perPage: z.number(),
   search: z.string().optional(),
+  staffId: z.string().optional(),
   from: z.date().optional(),
   until: z.date(),
   hasNotes: z.boolean().optional(),
 });
 
-const renderHistory = () => {
+const doctorFixture = [
+  {
+    id: 'doctor-1',
+    firstName: 'Rafael',
+    lastName: 'Santos',
+    position: 'Endodontics',
+    specialty: 'Endodontics',
+    todayAppointments: 1,
+    isAvailable: true,
+    assignedTreatmentIds: [],
+  },
+  {
+    id: 'doctor-2',
+    firstName: 'Elena',
+    lastName: 'Mendoza',
+    position: 'General Dentistry',
+    specialty: 'General Dentistry',
+    todayAppointments: 0,
+    isAvailable: true,
+    assignedTreatmentIds: [],
+  },
+];
+
+type RenderOptions = {
+  doctors?: typeof doctorFixture;
+  myId?: string | null;
+  selectedDoctorId?: string;
+  onDoctorChange?: (doctorId: string | null) => void;
+};
+
+const renderHistory = (options: RenderOptions = {}) => {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -84,7 +115,13 @@ const renderHistory = () => {
     <QueryClientProvider client={client}>
       <TRPCProvider queryClient={client} trpcClient={trpcClient}>
         <SidebarProvider>
-          <ReservationHistory doctors={[]} onSelectReservation={onSelect} />
+          <ReservationHistory
+            doctors={options.doctors ?? []}
+            myId={options.myId}
+            selectedDoctorId={options.selectedDoctorId}
+            onDoctorChange={options.onDoctorChange}
+            onSelectReservation={onSelect}
+          />
         </SidebarProvider>
       </TRPCProvider>
     </QueryClientProvider>,
@@ -160,5 +197,33 @@ describe('Reservation history', () => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     expect(requests.at(-1)).toMatchObject({ from: today, page: 1 });
+  });
+
+  it('defaults doctor history to My Schedule and preserves explicit All Dentists selection', async () => {
+    const { requests } = renderHistory({
+      doctors: doctorFixture,
+      myId: 'doctor-1',
+    });
+
+    await screen.findByText('Alex Lee');
+    expect(requests[0]).toMatchObject({ staffId: 'doctor-1', page: 1 });
+    expect(screen.getByLabelText('Dentist, My Schedule')).toBeTruthy();
+    expect(screen.queryByText('Clear all')).toBeNull();
+
+    cleanup();
+    const onDoctorChange = vi.fn();
+
+    const explicitAll = renderHistory({
+      doctors: doctorFixture,
+      myId: 'doctor-1',
+      selectedDoctorId: 'all',
+      onDoctorChange,
+    });
+
+    await screen.findByText('Alex Lee');
+    expect(explicitAll.requests[0].staffId).toBeUndefined();
+    expect(screen.getByLabelText('Dentist, All Dentists')).toBeTruthy();
+    fireEvent.click(screen.getByText('Clear all'));
+    expect(onDoctorChange).toHaveBeenCalledWith(null);
   });
 });

@@ -1,4 +1,4 @@
-import type { StaffStatus, WorkingDay } from '@repo/domain/db';
+import type { StaffStatus, StaffType, WorkingDay } from '@repo/domain/db';
 import type { DayOffsFormType, StaffInfoFormType } from '@repo/schemas';
 
 import type { DayOffType } from '@/components/AddOffDay';
@@ -26,6 +26,21 @@ export const EMPLOYEE_WORKDAYS: { label: string; value: WorkingDay }[] = [
   { label: 'Saturday', value: 'SATURDAY' },
   { label: 'Sunday', value: 'SUNDAY' },
 ];
+
+export const getStaffRoleLabel = (staff: {
+  type?: StaffType | null;
+  specialist?: { title?: string | null } | null;
+  specialistRecord?: { title?: string | null } | null;
+}): string => {
+  const specialistTitle =
+    staff.specialist?.title?.trim() || staff.specialistRecord?.title?.trim();
+
+  if (specialistTitle) {
+    return specialistTitle;
+  }
+
+  return staff.type === 'DOCTOR' ? 'Doctor' : 'General Staff';
+};
 
 export const canInviteStaff = (staff: {
   accountId?: string | null;

@@ -69,6 +69,7 @@ const PatientsTab: React.FC<Props> = ({
           {showScopeToggle && (
             <PillTabs
               ariaLabel="Patient visibility scope"
+              className="max-sm:h-auto [&>button]:max-sm:min-h-11"
               selectedTab={scope}
               onChangeTab={handleScopeChange}
               defaultSelectedTab="mine"
@@ -97,6 +98,7 @@ const PatientsTab: React.FC<Props> = ({
 
         <div className="lg:ml-auto flex gap-2 items-center">
           <Input
+            aria-label="Search patients"
             value={searchInput}
             placeholder="Search name, email, phone, or address"
             className="flex-1 w-full lg:w-[400px]!"

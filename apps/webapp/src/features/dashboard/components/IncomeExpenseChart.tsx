@@ -31,6 +31,8 @@ type Props = {
   headerAction?: React.ReactNode;
 };
 
+const CHART_HEIGHT = 220;
+
 const IncomeExpenseChart: React.FC<Props> = ({
   data,
   granularity,
@@ -121,7 +123,7 @@ const IncomeExpenseChart: React.FC<Props> = ({
           ))}
         </div>
 
-        <div className="h-[220px]">
+        <div style={{ height: CHART_HEIGHT }}>
           {isLoading ? (
             <Skeleton className="h-full w-full rounded-md" />
           ) : !hasActivity ? (
@@ -129,7 +131,7 @@ const IncomeExpenseChart: React.FC<Props> = ({
               No income or expenses recorded in this date range.
             </div>
           ) : (
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
               <BarChart
                 data={series}
                 margin={{ top: 10, right: 10, left: 4, bottom: 0 }}

@@ -9,8 +9,8 @@ Clinic reservation calendar UI, reservation route entrypoint, reservation visual
 - Prior OMX work captured a visual alignment rule for reservation cards: workflow status and visual/payment state are separate layers.
 - Workflow status controls the right-side status pill label and dot.
 - Visual/payment state controls the event card background and top-left icon.
-- For `DONE` visits the pill stays Finished. Both calendars derive color and icon from issued bills. No bills means not billed (gray), unpaid only means unpaid (pink), mixed paid and unpaid means partially paid (amber), and paid only means fully paid (green).
-- Finish leaves billing manual. The appointment panel shares Sales issuance and payment drawers with the visit locked. Finance permissions govern actions. Issuing and settling bills refresh both calendar and visit detail queries.
+- For `DONE` visits the pill stays Finished. Both calendars derive color and icon from issued bills for viewers with billing access. Doctors see the clinical completion state only. No bills means not billed (gray), unpaid only means unpaid (pink), mixed paid and unpaid means partially paid (amber), and paid only means fully paid (green).
+- Finish leaves billing manual. The appointment panel shares Sales issuance and payment drawers with the visit locked. Billing permission governs issuing and settling Bills. Issuing and settling bills refresh both calendar and visit detail queries.
 - `apps/webapp/src/features/reservations/**`
 - `apps/webapp/src/routes/_protected/(clinic)/reservations.tsx`
 - `packages/domain/src/server/routes/reservations/**`

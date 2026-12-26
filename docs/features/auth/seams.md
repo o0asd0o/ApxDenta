@@ -24,4 +24,6 @@ Protected procedures resolve membership and linked Staff with getViewer. Use req
 
 Both email sign-in and new sessions reject archived or non-active linked Staff. The account link uses the local account primary key. Build public email links from PUBLIC_WEB_URL.
 
+Email verification redirects to login only after success. Missing, invalid and expired links stay on an error page. Temporary verification failures let the user retry without requesting a new link.
+
 Future patient access belongs in a separate portal with Patient-scoped authorization. Do not create clinic memberships for Patients. Keep internal notes, drafts and bill comments private. Resolve household email sharing before adding dependent accounts.

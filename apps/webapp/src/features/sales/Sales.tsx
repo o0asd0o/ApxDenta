@@ -78,7 +78,7 @@ const Sales: React.FC = () => {
   };
 
   return (
-    <main className="min-w-0 space-y-5 p-4 text-[#233248] sm:p-6">
+    <div className="min-w-0 space-y-5 p-4 text-[#233248] sm:p-6">
       <Overview />
       <div className="flex gap-3 border-b">
         {['Bill', 'Payment received'].map((title, index) => (
@@ -181,7 +181,7 @@ const Sales: React.FC = () => {
       {panel !== undefined && panel !== 'issue' && (
         <BillDrawer billId={panel} close={close} />
       )}
-    </main>
+    </div>
   );
 };
 

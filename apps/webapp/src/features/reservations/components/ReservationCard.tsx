@@ -99,12 +99,15 @@ const ReservationCard: React.FC<Props> = ({
             </p>
           </div>
         </div>
-        <ReservationStatusPill status={status} className="max-w-[112px]" />
+        <ReservationStatusPill
+          status={status}
+          className="shrink-0 max-w-[118px]"
+        />
       </div>
 
       <Badge
         variant="outline"
-        className="ml-6 rounded-full bg-white px-2 py-0 text-[10px] font-medium text-gray-700"
+        className="ml-6 max-w-[calc(100%-1.5rem)] truncate rounded-full bg-white px-2 py-0 text-[10px] font-medium text-gray-700"
       >
         {treatment.name}
       </Badge>

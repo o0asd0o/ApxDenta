@@ -31,6 +31,7 @@ const Reservations: React.FC = () => {
     selectedDate,
     setSelectedDate,
     selectedDoctorId,
+    historyDoctorId,
     setSelectedDoctorId,
     filterOpen,
     setFilterOpen,
@@ -173,6 +174,9 @@ const Reservations: React.FC = () => {
         <TabContent value="log" className="py-5 flex-1 min-h-0 overflow-auto">
           <ReservationHistory
             doctors={historyDoctors}
+            myId={myId}
+            selectedDoctorId={historyDoctorId}
+            onDoctorChange={(id) => void setSelectedDoctorId(id)}
             onSelectReservation={detail.show}
           />
         </TabContent>

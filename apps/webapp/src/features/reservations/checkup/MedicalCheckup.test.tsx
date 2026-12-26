@@ -1135,6 +1135,48 @@ describe('reservation details', () => {
     ).toBe(true);
   });
 
+  it('keeps the appointment note Edit action single-line and spans Email and Address across both info columns', () => {
+    render(
+      <ReservationOverview
+        {...props}
+        data={{
+          ...data,
+          reservation: {
+            ...data.reservation,
+            note: 'Patient currently in operatory for occlusal composite filling on #37.',
+            email: 'sofia.alvarez@patient.apxdenta.demo',
+            address: 'Unit 14B, Rockwell Center, Makati City',
+          },
+        }}
+      />,
+    );
+
+    const editButton = screen.getByRole('button', { name: 'Edit' });
+    expect(editButton.className).toContain('shrink-0');
+    expect(editButton.className).toContain('whitespace-nowrap');
+
+    const noteSpan = screen.getByText(
+      'Patient currently in operatory for occlusal composite filling on #37.',
+    );
+
+    expect(noteSpan.className).toContain('min-w-0');
+    expect(noteSpan.className).toContain('flex-1');
+
+    const emailCell = screen
+      .getByText('sofia.alvarez@patient.apxdenta.demo')
+      .closest('div');
+
+    expect(emailCell?.className).toContain('col-span-2');
+    expect(emailCell?.className).toContain('min-w-0');
+
+    const addressCell = screen
+      .getByText('Unit 14B, Rockwell Center, Makati City')
+      .closest('div');
+
+    expect(addressCell?.className).toContain('col-span-2');
+    expect(addressCell?.className).toContain('min-w-0');
+  });
+
   it('keeps the note draft when changing status and submits only on save', async () => {
     Element.prototype.scrollIntoView ??= vi.fn();
     const onUpdate = vi.fn();
@@ -1165,6 +1207,30 @@ describe('reservation details', () => {
       },
       expect.any(Function),
     );
+  });
+
+  it('lets staff back out of cancellation without updating the reservation', async () => {
+    Element.prototype.scrollIntoView ??= vi.fn();
+    const onUpdate = vi.fn();
+    render(<ReservationOverview {...props} data={data} onUpdate={onUpdate} />);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Edit reservation status' }),
+    );
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Status' }), {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(
+      await screen.findByRole('option', { name: 'Cancelled' }),
+      { key: 'Enter' },
+    );
+    expect(
+      screen.getByRole('button', { name: 'Cancel reservation' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Keep reservation' }));
+    expect(
+      screen.queryByRole('button', { name: 'Cancel reservation' }),
+    ).toBeNull();
+    expect(onUpdate).not.toHaveBeenCalled();
   });
 
   it('keeps a closed appointment read-only without inventing a bill', () => {

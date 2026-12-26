@@ -301,12 +301,26 @@ const renderHeader = async (
     component: () => null,
   });
 
+  const myProfileRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/my-profile',
+    component: () => null,
+  });
+
+  const salesRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/sales',
+    component: () => null,
+  });
+
   const routeTree = rootRoute.addChildren([
     dashboardRoute,
     patientsRoute,
     patientDetailRoute,
     reservationsRoute,
     billDetailRoute,
+    myProfileRoute,
+    salesRoute,
   ]);
 
   const router = createRouter({
@@ -815,5 +829,123 @@ describe('Header', () => {
     fireEvent.click(addPatientOption);
 
     expect(await screen.findByText('Add new Patient')).toBeTruthy();
+  });
+
+  it('dismisses mobile sidebar UserMenu with double Escape without locking body pointer events and closes sidebar on profile navigation', async () => {
+    const originalInnerWidth = window.innerWidth;
+    const originalMatchMedia = window.matchMedia;
+
+    Object.defineProperty(window, 'innerWidth', {
+      configurable: true,
+      writable: true,
+      value: 390,
+    });
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches: query.includes('max-width'),
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+
+    try {
+      const { router } = await renderHeader('/dashboard', false, 'owner');
+
+      const openSidebar = () => {
+        const trigger = document.querySelector(
+          '[data-slot="sidebar-trigger"]',
+        ) as HTMLButtonElement | null;
+
+        expect(trigger).toBeTruthy();
+
+        if (trigger) fireEvent.click(trigger);
+      };
+
+      openSidebar();
+
+      const sidebar = await waitFor(() => {
+        const node = document.querySelector('[data-sidebar="sidebar"]');
+        expect(node).toBeTruthy();
+
+        return node as HTMLElement;
+      });
+
+      const userTrigger = Array.from(sidebar.querySelectorAll('button')).find(
+        (button) => button.getAttribute('aria-haspopup') === 'menu',
+      );
+
+      expect(userTrigger).toBeTruthy();
+
+      if (userTrigger) {
+        fireEvent.keyDown(userTrigger, { key: 'Enter' });
+      }
+
+      const menu = await screen.findByRole('menu');
+      expect(menu.className).toContain('pointer-events-auto');
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      await waitFor(() => {
+        expect(screen.queryByRole('menu')).toBeNull();
+      });
+
+      if (document.querySelector('[data-sidebar="sidebar"]')) {
+        fireEvent.keyDown(document, { key: 'Escape' });
+        await waitFor(() => {
+          expect(document.querySelector('[data-sidebar="sidebar"]')).toBeNull();
+        });
+      }
+
+      expect(document.body.style.pointerEvents).not.toBe('none');
+
+      openSidebar();
+
+      const reopenedSidebar = await waitFor(() => {
+        const node = document.querySelector('[data-sidebar="sidebar"]');
+        expect(node).toBeTruthy();
+
+        return node as HTMLElement;
+      });
+
+      const reopenedTrigger = Array.from(
+        reopenedSidebar.querySelectorAll('button'),
+      ).find((button) => button.getAttribute('aria-haspopup') === 'menu');
+
+      expect(reopenedTrigger).toBeTruthy();
+
+      if (reopenedTrigger) {
+        fireEvent.keyDown(reopenedTrigger, { key: 'Enter' });
+      }
+
+      fireEvent.click(
+        await screen.findByRole('menuitem', {
+          name: /My Profile & Schedule/i,
+        }),
+      );
+
+      await waitFor(() => {
+        expect(router.state.location.pathname).toBe('/my-profile');
+        expect(document.querySelector('[data-sidebar="sidebar"]')).toBeNull();
+      });
+      expect(document.body.style.pointerEvents).not.toBe('none');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', {
+        configurable: true,
+        writable: true,
+        value: originalInnerWidth,
+      });
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        writable: true,
+        value: originalMatchMedia,
+      });
+      document.body.style.pointerEvents = '';
+    }
   });
 });

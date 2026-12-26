@@ -27,12 +27,16 @@ import { cn } from '@/lib/utils';
 
 type Props = {
   compact?: boolean;
+  modal?: boolean;
   onOpenChange?: (open: boolean) => void;
+  onNavigate?: () => void;
 };
 
 export const UserMenu: React.FC<Props> = ({
   compact = false,
+  modal = true,
   onOpenChange,
+  onNavigate,
 }) => {
   const { data: session, refetch } = useSession();
   const viewer = useViewer();
@@ -43,6 +47,7 @@ export const UserMenu: React.FC<Props> = ({
   const initials = `${nameParts[0]?.at(0) ?? ''}${nameParts[1]?.at(0) ?? ''}`;
 
   const handleSignOut = async () => {
+    onNavigate?.();
     await signOut({
       fetchOptions: {
         onSuccess: async () => {
@@ -55,7 +60,7 @@ export const UserMenu: React.FC<Props> = ({
   };
 
   return (
-    <DropdownMenu onOpenChange={onOpenChange}>
+    <DropdownMenu modal={modal} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <SidebarMenuButton
           size={compact ? 'default' : 'lg'}
@@ -96,10 +101,13 @@ export const UserMenu: React.FC<Props> = ({
         </SidebarMenuButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+        className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg pointer-events-auto"
         side="bottom"
         align="end"
         sideOffset={4}
+        onFocusOutside={(event) => {
+          if (!modal) event.preventDefault();
+        }}
       >
         <DropdownMenuLabel className="p-0 font-normal">
           <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
@@ -124,14 +132,22 @@ export const UserMenu: React.FC<Props> = ({
         <DropdownMenuGroup>
           {viewer?.staffId && (
             <DropdownMenuItem
-              onSelect={() => void navigate({ to: '/my-profile' })}
+              onSelect={() => {
+                onNavigate?.();
+                void navigate({ to: '/my-profile' });
+              }}
             >
               <UserCircleIcon />
               My Profile &amp; Schedule
             </DropdownMenuItem>
           )}
           {viewer?.permissions.finance && (
-            <DropdownMenuItem onSelect={() => void navigate({ to: '/sales' })}>
+            <DropdownMenuItem
+              onSelect={() => {
+                onNavigate?.();
+                void navigate({ to: '/sales' });
+              }}
+            >
               <CreditCardIcon />
               Billing
             </DropdownMenuItem>

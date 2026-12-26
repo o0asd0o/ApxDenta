@@ -13,7 +13,7 @@ import {
   Stethoscope,
   StickyNote,
 } from 'lucide-react';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import MultiSelect from '@/components/MultiSelect';
 import { cn } from '@/lib/utils';
@@ -45,6 +45,7 @@ const ReservationFilterDialog: React.FC<Props> = ({
   applyFilters,
 }) => {
   const [filters, setFilters] = useState<ReservationFilterType>(defaultFilters);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (open) setFilters(defaultFilters);
@@ -58,9 +59,17 @@ const ReservationFilterDialog: React.FC<Props> = ({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent
+        className="max-h-[90dvh] overflow-y-auto"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          titleRef.current?.focus();
+        }}
+      >
         <DialogHeader className="mb-3">
-          <DialogTitle>Filter Reservations</DialogTitle>
+          <DialogTitle ref={titleRef} tabIndex={-1} className="outline-none">
+            Filter Reservations
+          </DialogTitle>
           <DialogDescription className="sr-only">
             Choose statuses, treatments, time of day or reservations with notes.
           </DialogDescription>
