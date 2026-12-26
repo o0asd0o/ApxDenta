@@ -15,17 +15,39 @@ import { StaffDbAfterSaveActions } from './db-operations/_shared/StaffAfterSaveA
 import { saveStaff } from './db-operations/commands/save-staff.command';
 import { getOrganizationById } from './db-operations/queries/get-organization.query';
 
-const inputSchema = z.object({
-  type: z.enum(['DOCTOR', 'STAFF']),
+const common = z.object({
   staffInfo: staffInfoSchema.omit({ file: true, specialistId: true }).extend({
     file: z.object({ id: z.string() }).optional(),
     specialistId: z.string().optional(),
   }),
-  assignedServices: assignedServicesSchema,
-  dayOffs: dayOffsSchema,
   extraDayOffs: additionalDaysOffSchema.optional(),
   workingHours: workingHoursSchema,
 });
+
+const inputSchema = z.discriminatedUnion('type', [
+  common.extend({
+    type: z.literal('DOCTOR'),
+    assignedServices: assignedServicesSchema,
+    dayOffs: dayOffsSchema,
+  }),
+  common.extend({
+    type: z.literal('STAFF'),
+    assignedServices: z
+      .object({
+        cosmeticServices: z.array(z.string()).default([]),
+        treatmentService: z.array(z.string()).default([]),
+      })
+      .optional()
+      .default({ cosmeticServices: [], treatmentService: [] }),
+    dayOffs: z
+      .object({
+        dayOffs: z.array(z.string()).default([]),
+        extraDaysCount: z.number().default(0).optional(),
+      })
+      .optional()
+      .default({ dayOffs: [] }),
+  }),
+]);
 
 export type CreateStaffParams = HandlerType<z.infer<typeof inputSchema>>;
 
