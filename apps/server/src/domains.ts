@@ -17,7 +17,15 @@ const auth: AuthInstance = createAuth({
   db,
 });
 
-const api: ApiInstance = createApi({ auth, db });
+const api: ApiInstance = createApi({
+  auth,
+  db,
+  patientPortalOrigin:
+    env.PUBLIC_PATIENT_PORTAL_URL === new URL(env.PUBLIC_WEB_URL).origin
+      ? undefined
+      : env.PUBLIC_PATIENT_PORTAL_URL,
+});
+
 const mailing = createResend({ apiKey: env.SERVER_RESEND_API_KEY });
 
 export { api, auth, db, mailing };

@@ -69,6 +69,9 @@ const ReservationInfo: React.FC<Props> = ({
 
   return (
     <>
+      {reservation.confirmedAt && reservation.status === 'PENDING' && (
+        <p className="px-5 pt-4 text-teal-700 font-medium">Patient confirmed</p>
+      )}
       <dl className="grid grid-cols-[1fr_1.4fr_1fr] gap-2 px-4 py-4 sm:grid-cols-3 sm:px-6 sm:py-8">
         {details.map(({ label, icon: Icon, value }) => (
           <div

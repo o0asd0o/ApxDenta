@@ -18,6 +18,7 @@ export const reservationListQuery = (
       'Reservation.startTime',
       'Reservation.endTime',
       'Reservation.duration',
+      'Reservation.confirmedAt',
       'Reservation.status',
       'Reservation.note',
       'Reservation.peripheralSetId',

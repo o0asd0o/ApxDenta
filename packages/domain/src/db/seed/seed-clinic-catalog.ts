@@ -559,6 +559,16 @@ export const seedClinicCatalog = async (
       .executeTakeFirstOrThrow();
 
     patientIdsByKey.set(patient.key, inserted.id);
+
+    if (['pat-alvarez', 'pat-tan'].includes(patient.key))
+      await trx
+        .insertInto('PortalAccess')
+        .values({
+          patientId: inserted.id,
+          organizationId: demoAccount.organizationId,
+          email: patient.email.toLowerCase(),
+        })
+        .execute();
   }
 
   let ratingCount = 0;

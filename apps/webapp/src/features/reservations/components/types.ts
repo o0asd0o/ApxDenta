@@ -42,6 +42,7 @@ export interface PeripheralSet {
 }
 
 export interface Reservation {
+  confirmedAt?: Date | null;
   hasMedicalRecord?: boolean;
   hasPaidBill?: boolean;
   hasUnpaidBill?: boolean;

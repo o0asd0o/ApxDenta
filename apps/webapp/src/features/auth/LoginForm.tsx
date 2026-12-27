@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { ApxDentaIcon } from '@/components/ApxDentaIcon';
 import { ApxDentaLogo } from '@/components/ApxDentaLogo';
 import { signIn, useSession } from '@/lib/auth-client';
+import { patientPortalUrl } from '@/lib/patient-portal';
 import { Route } from '@/routes/(auth)/login';
 
 import LoginFormFields from './LoginFormFields';
@@ -125,6 +126,12 @@ export const LoginForm: React.FC = () => {
               />
             </CardContent>
           </Card>
+          <div className="mt-5 text-center text-sm">
+            Here for a visit?{' '}
+            <a className="text-primary font-semibold" href={patientPortalUrl}>
+              Patient portal
+            </a>
+          </div>
         </div>
       </div>
     </div>

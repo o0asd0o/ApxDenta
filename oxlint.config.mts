@@ -7,6 +7,7 @@ export default defineConfig({
     '**/.next/**',
     '**/.turbo/**',
     'apps/webapp/src/routeTree.gen.ts',
+    'apps/patient-portal/src/routeTree.gen.ts',
     'tools/oxlint/anti-slop/**',
     'tools/oxlint/apxdenta/**',
   ],

@@ -40,7 +40,11 @@ const app = new Hono<AppType>({ strict: false })
     SERVER_PATHS.TRPC,
     trpcServer({
       router: api.trpcRouter,
-      createContext: (c) => api.createTRPCContext({ headers: c.req.headers }),
+      createContext: (c) =>
+        api.createTRPCContext({
+          headers: c.req.headers,
+          resHeaders: c.resHeaders,
+        }),
     }),
   );
 

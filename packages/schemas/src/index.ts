@@ -31,3 +31,5 @@ export * from './medical-record.schema';
 export * from './report.schema';
 
 export * from './search.schema';
+
+export * from './portal.schema';

@@ -6,6 +6,8 @@ import {
   Root,
   TabContent,
 } from '@/components/tabs/NavigationTabs';
+import PatientQueue from '@/features/portal/PatientQueue';
+import QueueLabel from '@/features/portal/QueueLabel';
 
 import { CreateWaitlistProvider } from './add/context/CreateWaitlistProvider';
 import { CreateWaitlistReservation } from './add/CreateWaitlistReservation';
@@ -20,18 +22,16 @@ import ReservationsPatientBanner from './ReservationsPatientBanner';
 import { useReservationsCalendar } from './useReservationsCalendar';
 
 const Reservations: React.FC = () => {
+  const calendar = useReservationsCalendar();
+
   const {
-    activeTab,
-    setActiveTab,
     patientId,
     setPatientId,
-    loadingPatient,
     viewMode,
     setViewMode,
     selectedDate,
     setSelectedDate,
     selectedDoctorId,
-    historyDoctorId,
     setSelectedDoctorId,
     filterOpen,
     setFilterOpen,
@@ -40,47 +40,47 @@ const Reservations: React.FC = () => {
     waitlist,
     detail,
     resume,
-    setBookingDoctor,
-    myId,
     rescheduleRequest,
     setRescheduleRequest,
     reservationsLoading,
-    treatmentsLoading,
     isCreatingReservation,
     isReschedulingReservation,
     reservations,
     doctors,
-    historyDoctors,
     patientOptions,
     treatmentOptions,
     peripheralSetOptions,
     filteredReservations,
     filteredDoctors,
     weekStartDate,
-    hasActiveFilters,
-    showNoFilterResults,
     handleCreateReservation,
     handleConfirmReschedule,
-  } = useReservationsCalendar();
+  } = calendar;
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
       <Root
-        key={activeTab}
-        defaultValue={activeTab ?? 'calendar'}
-        onChangeTab={setActiveTab}
+        key={calendar.activeTab}
+        defaultValue={calendar.activeTab ?? 'calendar'}
+        onChangeTab={calendar.setActiveTab}
       >
         <List>
           <ListItem value="calendar">Calendar</ListItem>
           <ListItem value="log">Log History</ListItem>
+          <ListItem value="requests">
+            <QueueLabel />
+          </ListItem>
         </List>
+        <TabContent value="requests" className="flex-1 min-h-0 overflow-auto">
+          <PatientQueue />
+        </TabContent>
         <TabContent
           value="calendar"
           className="py-5 gap-5 flex flex-col flex-1 min-h-0 overflow-hidden"
         >
           {patientId && (
             <ReservationsPatientBanner
-              loadingPatient={loadingPatient}
+              loadingPatient={calendar.loadingPatient}
               patientName={patientOptions[0]?.name}
               onCancel={() => setPatientId(null)}
             />
@@ -90,9 +90,9 @@ const Reservations: React.FC = () => {
             viewMode={viewMode}
             totalAppointments={filteredReservations.length}
             doctors={doctors}
-            myId={myId}
+            myId={calendar.myId}
             selectedDoctorId={selectedDoctorId}
-            hasFilters={hasActiveFilters}
+            hasFilters={calendar.hasActiveFilters}
             onDateChange={setSelectedDate}
             onViewModeChange={setViewMode}
             onDoctorChange={setSelectedDoctorId}
@@ -104,7 +104,7 @@ const Reservations: React.FC = () => {
               <div className="flex h-full items-center justify-center rounded-lg border bg-white text-sm font-medium text-gray-500">
                 Loading reservations...
               </div>
-            ) : showNoFilterResults ? (
+            ) : calendar.showNoFilterResults ? (
               <div className="flex h-full items-center justify-center rounded-lg border bg-white text-sm font-medium text-gray-500">
                 No matching reservations found. Adjust or reset filters to see
                 appointments.
@@ -143,7 +143,7 @@ const Reservations: React.FC = () => {
                 open={waitlist.open}
                 setOpen={waitlist.setOpen}
                 slot={waitlist.value}
-                onDoctorChange={setBookingDoctor}
+                onDoctorChange={calendar.setBookingDoctor}
                 doctors={doctors}
                 patients={patientOptions}
                 initialPatient={patientId ? patientOptions[0] : undefined}
@@ -151,7 +151,7 @@ const Reservations: React.FC = () => {
                 peripheralSets={peripheralSetOptions}
                 reservations={reservations}
                 onCreateReservation={handleCreateReservation}
-                isSaving={isCreatingReservation || treatmentsLoading}
+                isSaving={isCreatingReservation || calendar.treatmentsLoading}
               />
             </CreateWaitlistProvider>
           )}
@@ -173,9 +173,9 @@ const Reservations: React.FC = () => {
         </TabContent>
         <TabContent value="log" className="py-5 flex-1 min-h-0 overflow-auto">
           <ReservationHistory
-            doctors={historyDoctors}
-            myId={myId}
-            selectedDoctorId={historyDoctorId}
+            doctors={calendar.historyDoctors}
+            myId={calendar.myId}
+            selectedDoctorId={calendar.historyDoctorId}
             onDoctorChange={(id) => void setSelectedDoctorId(id)}
             onSelectReservation={detail.show}
           />

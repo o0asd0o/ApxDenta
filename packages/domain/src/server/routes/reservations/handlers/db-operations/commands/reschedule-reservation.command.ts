@@ -10,6 +10,8 @@ export const rescheduleReservation = async ({
     .updateTable('Reservation')
     .set({
       staffId: input.staffId,
+      confirmedAt: null,
+      updatedAt: new Date(),
       startTime: input.startTime,
       endTime: input.endTime,
       duration: input.duration,

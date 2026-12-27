@@ -11,6 +11,22 @@ export const getPatient = async (context: GetPatientParams) => {
   const patient = await db
     .selectFrom('Patient')
     .selectAll('Patient')
+    .select((eb) =>
+      eb
+        .exists(
+          eb
+            .selectFrom('PortalAccess')
+            .whereRef('patientId', '=', 'Patient.id')
+            .whereRef(
+              'PortalAccess.organizationId',
+              '=',
+              'Patient.organizationId',
+            )
+            .select('patientId'),
+        )
+        .$castTo<boolean>()
+        .as('portalEnabled'),
+    )
     .where('Patient.id', '=', input.patientId)
     .where('Patient.organizationId', '=', organizationId)
     .select((eb) =>

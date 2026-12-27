@@ -69,25 +69,33 @@ const handler = async ({ input, ctx }: CreateReservationParams) => {
     );
   }
 
-  const hasOverlap = await hasReservationOverlap({
-    db: ctx.db,
-    organizationId: ctx.organizationId,
-    peripheralSetId: input.peripheralSetId,
-    startTime: input.startTime,
-    endTime: input.endTime,
-  });
-
-  if (hasOverlap) {
-    throw errors.badRequest(
-      'reservationOverlap',
-      'Reservation overlaps an existing reservation on the same peripheral set',
-    );
-  }
-
   const viewer = await getViewer(ctx);
   const { organizationId } = viewer;
 
   return ctx.db.transaction().execute(async (db) => {
+    await db
+      .selectFrom('PeripheralSet')
+      .select('id')
+      .where('organizationId', '=', organizationId)
+      .where('id', '=', input.peripheralSetId)
+      .forUpdate()
+      .executeTakeFirstOrThrow();
+
+    const hasOverlap = await hasReservationOverlap({
+      db,
+      organizationId,
+      peripheralSetId: input.peripheralSetId,
+      startTime: input.startTime,
+      endTime: input.endTime,
+    });
+
+    if (hasOverlap) {
+      throw errors.badRequest(
+        'reservationOverlap',
+        'Reservation overlaps an existing reservation on the same peripheral set',
+      );
+    }
+
     const created = await createReservation({
       ctx: { ...ctx, db, organizationId },
       input,

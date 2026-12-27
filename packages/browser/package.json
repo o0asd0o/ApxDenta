@@ -1,0 +1,26 @@
+{
+  "name": "@repo/browser",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./provider": "./src/BrowserProvider.tsx",
+    "./trpc": "./src/trpc.ts",
+    "./portal": "./src/portal.ts"
+  },
+  "scripts": {
+    "ts-compile": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/domain": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "@tanstack/react-query": "^5.72.1",
+    "@trpc/tanstack-react-query": "^11.0.4",
+    "react": "^19.0.0",
+    "sonner": "^2.0.3"
+  },
+  "devDependencies": {
+    "@repo/tsconfig": "workspace:*",
+    "@types/react": "19.0.8",
+    "typescript": "^5.8.3"
+  }
+}

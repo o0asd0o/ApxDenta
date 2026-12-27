@@ -375,6 +375,9 @@ model Rating {
 }
 
 model Patient {
+  portalAccess              PortalAccess?
+  requests                  PatientRequest[]
+  intakes                   PatientIntake[]
   id                        String                    @id @default(dbgenerated("gen_random_uuid()"))
   accountId                 String?
   address                   String
@@ -407,6 +410,9 @@ model Patient {
 }
 
 model Reservation {
+  requests           PatientRequest[]
+  intake             PatientIntake?
+  confirmedAt        DateTime?
   id                 String            @id @default(dbgenerated("gen_random_uuid()"))
   createdAt          DateTime          @default(now())
   note               String?
@@ -1260,4 +1266,66 @@ model Notification {
   actor           user?            @relation("NotificationActor", fields: [actorUserId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, recipientUserId, readAt, createdAt])
+}
+
+model PortalAccess {
+  patientId      String    @id
+  patient        Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  organizationId String
+  email          String    @unique
+  accountId      String?
+  codeDigest     String?
+  sentAt         DateTime?
+  attempts       Int       @default(0)
+  sessionDigest  String?   @unique
+  expiresAt      DateTime?
+  reminders      Boolean   @default(true)
+  readAt         DateTime?
+}
+
+enum PatientRequestKind {
+  BOOK
+  MOVE
+  CANCEL
+}
+
+enum PatientRequestStatus {
+  OPEN
+  APPROVED
+  DECLINED
+}
+
+model PatientRequest {
+  id             String               @id @default(dbgenerated("gen_random_uuid()"))
+  patientId      String
+  patient        Patient              @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  organizationId String
+  reservationId  String?
+  reservation    Reservation?         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  kind           PatientRequestKind
+  status         PatientRequestStatus @default(OPEN)
+  treatmentId    String
+  staffId        String
+  startTime      DateTime
+  originalStart  DateTime?
+  createdAt      DateTime             @default(now())
+  reviewedAt     DateTime?
+  reviewedBy     String?
+
+  @@index([organizationId, status])
+  @@index([patientId])
+}
+
+model PatientIntake {
+  reservationId  String      @id
+  reservation    Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  organizationId String
+  patientId      String
+  patient        Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  details        Json
+  submittedAt    DateTime?
+  reviewedAt     DateTime?
+  reviewedBy     String?
+
+  @@index([organizationId, submittedAt])
 }

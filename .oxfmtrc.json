@@ -20,6 +20,7 @@
     "coverage",
     "bun.lockb",
     "apps/webapp/src/routeTree.gen.ts",
+    "apps/patient-portal/src/routeTree.gen.ts",
     "tools/oxlint/anti-slop"
   ]
 }

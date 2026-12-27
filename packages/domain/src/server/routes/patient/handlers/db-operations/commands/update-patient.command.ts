@@ -60,11 +60,57 @@ export const updatePatient = async (
 
   if (data.long !== undefined) updateValues.long = data.long;
 
-  return db
-    .updateTable('Patient')
-    .set(updateValues)
-    .where('id', '=', patientId)
-    .where('organizationId', '=', organizationId)
-    .returning('id')
-    .executeTakeFirst();
+  return db.transaction().execute(async (tx) => {
+    if (data.email !== undefined) {
+      const previous = await tx
+        .selectFrom('Patient')
+        .where('id', '=', patientId)
+        .where('organizationId', '=', organizationId)
+        .select('email')
+        .forUpdate()
+        .executeTakeFirst();
+
+      if (
+        previous &&
+        previous.email.trim().toLowerCase() !== data.email.trim().toLowerCase()
+      ) {
+        await tx
+          .updateTable('Patient')
+          .set({ accountId: null })
+          .where('id', '=', patientId)
+          .where('organizationId', '=', organizationId)
+          .where(
+            'accountId',
+            'in',
+            tx
+              .selectFrom('account')
+              .where('providerId', '=', 'patient-portal')
+              .where('accountId', '=', patientId)
+              .select('id'),
+          )
+          .execute();
+      }
+    }
+
+    const updated = await tx
+      .updateTable('Patient')
+      .set(updateValues)
+      .where('id', '=', patientId)
+      .where('organizationId', '=', organizationId)
+      .returning('id')
+      .executeTakeFirst();
+
+    if (updated && (data.email !== undefined || data.status === 'INACTIVE')) {
+      let revoke = tx
+        .deleteFrom('PortalAccess')
+        .where('patientId', '=', patientId)
+        .where('organizationId', '=', organizationId);
+
+      if (data.status !== 'INACTIVE' && data.email)
+        revoke = revoke.where('email', '!=', data.email.trim().toLowerCase());
+      await revoke.execute();
+    }
+
+    return updated;
+  });
 };

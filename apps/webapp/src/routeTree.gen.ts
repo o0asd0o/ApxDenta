@@ -13,6 +13,8 @@
 import { Route as rootRoute } from './routes/__root'
 import { Route as ProtectedLayoutImport } from './routes/_protected/layout'
 import { Route as IndexImport } from './routes/index'
+import { Route as PortalIndexImport } from './routes/portal/index'
+import { Route as PortalPageImport } from './routes/portal/$page'
 import { Route as ProtectedReportsImport } from './routes/_protected/reports'
 import { Route as ProtectedMyProfileImport } from './routes/_protected/my-profile'
 import { Route as ProtectedDashboardImport } from './routes/_protected/dashboard'
@@ -57,6 +59,18 @@ const ProtectedLayoutRoute = ProtectedLayoutImport.update({
 const IndexRoute = IndexImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const PortalIndexRoute = PortalIndexImport.update({
+  id: '/portal/',
+  path: '/portal/',
+  getParentRoute: () => rootRoute,
+} as any)
+
+const PortalPageRoute = PortalPageImport.update({
+  id: '/portal/$page',
+  path: '/portal/$page',
   getParentRoute: () => rootRoute,
 } as any)
 
@@ -361,6 +375,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedReportsImport
       parentRoute: typeof ProtectedLayoutImport
     }
+    '/portal/$page': {
+      id: '/portal/$page'
+      path: '/portal/$page'
+      fullPath: '/portal/$page'
+      preLoaderRoute: typeof PortalPageImport
+      parentRoute: typeof rootRoute
+    }
+    '/portal/': {
+      id: '/portal/'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalIndexImport
+      parentRoute: typeof rootRoute
+    }
     '/_protected/(clinic)/reservations': {
       id: '/_protected/(clinic)/reservations'
       path: '/reservations'
@@ -645,6 +673,8 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof ProtectedDashboardRoute
   '/my-profile': typeof ProtectedMyProfileRoute
   '/reports': typeof ProtectedReportsRoute
+  '/portal/$page': typeof PortalPageRoute
+  '/portal': typeof PortalIndexRoute
   '/reservations': typeof ProtectedclinicReservationsRoute
   '/accounts': typeof ProtectedfinanceAccountsRoute
   '/expenses': typeof ProtectedfinanceExpensesRoute
@@ -683,6 +713,8 @@ export interface FileRoutesByTo {
   '/dashboard': typeof ProtectedDashboardRoute
   '/my-profile': typeof ProtectedMyProfileRoute
   '/reports': typeof ProtectedReportsRoute
+  '/portal/$page': typeof PortalPageRoute
+  '/portal': typeof PortalIndexRoute
   '/reservations': typeof ProtectedclinicReservationsRoute
   '/accounts': typeof ProtectedfinanceAccountsRoute
   '/expenses': typeof ProtectedfinanceExpensesRoute
@@ -720,6 +752,8 @@ export interface FileRoutesById {
   '/_protected/dashboard': typeof ProtectedDashboardRoute
   '/_protected/my-profile': typeof ProtectedMyProfileRoute
   '/_protected/reports': typeof ProtectedReportsRoute
+  '/portal/$page': typeof PortalPageRoute
+  '/portal/': typeof PortalIndexRoute
   '/_protected/(clinic)/reservations': typeof ProtectedclinicReservationsRoute
   '/_protected/(finance)/accounts': typeof ProtectedfinanceAccountsRoute
   '/_protected/(finance)/expenses': typeof ProtectedfinanceExpensesRoute
@@ -760,6 +794,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/my-profile'
     | '/reports'
+    | '/portal/$page'
+    | '/portal'
     | '/reservations'
     | '/accounts'
     | '/expenses'
@@ -797,6 +833,8 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/my-profile'
     | '/reports'
+    | '/portal/$page'
+    | '/portal'
     | '/reservations'
     | '/accounts'
     | '/expenses'
@@ -832,6 +870,8 @@ export interface FileRouteTypes {
     | '/_protected/dashboard'
     | '/_protected/my-profile'
     | '/_protected/reports'
+    | '/portal/$page'
+    | '/portal/'
     | '/_protected/(clinic)/reservations'
     | '/_protected/(finance)/accounts'
     | '/_protected/(finance)/expenses'
@@ -868,6 +908,8 @@ export interface RootRouteChildren {
   authResetPasswordRoute: typeof authResetPasswordRoute
   authVerificationSentRoute: typeof authVerificationSentRoute
   authVerifyEmailRoute: typeof authVerifyEmailRoute
+  PortalPageRoute: typeof PortalPageRoute
+  PortalIndexRoute: typeof PortalIndexRoute
 }
 
 const rootRouteChildren: RootRouteChildren = {
@@ -879,6 +921,8 @@ const rootRouteChildren: RootRouteChildren = {
   authResetPasswordRoute: authResetPasswordRoute,
   authVerificationSentRoute: authVerificationSentRoute,
   authVerifyEmailRoute: authVerifyEmailRoute,
+  PortalPageRoute: PortalPageRoute,
+  PortalIndexRoute: PortalIndexRoute,
 }
 
 export const routeTree = rootRoute
@@ -898,7 +942,9 @@ export const routeTree = rootRoute
         "/(auth)/register",
         "/(auth)/reset-password",
         "/(auth)/verification-sent",
-        "/(auth)/verify-email"
+        "/(auth)/verify-email",
+        "/portal/$page",
+        "/portal/"
       ]
     },
     "/": {
@@ -956,6 +1002,12 @@ export const routeTree = rootRoute
     "/_protected/reports": {
       "filePath": "_protected/reports.tsx",
       "parent": "/_protected"
+    },
+    "/portal/$page": {
+      "filePath": "portal/$page.tsx"
+    },
+    "/portal/": {
+      "filePath": "portal/index.tsx"
     },
     "/_protected/(clinic)/reservations": {
       "filePath": "_protected/(clinic)/reservations.tsx",

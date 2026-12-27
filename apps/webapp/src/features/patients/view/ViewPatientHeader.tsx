@@ -9,6 +9,7 @@ import { Link } from '@tanstack/react-router';
 import { CalendarPlus, Pencil } from 'lucide-react';
 import type React from 'react';
 
+import PortalAccessButton from '@/features/portal/PortalAccessButton';
 import { PATIENT_STATUS_COLORS } from '@/features/staff/view/sub-pages/__helpers';
 import { getInitials } from '@/lib/utils';
 
@@ -66,6 +67,7 @@ const ViewPatientHeader: React.FC<Props> = ({
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
+        <PortalAccessButton patient={patient} />
         <Button className="gap-2" asChild>
           <Link to="/reservations" search={{ patientId: patient.id }}>
             <CalendarPlus className="size-4" />

@@ -20,6 +20,8 @@
     "build:dev": "turbo build:dev",
     "build-backend": "turbo build --filter=@repo/webapp...",
     "build-frontend": "turbo build  --filter=@repo/server...",
+    "dev:patient-portal": "bun run --cwd apps/patient-portal dev",
+    "build:patient-portal": "turbo build --filter=@repo/patient-portal...",
     "build:server": "turbo build --filter=@repo/server...",
     "build:server:deploy": "bun run db:migrate:deploy && bun run build:server",
     "db:migrate:deploy": "bun run --cwd packages/domain prisma:migrate:deploy",
