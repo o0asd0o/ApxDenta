@@ -8,6 +8,8 @@ export const ROUTE_LABEL_MAPPING: Record<AllRoutes, string> = {
   '/forgot-password': '',
   '/reset-password': '',
   '/login': '',
+  '/portal': 'Patient portal',
+  '/portal/$page': 'Patient portal',
   '/register': '',
   '/verify-email': '',
   '/verification-sent': '',

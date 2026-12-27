@@ -5,12 +5,13 @@ import {
   renderEmail,
 } from '@repo/email';
 
-import { createResend } from '@/lib';
+import { buildPatientPortalUrl, createResend } from '@/lib';
 import * as errors from '@/server/common/errors';
 
 type MailerConfig = {
   resendEmail: string;
   publicWebUrl: string;
+  publicPatientPortalUrl?: string;
   transporter: ReturnType<typeof createResend>;
 };
 
@@ -26,6 +27,7 @@ const getMailerConfig = async (): Promise<MailerConfig> => {
   return {
     resendEmail: env.SERVER_RESEND_EMAIL,
     publicWebUrl: env.PUBLIC_WEB_URL,
+    publicPatientPortalUrl: env.PUBLIC_PATIENT_PORTAL_URL,
     transporter: cachedTransporter,
   };
 };
@@ -118,9 +120,36 @@ const sendPdf = async (email: {
   }
 };
 
-const mailer = { sendEmail, sendPdf };
+const createPortalEmailSender = (
+  resolveConfig: () => Promise<MailerConfig> = getMailerConfig,
+) => {
+  return async (to: string, code?: string) => {
+    const { resendEmail, publicWebUrl, publicPatientPortalUrl, transporter } =
+      await resolveConfig();
 
-export { createEmailSender, renderMailerEmail };
+    const url = buildPatientPortalUrl(publicWebUrl, publicPatientPortalUrl);
+
+    const result = await transporter.emails.send({
+      from: `ApxDenta <${resendEmail}>`,
+      to,
+      subject: code
+        ? 'Your ApxDenta sign-in code'
+        : 'Your patient portal invitation',
+      text: code
+        ? `Your sign-in code is ${code}. It expires in 10 minutes. Never share this code. If you did not request it, ignore this email.`
+        : `Your dental clinic has invited you to ApxDenta. Visit ${url} and request a sign-in code using this email address.`,
+    });
+
+    if (result.error || !result.data?.id)
+      throw errors.serverError('Could not send email. Please try again.');
+  };
+};
+
+const sendPortalEmail = createPortalEmailSender();
+
+const mailer = { sendEmail, sendPdf, sendPortalEmail };
+
+export { createEmailSender, createPortalEmailSender, renderMailerEmail };
 
 export type { EmailSender, EmailSenderData, MailerConfig };
 

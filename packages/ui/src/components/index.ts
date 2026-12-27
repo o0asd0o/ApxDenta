@@ -73,3 +73,13 @@ export * from './slider';
 export * from './timeline';
 
 export * from './location-picker';
+
+export * from './apxdenta-icon';
+
+export * from './apxdenta-logo';
+
+export * from './odontogram-teeth';
+
+export * from './odontogram-chart';
+
+export * from './odontogram';

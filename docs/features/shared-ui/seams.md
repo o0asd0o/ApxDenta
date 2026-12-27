@@ -8,7 +8,9 @@ as `stepId`, including subpages that share a navigation indicator. Panels fade
 and move upward in both navigation directions and switch instantly with reduced
 motion enabled.
 
-The Patient page and Medical Checkup share `OdontogramChart` for permanent tooth
+The clinic and patient apps import the same theme, Manrope fonts and typography from `@repo/ui`. Shared components include `ApxDentaLogo`, `ApxDentaIcon` and `Odontogram`. Both apps use `@repo/browser/provider` for React Query, tRPC and toast presentation. Keep staff authentication in the clinic app.
+
+The Patient page, Patient Portal and Medical Checkup share `OdontogramChart` for permanent tooth
 geometry and styling. Each feature supplies its own status markers and tooth
 actions.
 

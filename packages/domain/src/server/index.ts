@@ -14,6 +14,7 @@ import notifications from './routes/notifications';
 import patients from './routes/patient';
 import paymentMethods from './routes/payment-methods';
 import peripherals from './routes/peripherals';
+import portal from './routes/portal';
 import purchases from './routes/purchases';
 import reports from './routes/reports';
 import reservations from './routes/reservations';
@@ -25,6 +26,7 @@ import { createTRPCContext as createTRPCContextInternal, router } from './trpc';
 
 type ApiType = {
   auth: AuthInstance;
+  patientPortalOrigin?: string;
   db: DatabaseInstance;
 };
 
@@ -37,6 +39,7 @@ const routes = {
   patients,
   paymentMethods,
   peripherals,
+  portal,
   purchases,
   reports,
   reservations,
@@ -53,11 +56,22 @@ const routes = {
 
 export type ApiInstance = ReturnType<typeof createApi>;
 
-export const createApi = ({ auth, db }: ApiType) => {
+export const createApi = ({ auth, db, patientPortalOrigin }: ApiType) => {
   return {
     trpcRouter: router(routes),
-    createTRPCContext: ({ headers }: { headers: Headers }) => {
-      return createTRPCContextInternal({ auth, db, headers });
+    createTRPCContext: ({
+      headers,
+      resHeaders,
+    }: {
+      headers: Headers;
+      resHeaders?: Headers;
+    }) => {
+      return createTRPCContextInternal({
+        auth: headers.get('origin') === patientPortalOrigin ? null : auth,
+        db,
+        headers,
+        resHeaders,
+      });
     },
     materializeDueRecurringExpenses: (asOf?: Date) => {
       return materializeDueRecurringExpenses(db, { asOf });

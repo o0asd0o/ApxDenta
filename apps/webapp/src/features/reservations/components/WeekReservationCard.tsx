@@ -37,6 +37,15 @@ const WeekReservationCard: React.FC<Props> = ({
     >
       <div className="mb-1.5 flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-1.5">
+          {reservation.confirmedAt && reservation.status === 'PENDING' && (
+            <span
+              title="Patient confirmed"
+              aria-label="Patient confirmed"
+              className="text-teal-800 font-bold"
+            >
+              ✓
+            </span>
+          )}
           <ReservationVisualIcon
             visualState={visualState}
             className="size-[18px]"

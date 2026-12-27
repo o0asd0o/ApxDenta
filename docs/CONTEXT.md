@@ -36,6 +36,18 @@ _Avoid_: Employee, worker, practitioner
 A person receiving dental care at the clinic, with oral-hygiene habits and medical history attached.
 _Avoid_: Client, customer, member
 
+**Patient Portal**:
+A Patient’s private view of their visits, dental care, contact details and Bills.
+_Avoid_: Patient workspace, clinic dashboard
+
+**Appointment request**:
+A Patient’s proposal to book, move or cancel a Reservation, pending a clinic decision.
+_Avoid_: Reservation, confirmed booking
+
+**Pre-visit intake**:
+A Patient’s own answers about their health and oral hygiene for an upcoming Reservation, separate from the clinician’s findings.
+_Avoid_: Medical Checkup, clinical record
+
 **Organization**:
 The clinic itself. All other entities are scoped to a single organization; cross-organization access is not supported.
 _Avoid_: Clinic, tenant, account, workspace

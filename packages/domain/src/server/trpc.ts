@@ -11,11 +11,16 @@ export const createTRPCContext = async ({
   auth,
   db,
   headers,
+  resHeaders,
 }: TRPCContext): Promise<TrpcContextSession> => {
-  const session = await auth.api.getSession({ headers });
+  const session = auth ? await auth.api.getSession({ headers }) : null;
   const organizationId = extractOrganizationInfoFromSession(session);
 
-  return { db, session, organizationId };
+  const portalToken = headers
+    .get('cookie')
+    ?.match(/(?:^|;\s*)apxdenta_portal=([a-f0-9]{64})(?:;|$)/)?.[1];
+
+  return { db, session, organizationId, portalToken, resHeaders };
 };
 
 export const t = initTRPC.context<typeof createTRPCContext>().create({

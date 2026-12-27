@@ -5,6 +5,8 @@ ApxDenta is a Bun/Turborepo monorepo for a dental management platform.
 ## Major Boundaries
 
 - `apps/webapp`: React/Vite frontend using TanStack Router, React Query, Tailwind, and shared UI components.
+- `apps/patient-portal`: standalone React/Vite app for invited Patients. Only the clinic app initializes the Staff session.
+- `packages/browser`: shared tRPC context, React Query defaults, toast presentation and portal formatting. Each app creates its own client at runtime.
 - `apps/server`: Hono-based server entrypoint and middleware shell.
 - `packages/domain`: business/domain layer, authentication helpers, database client/schema/migrations, API routes, and API client.
 - `packages/ui`: shared React UI primitives, hooks, styles, and utility helpers.

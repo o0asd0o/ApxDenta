@@ -4,21 +4,20 @@ import { v4 as uuidV4 } from 'uuid';
 
 import { env } from '@/env';
 
-const trustedOrigins = [env.PUBLIC_WEB_URL].map((url) => new URL(url).origin);
+import {
+  createAuthCors,
+  createTrpcCors,
+  resolveCorsOrigins,
+} from './cors-config';
 
-export const authCors = cors({
-  origin: trustedOrigins,
-  credentials: true,
-  allowHeaders: ['Content-Type', 'Authorization'],
-  allowMethods: ['POST', 'GET', 'OPTIONS'],
-  exposeHeaders: ['Content-Length'],
-  maxAge: 600,
+const { authOrigins, trpcOrigins } = resolveCorsOrigins({
+  publicWebUrl: env.PUBLIC_WEB_URL,
+  publicPatientPortalUrl: env.PUBLIC_PATIENT_PORTAL_URL,
 });
 
-export const trpcCors = cors({
-  origin: trustedOrigins,
-  credentials: true,
-});
+export const authCors = createAuthCors(authOrigins);
+
+export const trpcCors = createTrpcCors(trpcOrigins);
 
 export const optionsCors = cors({
   origin: '*',

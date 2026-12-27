@@ -1,5 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalEnv": ["VITE_PUBLIC_*", "PUBLIC_PATIENT_PORTAL_URL"],
   "globalDependencies": ["**/.env.*local"],
   "ui": "tui",
   "tasks": {

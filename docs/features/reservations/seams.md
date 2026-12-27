@@ -197,3 +197,7 @@ Create, reschedule and cancellation write notifications in the same transaction 
 General Staff can check in Patients and review clinical information. Only owners, admins and Doctors can submit checkups, save drafts and records or Finish. Doctor responses omit financial figures.
 
 Doctor calendars and history show Finished for closed visits without querying Bill flags. The Doctor dashboard limits the queue, snapshot and schedule alerts to linked Staff. Pending Documentation includes private drafts and incomplete records. Dashboard date range changes affect the snapshot independently of today's queue.
+
+## Portal requests
+
+The [Patient Portal](../portal/seams.md) records Patient confirmation separately from Reservation status. Staff-created bookings, moves and portal approvals lock the PeripheralSet before the final overlap check. Preserve this ordering for new booking paths.

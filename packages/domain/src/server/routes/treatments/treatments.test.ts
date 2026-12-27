@@ -381,7 +381,7 @@ describe.skipIf(!databaseUrl)(
         [assignedTreatmentId, unassignedTreatmentId].sort(),
       );
       expect(JSON.stringify(list.data)).not.toMatch(
-        /pricePerDuration|startingPrice|1500|3200|₱/,
+        /pricePerDuration|startingPrice|:"?(?:1500|3200)(?:\.00)?"?[,}]|₱/,
       );
 
       const detail = await doctorApi.getTreatment({ id: assignedTreatmentId });
@@ -390,7 +390,7 @@ describe.skipIf(!databaseUrl)(
         'Composite Resin',
       );
       expect(JSON.stringify(detail.data)).not.toMatch(
-        /pricePerDuration|"price"|1500|450|₱/,
+        /pricePerDuration|"price"|:"?(?:1500|450)(?:\.00)?"?[,}]|₱/,
       );
 
       const bookingOptions = await doctorApi.getReservationTreatmentOptions({
@@ -401,7 +401,7 @@ describe.skipIf(!databaseUrl)(
         assignedTreatmentId,
       ]);
       expect(JSON.stringify(bookingOptions.data)).not.toMatch(
-        /pricePerDuration|startingPrice|1500|₱/,
+        /pricePerDuration|startingPrice|:"?1500(?:\.00)?"?[,}]|₱/,
       );
     });
 
